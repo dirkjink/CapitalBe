@@ -98,7 +98,6 @@ PrefWindow::MessageReceived(BMessage* msg)
 
 CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale, BViewFlags flags)
 	: BView(name, flags),
-	  fCurrencyPreview(NULL),
 	  fSampleAmount((long)12345678, true)
 {
 	if (locale)

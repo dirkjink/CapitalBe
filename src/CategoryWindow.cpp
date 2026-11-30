@@ -81,7 +81,6 @@ private:
 	BButton *fAddButton, *fRemoveButton, *fEditButton;
 
 	CategoryItem *fIncomeItem, *fExpensesItem;
-	float fBestWidth;
 };
 
 // NewGUI port: the windows below run on their own threads and report to
@@ -148,8 +147,7 @@ ShowCentered(std::unique_ptr<BWindow> window, const gfx::Rect& frame)
 CategoryView::CategoryView(const char* name, BViewFlags flags)
 	: BView(name, flags),
 	  fIncomeItem(NULL),
-	  fExpensesItem(NULL),
-	  fBestWidth(0)
+	  fExpensesItem(NULL)
 {
 	// the buttons
 	auto helpButton = std::make_unique<HelpButton>("menus.html", "#categories");

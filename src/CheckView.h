@@ -64,7 +64,7 @@ private:
 	CategoryBox* fCategory;
 	NavTextBox* fMemo;
 
-	ngui::BButton *fEnter, *fTransfer;
+	ngui::BButton* fEnter;
 };
 
 #endif	// CHECKVIEW_H

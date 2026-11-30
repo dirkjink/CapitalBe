@@ -64,7 +64,6 @@ public:
 
 private:
 	ngui::BMessenger fTarget;
-	CurrencyPrefView* fCurrencyPrefView;
 	NegativeNumberView* fNegNumberView;
 };
 
@@ -86,7 +85,6 @@ private:
 	AutoTextControl* fCurrencySymbolBox;
 	ngui::BCheckBox* fCurrencySymbolPrefix;
 	ngui::BSpinner* fDecimalSpinner;
-	ngui::BStringView* fCurrencyPreview;
 	Locale fLocale;
 	Fixed fSampleAmount;
 };

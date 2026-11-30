@@ -95,7 +95,7 @@ private:
 	// NewGUI port: the window owns the filter while the view is attached
 	SplitViewFilter* fKeyFilter;
 	ngui::BMessenger fMessenger;
-	ngui::BButton *fEnter, *fTransfer;
+	ngui::BButton* fEnter;
 
 	ngui::BCheckBox* fSplit;
 
