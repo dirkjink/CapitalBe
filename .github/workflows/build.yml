@@ -1,0 +1,96 @@
+# Configure, build and test the NewGUI port with warnings as errors (preset
+# "ci": Skia, SDL3 and the tests) on the oldest GCC and Clang that NewGUI
+# supports. The job "Build" summarizes them and is the status check to
+# require. It replaces the Haiku build (build.yaml), which ran the Makefile
+# that this branch no longer has.
+#
+# Taken from NewGUI's build workflow, as are the actions under
+# .github/actions and .github/scripts/apt-install.sh.
+#
+# All actions are pinned to commit SHAs, not mutable tags: a moved tag would
+# otherwise run foreign code with this workflow's token.
+
+name: Build
+
+on:
+  push:
+    branches: [newgui]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Skia comes from the vcpkg port and is built from source on the first run
+  # (10 to 15 minutes), then restored from the binary cache.
+  linux:
+    name: Linux (${{ matrix.compiler.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { name: gcc-13, cc: gcc-13, cxx: g++-13 }
+          - { name: clang-19, cc: clang-19, cxx: clang++-19 }
+    env:
+      CC: ${{ matrix.compiler.cc }}
+      CXX: ${{ matrix.compiler.cxx }}
+    steps:
+      # NewGUI is the submodule external/NewGUI; vcpkg-configuration.json
+      # takes its overlay ports from there.
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      # The runner image ships Clang 16 to 18 only; 19 comes from the Ubuntu
+      # archive.
+      - name: Install the compiler
+        run: command -v "$CXX" || .github/scripts/apt-install.sh "$CC"
+
+      # SDL3 builds its X11 and Wayland support against the system's
+      # development headers (vcpkg port sdl3, features x11 and wayland);
+      # Skia's OpenGL backend needs those of EGL, OpenGL and GLES.
+      - name: Install the window system headers
+        run: .github/scripts/apt-install.sh libx11-dev libxext-dev libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgl-dev libgles-dev
+
+      - name: Set up vcpkg
+        uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: ${{ matrix.compiler.name }}
+
+      # vcpkg builds the packages while configuring; they are kept right
+      # then, also when the build or the tests fail afterwards.
+      - name: Configure
+        run: cmake --preset ci
+
+      - name: Keep the vcpkg packages
+        if: always()
+        uses: ./.github/actions/save-vcpkg
+
+      - name: Build
+        run: cmake --build --preset ci
+
+      - name: Test
+        run: ctest --preset ci
+
+  build:
+    name: Build
+    if: always()
+    needs: [linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check results
+        env:
+          LINUX: ${{ needs.linux.result }}
+        run: |
+          echo "linux: $LINUX"
+          test "$LINUX" = success
