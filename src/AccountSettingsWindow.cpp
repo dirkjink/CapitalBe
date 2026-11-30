@@ -12,9 +12,18 @@
  *	waddlesplash (Augustin Cavalier)
  */
 #include "AccountSettingsWindow.h"
-#include <Catalog.h>
-#include <LayoutBuilder.h>
-#include <MessageFilter.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/StringView.h>
+#include <ngui/TextView.h>
+
+#include <cstring>
+#include <memory>
+#include <string>
 
 #include "AutoTextControl.h"
 #include "CBLocale.h"
@@ -24,6 +33,8 @@
 #include "MsgDefs.h"
 #include "PrefWindow.h"
 #include "Preferences.h"
+
+using namespace ngui;
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Account"
@@ -38,14 +49,15 @@ enum {
 // clang-format on
 
 AccountSettingsWindow::AccountSettingsWindow(Account* account)
-	: BWindow(BRect(0, 0, 1, 1), B_TRANSLATE("Account settings"), B_FLOATING_WINDOW_LOOK,
-		  B_MODAL_APP_WINDOW_FEEL,
-		  B_NOT_RESIZABLE | B_NOT_MINIMIZABLE | B_NOT_ZOOMABLE | B_AUTO_UPDATE_SIZE_LIMITS
-			  | B_CLOSE_ON_ESCAPE),
+	: BWindow(gfx::Rect{0, 0, 2, 2}, B_TRANSLATE("Account settings"), BWindowLook::Floating,
+		  BWindowFeel::ModalApp,
+		  BWindowFlag::NotResizable | BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
 	  fAccount(account)
 {
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
-	AddShortcut('Q', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('Q', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
 
 	fOpeningTransactionExists = false;
 
@@ -54,98 +66,113 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 	else
 		fOpeningTransactionExists = _GetOpeningTransaction();
 
-	fAccountName = new AutoTextControl("accname", B_TRANSLATE("Name:"),
-		(fAccount ? fAccount->Name() : NULL), new BMessage(M_DATA_CHANGED));
+	auto accountName = std::make_unique<AutoTextControl>("accname", B_TRANSLATE("Name:"),
+		(fAccount ? fAccount->Name() : ""), std::make_unique<BMessage>(M_DATA_CHANGED));
+	fAccountName = accountName.get();
 	fAccountName->SetCharacterLimit(32);
 	fAccountName->TextView()->SetExplicitMinSize(
-		BSize(be_plain_font->StringWidth("QuiteALongAccountName"), B_SIZE_UNSET));
+		gfx::Size{BFont::Plain().StringWidth("QuiteALongAccountName"), kSizeUnset});
 
-	fOpeningDate = new DateBox("opendate", NULL, NULL, new BMessage(M_DATA_CHANGED));
-	CalendarButton* calendarButton = new CalendarButton(fOpeningDate);
+	auto openingDate
+		= std::make_unique<DateBox>("opendate", nullptr, "", std::make_unique<BMessage>(M_DATA_CHANGED));
+	fOpeningDate = openingDate.get();
+	auto calendarButton = std::make_unique<CalendarButton>(fOpeningDate);
 
-	fOpeningAmount = new CurrencyBox("openamount", NULL, NULL, new BMessage(M_DATA_CHANGED));
+	auto openingAmount = std::make_unique<CurrencyBox>(
+		"openamount", nullptr, "", std::make_unique<BMessage>(M_DATA_CHANGED));
+	fOpeningAmount = openingAmount.get();
 
-	fNegativeButton = new BButton("\xcc\xb5", new BMessage(M_NEGATIVE_AMOUNT));
-	fNegativeButton->SetBehavior(BButton::B_TOGGLE_BEHAVIOR);
+	auto negativeButton
+		= std::make_unique<BButton>("\xcc\xb5", std::make_unique<BMessage>(M_NEGATIVE_AMOUNT));
+	fNegativeButton = negativeButton.get();
+	fNegativeButton->SetBehavior(BButton::BBehavior::Toggle);
 	fNegativeButton->SetToolTip(B_TRANSLATE("Use a negative opening balance."));
-	float height;
-	fOpeningAmount->GetPreferredSize(NULL, &height);
-	BSize size(height - 2, height);
+	float width, height;
+	fOpeningAmount->GetPreferredSize(&width, &height);
+	gfx::Size size{height - 2, height};
 	fNegativeButton->SetExplicitSize(size);
 
 	if (fOpeningTransactionExists) {
 		fOpeningDate->SetDate(fOpeningTransaction.Date());
 		fOpeningDate->Validate();
-		BString tempstr;
+		std::string tempstr;
 		bool negative = fOpeningTransaction.Amount() < 0;
 		gCurrentLocale.CurrencyToString(
 			negative ? fOpeningTransaction.Amount().InvertAsCopy() : fOpeningTransaction.Amount(),
 			tempstr);
-		fOpeningAmount->SetText(tempstr.String());
+		fOpeningAmount->SetText(tempstr);
 		if (negative) {
-			fNegativeButton->SetValue(B_CONTROL_ON);
-			PostMessage(M_NEGATIVE_AMOUNT);
+			fNegativeButton->SetValue(kControlOn);
+			(void)PostMessage(M_NEGATIVE_AMOUNT);
 		}
 	}
 
-	fUseDefault = new BCheckBox("usedefault", B_TRANSLATE("Use system currency format"),
-		new BMessage(M_TOGGLE_USE_DEFAULT));
+	auto useDefault = std::make_unique<BCheckBox>("usedefault",
+		B_TRANSLATE("Use system currency format"), std::make_unique<BMessage>(M_TOGGLE_USE_DEFAULT));
+	fUseDefault = useDefault.get();
 	if (!fAccount || fAccount->IsUsingDefaultLocale())
-		fUseDefault->SetValue(B_CONTROL_ON);
+		fUseDefault->SetValue(kControlOn);
 
 	Locale templocale;
 	if (fAccount)
 		templocale = fAccount->GetLocale();
-	fPrefView = new CurrencyPrefView("prefview", &templocale);
+	auto prefView = std::make_unique<CurrencyPrefView>("prefview", &templocale);
+	fPrefView = prefView.get();
 
-	HelpButton* helpButton = new HelpButton("start.html", "#new-account");
+	auto helpButton = std::make_unique<HelpButton>("start.html", "#new-account");
 
-	fOK = new BButton("okbutton", B_TRANSLATE("OK"), new BMessage(M_EDIT_ACCOUNT_SETTINGS));
+	auto ok = std::make_unique<BButton>(
+		"okbutton", B_TRANSLATE("OK"), std::make_unique<BMessage>(M_EDIT_ACCOUNT_SETTINGS));
+	fOK = ok.get();
 
-	if (strlen(fAccountName->Text()) < 1)
+	if (fAccountName->Text().empty())
 		fOK->SetEnabled(false);
 
-	BButton* cancel
-		= new BButton("cancelbutton", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED));
+	auto cancel = std::make_unique<BButton>(
+		"cancelbutton", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
 
-	SetDefaultButton(fOK);
+	fOK->MakeDefault(true);
 
 	if (!fAccount || fAccount->IsUsingDefaultLocale())
 		fPrefView->Hide();
 
 	// clang-format off
-	BView* calendarWidget = new BView("calendarwidget", B_WILL_DRAW);
-	BLayoutBuilder::Group<>(calendarWidget, B_HORIZONTAL, -2)
-		.Add(fOpeningDate)
-		.Add(calendarButton)
+	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
+	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
+		.Add(std::move(openingDate))
+		.Add(std::move(calendarButton))
 		.End();
 
-	BView* amountWidget = new BView("amountwidget", B_WILL_DRAW);
-	BLayoutBuilder::Group<>(amountWidget, B_HORIZONTAL, -2)
-		.Add(fOpeningAmount)
-		.Add(fNegativeButton)
+	auto amountWidget = std::make_unique<BView>("amountwidget", BViewFlag::WillDraw);
+	BLayoutBuilder::Group<>(amountWidget.get(), BOrientation::Horizontal, -2)
+		.Add(std::move(openingAmount))
+		.Add(std::move(negativeButton))
 		.End();
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_DEFAULT_SPACING)
-		.AddGrid(B_USE_SMALL_SPACING)
-			.Add(fAccountName->CreateLabelLayoutItem(), 0, 0)
+	// NewGUI port: the label's layout item takes the control (TakeView())
+	auto nameLabelItem = fAccountName->CreateLabelLayoutItem();
+	(void)nameLabelItem->TakeView(std::move(accountName));
+
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
+		.SetInsets(kUseDefaultSpacing)
+		.AddGrid(kUseSmallSpacing)
+			.Add(std::move(nameLabelItem), 0, 0)
 			.Add(fAccountName->CreateTextViewLayoutItem(), 1, 0)
-			.Add(new BStringView(NULL, B_TRANSLATE("Opening date:")), 0, 1)
-			.Add(calendarWidget, 1, 1)
-			.Add(new BStringView(NULL, B_TRANSLATE("Opening balance:")), 0, 2)
-			.Add(amountWidget, 1, 2)
+			.Add(std::make_unique<BStringView>("", B_TRANSLATE("Opening date:")), 0, 1)
+			.Add(std::move(calendarWidget), 1, 1)
+			.Add(std::make_unique<BStringView>("", B_TRANSLATE("Opening balance:")), 0, 2)
+			.Add(std::move(amountWidget), 1, 2)
 			.End()
-		.AddGroup(B_VERTICAL, B_USE_DEFAULT_SPACING)
-			.Add(fUseDefault)
-			.Add(fPrefView)
+		.AddGroup(BOrientation::Vertical, kUseDefaultSpacing)
+			.Add(std::move(useDefault))
+			.Add(std::move(prefView))
 			.End()
-		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
+		.AddGroup(BOrientation::Horizontal, kUseDefaultSpacing)
 			.AddGlue(0)
-			.Add(helpButton)
+			.Add(std::move(helpButton))
 			.AddGlue(1)
-			.Add(cancel)
-			.Add(fOK)
+			.Add(std::move(cancel))
+			.Add(std::move(ok))
 			.End()
 		.End();
 	// clang-format on
@@ -161,17 +188,17 @@ AccountSettingsWindow::MessageReceived(BMessage* msg)
 	switch (msg->what) {
 		case M_PREVIOUS_FIELD:
 		{
-			if (fOpeningDate->ChildAt(0)->IsFocus())
+			if (fOpeningDate->TextView()->IsFocus())
 				fAccountName->MakeFocus(true);
-			else if (fOpeningAmount->ChildAt(0)->IsFocus())
+			else if (fOpeningAmount->TextView()->IsFocus())
 				fOpeningDate->MakeFocus(true);
 			break;
 		}
 		case M_NEXT_FIELD:
 		{
-			if (fOpeningDate->ChildAt(0)->IsFocus())
+			if (fOpeningDate->TextView()->IsFocus())
 				fOpeningAmount->MakeFocus(true);
-			else if (fOpeningAmount->ChildAt(0)->IsFocus())
+			else if (fOpeningAmount->TextView()->IsFocus())
 				fUseDefault->MakeFocus(true);
 			break;
 		}
@@ -184,17 +211,16 @@ AccountSettingsWindow::MessageReceived(BMessage* msg)
 			Locale customLocale;
 			fPrefView->GetSettings(customLocale);
 
-			bool newAccount = false;
+			const std::string name(fAccountName->Text());
 			if (!fAccount) {
-				newAccount = true;
-				gDatabase.AddAccount(fAccountName->Text(), ACCOUNT_BANK, "Open",
-					fUseDefault->Value() == B_CONTROL_ON ? NULL : &customLocale);
-				fAccount = gDatabase.AccountByName(fAccountName->Text());
+				gDatabase.AddAccount(name.c_str(), ACCOUNT_BANK, "Open",
+					fUseDefault->Value() == kControlOn ? NULL : &customLocale);
+				fAccount = gDatabase.AccountByName(name.c_str());
 			} else {
-				if (strcmp(fAccountName->Text(), fAccount->Name()) != 0)
-					gDatabase.RenameAccount(fAccount, fAccountName->Text());
+				if (name != fAccount->Name())
+					gDatabase.RenameAccount(fAccount, name.c_str());
 
-				if (fUseDefault->Value() != B_CONTROL_ON) {
+				if (fUseDefault->Value() != kControlOn) {
 					fAccount->UseDefaultLocale(false);
 					fAccount->SetLocale(customLocale);
 				} else
@@ -202,27 +228,28 @@ AccountSettingsWindow::MessageReceived(BMessage* msg)
 			}
 
 			// Opening balance date and amount not empty, create opening transaction.
-			if (strlen(fOpeningAmount->Text()) > 0 && strlen(fOpeningDate->Text()) > 0) {
-				const char* type = fNegativeButton->Value() == B_CONTROL_OFF ? "DEP" : "ATM";
-				fOpeningTransaction.Set(fAccount, fOpeningDate->Text(), type, NULL,
-					fOpeningAmount->Text(), B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms"),
-					NULL, fOpeningTransaction.Status());
+			if (!fOpeningAmount->Text().empty() && !fOpeningDate->Text().empty()) {
+				const char* type = fNegativeButton->Value() == kControlOff ? "DEP" : "ATM";
+				fOpeningTransaction.Set(fAccount, std::string(fOpeningDate->Text()).c_str(), type,
+					NULL, std::string(fOpeningAmount->Text()).c_str(),
+					B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms"), NULL,
+					fOpeningTransaction.Status());
 				try {
 					if (fOpeningTransactionExists)
 						gDatabase.RemoveTransaction(fOpeningTransaction.GetID());
 
 					gDatabase.AddTransaction(fOpeningTransaction);
 				} catch (CppSQLite3Exception& e) {
-					debugger(e.errorMessage());
+					ShowBug(e.errorMessage());
 				}
 			}
 
-			PostMessage(B_QUIT_REQUESTED);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 		case M_TOGGLE_USE_DEFAULT:
 		{
-			bool useDefault = fUseDefault->Value() == B_CONTROL_ON;
+			bool useDefault = fUseDefault->Value() == kControlOn;
 
 			if (useDefault)
 				fPrefView->Hide();
@@ -238,10 +265,11 @@ AccountSettingsWindow::MessageReceived(BMessage* msg)
 		}
 		case M_NEGATIVE_AMOUNT:
 		{
-			rgb_color color = fNegativeButton->Value() == B_CONTROL_OFF
-								  ? ui_color(B_CONTROL_TEXT_COLOR)
-								  : gNegativeColor;
-			fOpeningAmount->TextView()->SetFontAndColor(be_plain_font, B_FONT_ALL, &color);
+			gfx::Color color = fNegativeButton->Value() == kControlOff
+								   ? ui_color(BColorWhich::ControlText)
+								   : gNegativeColor;
+			const BFont plain = BFont::Plain();
+			fOpeningAmount->TextView()->SetFontAndColor(&plain, kFontAll, &color);
 			break;
 		}
 		default:
@@ -256,25 +284,24 @@ AccountSettingsWindow::MessageReceived(BMessage* msg)
 bool
 AccountSettingsWindow::_GetOpeningTransaction()
 {
-	BString command;
-	BString category;
+	std::string command;
+	std::string category;
 	CppSQLite3Buffer sqlBuf;
 
-	category << "%" << B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms") << "%";
-	sqlBuf.format("%Q", category.String());	 // Make sure the string is escaped
+	category = std::string("%") + B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms") + "%";
+	sqlBuf.format("%Q", category.c_str());	 // Make sure the string is escaped
 
-	command << "SELECT * FROM account_" << fAccount->GetID() << " WHERE"
-			<< " LOWER(category) LIKE LOWER(" << sqlBuf << ")"
-			<< " ORDER BY date, payee;";
+	command = "SELECT * FROM account_" + std::to_string(fAccount->GetID()) + " WHERE"
+			  + " LOWER(category) LIKE LOWER(" + (const char*)sqlBuf + ")"
+			  + " ORDER BY date, payee;";
 
-	CppSQLite3Query query = gDatabase.DBQuery(command.String(), "Find opening transaction");
+	CppSQLite3Query query = gDatabase.DBQuery(command.c_str(), "Find opening transaction");
 
 	bool found = false;
-	uint32 currentid = 0, newid = 0;
+	uint32 currentid = 0;
 	if (!query.eof()) {
 		found = true;
 		currentid = query.getIntField(1);
-		newid = query.getIntField(1);
 		fOpeningTransaction.SetID(currentid);
 		fOpeningTransaction.SetDate(atol(query.getStringField(2)));
 		fOpeningTransaction.SetType(query.getStringField(3));
@@ -289,10 +316,10 @@ AccountSettingsWindow::_GetOpeningTransaction()
 			fOpeningTransaction.SetMemoAt(
 				fOpeningTransaction.CountCategories() - 1, query.getStringField(7));
 
-		BString status = query.getStringField(8);
-		if (status.ICompare("Reconciled") == 0)
+		std::string status = query.getStringField(8);
+		if (ICompare(status, "Reconciled") == 0)
 			fOpeningTransaction.SetStatus(TRANS_RECONCILED);
-		else if (status.ICompare("Cleared") == 0)
+		else if (ICompare(status, "Cleared") == 0)
 			fOpeningTransaction.SetStatus(TRANS_CLEARED);
 		else
 			fOpeningTransaction.SetStatus(TRANS_OPEN);
@@ -304,9 +331,9 @@ AccountSettingsWindow::_GetOpeningTransaction()
 void
 AccountSettingsWindow::_UpdateStates()
 {
-	bool nameEmpty = strlen(fAccountName->Text()) < 1;
-	bool dateEmpty = strlen(fOpeningDate->Text()) < 1;
-	bool amountEmpty = strlen(fOpeningAmount->Text()) < 1;
+	bool nameEmpty = fAccountName->Text().empty();
+	bool dateEmpty = fOpeningDate->Text().empty();
+	bool amountEmpty = fOpeningAmount->Text().empty();
 
 	fAccountName->MarkAsInvalid(nameEmpty);
 

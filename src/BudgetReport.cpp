@@ -11,13 +11,18 @@
 #include "Account.h"
 #include "Budget.h"
 #include "CBLocale.h"
-#include "ColumnListView.h"
-#include "ColumnTypes.h"
 #include "Database.h"
 #include "ReportWindow.h"
 #include "TimeSupport.h"
 
-#include <Catalog.h>
+#include <ngui/Catalog.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/ColumnTypes.h>
+
+#include <cinttypes>
+#include <vector>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -51,16 +56,15 @@ map_status MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod, const int&
 void
 ReportWindow::_ComputeBudget()
 {
-	BObjectList<time_t> timelist(20, true);
+	std::vector<time_t> timelist;
 
 	// Calculate the number of columns and the starting date for each one
 	if (fSubtotalMode == SUBTOTAL_NONE) {
-		timelist.AddItem(new time_t(fStartDate));
-		timelist.AddItem(new time_t(fEndDate));
+		timelist.push_back(fStartDate);
+		timelist.push_back(fEndDate);
 	} else {
 		for (time_t t = fStartDate; t < fEndDate;) {
-			time_t* item = new time_t(t);
-			timelist.AddItem(item);
+			timelist.push_back(t);
 
 			switch (fSubtotalMode) {
 				case SUBTOTAL_MONTH:
@@ -85,7 +89,7 @@ ReportWindow::_ComputeBudget()
 				}
 			}
 		}
-		timelist.AddItem(new time_t(fEndDate));
+		timelist.push_back(fEndDate);
 	}
 
 	// Here's where all the *real* work begins. For each category in the selected
@@ -96,7 +100,7 @@ ReportWindow::_ComputeBudget()
 	// budget period. A category budgeted in quarterly periods should not be arbitrarily
 	// divided up by 3 for a monthly display -- it should be displayed only at the
 	// beginning of each quarter. Yuck.
-	int32 count = timelist.CountItems() - 1;
+	int32 count = static_cast<int32>(timelist.size()) - 1;
 
 	// Just in case I missed it somewhere else. Otherwise, this will crash rather
 	// spectacularly.
@@ -107,18 +111,18 @@ ReportWindow::_ComputeBudget()
 	// Add all the columns that we'll need for the report
 
 	// The rest of the array will be initialized in the column-adding loop
-	float maxwidths[count + 1];
-	maxwidths[0] = be_plain_font->StringWidth("Category") + 20;
-	fGridView->AddColumn(new BStringColumn(B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
-							 maxwidths[0], 10, 300, B_TRUNCATE_END),
+	std::vector<float> maxwidths(count + 1);
+	maxwidths[0] = BFont::Plain().StringWidth("Category") + 20;
+	fGridView->AddColumn(
+		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
+			maxwidths[0], 10, 300, TruncationMode::End),
 		0);
 
 	int32 i;
-	for (i = 0; i < timelist.CountItems() - 1; i++) {
+	for (i = 0; i < count; i++) {
 		char columntitle[128];
-		struct tm* timestruct = localtime((time_t*)timelist.ItemAt(i));
+		struct tm* timestruct = localtime(&timelist[i]);
 
-		BString formatstring;
 		switch (fSubtotalMode) {
 			case SUBTOTAL_MONTH:
 			{
@@ -130,7 +134,7 @@ ReportWindow::_ComputeBudget()
 				char year[10];
 				int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
 				strftime(year, 10, "%Y", timestruct);
-				sprintf(columntitle, "Q%d %s", quarternumber, year);
+				snprintf(columntitle, sizeof(columntitle), "Q%d %s", quarternumber, year);
 				break;
 			}
 			case SUBTOTAL_YEAR:
@@ -140,13 +144,15 @@ ReportWindow::_ComputeBudget()
 			}
 			default:
 			{
-				sprintf(columntitle, B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
+				snprintf(columntitle, sizeof(columntitle), "%s",
+					B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
 				break;
 			}
 		}
-		maxwidths[i + 1] = be_plain_font->StringWidth(columntitle) + 20;
-		fGridView->AddColumn(
-			new BStringColumn(columntitle, maxwidths[i + 1], 10, 300, B_TRUNCATE_END), i + 1);
+		maxwidths[i + 1] = BFont::Plain().StringWidth(columntitle) + 20;
+		fGridView->AddColumn(std::make_unique<BStringColumn>(columntitle, maxwidths[i + 1], 10,
+								 300, TruncationMode::End),
+			i + 1);
 	}
 
 	// Later this will iterate over all items in the category list
@@ -157,7 +163,7 @@ ReportWindow::_ComputeBudget()
 	BudgetEntry budgetentry;
 
 	// Remove this line when moving to code which loops over all categories
-	gDatabase.GetBudgetEntry(stringitem->Text(), budgetentry);
+	gDatabase.GetBudgetEntry(stringitem->Text().c_str(), budgetentry);
 
 	// TODO: Operate only on selected categories which are in the budget. For now,
 	// only fight with the first entry
@@ -167,11 +173,11 @@ ReportWindow::_ComputeBudget()
 
 
 	// Spacer row under title headings
-	fGridView->AddRow(new BRow());
+	_AddRow();
 
 	// Construct and execute the query which finds all expense in the selected
 	// category
-	BString command, account;
+	std::string command, account;
 	CppSQLite3Buffer bufSQL;
 	int32 accountcount = 0;
 	for (i = 0; i < fAccountList->CountItems(); i++) {
@@ -180,36 +186,33 @@ ReportWindow::_ComputeBudget()
 			continue;
 
 		if (accountcount > 0)
-			command << " UNION ALL ";
+			command += " UNION ALL ";
 
-		account = "account_";
-		account << item->account->GetID();
+		account = "account_" + std::to_string(item->account->GetID());
 
-		bufSQL.format("SELECT date,amount FROM %s WHERE category = %Q AND date >= %" B_PRIdTIME
-					  " AND date < %" B_PRIdTIME ";",
-			account.String(), stringitem->Text(), fStartDate, fEndDate);
-		command << bufSQL;
+		bufSQL.format("SELECT date,amount FROM %s WHERE category = %Q AND date >= %" PRId64
+					  " AND date < %" PRId64 ";",
+			account.c_str(), stringitem->Text().c_str(), static_cast<int64_t>(fStartDate),
+			static_cast<int64_t>(fEndDate));
+		command += bufSQL;
 
 		accountcount++;
 	}
-	command << " ORDER BY date;";
-	CppSQLite3Query query = gDatabase.DBQuery(command.String(), "ComputeBudget::Get amounts");
+	command += " ORDER BY date;";
+	CppSQLite3Query query = gDatabase.DBQuery(command.c_str(), "ComputeBudget::Get amounts");
 	if (query.eof())
 		return;
 
-	BRow* budrow = new BRow();
-	fGridView->AddRow(budrow);
-	budrow->SetField(new BStringField(stringitem->Text()), 0);
+	BRow* budrow = _AddRow();
+	budrow->SetField(std::make_unique<BStringField>(stringitem->Text()), 0);
 
-	BRow* amtrow = new BRow();
-	fGridView->AddRow(amtrow);
-	amtrow->SetField(new BStringField(""), 0);
+	BRow* amtrow = _AddRow();
+	amtrow->SetField(std::make_unique<BStringField>(""), 0);
 
-	BRow* diffrow = new BRow();
-	fGridView->AddRow(diffrow);
-	diffrow->SetField(new BStringField(""), 0);
+	BRow* diffrow = _AddRow();
+	diffrow->SetField(std::make_unique<BStringField>(""), 0);
 
-	float stringwidth = be_plain_font->StringWidth(stringitem->Text()) + 20;
+	float stringwidth = BFont::Plain().StringWidth(stringitem->Text()) + 20;
 	if (maxwidths[0] < stringwidth)
 		maxwidths[0] = stringwidth;
 
@@ -222,8 +225,8 @@ ReportWindow::_ComputeBudget()
 
 	// This loop places values for a row into corresponding places in each grid
 	for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-		time_t subtotal_start = *((time_t*)timelist.ItemAt(subtotal_index));
-		time_t subtotal_end = *((time_t*)timelist.ItemAt(subtotal_index + 1));
+		time_t subtotal_start = timelist[subtotal_index];
+		time_t subtotal_end = timelist[subtotal_index + 1];
 
 		Fixed budamount = budgetentry.amount;
 		map_status mapstatus = MapBudgetToSubtotal(
@@ -257,30 +260,25 @@ ReportWindow::_ComputeBudget()
 			transamount.SetPremultiplied(query.getInt64Field(1));
 		}
 
-		printf("Actual vs Budget for %s: (%ld,%ld)\n", stringitem->Text(), transtotal.AsLong(),
-			budamount.AsLong());
-		BString string;
-		BStringField* field;
+		printf("Actual vs Budget for %s: (%ld,%ld)\n", stringitem->Text().c_str(),
+			transtotal.AsLong(), budamount.AsLong());
+		// NewGUI port: BString's << of a float wrote two decimals
+		std::string string;
 
-		string << budamount.AbsoluteValue().AsFloat();
-		field = new BStringField(string.String());
-		budrow->SetField(field, i);
+		string = Format("%.2f", budamount.AbsoluteValue().AsFloat());
+		budrow->SetField(std::make_unique<BStringField>(string), i);
 
-		string = "";
-		string << transtotal.AbsoluteValue().AsFloat();
-		field = new BStringField(string.String());
-		amtrow->SetField(field, i);
+		string = Format("%.2f", transtotal.AbsoluteValue().AsFloat());
+		amtrow->SetField(std::make_unique<BStringField>(string), i);
 
 		transamount = budamount.AbsoluteValue() - transtotal.AbsoluteValue();
 
-		string = "";
-		string << transamount.AsFloat();
-		field = new BStringField(string.String());
-		diffrow->SetField(field, i);
+		string = Format("%.2f", transamount.AsFloat());
+		diffrow->SetField(std::make_unique<BStringField>(string), i);
 
 	}  // end for-each-subtotal-period row loop
 	query.finalize();
-	fGridView->AddRow(new BRow());
+	_AddRow();
 }
 
 

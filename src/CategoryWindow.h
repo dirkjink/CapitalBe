@@ -8,11 +8,11 @@
 #ifndef CATEGORY_WINDOW
 #define CATEGORY_WINDOW
 
-#include <Window.h>
+#include <ngui/Window.h>
 
-class CategoryWindow : public BWindow {
+class CategoryWindow : public ngui::BWindow {
 public:
-	CategoryWindow(const BRect& frame);
+	CategoryWindow(const ngui::gfx::Rect& frame);
 };
 
 #endif	// CATEGORY_WINDOW

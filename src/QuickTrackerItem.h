@@ -12,28 +12,29 @@
 #include "Budget.h"
 #include "Notifier.h"
 
-#include <TextView.h>
+#include <ngui/TextView.h>
 
-class QuickTrackerItem : public BTextView, public Observer {
+class QuickTrackerItem : public ngui::BTextView, public Observer {
 public:
-	QuickTrackerItem(const char* name, uint32 flags = B_WILL_DRAW);
+	QuickTrackerItem(const char* name, ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
 	virtual ~QuickTrackerItem();
 
-	virtual void AttachedToWindow();
+	virtual void AttachedToWindow() override;
+	virtual void MessageReceived(ngui::BMessage* message) override;
 
-	virtual void HandleNotify(const uint64& value, const BMessage* msg);
+	virtual void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
 	virtual void Configure();
 };
 
 class QTNetWorthItem : public QuickTrackerItem {
 public:
-	QTNetWorthItem(const char* name, uint32 flags = B_WILL_DRAW);
+	QTNetWorthItem(const char* name, ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
 	~QTNetWorthItem();
 
-	void AttachedToWindow();
+	void AttachedToWindow() override;
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
-	void SetObserving(const bool& value);
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+	void SetObserving(const bool& value) override;
 
 protected:
 	void _Calculate();
@@ -42,12 +43,13 @@ protected:
 
 class QTBudgetCategoryItem : public QuickTrackerItem {
 public:
-	QTBudgetCategoryItem(const char* category, const char* name, uint32 flags = B_WILL_DRAW);
+	QTBudgetCategoryItem(const char* category, const char* name,
+		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
 	~QTBudgetCategoryItem();
 
-	void AttachedToWindow();
-	void HandleNotify(const uint64& value, const BMessage* msg);
-	void SetObserving(const bool& value);
+	void AttachedToWindow() override;
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+	void SetObserving(const bool& value) override;
 
 protected:
 	void _Calculate();

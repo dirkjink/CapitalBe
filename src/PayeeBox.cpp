@@ -14,7 +14,13 @@
 #include "Database.h"
 #include "MsgDefs.h"
 
-#include <Catalog.h>
+#include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/TextView.h>
+
+#include <string>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -27,22 +33,22 @@ PayeeBoxFilter::PayeeBoxFilter(PayeeBox* box)
 }
 
 
-filter_result
+BFilterResult
 PayeeBoxFilter::KeyFilter(const int32& key, const int32& mod)
 {
 	// Here is where all the *real* work for a date box is done.
-	if (key == B_TAB) {
-		if (mod & B_SHIFT_KEY)
-			SendMessage(new BMessage(M_PREVIOUS_FIELD));
+	if (key == keys::kTab) {
+		if (HasModifier(mod, BModifier::Shift))
+			SendMessage(BMessage(M_PREVIOUS_FIELD));
 		else
-			SendMessage(new BMessage(M_NEXT_FIELD));
-		return B_SKIP_MESSAGE;
+			SendMessage(BMessage(M_NEXT_FIELD));
+		return BFilterResult::Skip;
 	}
 
 #ifdef ENTER_NAVIGATION
-	if (key == B_ENTER) {
-		SendMessage(new BMessage(M_ENTER_NAVIGATION));
-		return B_SKIP_MESSAGE;
+	if (key == keys::kEnter) {
+		SendMessage(BMessage(M_ENTER_NAVIGATION));
+		return BFilterResult::Skip;
 	}
 #endif
 
@@ -50,43 +56,42 @@ PayeeBoxFilter::KeyFilter(const int32& key, const int32& mod)
 	//		return B_SKIP_MESSAGE;
 
 	if (key < 32
-		|| ((mod & B_COMMAND_KEY) && !(mod & B_SHIFT_KEY) && !(mod & B_OPTION_KEY)
-			&& !(mod & B_CONTROL_KEY)))
-		return B_DISPATCH_MESSAGE;
+		|| (HasModifier(mod, BModifier::Command) && !HasModifier(mod, BModifier::Shift)
+			&& !HasModifier(mod, BModifier::Option) && !HasModifier(mod, BModifier::Control)))
+		return BFilterResult::Dispatch;
 
 	Account* acc = gDatabase.CurrentAccount();
 	if (!acc)
-		return B_DISPATCH_MESSAGE;
+		return BFilterResult::Dispatch;
 
 	int32 start, end;
 	TextControl()->TextView()->GetSelection(&start, &end);
-	if (end == (int32)strlen(TextControl()->Text())) {
+	if (end == TextControl()->TextLength()) {
 		TextControl()->TextView()->Delete(start, end);
-		BString string = "";
-		GetCurrentMessage()->FindString("bytes", &string);
-		int32 charLength = string.Length();
+		std::string string(GetCurrentMessage()->GetString("bytes", ""));
+		int32 charLength = (int32)string.size();
 
-		string.Prepend(TextControl()->Text());
+		string.insert(0, TextControl()->Text());
 
-		BString autocomplete = acc->AutocompletePayee(string.String());
-		if (autocomplete.CountChars() == 0)
+		std::string autocomplete = acc->AutocompletePayee(string.c_str());
+		if (CountChars(autocomplete) == 0)
 			autocomplete = string;
 
 		BMessage automsg(M_PAYEE_AUTOCOMPLETE);
-		automsg.AddInt32("start", strlen(TextControl()->Text()) + charLength);
-		automsg.AddString("string", autocomplete.String());
-		SendMessage(&automsg);
+		(void)automsg.AddInt32("start", TextControl()->TextLength() + charLength);
+		(void)automsg.AddString("string", autocomplete);
+		SendMessage(automsg);
 	}
 
-	return B_DISPATCH_MESSAGE;
+	return BFilterResult::Dispatch;
 }
 
 
-PayeeBox::PayeeBox(
-	const char* name, const char* label, const char* text, BMessage* msg, uint32 flags)
-	: AutoTextControl(name, label, text, msg, flags)
+PayeeBox::PayeeBox(const char* name, const char* label, const char* text,
+	std::unique_ptr<BMessage> msg, BViewFlags flags)
+	: AutoTextControl(name, label, text, std::move(msg), flags)
 {
-	SetFilter(new PayeeBoxFilter(this));
+	SetFilter(std::make_unique<PayeeBoxFilter>(this));
 	SetCharacterLimit(32);
 }
 
@@ -94,7 +99,7 @@ PayeeBox::PayeeBox(
 bool
 PayeeBox::Validate(const bool& showalert)
 {
-	if (showalert && (Text() == NULL || strlen(Text()) < 1)) {
+	if (showalert && Text().empty()) {
 		ShowAlert(B_TRANSLATE("Payee is missing"), B_TRANSLATE("You need to enter a payee."));
 		MakeFocus(true);
 		return false;

@@ -8,9 +8,9 @@
 #ifndef IMPORT_H
 #define IMPORT_H
 
-#include <Entry.h>
+#include <filesystem>
 
-bool ImportQIF(const entry_ref& ref);
-bool ExportQIF(const entry_ref& ref);
+bool ImportQIF(const std::filesystem::path& path);
+bool ExportQIF(const std::filesystem::path& path);
 
 #endif	// IMPORT_H

@@ -1,0 +1,3 @@
+[submodule "external/NewGUI"]
+	path = external/NewGUI
+	url = https://github.com/dirkjink/NewGUI.git

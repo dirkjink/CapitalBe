@@ -7,6 +7,8 @@
  */
 #include "TransactionLayout.h"
 
+using namespace ngui;
+
 
 static uint8 sLeftPadding = 5;
 static uint8 sRowHeight = 0;
@@ -18,7 +20,7 @@ static uint8 sAmountWidth = 0;
 void
 InitTransactionItemLayout(BView* owner)
 {
-	font_height fh;
+	FontHeight fh;
 	owner->GetFontHeight(&fh);
 	float fontheight = fh.ascent + fh.descent + fh.leading;
 	sRowHeight = (uint8)fontheight + 2;

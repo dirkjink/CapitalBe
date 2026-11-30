@@ -9,10 +9,10 @@
 #define TYPES_H
 
 #include "Fixed.h"
-#include "ObjectList.h"
 
-#include <File.h>
-#include <String.h>
+#include <memory>
+#include <string>
+#include <vector>
 
 class Category {
 public:
@@ -33,9 +33,10 @@ public:
 	bool RemoveItem(const char* name);
 	bool RemoveItem(const int32& index);
 
-	int32 CountItems() const { return fList->CountItems(); }
+	int32 CountItems() const { return static_cast<int32>(fList.size()); }
 
-	void Flatten(BFile* file);
+	// Appends the XML of the category to \a out (the original wrote it to a BFile).
+	void Flatten(std::string& out);
 	void PrintToStream() const;
 	void Sort();
 
@@ -47,9 +48,9 @@ private:
 	public:
 		CatItem(const char* str = NULL, const Fixed& fixed = 0, const char* str2 = NULL)
 		{
-			string = str;
+			string = str != NULL ? str : "";
 			amount = fixed;
-			memo = str2;
+			memo = str2 != NULL ? str2 : "";
 		}
 
 		CatItem(const CatItem& from)
@@ -59,13 +60,14 @@ private:
 			memo = from.memo;
 		}
 
-		BString string;
+		std::string string;
 		Fixed amount;
-		BString memo;
+		std::string memo;
 	};
 
 	static int CompareCatItem(const CatItem* item1, const CatItem* item2);
-	BObjectList<Category::CatItem>* fList;
+	CatItem* _ItemAt(const int32& index) const;
+	std::vector<std::unique_ptr<Category::CatItem>> fList;
 };
 
 #endif	// TYPES_H

@@ -16,17 +16,49 @@
 #include "TransactionData.h"
 #include "TransactionLayout.h"
 
-#include <Catalog.h>
-#include <ListView.h>
-#include <Region.h>
-#include <View.h>
+#include <ngui/Catalog.h>
+#include <ngui/ListView.h>
+#include <ngui/Palette.h>
+#include <ngui/View.h>
+#include <ngui/gfx/Canvas.h>
 
+#include <array>
 #include <stdio.h>
 #include <ctime>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ScheduledTransItem"
+
+
+namespace {
+
+// NewGUI port: Haiku's BRect with its inclusive right and bottom, to keep the
+// coordinates of the original; Frame() is the half-open gfx::Rect.
+struct HaikuRect {
+	float left = 0;
+	float top = 0;
+	float right = -1;
+	float bottom = -1;
+
+	gfx::Rect Frame() const { return gfx::Rect{left, top, right + 1, bottom + 1}; }
+};
+
+
+// Haiku's StrokeLine() of a pixel wide line from pixel \a start to pixel \a end,
+// both included.
+void
+StrokeLine(gfx::Canvas& canvas, gfx::Point start, gfx::Point end, const gfx::Color& color)
+{
+	const std::array<gfx::Line, 1> line
+		= {{{gfx::Point{start.x + 0.5f, start.y + 0.5f}, gfx::Point{end.x + 0.5f, end.y + 0.5f},
+			color}}};
+	canvas.DrawLines(line, 1.0f, gfx::Paint::Cap::Square);
+}
+
+}	// namespace
 
 
 ScheduledTransItem::ScheduledTransItem(const ScheduledTransData& data)
@@ -53,30 +85,45 @@ ScheduledTransItem::ScheduledTransItem(const ScheduledTransData& data)
 
 
 void
-ScheduledTransItem::DrawItem(BView* owner, BRect frame, bool complete)
+ScheduledTransItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
+	const gfx::Color& /*textColor*/, bool /*complete*/)
 {
-	BString string;
+	std::string string;
 	Locale locale = fAccount->GetLocale();
+	gfx::Canvas& canvas = context.canvas;
+	const ControlLook& look = owner->Look();
 
-	BRect r(frame);
+	const gfx::Color borderColor = context.palette.Get(BColorWhich::ControlBorder);
+	const gfx::Color textColor = context.palette.Get(BColorWhich::ListItemText);
+	gfx::Color background;
+
+	HaikuRect r{frame.x0, frame.y0, frame.x1 - 1, frame.y1 - 1};
 	r.right--;
 
 	if (IsSelected()) {
-		owner->SetHighUIColor(B_LIST_SELECTED_BACKGROUND_COLOR);
-		owner->FillRect(frame);
-		owner->SetHighUIColor(B_CONTROL_HIGHLIGHT_COLOR);
-		owner->StrokeRect(frame);
+		background = context.palette.Get(BColorWhich::ListSelectedBackground);
+		canvas.FillRect(frame, gfx::Paint{.color = background});
+		canvas.StrokeRect(
+			frame, gfx::Paint{.color = context.palette.Get(BColorWhich::ControlHighlight)});
 	} else {
-		owner->SetHighUIColor(B_LIST_BACKGROUND_COLOR);
-		owner->FillRect(frame);
-		owner->SetHighUIColor(B_CONTROL_BORDER_COLOR);
-		owner->StrokeLine(r.LeftBottom(), r.RightBottom());
+		background = context.palette.Get(BColorWhich::ListBackground);
+		canvas.FillRect(frame, gfx::Paint{.color = background});
+		StrokeLine(canvas, gfx::Point{r.left, r.bottom}, gfx::Point{r.right, r.bottom}, borderColor);
 	}
 
-	owner->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR);
+	// Draws \a text with its baseline at \a where, clipped to \a clip
+	auto drawString = [&](std::string_view text, gfx::Point where, const gfx::Color& color,
+						  const HaikuRect* clip = nullptr) {
+		if (clip != nullptr) {
+			canvas.Save();
+			canvas.ClipRect(clip->Frame());
+		}
+		look.DrawLabel(context, text, background, {}, where, &color);
+		if (clip != nullptr)
+			canvas.Restore();
+	};
 
-	BRect cliprect;
-	BRegion clip(cliprect);
+	HaikuRect cliprect;
 	float xpos = TLeftPadding();
 	float ypos = r.top + TRowHeight();
 
@@ -86,41 +133,32 @@ ScheduledTransItem::DrawItem(BView* owner, BRect frame, bool complete)
 	cliprect.top = ypos - TRowHeight();
 	cliprect.bottom = ypos;
 
-	clip = cliprect;
-	owner->ConstrainClippingRegion(&clip);
-	owner->DrawString(fDate.String(), BPoint(xpos, ypos - 3));
-	owner->ConstrainClippingRegion(NULL);
+	drawString(fDate, gfx::Point{xpos, ypos - 3}, textColor, &cliprect);
 
 	xpos += TDateWidth();
-	owner->SetHighUIColor(B_CONTROL_BORDER_COLOR);
 
 	// Line Between Date & Type
-	owner->StrokeLine(BPoint(xpos, ypos - TRowHeight()), BPoint(xpos, ypos));
+	StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()}, gfx::Point{xpos, ypos}, borderColor);
 
-	owner->StrokeLine(BPoint(0, ypos), BPoint(r.right, ypos));
-	owner->SetHighColor(0, 0, 0);
+	StrokeLine(canvas, gfx::Point{0, ypos}, gfx::Point{r.right, ypos}, borderColor);
 
 	// Type
-	owner->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR);
-	owner->DrawString(fType.String(), BPoint(xpos + 5, ypos - 3));
+	drawString(fType, gfx::Point{xpos + 5, ypos - 3}, textColor);
 
 	// Line between Type and Payee
 	xpos += TNumWidth();
-	owner->SetHighUIColor(B_CONTROL_BORDER_COLOR);
-	owner->StrokeLine(BPoint(xpos, ypos - TRowHeight()), BPoint(xpos, ypos));
+	StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()}, gfx::Point{xpos, ypos}, borderColor);
 
 	// Calculate the rectangle for the payee, but this field depends on the
 	// width of the view, so we can't yet easily calculate the right coordinate
 	// of the rectangle just yet
-	BRect payee_rect(xpos, ypos, xpos, ypos - TRowHeight());
+	HaikuRect payee_rect{xpos, ypos, xpos, ypos - TRowHeight()};
 
 
 	// Balance
 	xpos = r.right - TAmountWidth();
 	cliprect.right = r.right;
 	cliprect.left = xpos;
-	clip = cliprect;
-	owner->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR);
 
 	/*	Fixed balance = fAccount->BalanceAt(fDate);
 		if(balance.AsFixed()<0)
@@ -129,23 +167,17 @@ ScheduledTransItem::DrawItem(BView* owner, BRect frame, bool complete)
 		owner->DrawString(string.String(), BPoint(xpos + 5, ypos - 3));
 	*/
 	// Line between Balance and Amount
-	owner->SetHighUIColor(B_CONTROL_BORDER_COLOR);
-	owner->StrokeLine(BPoint(xpos, ypos - TRowHeight()), BPoint(xpos, ypos));
+	StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()}, gfx::Point{xpos, ypos}, borderColor);
 
 	// Amount
 	xpos -= TAmountWidth();
 	cliprect.right = cliprect.left;
 	cliprect.left = xpos;
-	clip = cliprect;
-	owner->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR);
 
-	owner->ConstrainClippingRegion(&clip);
-	owner->DrawString(fAmount.String(), BPoint(xpos + 5, ypos - 3));
-	owner->ConstrainClippingRegion(NULL);
+	drawString(fAmount, gfx::Point{xpos + 5, ypos - 3}, textColor, &cliprect);
 
 	// Line between Amount and Payee
-	owner->SetHighUIColor(B_CONTROL_BORDER_COLOR);
-	owner->StrokeLine(BPoint(xpos, ypos - TRowHeight()), BPoint(xpos, ypos));
+	StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()}, gfx::Point{xpos, ypos}, borderColor);
 
 	// Payee
 	payee_rect.right = xpos;
@@ -153,55 +185,40 @@ ScheduledTransItem::DrawItem(BView* owner, BRect frame, bool complete)
 	payee_rect.bottom = ypos;
 	xpos = payee_rect.left;
 
-	owner->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR);
-	clip = payee_rect;
-	owner->ConstrainClippingRegion(&clip);
-	owner->DrawString(fPayee.String(), BPoint(xpos + 5, ypos - 3));
-	owner->ConstrainClippingRegion(NULL);
+	drawString(fPayee, gfx::Point{xpos + 5, ypos - 3}, textColor, &payee_rect);
 
-	owner->SetHighUIColor(B_CONTROL_BORDER_COLOR);
-	owner->StrokeLine(BPoint(r.left, ypos), BPoint(r.right, ypos));
+	StrokeLine(canvas, gfx::Point{r.left, ypos}, gfx::Point{r.right, ypos}, borderColor);
 
 	// Category
-	owner->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR);
 	ypos += TRowHeight();
 	xpos = TLeftPadding();
 	cliprect.left = TLeftPadding();
 	cliprect.right = r.right / 2;
 	cliprect.top = cliprect.bottom;
 	cliprect.bottom += TRowHeight();
-	clip = cliprect;
-	owner->ConstrainClippingRegion(&clip);
-	owner->DrawString(fCategory.String(), BPoint(xpos, ypos - 3));
-	owner->ConstrainClippingRegion(NULL);
+	drawString(fCategory, gfx::Point{xpos, ypos - 3}, textColor, &cliprect);
 
 	xpos = r.right / 2;
 	cliprect.left = xpos;
 	cliprect.right = r.right;
 
 	// Line between Category and Memo
-	owner->SetHighUIColor(B_CONTROL_BORDER_COLOR);
-	owner->StrokeLine(BPoint(xpos, ypos - TRowHeight()), BPoint(xpos, ypos));
+	StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()}, gfx::Point{xpos, ypos}, borderColor);
 
 	// Memo
-	clip = cliprect;
-	owner->ConstrainClippingRegion(&clip);
-	if (fMemo.CountChars() > 0) {
-		owner->SetHighUIColor(B_LIST_ITEM_TEXT_COLOR);
-		owner->DrawString(fMemo.String(), BPoint(xpos + 5, ypos - 3));
+	if (CountChars(fMemo) > 0) {
+		drawString(fMemo, gfx::Point{xpos + 5, ypos - 3}, textColor, &cliprect);
 	} else {
-		owner->SetHighUIColor(
-			B_LIST_ITEM_TEXT_COLOR, GetMutedTint(ui_color(B_LIST_ITEM_TEXT_COLOR), CB_MUTED_TEXT));
-		owner->DrawString(B_TRANSLATE("No memo"), BPoint(xpos + 5, ypos - 3));
+		const gfx::Color muted = TintColor(textColor, GetMutedTint(textColor, CB_MUTED_TEXT));
+		drawString(B_TRANSLATE("No memo"), gfx::Point{xpos + 5, ypos - 3}, muted, &cliprect);
 	}
-	owner->ConstrainClippingRegion(NULL);
 }
 
 
 void
-ScheduledTransItem::Update(BView* owner, const BFont* finfo)
+ScheduledTransItem::Update(BView* owner, const TextSystem& text, const BFont* finfo)
 {
-	BListItem::Update(owner, finfo);
+	BListItem::Update(owner, text, finfo);
 	SetHeight(TRowHeight() * 2);
 }
 

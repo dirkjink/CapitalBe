@@ -9,10 +9,17 @@
 #ifndef SCHEDULELIST_WINDOW
 #define SCHEDULELIST_WINDOW
 
-#include "ColumnListView.h"
+#include <ngui/Button.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/Messenger.h>
+#include <ngui/PopUpMenu.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
 
-#include <PopUpMenu.h>
-#include <Window.h>
+#include <memory>
+#include <vector>
+
+class ScheduledTransData;
 
 // clang-format off
 enum {
@@ -22,40 +29,41 @@ enum {
 };
 // clang-format on
 
-class ScheduleContext : public BPopUpMenu {
+class ScheduleContext : public ngui::BPopUpMenu {
 public:
-	ScheduleContext(const char* name, BMessenger target);
+	ScheduleContext(const char* name, ngui::BMessenger target);
 	virtual ~ScheduleContext();
 
 private:
-	BMessenger fTarget;
+	ngui::BMessenger fTarget;
 };
 
 
-class ScheduleListView : public BView {
+class ScheduleListView : public ngui::BView {
 public:
-	ScheduleListView(const char* name, const int32& flags);
+	ScheduleListView(const char* name, ngui::BViewFlags flags);
+	~ScheduleListView();
 
-	void AttachedToWindow();
-	void MessageReceived(BMessage* msg);
+	void AttachedToWindow() override;
+	void MessageReceived(ngui::BMessage* msg) override;
 
 private:
 	// This is a float so we can get the maximum string width for payees.
 	float _RefreshScheduleList();
-	void _ShowPopUpMenu(BPoint screen);
+	void _ShowPopUpMenu(ngui::gfx::Point screen);
 
-	BColumnListView* fListView;
+	ngui::BColumnListView* fListView;
 	bool fShowingPopUpMenu;
 
-	BButton* fRemoveButton;
-	BList fTransList;
+	ngui::BButton* fRemoveButton;
+	std::vector<std::unique_ptr<ScheduledTransData>> fTransList;
 
 	float fBestWidth;
 };
 
-class ScheduleListWindow : public BWindow {
+class ScheduleListWindow : public ngui::BWindow {
 public:
-	ScheduleListWindow(const BRect& frame);
+	ScheduleListWindow(const ngui::gfx::Rect& frame);
 };
 
 #endif	// SCHEDULELIST_WINDOW

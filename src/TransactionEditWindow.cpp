@@ -11,8 +11,17 @@
  */
 #include "TransactionEditWindow.h"
 
-#include <Catalog.h>
-#include <LayoutBuilder.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Catalog.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/MessageFilter.h>
+
+#include <memory>
+#include <string_view>
+
+#include "AutoTextControl.h"
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -23,19 +32,66 @@
 
 
 TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
-	: BWindow(BRect(), B_TRANSLATE("Edit transaction"), B_DOCUMENT_WINDOW_LOOK,
-		  B_FLOATING_APP_WINDOW_FEEL, B_AUTO_UPDATE_SIZE_LIMITS | B_CLOSE_ON_ESCAPE)
+	: BWindow(gfx::Rect{}, B_TRANSLATE("Edit transaction"), BWindowLook::Document,
+		  BWindowFeel::FloatingApp, BWindowFlag::AutoUpdateSizeLimits)
 {
-	fSplitView = new SplitView("splitview", trans, B_WILL_DRAW);
-	BLayoutBuilder::Group<>(this, B_VERTICAL, 0).SetInsets(0).Add(fSplitView).End();
+	auto splitView = std::make_unique<SplitView>("splitview", trans, BViewFlag::WillDraw);
+	fSplitView = splitView.get();
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
+		.SetInsets(0)
+		.Add(std::move(splitView))
+		.End();
 
-	AddShortcut('S', B_COMMAND_KEY, new BMessage(M_TOGGLE_SPLIT));
-	AddShortcut('A', B_COMMAND_KEY, new BMessage(M_ADD_SPLIT));
-	AddShortcut('R', B_COMMAND_KEY, new BMessage(M_REMOVE_SPLIT));
-	AddShortcut('Q', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
-	AddShortcut(B_UP_ARROW, B_COMMAND_KEY, new BMessage(M_PREVIOUS_SPLIT));
-	AddShortcut(B_DOWN_ARROW, B_COMMAND_KEY, new BMessage(M_NEXT_SPLIT));
+	// NewGUI port: NewGUI's windows have neither AddShortcut() nor
+	// B_CLOSE_ON_ESCAPE; a filter of the key messages does the same as
+	// Haiku's AddShortcut('S', B_COMMAND_KEY, M_TOGGLE_SPLIT), 'A' (M_ADD_SPLIT),
+	// 'R' (M_REMOVE_SPLIT), 'Q' and 'W' (B_QUIT_REQUESTED), B_UP_ARROW
+	// (M_PREVIOUS_SPLIT) and B_DOWN_ARROW (M_NEXT_SPLIT), and Escape closes it.
+	AddCommonFilter(std::make_unique<BMessageFilter>(
+		kKeyDown, [this](BMessage* message, BHandler**, BMessageFilter*) {
+			const std::string_view bytes = message->GetString("bytes", std::string_view());
+			const int32 modifiers = message->GetInt32("modifiers", 0);
+			if (bytes.size() != 1)
+				return BFilterResult::Dispatch;
+
+			uint32 command = 0;
+			if (!HasModifier(modifiers, BModifier::Command)) {
+				if (bytes[0] == keys::kEscape)
+					command = kQuitRequested;
+			} else {
+				switch (bytes[0]) {
+					case 's':
+					case 'S':
+						command = M_TOGGLE_SPLIT;
+						break;
+					case 'a':
+					case 'A':
+						command = M_ADD_SPLIT;
+						break;
+					case 'r':
+					case 'R':
+						command = M_REMOVE_SPLIT;
+						break;
+					case 'q':
+					case 'Q':
+					case 'w':
+					case 'W':
+						command = kQuitRequested;
+						break;
+					case keys::kUpArrow:
+						command = M_PREVIOUS_SPLIT;
+						break;
+					case keys::kDownArrow:
+						command = M_NEXT_SPLIT;
+						break;
+				}
+			}
+			if (command == 0)
+				return BFilterResult::Dispatch;
+
+			(void)PostMessage(command);
+			return BFilterResult::Skip;
+		}));
 }
 
 

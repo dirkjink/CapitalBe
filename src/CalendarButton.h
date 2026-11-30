@@ -9,27 +9,31 @@
 #define CALENDARBUTTON_H
 
 
-#include <Button.h>
-#include <SupportDefs.h>
+#include <ngui/Button.h>
+#include <ngui/Messenger.h>
+
+#include <string>
 
 #include "DateBox.h"
 
 
-class CalendarButton : public BButton {
+class CalendarButton : public ngui::BButton {
 public:
 	CalendarButton(DateBox* box);
 
-	void AttachedToWindow();
-	virtual void MessageReceived(BMessage* message);
+	void AttachedToWindow() override;
+	virtual void MessageReceived(ngui::BMessage* message) override;
+	// NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
+	virtual void Draw(ngui::DrawContext& context) override;
 
 private:
 	void _ShowPopUpCalendar();
 	void _UpdateIcon();
-	BBitmap* _DrawIcon();
+	void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
 
 	DateBox* fDateBox;
-	BMessenger fCalendarWindow;
-	BString fDay;
+	ngui::BMessenger fCalendarWindow;
+	std::string fDay;
 };
 
 #endif	// CALENDARBUTTON_H

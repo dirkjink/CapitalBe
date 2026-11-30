@@ -1,0 +1,240 @@
+# CapitalBe on NewGUI — porting guide
+
+This branch (`newgui`) ports CapitalBe from Haiku's API to
+[NewGUI](https://github.com/dirkjink/NewGUI), a cross-platform C++23 toolkit modelled on
+Haiku's Interface Kit (Skia for drawing, SDL3 for windows). The port is also a probe of
+NewGUI's API: whatever CapitalBe needs and NewGUI lacks is collected in
+[Gaps found in NewGUI](#gaps-found-in-newgui).
+
+The files keep their names, classes and structure, so `git diff master -- src/Foo.cpp`
+shows exactly what the port changed, and merges from master conflict exactly where ported
+code changed upstream. The Haiku build (Makefile, rdef) is not kept on this branch.
+
+## Building
+
+```sh
+git submodule update --init          # external/NewGUI at a fixed commit
+export VCPKG_ROOT=~/vcpkg
+cmake --preset dev && cmake --build --preset dev && ctest --preset dev   # headless, with tests
+cmake --preset app && cmake --build --preset app                         # with SDL3 windows
+```
+
+Under Linux, Skia and SDL3 need `libgl1-mesa-dev libegl-dev libx11-dev libxext-dev
+libwayland-dev wayland-protocols libxkbcommon-dev`.
+
+A single file can be checked without the full build:
+
+```sh
+g++ -std=c++23 -Wall -Wextra -Wno-multichar -fsyntax-only -Iexternal/NewGUI/include -Isrc \
+    -Ibuild/dev/vcpkg_installed/x64-linux/include src/Foo.cpp
+```
+
+## Rules
+
+### Includes and namespaces
+
+- `#include <Foo.h>` of Haiku becomes `#include <ngui/Foo.h>`; NewGUI's classes keep their
+  Haiku names in the namespace `ngui` (`ngui::BWindow`, `ngui::BMessage` …).
+- Headers spell `ngui::` out. `.cpp` files may say `using namespace ngui;` after the includes.
+- `"PortSupport.h"` brings `int32`, `uint32`, `status_t`, `bigtime_t`, `B_OK`, `B_ERROR`,
+  `B_BAD_VALUE` and string helpers. Keep these types in the ported code (small diffs).
+- **To find NewGUI's name for a Haiku constant, grep its Haiku name in
+  `external/NewGUI/include/ngui`**: the headers document it, e.g.
+  `kControlOn /*!< B_CONTROL_ON */`, `keys::kEnter /*!< B_ENTER */`,
+  `BOrientation::Horizontal /*!< B_HORIZONTAL */`.
+
+### Strings, containers, files, time (app code on std::)
+
+| Haiku | Port |
+|---|---|
+| `BString` | `std::string`. `const char*` parameters may stay; getters return `const char*` via `c_str()` or `std::string`. |
+| `BString::SetToFormat()`, `<<` | `Format("%d", …)` (PortSupport) or `std::to_string` / `+=` |
+| `ReplaceAll`, `RemoveAll`, `RemoveFirst`, `ToLower`, `ICompare`, `CountChars`, `Trim` | free functions in `PortSupport.h` |
+| `BObjectList<T>` (owning; `ObjectList.h` is removed) | `std::vector<std::unique_ptr<T>>` |
+| `BObjectList<T>(n, false)`, `BList` (non-owning) | `std::vector<T*>` |
+| `DStringList` (removed) | `std::vector<std::string>` |
+| `BPath`, `entry_ref`, `BEntry` | `std::filesystem::path` |
+| `BFile`, `TextFile` (removed) | `std::ifstream`/`std::ofstream` (binary), or `FILE*` |
+| `find_directory(B_USER_SETTINGS_DIRECTORY)` | `UserSettingsDirectory()` (Preferences.h) |
+| `BDate`, `BDateTime`, `BTime` | `time_t` and `struct tm` (`localtime`/`mktime`), as TimeSupport does |
+| `real_time_clock()` | `time(NULL)`; `real_time_clock_usecs()` is in PortSupport |
+| `BLocker` | `ngui::BLocker` (or `std::mutex`) |
+| `debugger()` / `ShowBug()` | `ShowBug()` stays (it shows an alert) |
+
+### Geometry and colors
+
+- `BRect`/`BPoint`/`BSize`/`rgb_color` → `gfx::Rect`/`gfx::Point`/`gfx::Size`/`gfx::Color`.
+- **`gfx::Rect` is half-open** `{x0, y0, x1, y1}` (members `x0 y0 x1 y1`, `Width()`,
+  `Height()`): `BRect(0, 0, 99, 19)` is `gfx::Rect{0, 0, 100, 20}`. Check every `+ 1`,
+  `- 1`, `right--` … of the original.
+- `gfx::Color` has float components in [0, 1]; `gfx::Color::FromRgba8(r, g, b)`.
+- `ui_color(B_X_COLOR)` → `ui_color(BColorWhich::X)` (Preferences.h, from `Palette::Current()`);
+  `tint_color()` → `TintColor()`, `B_DARKEN_1_TINT` → `kDarken1Tint` (`<ngui/Palette.h>`);
+  `B_FAILURE_COLOR` → `FailureColor()` (Preferences.h); `rgb_color::IsDark()` → `IsDark()`.
+- `SetViewColor(B_TRANSPARENT_COLOR)` and other view-color tricks: drop or use `SetViewUIColor()`.
+
+### Ownership (NewGUI's biggest difference)
+
+- Views: `AddChild(std::unique_ptr<BView>)` returns the raw pointer. Haiku's
+  `fButton = new BButton(…); …Add(fButton)` becomes
+  `auto button = std::make_unique<BButton>(…); fButton = button.get(); …Add(std::move(button))`.
+  Members stay raw (non-owning) pointers.
+- A view that goes into a layout through a layout item (`CreateLabelLayoutItem()`,
+  `CreateTextViewLayoutItem()`, `CreateMenuBarLayoutItem()`) is handed over with
+  `item->TakeView(std::move(control))`.
+- `be_app` does not exist: `AppMessenger()` (`<ngui/Application.h>`) reaches the application.
+- Layout builders: `BLayoutBuilder::Group<>(this, BOrientation::Vertical).Add(std::move(view))…`;
+  `B_USE_DEFAULT_SPACING` etc.: grep the Haiku name in `LayoutBuilder.h`/`InterfaceDefs.h`.
+- Messages: `BMessage` by value. Controls, menu items and invokers take
+  `std::unique_ptr<BMessage>` (`std::make_unique<BMessage>(M_FOO)`).
+- Lists own their items: `BListView::AddItem(std::unique_ptr<BListItem>)`,
+  `RemoveItem()` returns the `unique_ptr` (drop it to delete). `BColumnListView::AddRow(std::unique_ptr<BRow>)`,
+  `BRow::SetField(std::unique_ptr<BField>, column)`.
+- Menus: `AddItem(std::unique_ptr<BMenuItem>)`; `BMenuItem(std::unique_ptr<BMenu>)` for submenus.
+- **Windows belong to their thread** (NewGUI CONVENTIONS G3). Instead of
+  `(new FooWindow(…))->Show()`:
+  ```cpp
+  auto window = std::make_unique<FooWindow>(…);
+  window->Show();
+  (void)BLooper::Run(std::move(window));   // returns a BMessenger
+  ```
+  There is no `delete this`, no `Lock()`/`LockLooper()` from another thread; a window
+  quits with `Quit()` on its own thread or `kQuitRequested` through its messenger.
+  Talk to other windows only through `BMessenger::SendMessage()`. A window whose
+  constructor took the window or handler to report to (`TransferWindow(BWindow* target)`,
+  `PrefWindow(BRect, BWindow* parent)`) takes a `ngui::BMessenger` instead. MainWindow shows
+  the other windows with `ShowCentered(std::make_unique<FooWindow>(…), Frame())`.
+
+### Messages
+
+- `BMessage::FindX()` returns `std::expected<T, ngui::Error>`:
+  `int32 v; if (msg->FindInt32("x", &v) == B_OK)` →
+  `if (auto v = msg->FindInt32("x"); v.has_value()) … *v`. `GetX(name, default)` exists for
+  every type. `FindString()` returns `std::string_view` (copy it into a `std::string` if it
+  must outlive the message).
+- `AddX()` returns `std::expected<void, Error>`: write `(void)msg.AddInt32(…)` (no nodiscard
+  warnings).
+- `B_QUIT_REQUESTED` → `kQuitRequested`; other `B_…` message codes: grep in `AppDefs.h`.
+- Haiku's `'abcd'` message constants stay. GCC warns about them (`-Wmultichar`, on by
+  default); the build switches that warning off, so check single files with `-Wno-multichar`.
+
+### Alerts and pop-up menus are asynchronous
+
+`BAlert::Go()` and `BPopUpMenu::Go()` return at once (NewGUI decision "Go() is asynchronous").
+- An alert that only informs: `ShowAlert(title, text)` (CBLocale.h).
+- An alert whose answer matters: give it a `BInvoker` with a message to the window
+  (`std::make_unique<BInvoker>(std::make_unique<BMessage>(M_X), BMessenger(this))`);
+  the index of the button arrives in the field `"which"`. Move the code after `Go()` into
+  the handler of that message.
+- `BPopUpMenu::Go(std::move(menu), screenPoint, {.autoInvoke = true})`: the items send their
+  own messages.
+
+### Observers (Notifier.h)
+
+The original called `HandleNotify()` of views from the thread of whoever changed the data
+and locked their window from outside. NewGUI forbids that. An observer that lives in a
+window calls `SetNotifyTarget(this)` (in `AttachedToWindow()`, or in the window's
+constructor for a window); notifications then arrive as `M_OBSERVER_NOTIFY` messages, and
+the handler's `MessageReceived()` starts with
+
+```cpp
+if (DispatchNotification(message))
+    return;
+```
+
+which calls `HandleNotify()` on the window's own thread.
+
+Because the notification arrives later, it must not carry pointers to objects that may be
+gone by then. Accounts stay alive (see below). Transactions are not sent as `"item"` any
+more: `WATCH_TRANSACTION | WATCH_CREATE` and `| WATCH_CHANGE` carry `"accountid"` and `"id"`
+(int32), and the observer reads the transaction with
+`gDatabase.GetTransaction(id, accountid, data)`. `Window()->Lock()/Unlock()`
+around the body of `HandleNotify()` is removed. Pointers in a notification (accounts) stay
+valid: the Database keeps removed accounts alive until it is destroyed.
+
+### Drawing
+
+- `Draw(BRect update)` → `void Draw(DrawContext& context) override`; draw into
+  `context.canvas` (`FillRect(rect, gfx::Paint{color})`, `StrokeRect`, `DrawLines` …) in the
+  view's coordinates (`Bounds()`).
+- Text: `Look().DrawLabel(context, text, base, flags, gfx::Point{x, baseline}, &color)` or
+  `Look().DrawLabel(context, text, rect, base, flags, alignment, &color)`; measure with
+  `StringWidth()` and `GetFontHeight()`.
+- `BListItem::DrawItem(BView* owner, BRect frame, bool complete)` →
+  `DrawItem(BView* owner, DrawContext& context, gfx::Rect frame, const gfx::Color& textColor, bool complete)`;
+  `Update(BView*, const BFont*)` → `Update(BView* owner, const TextSystem& text, const BFont* font)`.
+  Check the exact signatures in `ListItem.h`.
+- There is no `SetHighColor()`/`SetLowColor()` drawing state: pass colors to each call.
+
+### Locale and translations
+
+- `B_TRANSLATE()` and `B_TRANSLATION_CONTEXT` stay (`<ngui/Catalog.h>`); the catalogs become
+  gettext files (`locales/po/*.po`, converted from the catkeys).
+- `BNumberFormat` (`Format()`, `Parse()`, `DecimalSeparator()`, `GroupingSeparator()`) and
+  `BDateFormat::Format(time, style)` exist. Monetary formatting and date parsing do not:
+  see `FormatMonetary()` and `ParseShortDate()` in CBLocale.h.
+
+### Things without a NewGUI equivalent
+
+| Haiku | Port |
+|---|---|
+| `BAboutWindow` | a `BAlert` with the text (NewGUI's decision: no app parts) |
+| `BScreen` | `CenterOnScreen()` of the window, or leave the frame as it is |
+| `BRoster::Launch()`, `BUrl::OpenWithPreferredApplication()` | `OpenUrl()` (PortSupport.h, `xdg-open`/`open`/`ShellExecute`) |
+| `BResources`, `BAppFileInfo`, `BTranslationUtils::GetBitmap()` from resources | SVG/PNG files from `data/` beside the executable, or `BIconUtils` |
+| `BCalendarView` (Haiku's private shared kit) | `CalendarView` in the app (port of Haiku's, MIT) |
+| `BRecentFilesList` | an own list in the settings |
+| private headers (`private/interface`, `private/shared`) | NewGUI's public API, or own code |
+
+## Gaps found in NewGUI
+
+Collected while porting; candidates for NewGUI pull requests.
+
+1. **Test kit without NewGUI's tests**: `ngui_testkit` is built only with `NGUI_BUILD_TESTS`,
+   which also registers all of NewGUI's tests in an application's build tree. An option
+   `NGUI_BUILD_TESTKIT` would let applications use it alone.
+2. **No install/export rules**: applications must add NewGUI as a subdirectory (and copy its
+   vcpkg dependencies and overlay ports into their own manifest).
+3. **`BNumberFormat::FormatMonetary()`** (currency with the locale's symbol and position) is
+   missing.
+4. **`BDateFormat::Parse()`** (and the date pattern, `GetDateFormat()`) is missing.
+5. **`B_FAILURE_COLOR`**: `BColorWhich` has `Success` but no `Failure`.
+6. **Opening a URL or a file with the system's application** (`BUrl::OpenWithPreferredApplication()`,
+   `BRoster::Launch()` for documents) is missing.
+7. **Drawing a plain string in a custom view** needs `Look().DrawLabel()`; NewGUI's own helper
+   (`detail::ViewText`) is internal.
+8. **`gfx::Color` has no brightness/`IsDark()`** (only `Palette::IsDark()`).
+9. ~~`BWindow::AddShortcut()` is missing~~ — wrong: it exists (`Window.h`); MainWindow uses it.
+10. **`BRecentFilesList`** (Haiku's recent documents menu) is missing; MainWindow keeps an own
+    "Open recent" submenu in the preferences.
+11. **File attributes** (Haiku kept window frame, selected account and the "already open" lock
+    as attributes of the ledger): no portable equivalent; the port uses the preferences and a
+    `<ledger>.lock` file. Not necessarily a NewGUI task.
+12. **`BDateFormat`** has no `GetMonthName()`, `GetDayName()`, `GetStartOfWeek()` (CalendarView
+    reads them from `std::locale` and glibc).
+13. **`icon_size` / `B_MINI_ICON`** and `ComposeIconSize()` are missing (IconMenuItem defines its own).
+14. **`B_UTF8_ELLIPSIS`** is missing (PortSupport.h defines it).
+15. **The executable's path** is only available through a `BApplication`
+    (`detail::ExecutablePath()` is internal).
+16. **`B_CLOSE_ON_ESCAPE`** and `mouse_mode()` are missing (CalendarMenuWindow closes when it
+    loses activation).
+17. **The preferred handler does not follow the focus view**: `BMessenger(nullptr, window)`
+    reaches the window, not the focus view as in Haiku.
+18. **Key events reach common filters with the window as target**, also while a menu of the
+    window tracks; key filters of a view must check `CurrentFocus()` and open menus themselves.
+19. **`BWindow::Show()` is not virtual.**
+20. **No offscreen drawing of views into a `BBitmap`** (a documented NewGUI "no"); button icons
+    are drawn in `Draw()` instead.
+21. **Layout items of a `BTextControl`'s parts** (`CreateTextViewLayoutItem()`) need an explicit
+    `TakeView()` before they go into a layout; Haiku adopted the view implicitly. Documented, but
+    easy to miss.
+22. **Mouse buttons**: no public `B_PRIMARY_MOUSE_BUTTON`/`B_SECONDARY_MOUSE_BUTTON` (NewGUI's
+    sources define them privately).
+23. **`BStringView` has no text color** (`SetHighColor()`/`SetHighUIColor()`); SplitView draws its
+    total in a small subclass.
+24. **`Canvas` has no single `StrokeLine(p0, p1, paint)`** for Haiku's one-pixel lines.
+25. **Drawing text in another font** needs a copy of the `DrawContext` with another `font`
+    (extends gap 7).
+26. **The bundled fonts lack ≦ ≧ ＝** (U+2266, U+2267, U+FF1D), which FilterView's amount
+    comparison shows; with `FontTextSystem::CreateBundled()` (the tests) they are missing glyphs,
+    in the app the system's fonts fill in.

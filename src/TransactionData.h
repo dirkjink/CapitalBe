@@ -12,12 +12,10 @@
 
 #include "Category.h"
 #include "Fixed.h"
-#include "TextFile.h"
 #include "Transaction.h"
 
-#include <String.h>
-
 #include <cstdio>
+#include <string>
 
 class TransactionData {
 public:
@@ -42,8 +40,8 @@ public:
 	void SetType(const TransactionType& type);
 	void SetType(const char* type);
 
-	const char* Payee() const { return fPayee.String(); }
-	void SetPayee(const char* payee) { fPayee = payee; }
+	const char* Payee() const { return fPayee.c_str(); }
+	void SetPayee(const char* payee) { fPayee = payee != NULL ? payee : ""; }
 
 	Fixed Amount() const { return fAmount; }
 	void SetAmount(const Fixed& fixed) { fAmount = fixed; }
@@ -71,8 +69,8 @@ public:
 	int32 CountCategories() const { return fCategory.CountItems(); }
 	Category GetCategory() { return fCategory; }
 
-	const char* Memo() const { return fMemo.String(); }
-	void SetMemo(const char* memo) { fMemo = memo; }
+	const char* Memo() const { return fMemo.c_str(); }
+	void SetMemo(const char* memo) { fMemo = memo != NULL ? memo : ""; }
 
 	Account* GetAccount() const { return fAccount; }
 	void SetAccount(Account* acc) { fAccount = acc; }
@@ -97,10 +95,10 @@ private:
 	TransactionType fType;
 
 	Account* fAccount;
-	BString fPayee;
+	std::string fPayee;
 	Fixed fAmount;
 	Category fCategory;
-	BString fMemo;
+	std::string fMemo;
 	uint8 fStatus;
 	uint32 fID;
 	bigtime_t fTimeStamp;

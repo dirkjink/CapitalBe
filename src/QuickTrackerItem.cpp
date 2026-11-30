@@ -14,10 +14,13 @@
 #include "Database.h"
 #include "Fixed.h"
 
-#include <Catalog.h>
-#include <String.h>
+#include <ngui/Catalog.h>
+#include <ngui/Window.h>
 
+#include <string>
 #include <vector>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -25,7 +28,7 @@
 
 
 // Calculates the user's net worth by adding up the balances of all accounts
-QTNetWorthItem::QTNetWorthItem(const char* name, uint32 flags)
+QTNetWorthItem::QTNetWorthItem(const char* name, BViewFlags flags)
 	: QuickTrackerItem(name, flags),
 	  fIgnore(false)
 {
@@ -81,9 +84,9 @@ QTNetWorthItem::HandleNotify(const uint64& value, const BMessage* msg)
 			return;
 	*/
 	if (value & WATCH_ACCOUNT) {
-		Account* acc = NULL;
-		if (msg->FindPointer("item", (void**)&acc) != B_OK)
+		if (msg == NULL || !msg->HasPointer("item"))
 			return;
+		Account* acc = static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)));
 
 		if (value & WATCH_CREATE) {
 			acc->AddObserver(this);
@@ -91,13 +94,7 @@ QTNetWorthItem::HandleNotify(const uint64& value, const BMessage* msg)
 		} else if (value & WATCH_DELETE) {
 			acc->RemoveObserver(this);
 			if (gDatabase.CountAccounts() >= 1) {
-				if (Window())
-					Window()->Lock();
-
 				_Calculate();
-
-				if (Window())
-					Window()->Unlock();
 				return;
 			}
 		} else if (value & WATCH_LOCALE)
@@ -111,29 +108,23 @@ QTNetWorthItem::HandleNotify(const uint64& value, const BMessage* msg)
 void
 QTNetWorthItem::_Calculate()
 {
-	BString balanceText, balanceLabel;
+	std::string balanceText, balanceLabel;
 	Fixed balance;
 
 	if (gDatabase.CountAccounts() == 0) {  // No accounts
-		if (Window())
-			Window()->Lock();
-
 		SetText(B_TRANSLATE("<No accounts>"));
-
-		if (Window())
-			Window()->Unlock();
 		return;
 	}
 
-	BString command;
-	std::vector<BString> currencies;
-	BString currency;
+	std::string command;
+	std::vector<std::string> currencies;
+	std::string currency;
 	CppSQLite3Query query;
 
 
 	// Get list of currencies
 	command = "SELECT DISTINCT currencysymbol FROM accountlocale";
-	query = gDatabase.DBQuery(command.String(), "Database::Calculate");
+	query = gDatabase.DBQuery(command.c_str(), "Database::Calculate");
 
 	while (!query.eof()) {
 		currency = query.getStringField(0);
@@ -146,7 +137,7 @@ QTNetWorthItem::_Calculate()
 		= "SELECT a.accountid FROM accountlist AS a LEFT JOIN accountlocale AS al ON "
 		  "a.accountid = al.accountid WHERE al.accountid IS NULL AND a.status = \"Open\" "
 		  "OR a.status = \"open\";";
-	query = gDatabase.DBQuery(command.String(), "Database::Calculate");
+	query = gDatabase.DBQuery(command.c_str(), "Database::Calculate");
 
 	balance = 0;
 	bool accountsFound = false;
@@ -158,15 +149,15 @@ QTNetWorthItem::_Calculate()
 	}
 
 	if (accountsFound && gDefaultLocale.CurrencyToString(balance, balanceText) == B_OK)
-		balanceLabel << B_TRANSLATE("Balance") << ": " << balanceText << "\n";
+		balanceLabel += std::string(B_TRANSLATE("Balance")) + ": " + balanceText + "\n";
 
 	// Get sum of other currency accounts:
-	for (int32 i = 0; i < currencies.size(); i++) {
+	for (size_t i = 0; i < currencies.size(); i++) {
 		command
 			= "SELECT a1.accountid FROM accountlist AS a1 JOIN accountlocale AS a2 ON "
 			  "a1.accountid=a2.accountid WHERE a2.currencysymbol = \"";
-		command << currencies.at(i).String() << "\" AND a1.status = \"Open\";";
-		query = gDatabase.DBQuery(command.String(), "Database::Calculate");
+		command += currencies.at(i) + "\" AND a1.status = \"Open\";";
+		query = gDatabase.DBQuery(command.c_str(), "Database::Calculate");
 
 		balance = 0;
 		Locale accLocale;
@@ -179,19 +170,18 @@ QTNetWorthItem::_Calculate()
 		}
 
 		if (accLocale.CurrencyToString(balance, balanceText) == B_OK)
-			balanceLabel << B_TRANSLATE("Balance") << ": " << balanceText << "\n";
+			balanceLabel += std::string(B_TRANSLATE("Balance")) + ": " + balanceText + "\n";
 	}
 
 	if (Window()) {
-		Window()->Lock();
-		SetText(balanceLabel.String());
+		SetText(balanceLabel);
 		Invalidate();
-		Window()->Unlock();
 	}
 }
 
 // Calculates the budget variance for one category
-QTBudgetCategoryItem::QTBudgetCategoryItem(const char* category, const char* name, uint32 flags)
+QTBudgetCategoryItem::QTBudgetCategoryItem(
+	const char* category, const char* name, BViewFlags flags)
 	: QuickTrackerItem(name, flags),
 	  fIgnore(false)
 {
@@ -249,26 +239,20 @@ QTBudgetCategoryItem::HandleNotify(const uint64& value, const BMessage* msg)
 			return;
 	*/
 	if (value & WATCH_ACCOUNT) {
-		Account* acc = NULL;
-		if (msg->FindPointer("item", (void**)&acc) != B_OK)
+		if (msg == NULL || !msg->HasPointer("item"))
 			return;
+		Account* acc = static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)));
 
 		if (value & WATCH_CREATE) {
 			acc->AddObserver(this);
 		} else if (value & WATCH_DELETE) {
 			acc->RemoveObserver(this);
 			if (gDatabase.CountAccounts() == 1) {
-				if (Window())
-					Window()->Lock();
-
-				BString label, temp;
-				temp << B_TRANSLATE("Account total") << ": ";
+				std::string label, temp;
+				temp += std::string(B_TRANSLATE("Account total")) + ": ";
 				if (gCurrentLocale.CurrencyToString(Fixed(), label) == B_OK)
-					temp << label;
-				SetText(temp.String());
-
-				if (Window())
-					Window()->Unlock();
+					temp += label;
+				SetText(temp);
 				return;
 			}
 		}
@@ -281,25 +265,23 @@ QTBudgetCategoryItem::HandleNotify(const uint64& value, const BMessage* msg)
 void
 QTBudgetCategoryItem::_Calculate()
 {
-	BString label, temp;
+	std::string label, temp;
 	Fixed variance;
 
-	temp << B_TRANSLATE("Budget") << ": " << fEntry.name;
+	temp += std::string(B_TRANSLATE("Budget")) + ": " + fEntry.name;
 
 	if (gDefaultLocale.CurrencyToString(variance, label) == B_OK) {
-		temp << " \n" << label;
+		temp += " \n" + label;
 
 		if (Window()) {
-			Window()->Lock();
-			SetText(label.String());
+			SetText(label);
 			Invalidate();
-			Window()->Unlock();
 		}
 	}
 }
 
 
-QuickTrackerItem::QuickTrackerItem(const char* name, uint32 flags)
+QuickTrackerItem::QuickTrackerItem(const char* name, BViewFlags flags)
 	: BTextView(name, flags)
 {
 	MakeEditable(false);
@@ -317,12 +299,30 @@ QuickTrackerItem::~QuickTrackerItem()
 void
 QuickTrackerItem::AttachedToWindow()
 {
-	SetViewUIColor(Parent()->ViewUIColor());
+	BTextView::AttachedToWindow();
+
+	// NewGUI port: ViewUIColor() is optional; else the parent's plain color
+	if (std::optional<BColorWhich> which = Parent()->ViewUIColor(); which.has_value())
+		SetViewUIColor(*which);
+	else
+		SetViewColor(Parent()->ViewColor());
+
+	SetNotifyTarget(this);
 }
 
 
 void
-QuickTrackerItem::HandleNotify(const uint64& value, const BMessage* msg)
+QuickTrackerItem::MessageReceived(BMessage* message)
+{
+	if (DispatchNotification(message))
+		return;
+
+	BTextView::MessageReceived(message);
+}
+
+
+void
+QuickTrackerItem::HandleNotify(const uint64& /*value*/, const BMessage* /*msg*/)
 {
 	// Does nothing by default - hook function for child classes
 }

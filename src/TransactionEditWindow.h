@@ -11,15 +11,15 @@
 
 #include "SplitView.h"
 
-#include <Message.h>
-#include <Window.h>
+#include <ngui/Message.h>
+#include <ngui/Window.h>
 
 class TransactionData;
 
-class TransactionEditWindow : public BWindow {
+class TransactionEditWindow : public ngui::BWindow {
 public:
 	TransactionEditWindow(const TransactionData& trans);
-	void MessageReceived(BMessage* msg);
+	void MessageReceived(ngui::BMessage* msg) override;
 
 private:
 	SplitView* fSplitView;

@@ -8,7 +8,7 @@
 #ifndef FIXED_H
 #define FIXED_H
 
-#include <SupportDefs.h>
+#include "PortSupport.h"
 
 // Fixed point class accurate to 2 decimal places
 

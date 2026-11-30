@@ -38,19 +38,25 @@
 #include <cstring>
 #define SQLITE_INT64_TYPE int64_t
 #define SQLITE_UINT64_TYPE uint64_t
-#include "sqlite3.h"
+#include <sqlite3.h>
+
+// Haiku's <sys/cdefs.h> macro for printf-like functions. Empty here: format()
+// takes SQLite's own conversions (%q, %Q), which GCC's format check rejects.
+#ifndef _PRINTFLIKE
+#define _PRINTFLIKE(_format, _arguments)
+#endif
 
 #define CPPSQLITE_ERROR 1000
 
 class CppSQLite3Exception {
 public:
-	CppSQLite3Exception(const int nErrCode, char* szErrMess, bool bDeleteMsg = true);
+	CppSQLite3Exception(const int nErrCode, const char* szErrMess, bool bDeleteMsg = true);
 
 	CppSQLite3Exception(const CppSQLite3Exception& e);
 
 	virtual ~CppSQLite3Exception();
 
-	const int errorCode() { return mnErrCode; }
+	int errorCode() { return mnErrCode; }
 
 	const char* errorMessage() { return mpszErrMess; }
 

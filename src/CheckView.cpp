@@ -10,13 +10,16 @@
  *	emily
  *	raefaldhia
  */
-#include <Catalog.h>
-#include <DateFormat.h>
-#include <GridLayout.h>
-#include <LayoutBuilder.h>
-#include <Messenger.h>
-#include <String.h>
-#include <Window.h>
+#include <ngui/Catalog.h>
+#include <ngui/DateFormat.h>
+#include <ngui/GridLayout.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/Messenger.h>
+#include <ngui/TextView.h>
+#include <ngui/Window.h>
+
+#include <memory>
+#include <string>
 
 #include <stdlib.h>
 
@@ -34,6 +37,8 @@
 #include "TimeSupport.h"
 #include "TransactionData.h"
 
+using namespace ngui;
+
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CheckView"
@@ -44,43 +49,55 @@ enum {
 };
 // clang-format on
 
-CheckView::CheckView(const char* name, int32 flags)
-	: BView(name, flags | B_FRAME_EVENTS)
+CheckView::CheckView(const char* name, BViewFlags flags)
+	: BView(name, flags | BViewFlag::FrameEvents)
 {
-	BStringView* dateLabel
-		= new BStringView("datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
-	dateLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	fDate = new DateBox("dateentry", "", NULL, new BMessage(M_DATE_CHANGED));
+	auto dateLabel
+		= std::make_unique<BStringView>("datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
+	dateLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+	auto date = std::make_unique<DateBox>(
+		"dateentry", "", nullptr, std::make_unique<BMessage>(M_DATE_CHANGED));
+	fDate = date.get();
 
-	CalendarButton* calendarButton = new CalendarButton(fDate);
+	auto calendarButton = std::make_unique<CalendarButton>(fDate);
 
-	BStringView* payeeLabel
-		= new BStringView("payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-	payeeLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	fPayee = new PayeeBox("payeeentry", "", NULL, new BMessage(M_PAYEE_CHANGED));
+	auto payeeLabel
+		= std::make_unique<BStringView>("payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
+	payeeLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+	auto payee = std::make_unique<PayeeBox>(
+		"payeeentry", "", nullptr, std::make_unique<BMessage>(M_PAYEE_CHANGED));
+	fPayee = payee.get();
 	fPayee->SetCharacterLimit(63);
 
-	BStringView* amountLabel
-		= new BStringView("amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
-	amountLabel->SetExplicitSize(BSize(StringWidth("$10,000,000,000.00"), B_SIZE_UNSET));
-	fAmount = new CurrencyBox("amountentry", "", "", new BMessage(M_AMOUNT_CHANGED));
+	auto amountLabel = std::make_unique<BStringView>(
+		"amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
+	amountLabel->SetExplicitSize(gfx::Size{StringWidth("$10,000,000,000.00"), kSizeUnset});
+	auto amount = std::make_unique<CurrencyBox>(
+		"amountentry", "", "", std::make_unique<BMessage>(M_AMOUNT_CHANGED));
+	fAmount = amount.get();
 
-	BStringView* categoryLabel
-		= new BStringView("categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
-	categoryLabel->SetExplicitSize(BSize(StringWidth("aVeryLongCategoryName"), B_SIZE_UNSET));
-	fCategory = new CategoryBox("categoryentry", "", NULL, new BMessage(M_CATEGORY_CHANGED));
+	auto categoryLabel = std::make_unique<BStringView>(
+		"categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
+	categoryLabel->SetExplicitSize(gfx::Size{StringWidth("aVeryLongCategoryName"), kSizeUnset});
+	auto category = std::make_unique<CategoryBox>(
+		"categoryentry", "", nullptr, std::make_unique<BMessage>(M_CATEGORY_CHANGED));
+	fCategory = category.get();
 
-	CategoryButton* categoryButton = new CategoryButton(fCategory);
+	auto categoryButton = std::make_unique<CategoryButton>(fCategory);
 
-	BStringView* memoLabel
-		= new BStringView("memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-	memoLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	fMemo = new NavTextBox("memoentry", "", NULL, new BMessage(M_MEMO_CHANGED));
-	fMemo->TextView()->DisallowChar(B_ESCAPE);
+	auto memoLabel
+		= std::make_unique<BStringView>("memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
+	memoLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+	auto memo = std::make_unique<NavTextBox>(
+		"memoentry", "", nullptr, std::make_unique<BMessage>(M_MEMO_CHANGED));
+	fMemo = memo.get();
+	fMemo->TextView()->DisallowChar(keys::kEscape);
 	fMemo->SetCharacterLimit(63);
 
-	fEnter = new BButton("enterbutton", B_TRANSLATE("Enter"), new BMessage(M_ENTER_TRANSACTION));
-	fEnter->SetExplicitMaxSize(BSize(B_SIZE_UNSET, B_SIZE_UNLIMITED));
+	auto enter = std::make_unique<BButton>(
+		"enterbutton", B_TRANSLATE("Enter"), std::make_unique<BMessage>(M_ENTER_TRANSACTION));
+	fEnter = enter.get();
+	fEnter->SetExplicitMaxSize(gfx::Size{kSizeUnset, kSizeUnlimited});
 
 #ifndef ENTER_NAVIGATION
 	fEnter->MakeDefault(true);
@@ -93,34 +110,34 @@ CheckView::CheckView(const char* name, int32 flags)
 	gDatabase.AddObserver(this);
 
 	// clang-format off
-	BView* calendarWidget = new BView("calendarwidget", B_WILL_DRAW);
-	BLayoutBuilder::Group<>(calendarWidget, B_HORIZONTAL, -2)
-		.Add(fDate)
-		.Add(calendarButton)
+	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
+	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
+		.Add(std::move(date))
+		.Add(std::move(calendarButton))
 		.End();
 
-	BView* categoryWidget = new BView("categorywidget", B_WILL_DRAW);
-	BLayoutBuilder::Group<>(categoryWidget, B_HORIZONTAL, -2)
-		.Add(fCategory)
-		.Add(categoryButton)
+	auto categoryWidget = std::make_unique<BView>("categorywidget", BViewFlag::WillDraw);
+	BLayoutBuilder::Group<>(categoryWidget.get(), BOrientation::Horizontal, -2)
+		.Add(std::move(category))
+		.Add(std::move(categoryButton))
 		.End();
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
 		.SetInsets(0)
 		.AddGrid(1.0f, 0.0f)
 			.SetColumnWeight(2, 2.0f)
 			.SetColumnWeight(3, 1.0f)
-			.Add(dateLabel, 0, 0)
-			.Add(calendarWidget, 0, 1)
-			.Add(payeeLabel, 1, 0)
-			.Add(fPayee, 1, 1)
-			.Add(amountLabel, 2, 0)
-			.Add(fAmount, 2, 1)
-			.Add(categoryLabel, 0, 2)
-			.Add(categoryWidget, 0, 3)
-			.Add(memoLabel, 1, 2, 2)
-			.Add(fMemo, 1, 3, 2)
-			.Add(fEnter, 3, 1, 1, 3)
+			.Add(std::move(dateLabel), 0, 0)
+			.Add(std::move(calendarWidget), 0, 1)
+			.Add(std::move(payeeLabel), 1, 0)
+			.Add(std::move(payee), 1, 1)
+			.Add(std::move(amountLabel), 2, 0)
+			.Add(std::move(amount), 2, 1)
+			.Add(std::move(categoryLabel), 0, 2)
+			.Add(std::move(categoryWidget), 0, 3)
+			.Add(std::move(memoLabel), 1, 2, 2)
+			.Add(std::move(memo), 1, 3, 2)
+			.Add(std::move(enter), 3, 1, 1, 3)
 			.End()
 		.End();
 	// clang-format on
@@ -141,36 +158,50 @@ void
 CheckView::AttachedToWindow()
 {
 	SetViewColor(Parent()->ViewColor());
-	fDate->GetFilter()->SetMessenger(new BMessenger(this));
-	fPayee->GetFilter()->SetMessenger(new BMessenger(this));
-	fAmount->GetFilter()->SetMessenger(new BMessenger(this));
-	fCategory->GetFilter()->SetMessenger(new BMessenger(this));
-	fMemo->GetFilter()->SetMessenger(new BMessenger(this));
+	SetNotifyTarget(this);
 
 	fEnter->SetTarget(this);
 }
 
 
 void
+CheckView::AllAttached()
+{
+	BView::AllAttached();
+
+	// NewGUI port: here, after the boxes set their own messengers in their
+	// AttachedToWindow() (Haiku: in AttachedToWindow())
+	fDate->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+	fPayee->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+	fAmount->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+	fCategory->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+	fMemo->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+}
+
+
+void
 CheckView::MessageReceived(BMessage* msg)
 {
+	if (DispatchNotification(msg))
+		return;
+
 	int32 start;
-	BString string;
+	std::string string;
 	switch (msg->what) {
 		case M_PAYEE_AUTOCOMPLETE:
 		{
-			msg->FindInt32("start", &start);
-			msg->FindString("string", &string);
-			fPayee->SetText(string.String());
-			fPayee->TextView()->Select(start, string.Length());
+			start = msg->GetInt32("start", 0);
+			string = msg->GetString("string", "");
+			fPayee->SetText(string);
+			fPayee->TextView()->Select(start, static_cast<int32>(string.length()));
 			break;
 		}
 		case M_CATEGORY_AUTOCOMPLETE:
 		{
-			msg->FindInt32("start", &start);
-			msg->FindString("string", &string);
-			fCategory->SetText(string.String());
-			fCategory->TextView()->Select(start, string.Length());
+			start = msg->GetInt32("start", 0);
+			string = msg->GetString("string", "");
+			fCategory->SetText(string);
+			fCategory->TextView()->Select(start, static_cast<int32>(string.length()));
 			break;
 		}
 
@@ -178,7 +209,7 @@ CheckView::MessageReceived(BMessage* msg)
 
 		case M_ENTER_NAVIGATION:
 		{
-			if (!fMemo->ChildAt(0)->IsFocus()) {
+			if (!fMemo->TextView()->IsFocus()) {
 				DoNextField();
 				break;
 			}
@@ -194,16 +225,24 @@ CheckView::MessageReceived(BMessage* msg)
 			// from the Memo field. The CheckView instance should do whatever is
 			// needed to post the transaction into the register
 
+			// NewGUI port: CategoryBox::Validate() may have to ask for the
+			// type; then it sends this message again once the user answered
 			if (!fDate->Validate() || !fPayee->Validate() || !fAmount->Validate()
-				|| !fCategory->Validate())
+				|| !fCategory->Validate(std::make_unique<BMessage>(M_ENTER_TRANSACTION)))
 				break;
 
 			Account* acc = gDatabase.CurrentAccount();
 			if (!acc)
 				break;
 
-			TransactionData trans(acc, fDate->Text(), fCategory->GetType(), fPayee->Text(),
-				fAmount->Text(), fCategory->Text(), fMemo->Text(), real_time_clock_usecs());
+			// NewGUI port: the time stamp goes to SetTimeStamp(); the original
+			// passed it as the status (the last argument), whose low byte
+			// then became the status
+			TransactionData trans(acc, std::string(fDate->Text()).c_str(),
+				fCategory->GetType().c_str(), std::string(fPayee->Text()).c_str(),
+				std::string(fAmount->Text()).c_str(), std::string(fCategory->Text()).c_str(),
+				std::string(fMemo->Text()).c_str());
+			trans.SetTimeStamp(real_time_clock_usecs());
 
 			gDatabase.AddTransaction(trans);
 			acc->SetCurrentTransaction(trans.GetID());
@@ -213,35 +252,35 @@ CheckView::MessageReceived(BMessage* msg)
 			gDatabase.GetTransaction(trans.GetID(), trans);
 			fDate->SetDate(trans.Date());
 
-			BString str;
+			std::string str;
 			gDefaultLocale.DateToString(fDate->GetDate(), str);
-			fDate->SetText(str.String());
+			fDate->SetText(str);
 			fDate->MakeFocus(true);
 			break;
 		}
 		case M_PREVIOUS_FIELD:
 		{
-			if (fDate->ChildAt(0)->IsFocus()) {
+			if (fDate->TextView()->IsFocus()) {
 				if (fDate->Validate(false)) {
-					if (gDatabase.CurrentAccount() && strlen(fDate->Text()) > 0) {
+					if (gDatabase.CurrentAccount() && !fDate->Text().empty()) {
 						time_t date;
-						gDefaultLocale.StringToDate(fDate->Text(), date);
+						gDefaultLocale.StringToDate(std::string(fDate->Text()).c_str(), date);
 						fDate->SetDate(date);
 					}
 					fMemo->MakeFocus(true);
 				}
 				break;
-			} else if (fPayee->ChildAt(0)->IsFocus()) {
+			} else if (fPayee->TextView()->IsFocus()) {
 				if (fPayee->Validate(false))
 					fDate->MakeFocus(true);
-			} else if (fAmount->ChildAt(0)->IsFocus()) {
+			} else if (fAmount->TextView()->IsFocus()) {
 				if (fAmount->Validate(false))
 					fPayee->MakeFocus(true);
-			} else if (fCategory->ChildAt(0)->IsFocus()) {
+			} else if (fCategory->TextView()->IsFocus()) {
 				//				if(fCategory->Validate())
 				fAmount->MakeFocus(true);
 			}
-			if (fMemo->ChildAt(0)->IsFocus())
+			if (fMemo->TextView()->IsFocus())
 				fCategory->MakeFocus(true);
 			break;
 		}
@@ -270,10 +309,10 @@ CheckView::ClearAllFields()
 
 
 void
-CheckView::SetFields(const char* date, const char* type, const char* payee, const char* amount,
+CheckView::SetFields(const char* date, const char* /*type*/, const char* payee, const char* amount,
 	const char* category, const char* memo)
 {
-	time_t tDate;
+	time_t tDate = 0;
 	gDefaultLocale.StringToDate(date, tDate);
 	fDate->SetDate(tDate);
 	fDate->SetText(date);
@@ -291,11 +330,11 @@ CheckView::HandleNotify(const uint64& value, const BMessage* msg)
 		if (value & WATCH_ACCOUNT) {
 			MakeEmpty();
 
-			Account* account;
-			if (msg->FindPointer("item", (void**)&account) == B_OK) {
-				if (account && !account->HasObserver(this))
-					account->AddObserver(this);
-			}
+			Account* account = msg != NULL
+				? static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)))
+				: NULL;
+			if (account && !account->HasObserver(this))
+				account->AddObserver(this);
 
 			if (!account) {
 				// This happens when the last account is deleted -- there
@@ -310,29 +349,28 @@ CheckView::HandleNotify(const uint64& value, const BMessage* msg)
 				gDatabase.GetTransaction(account->GetID(), data);
 				fDate->SetDate(data.Date());
 
-				BString text;
+				std::string text;
 				gDefaultLocale.DateToString(data.Date(), text);
-				fDate->SetText(text.String());
+				fDate->SetText(text);
 			} else {
-				BString text;
+				std::string text;
 				gDefaultLocale.DateToString(GetCurrentDate(), text);
-				fDate->SetText(text.String());
+				fDate->SetText(text);
 			}
 
 			fDate->MakeFocus(true);
 		} else if (value & WATCH_TRANSACTION) {
-			uint32 id;
-			if (msg->FindInt32("id", (int32*)&id) == B_OK) {
+			if (auto id = msg->FindInt32("id"); id.has_value()) {
 				if (gDatabase.CurrentAccount()) {
 					ClearAllFields();
 
 					TransactionData data;
-					gDatabase.GetTransaction(id, data);
+					gDatabase.GetTransaction(static_cast<uint32>(*id), data);
 					fDate->SetDate(data.Date());
 
-					BString text;
+					std::string text;
 					gDefaultLocale.DateToString(data.Date(), text);
-					fDate->SetText(text.String());
+					fDate->SetText(text);
 				}
 			}
 		}
@@ -359,7 +397,7 @@ CheckView::MakeFocus(bool value)
 
 
 void
-CheckView::FrameResized(float width, float height)
+CheckView::FrameResized(float /*width*/, float /*height*/)
 {
 }
 
@@ -367,24 +405,24 @@ CheckView::FrameResized(float width, float height)
 void
 CheckView::_DoNextField()
 {
-	if (fDate->ChildAt(0)->IsFocus()) {
+	if (fDate->TextView()->IsFocus()) {
 		if (fDate->Validate(false)) {
-			if (gDatabase.CurrentAccount() && strlen(fDate->Text()) > 0) {
+			if (gDatabase.CurrentAccount() && !fDate->Text().empty()) {
 				time_t date;
-				gDefaultLocale.StringToDate(fDate->Text(), date);
+				gDefaultLocale.StringToDate(std::string(fDate->Text()).c_str(), date);
 				fDate->SetDate(date);
 			}
 		}
 		fPayee->MakeFocus(true);
-	} else if (fPayee->ChildAt(0)->IsFocus()) {
+	} else if (fPayee->TextView()->IsFocus()) {
 		if (fPayee->Validate(false))
 			fAmount->MakeFocus(true);
-	} else if (fAmount->ChildAt(0)->IsFocus()) {
+	} else if (fAmount->TextView()->IsFocus()) {
 		if (fAmount->Validate(false))
 			fCategory->MakeFocus(true);
-	} else if (fCategory->ChildAt(0)->IsFocus()) {
+	} else if (fCategory->TextView()->IsFocus()) {
 		fMemo->MakeFocus(true);
-	} else if (fMemo->ChildAt(0)->IsFocus()) {
+	} else if (fMemo->TextView()->IsFocus()) {
 		fEnter->MakeFocus(true);
 	} else {
 		// We should *never* be here
@@ -397,9 +435,8 @@ void
 CheckView::SetFieldsEnabled(bool enabled)
 {
 	fDate->SetEnabled(enabled);
-	if (fDate->LockLooper())
-		fDate->MakeFocus(enabled);
-	fDate->UnlockLooper();
+	// NewGUI port: always on the window's thread, no LockLooper()
+	fDate->MakeFocus(enabled);
 
 	fPayee->SetEnabled(enabled);
 	fAmount->SetEnabled(enabled);

@@ -8,27 +8,27 @@
 #ifndef SCHEDULE_ADD_WINDOW_H
 #define SCHEDULE_ADD_WINDOW_H
 
-#include <Menu.h>
-#include <Message.h>
-#include <RadioButton.h>
-#include <View.h>
-#include <Window.h>
+#include <ngui/Menu.h>
+#include <ngui/Message.h>
+#include <ngui/RadioButton.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
 
 #include "TransactionData.h"
 
 class DateBox;
 class NumBox;
 
-class ScheduleAddWindow : public BWindow {
+class ScheduleAddWindow : public ngui::BWindow {
 public:
-	ScheduleAddWindow(const BRect& frame, const TransactionData& data);
+	ScheduleAddWindow(const ngui::gfx::Rect& frame, const TransactionData& data);
 
-	void MessageReceived(BMessage* msg);
+	void MessageReceived(ngui::BMessage* msg) override;
 
 private:
 	DateBox* fStartDate;
-	BRadioButton *fRepeatAlways, *fRepeatLimited;
-	BMenu* fIntervalMenu;
+	ngui::BRadioButton *fRepeatAlways, *fRepeatLimited;
+	ngui::BMenu* fIntervalMenu;
 	NumBox* fRepeatCount;
 
 	TransactionData fTransData;

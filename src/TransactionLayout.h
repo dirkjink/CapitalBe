@@ -8,7 +8,9 @@
 #ifndef TRANSACTION_LAYOUT
 #define TRANSACTION_LAYOUT
 
-#include <View.h>
+#include "PortSupport.h"
+
+#include <ngui/View.h>
 
 uint8 TLeftPadding();
 uint8 TRowHeight();
@@ -16,6 +18,6 @@ uint8 TNumWidth();
 uint8 TDateWidth();
 uint8 TAmountWidth();
 
-void InitTransactionItemLayout(BView* owner);
+void InitTransactionItemLayout(ngui::BView* owner);
 
 #endif	// TRANSACTION_LAYOUT

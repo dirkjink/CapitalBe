@@ -1,0 +1,1142 @@
+# Czech translation of CapitalBe.
+# Converted from locales/cs.catkeys by tools/catkeys2po.py.
+# Distributed under the terms of the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: CapitalBe\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+
+msgctxt "Account"
+msgid "Account settings"
+msgstr "Nastavení účtu"
+
+msgctxt "Account"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "Account"
+msgid "Closed"
+msgstr "Zavřen"
+
+msgctxt "Account"
+msgid "Name:"
+msgstr "Název:"
+
+msgctxt "Account"
+msgid "New account"
+msgstr "Nový účet"
+
+msgctxt "Account"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "Account"
+msgid "Opening balance:"
+msgstr "Počáteční zůstatek:"
+
+msgctxt "Account"
+msgid "Opening date:"
+msgstr "Datum otevření:"
+
+msgctxt "Account"
+msgid "Use a negative opening balance."
+msgstr "Použijte záporný počáteční zůstatek."
+
+msgctxt "Account"
+msgid "Use system currency format"
+msgstr "Použití systémového formátu pro měnu"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "App"
+msgid ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+msgstr ""
+"CapitalBe nemohl najít poslední otevřenou účetní knihu na adrese '%filename%'.\n"
+
+msgctxt "App"
+msgid "CapitalBe is a simple application to keep track of your personal finances."
+msgstr "CapitalBe je jednoduchá aplikace pro sledování vašich osobních financí."
+
+#. MIME type short description
+msgctxt "App"
+msgid "CapitalBe ledger"
+msgstr "Účetní kniha CapitalBe"
+
+#. MIME type long description
+msgctxt "App"
+msgid "CapitalBe ledger containing accounts, transactions etc."
+msgstr "CapitalBe účetní kniha obsahující účty, transakce atd."
+
+msgctxt "App"
+msgid "CapitalBe: Create new ledger"
+msgstr "CapitalBe: Vytvoření nové účetní knihy"
+
+msgctxt "App"
+msgid "CapitalBe: Open ledger"
+msgstr "CapitalBe: Otevřená účetní kniha"
+
+msgctxt "App"
+msgid "Create new ledger"
+msgstr "Vytvoření nové účetní knihy"
+
+msgctxt "App"
+msgid "Distributed under the terms of the MIT License."
+msgstr "Šíří se za podmínek licence MIT."
+
+msgctxt "App"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "App"
+msgid "Open ledger"
+msgstr "Otevřená účetní kniha"
+
+msgctxt "App"
+msgid ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+msgstr ""
+"Zdá se, že soubor '%filename%' není účetní kniha CapitalBe.\n"
+"Nebo nemá typ souboru 'CapitalBe ledger'.\n"
+
+msgctxt "App"
+msgid ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+msgstr ""
+"Zdá se, že hlavní kniha '%filename%' je již otevřena.\n"
+"Při paralelním zadávání dat do stejné hlavní knihy pravděpodobně dojde ke ztrátě dat.\n"
+
+msgctxt "App"
+msgid ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+msgstr ""
+"Vítejte v CapitalBe!\n"
+"\n"
+"Zdá se, že neexistuje žádná „účetní kniha“, kde by byly uloženy všechny vaše účty a transakce. Můžete otevřít existující hlavní knihu nebo vytvořit novou.\n"
+
+msgctxt "BudgetWindow"
+msgid "12 month statistics"
+msgstr "12-ti měsiční statistika"
+
+msgctxt "BudgetWindow"
+msgid "Annually"
+msgstr "Ročně"
+
+msgctxt "BudgetWindow"
+msgid "Average"
+msgstr "Průměr"
+
+msgctxt "BudgetWindow"
+msgid "Budget"
+msgstr "Rozpočet"
+
+msgctxt "BudgetWindow"
+msgid "Budget category:"
+msgstr "Kategorie rozpočtu"
+
+msgctxt "BudgetWindow"
+msgid "Budget category: %category%"
+msgstr "Kategorie rozpočtu: %category%"
+
+msgctxt "BudgetWindow"
+msgid "Frequency"
+msgstr "Frekvence"
+
+msgctxt "BudgetWindow"
+msgid "Highest"
+msgstr "Nejvyšší"
+
+msgctxt "BudgetWindow"
+msgid "Lowest"
+msgstr "Nejnižší"
+
+msgctxt "BudgetWindow"
+msgid "Monthly"
+msgstr "Měsičně"
+
+msgctxt "BudgetWindow"
+msgid "Quarterly"
+msgstr "Kvartálně"
+
+msgctxt "BudgetWindow"
+msgid "Recalculate all"
+msgstr "Přepočítat vše"
+
+msgctxt "BudgetWindow"
+msgid "Set all to zero"
+msgstr "Nastavit vše na nulu"
+
+msgctxt "BudgetWindow"
+msgid "Summary"
+msgstr "Shrnutí"
+
+msgctxt "BudgetWindow"
+msgid "Total"
+msgstr "Celkem"
+
+msgctxt "BudgetWindow"
+msgid "Transfer"
+msgstr "Převést"
+
+msgctxt "BudgetWindow"
+msgid "Unknown"
+msgstr "Neznámé"
+
+msgctxt "BudgetWindow"
+msgid "Weekly"
+msgstr "Týdně"
+
+msgctxt "CategoryButton"
+msgid "Edit categories…"
+msgstr "Upravit kategorie..."
+
+msgctxt "CategoryWindow"
+msgid "Add category"
+msgstr "Přidat kategorii"
+
+msgctxt "CategoryWindow"
+msgid "Add…"
+msgstr "Přidat…"
+
+msgctxt "CategoryWindow"
+msgid "Can't use this category name"
+msgstr "Nelze použít jméno kategorie"
+
+msgctxt "CategoryWindow"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "CategoryWindow"
+msgid ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+msgstr ""
+"CapitalBe používá pro správu účtů názvy „Příjmy“, „Výdaje“, „Počáteční zůstatek“, „Rozdělit“, „Převod“ a „Nezařazené“, takže je nemůžete použít jako názvy kategorií.\n"
+"\n"
+"Prosím, zvolte pro svou novou kategorii jiný název."
+
+msgctxt "CategoryWindow"
+msgid "Categories"
+msgstr "Kategorie"
+
+msgctxt "CategoryWindow"
+msgid "Category is missing"
+msgstr "Kategorie chybí"
+
+msgctxt "CategoryWindow"
+msgid ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+msgstr ""
+"Opravdu chcete přidat tuto transakci bez kategorie?\n"
+"\n"
+"Ještě musíte vybrat typ transakce, „příjem“ nebo „výdaje“.\n"
+
+msgctxt "CategoryWindow"
+msgid "Edit category"
+msgstr "Upravit kategorii"
+
+msgctxt "CategoryWindow"
+msgid "Edit…"
+msgstr "Upravit…"
+
+msgctxt "CategoryWindow"
+msgid "Expenses category"
+msgstr "Kategorie výdajů"
+
+msgctxt "CategoryWindow"
+msgid "Income category"
+msgstr "Kategorie příjmů"
+
+msgctxt "CategoryWindow"
+msgid "Name:"
+msgstr "Název:"
+
+msgctxt "CategoryWindow"
+msgid "New category"
+msgstr "Nová kategorie"
+
+msgctxt "CategoryWindow"
+msgid "New name:"
+msgstr "Nový název:"
+
+msgctxt "CategoryWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "CategoryWindow"
+msgid "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+msgstr "Vyberte prosím novou kategorii pro všechny transakce, které jsou v současné době v kategorii „%%CATEGORY_NAME%%“."
+
+msgctxt "CategoryWindow"
+msgid "Remove category"
+msgstr "Odebrat kategorii"
+
+msgctxt "CategoryWindow"
+msgid "Remove…"
+msgstr "Odstranění..."
+
+msgctxt "CategoryWindow"
+msgid ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+msgstr ""
+"Vytvořili jste novou kategorii „%název kategorie%“.\n"
+"\n"
+"Prosím, vyberte pro ni typ transakce, „příjmy“ nebo „výdaje“."
+
+msgctxt "CheckView"
+msgid "Enter"
+msgstr "Vstoupit"
+
+msgctxt "CommonTerms"
+msgid "Amount"
+msgstr "Částka"
+
+msgctxt "CommonTerms"
+msgid "Category"
+msgstr "Kategorie"
+
+msgctxt "CommonTerms"
+msgid "Date"
+msgstr "Datum"
+
+msgctxt "CommonTerms"
+msgid "Expenses"
+msgstr "Výdaje"
+
+msgctxt "CommonTerms"
+msgid "Income"
+msgstr "Příjmy"
+
+msgctxt "CommonTerms"
+msgid "Memo"
+msgstr "Memo"
+
+msgctxt "CommonTerms"
+msgid "Opening balance"
+msgstr "Počáteční zůstatek"
+
+msgctxt "CommonTerms"
+msgid "Payee"
+msgstr "Příjemce"
+
+#. The noun 'split', as in 'a split-category'
+msgctxt "CommonTerms"
+msgid "Split"
+msgstr "Rozdělit"
+
+msgctxt "CommonTerms"
+msgid "Transfer"
+msgstr "Převod"
+
+msgctxt "CommonTerms"
+msgid "Uncategorized"
+msgstr "Nezařazené"
+
+msgctxt "FilterView"
+msgid "All transactions"
+msgstr "Všechny transakce"
+
+msgctxt "FilterView"
+msgid "Clear"
+msgstr "Přehledně"
+
+msgctxt "FilterView"
+msgid "Filter"
+msgstr "Filtr"
+
+msgctxt "FilterView"
+msgid "Last month"
+msgstr "Minulý měsíc"
+
+msgctxt "FilterView"
+msgid "Last quarter"
+msgstr "Poslední čtvrtletí"
+
+msgctxt "FilterView"
+msgid "Last year"
+msgstr "V loňském roce"
+
+msgctxt "FilterView"
+msgid "Period:"
+msgstr "Období:"
+
+msgctxt "FilterView"
+msgid "This month"
+msgstr "Tento měsíc"
+
+msgctxt "FilterView"
+msgid "This quarter"
+msgstr "V tomto čtvrtletí"
+
+msgctxt "FilterView"
+msgid "This year"
+msgstr "V letošním roce"
+
+msgctxt "Import"
+msgid "<No payee entered>"
+msgstr "<Nezadán žádný příjemce>"
+
+msgctxt "Import"
+msgid "Bank account"
+msgstr "Bankovní účet"
+
+msgctxt "Import"
+msgid "Cash account"
+msgstr "Peněžní účet"
+
+msgctxt "Import"
+msgid "Credit card account"
+msgstr "Účet kreditní karty"
+
+msgctxt "Locale"
+msgid "Agh! Bug!"
+msgstr "Ach! Bug!"
+
+msgctxt "Locale"
+msgid ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+msgstr ""
+"CapitalBe narazil na chybu. Nemělo by se to stávat, ale stalo se to.\n"
+"Chcete:\n"
+"\n"
+"1) Uložit chybu do textového souboru a nahrát ji do\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Prostě ukončit a nic nedělat\n"
+
+msgctxt "Locale"
+msgid "Quit"
+msgstr "Ukončit"
+
+msgctxt "Locale"
+msgid "Save bugreport"
+msgstr "Uložit bugreport"
+
+msgctxt "MainWindow"
+msgid "<No accounts>"
+msgstr "<Žádné účty>"
+
+msgctxt "MainWindow"
+msgid "About CapitalBe"
+msgstr "O společnosti CapitalBe"
+
+msgctxt "MainWindow"
+msgid "Account"
+msgstr "Účet"
+
+msgctxt "MainWindow"
+msgid "Account total"
+msgstr "Účet celkem"
+
+msgctxt "MainWindow"
+msgid "Balance"
+msgstr "Bilance"
+
+msgctxt "MainWindow"
+msgid "Budget"
+msgstr "Rozpočet"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "MainWindow"
+msgid "Categories…"
+msgstr "Kategorie..."
+
+msgctxt "MainWindow"
+msgid "Clear filter"
+msgstr "Vymazat filtr"
+
+msgctxt "MainWindow"
+msgid "Close"
+msgstr "Vymazat filtr"
+
+msgctxt "MainWindow"
+msgid "Closed account"
+msgstr "Uzavřený účet"
+
+msgctxt "MainWindow"
+msgid "Could not export your financial data to the file '%%FILENAME%%'"
+msgstr "Nepodařilo se exportovat vaše finanční údaje do souboru '%%FILENAME%%'."
+
+msgctxt "MainWindow"
+msgid "Could not import the data in the file '%%FILENAME%%'"
+msgstr "Failed to export your financial data to the file '%%FILENAME%%%'."
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Odstranit"
+
+msgctxt "MainWindow"
+msgid "Delete…"
+msgstr "Smazat..."
+
+msgctxt "MainWindow"
+msgid "Edit…"
+msgstr "Upravit..."
+
+msgctxt "MainWindow"
+msgid "Enter a transfer…"
+msgstr "Zadejte přenos..."
+
+msgctxt "MainWindow"
+msgid "Export"
+msgstr "Export"
+
+msgctxt "MainWindow"
+msgid "Export to QIF file…"
+msgstr "Export do souboru QIF..."
+
+msgctxt "MainWindow"
+msgid "Go to filter"
+msgstr "Přejít na filtr"
+
+msgctxt "MainWindow"
+msgid "Help…"
+msgstr "Pomoc..."
+
+msgctxt "MainWindow"
+msgid "Import"
+msgstr "Import"
+
+msgctxt "MainWindow"
+msgid "Import from QIF file…"
+msgstr "Import ze souboru QIF..."
+
+msgctxt "MainWindow"
+msgid "Ledger"
+msgstr "Účetní kniha"
+
+msgctxt "MainWindow"
+msgid "New ledger"
+msgstr "Nová účetní kniha"
+
+msgctxt "MainWindow"
+msgid "New ledger…"
+msgstr "Nová účetní kniha..."
+
+msgctxt "MainWindow"
+msgid "New…"
+msgstr "Nový..."
+
+msgctxt "MainWindow"
+msgid "Next"
+msgstr "Další"
+
+msgctxt "MainWindow"
+msgid "Not enough accounts for a transfer"
+msgstr "Nedostatek účtů pro převod"
+
+msgctxt "MainWindow"
+msgid "Once deleted, you will not be able to get back any data on this account."
+msgstr "Po smazání nebude možné získat zpět žádná data z tohoto účtu."
+
+msgctxt "MainWindow"
+msgid "Oops!"
+msgstr "Ups!"
+
+msgctxt "MainWindow"
+msgid "Open ledger"
+msgstr "Otevřená účetní kniha"
+
+msgctxt "MainWindow"
+msgid "Opening balance"
+msgstr "Počáteční zůstatek"
+
+msgctxt "MainWindow"
+msgid "Open…"
+msgstr "Otevřete..."
+
+msgctxt "MainWindow"
+msgid "Previous"
+msgstr "Předchozí"
+
+msgctxt "MainWindow"
+msgid "Quit"
+msgstr "Ukončit"
+
+msgctxt "MainWindow"
+msgid "Really delete account?"
+msgstr "Opravdu smazat účet?"
+
+msgctxt "MainWindow"
+msgid "Reconcile…"
+msgstr "Smiřte se..."
+
+msgctxt "MainWindow"
+msgid "Reopen"
+msgstr "Znovu otevřít"
+
+msgctxt "MainWindow"
+msgid "Report a bug…"
+msgstr "Nahlásit chybu..."
+
+msgctxt "MainWindow"
+msgid "Reports"
+msgstr "Zprávy"
+
+msgctxt "MainWindow"
+msgid "Schedule this transaction…"
+msgstr "Naplánujte tuto transakci..."
+
+msgctxt "MainWindow"
+msgid "Scheduled transactions"
+msgstr "Naplánované transakce"
+
+msgctxt "MainWindow"
+msgid "Scheduling error"
+msgstr "Chyba plánování"
+
+msgctxt "MainWindow"
+msgid "Settings…"
+msgstr "Nastavení..."
+
+msgctxt "MainWindow"
+msgid "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Tento účet je uzavřen a jeho nastavení nelze upravovat. Pokud potřebujete provést změny, účet znovu otevřete."
+
+msgctxt "MainWindow"
+msgid "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+msgstr "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for kyš :("
+
+msgctxt "MainWindow"
+msgid "This really shouldn't happen, so you probably should report a bug for this."
+msgstr "To by se opravdu nemělo stávat, takže byste pravděpodobně měli nahlásit chybu."
+
+msgctxt "MainWindow"
+msgid "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Tato transakce patří k uzavřenému účtu a nelze ji upravovat. Pokud potřebujete provést změny, účet znovu otevřete."
+
+msgctxt "MainWindow"
+msgid "Tools"
+msgstr "Nástroje"
+
+msgctxt "MainWindow"
+msgid "Transaction"
+msgstr "Transakce"
+
+msgctxt "MainWindow"
+msgid "Transfer from '%%PAYEE%%'"
+msgstr "Převod od společnosti „%%PAYEE%%"
+
+msgctxt "MainWindow"
+msgid "Transfer to '%%PAYEE%%'"
+msgstr "Převod na „%%PAYEE%%"
+
+msgctxt "MainWindow"
+msgid "Transfers generated by scheduling cannot be scheduled themselves."
+msgstr "Přenosy vytvořené plánováním nelze naplánovat samy o sobě."
+
+msgctxt "MainWindow"
+msgid "Use as filter"
+msgstr "Použití jako filtr"
+
+msgctxt "MainWindow"
+msgid "Use as new transaction"
+msgstr "Použít jako novou transakci"
+
+msgctxt "MainWindow"
+msgid "You cannot schedule transactions on a closed account."
+msgstr "Na uzavřeném účtu nelze plánovat transakce."
+
+msgctxt "MainWindow"
+msgid "You need to have an account created in order to reconcile it."
+msgstr "Abyste jej mohli sladit, musíte mít vytvořený účet."
+
+msgctxt "MainWindow"
+msgid "You need to have at least 2 accounts to perform a transfer."
+msgstr "Abyste mohli provést převod, musíte mít alespoň 2 účty."
+
+msgctxt "MainWindow"
+msgid "You need to select an account in order to reconcile it."
+msgstr "Chcete-li účet sladit, musíte jej vybrat."
+
+msgctxt "MainWindow"
+msgid "This account has %d scheduled transaction that will be removed."
+msgid_plural "This account has %d scheduled transactions that will be removed."
+msgstr[0] "Tento účet má %d naplánovaných transakcí, které budou odstraněny."
+msgstr[1] "Tento účet má %d naplánovaných transakcí, které budou odstraněny."
+msgstr[2] "Tento účet má %d naplánovaných transakcí, které budou odstraněny."
+
+msgctxt "NetWorthReport"
+msgid "Total"
+msgstr "Celkem"
+
+msgctxt "NetWorthReport"
+msgid "Total worth"
+msgstr "Celková hodnota"
+
+msgctxt "PrefWindow"
+msgid "Appears before amount"
+msgstr "Objevuje se před částkou"
+
+msgctxt "PrefWindow"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "PrefWindow"
+msgid "Closed account:"
+msgstr "Uzavřený účet:"
+
+msgctxt "PrefWindow"
+msgid "Color for negative amounts"
+msgstr "Barva pro záporné hodnoty"
+
+msgctxt "PrefWindow"
+msgid "Currency format"
+msgstr ""
+"Formát měny\n"
+
+msgctxt "PrefWindow"
+msgid "Decimals:"
+msgstr "Desetinná čísla:"
+
+msgctxt "PrefWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "PrefWindow"
+msgid "Preview:"
+msgstr "Náhled:"
+
+msgctxt "PrefWindow"
+msgid "Selected:"
+msgstr "Vybráno:"
+
+msgctxt "PrefWindow"
+msgid "Settings"
+msgstr "Nastavení"
+
+msgctxt "PrefWindow"
+msgid "Symbol:"
+msgstr "Symbol:"
+
+msgctxt "PrefWindow"
+msgid "Unselected:"
+msgstr "Nevybráno:"
+
+msgctxt "ReconcileWindow"
+msgid "Account interest"
+msgstr "Úroky z účtu"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charge"
+msgstr "Bankovní poplatek"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charges"
+msgstr ""
+"Bankovní poplatky\n"
+
+msgctxt "ReconcileWindow"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Bank charges'"
+msgstr "CapitalBe nerozuměl částce za „bankovní poplatky\""
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Interest earned'"
+msgstr "CapitalBe nerozuměl částce pro „Získané úroky“."
+
+msgctxt "ReconcileWindow"
+msgid "Couldn't Quick balance"
+msgstr "Nedošlo na rychlý zůstatek na účtu"
+
+msgctxt "ReconcileWindow"
+msgid "DEP"
+msgstr "DEP"
+
+msgctxt "ReconcileWindow"
+msgid "Date is missing"
+msgstr "Chybí datum"
+
+msgctxt "ReconcileWindow"
+msgid "Ending balance"
+msgstr "Konečný zůstatek"
+
+msgctxt "ReconcileWindow"
+msgid "Interest earned"
+msgstr "Získané úroky"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance"
+msgstr "Rychlé vyvážení"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+msgstr ""
+"Rychlé vyvážení se nezdařilo. To neznamená, že jste udělali něco špatně - to jen „Rychlý zůstatek“ funguje v jednodušších případech vyrovnání účtu, než je tento. Omlouváme se.\n"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance successful!"
+msgstr "Rychlý zůstatek úspěšný!"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile"
+msgstr "Reconcile"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile:"
+msgstr "Srovnejte:"
+
+msgctxt "ReconcileWindow"
+msgid "Reset"
+msgstr "Reset"
+
+msgctxt "ReconcileWindow"
+msgid "Starting balance"
+msgstr "Počáteční zůstatek"
+
+msgctxt "ReconcileWindow"
+msgid "Success!"
+msgstr "Úspěch!"
+
+msgctxt "ReconcileWindow"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "U tohoto účtu může být překlep nebo špatný druh symbolu měny."
+
+msgctxt "ReconcileWindow"
+msgid "Total charges:"
+msgstr "Celkové poplatky:"
+
+msgctxt "ReconcileWindow"
+msgid "Total charges: %s"
+msgstr "Celkové poplatky: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits:"
+msgstr "Celkové vklady:"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits: %s"
+msgstr "Celkový objem vkladů: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Unreconciled total: %s"
+msgstr "Nevyrovnaný součet: %s"
+
+msgctxt "ReconcileWindow"
+msgid "You need to enter the date for the statement to 'Quick balance'."
+msgstr "Unbalanced sum: %s"
+
+msgctxt "RegisterView"
+msgid "Accounts"
+msgstr "Účty"
+
+msgctxt "RegisterView"
+msgid "Filter"
+msgstr "Filtr"
+
+msgctxt "RegisterView"
+msgid "QuickTracker"
+msgstr "QuickTracker"
+
+msgctxt "RegisterView"
+msgid "Transactions"
+msgstr "Transakce"
+
+msgctxt "RegisterView"
+msgid "Transactions (filtered)"
+msgstr "Transakce (filtrované)"
+
+msgctxt "ReportWindow"
+msgid "Accounts:"
+msgstr "Účty:"
+
+msgctxt "ReportWindow"
+msgid "Categories:"
+msgstr ""
+"Kategorie:\n"
+
+msgctxt "ReportWindow"
+msgid "Ending date:"
+msgstr "Datum ukončení:"
+
+msgctxt "ReportWindow"
+msgid "Month"
+msgstr "Měsíc"
+
+msgctxt "ReportWindow"
+msgid "None"
+msgstr "Žádný"
+
+msgctxt "ReportWindow"
+msgid "Quarter"
+msgstr "Čtvrtletí"
+
+msgctxt "ReportWindow"
+msgid "Reports"
+msgstr "Zprávy"
+
+msgctxt "ReportWindow"
+msgid "Reports:"
+msgstr "Zprávy:"
+
+msgctxt "ReportWindow"
+msgid "Starting date:"
+msgstr "Datum zahájení:"
+
+msgctxt "ReportWindow"
+msgid "Subtotal:"
+msgstr "Dílčí součet:"
+
+msgctxt "ReportWindow"
+msgid "Total worth"
+msgstr "Celková hodnota"
+
+msgctxt "ReportWindow"
+msgid "Transactions"
+msgstr "Transakce"
+
+msgctxt "ReportWindow"
+msgid "Year"
+msgstr "Rok"
+
+msgctxt "ScheduleAddWindow"
+msgid "Annually"
+msgstr "Ročně"
+
+msgctxt "ScheduleAddWindow"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "ScheduleAddWindow"
+msgid "Frequency:"
+msgstr "Frekvence:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Indefinitely"
+msgstr "Na dobu neurčitou"
+
+msgctxt "ScheduleAddWindow"
+msgid "Monthly"
+msgstr "Měsíční"
+
+msgctxt "ScheduleAddWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "ScheduleAddWindow"
+msgid "Quarterly"
+msgstr "Čtvrtletně"
+
+msgctxt "ScheduleAddWindow"
+msgid "Repeat:"
+msgstr ""
+"Opakování:\n"
+
+msgctxt "ScheduleAddWindow"
+msgid "Schedule transaction"
+msgstr "Plánovaná transakce"
+
+msgctxt "ScheduleAddWindow"
+msgid "Starting date:"
+msgstr "Datum zahájení:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Weekly"
+msgstr "Týdenní"
+
+msgctxt "ScheduleAddWindow"
+msgid "times"
+msgstr "časy"
+
+msgctxt "ScheduleListWindow"
+msgid "Annually"
+msgstr "Ročně"
+
+msgctxt "ScheduleListWindow"
+msgid "Frequency"
+msgstr ""
+"Frekvence\n"
+
+msgctxt "ScheduleListWindow"
+msgid "Memo"
+msgstr "Memo"
+
+msgctxt "ScheduleListWindow"
+msgid "Monthly"
+msgstr "Měsíční"
+
+msgctxt "ScheduleListWindow"
+msgid "Next payment"
+msgstr "Další platba"
+
+msgctxt "ScheduleListWindow"
+msgid "Quarterly"
+msgstr "Čtvrtletně"
+
+msgctxt "ScheduleListWindow"
+msgid "Remove"
+msgstr "Odebrat"
+
+msgctxt "ScheduleListWindow"
+msgid "Repeats"
+msgstr "Opakování:"
+
+msgctxt "ScheduleListWindow"
+msgid "Scheduled transactions"
+msgstr "Naplánované transakce"
+
+msgctxt "ScheduleListWindow"
+msgid "Unknown"
+msgstr "Neznámý"
+
+msgctxt "ScheduleListWindow"
+msgid "Unlimited"
+msgstr "Neomezené"
+
+msgctxt "ScheduleListWindow"
+msgid "Weekly"
+msgstr "Týdenní"
+
+msgctxt "ScheduledTransItem"
+msgid "No memo"
+msgstr "Žádná poznámka"
+
+msgctxt "SplitView"
+msgid "Add item"
+msgstr "Přidat položku"
+
+msgctxt "SplitView"
+msgid "Enter"
+msgstr "Vstoupit"
+
+msgctxt "SplitView"
+msgid "Remove item"
+msgstr "Odebrat položku"
+
+msgctxt "SplitView"
+msgid "Show split"
+msgstr "Zobrazit rozdělení"
+
+msgctxt "SplitView"
+msgid "The split total must match the amount box"
+msgstr "Celková rozdělená částka musí odpovídat kolonce pro částku"
+
+msgctxt "SplitView"
+msgid "Total:"
+msgstr "Celkem:"
+
+msgctxt "SplitView"
+msgid "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+msgstr "Po sečtení rozdělených položek musí jejich součet dosáhnout hodnoty %%ENTERED_AMOUNT%%. V současné době se sčítají do %%TOTAL_AMOUNT%%."
+
+msgctxt "System name"
+msgid "CapitalBe"
+msgstr "CapitalBe"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the amount"
+msgstr "CapitalBe nerozuměl množství"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the date you entered"
+msgstr "CapitalBe nerozuměl zadanému datu"
+
+msgctxt "TextInput"
+msgid "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+msgstr ""
+"CapitalBe rozumí mnoha různým způsobům zadávání dat. Tohle zřejmě nebyl jeden z nich. Budete muset změnit způsob zadání tohoto data. Omlouváme se.\n"
+
+msgctxt "TextInput"
+msgid "Payee is missing"
+msgstr ""
+"Příjemce chybí\n"
+
+msgctxt "TextInput"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr ""
+"U tohoto účtu může být překlep nebo špatný druh symbolu měny.\n"
+
+msgctxt "TextInput"
+msgid "You need to enter a payee."
+msgstr ""
+"Je třeba zadat příjemce platby.\n"
+
+msgctxt "TransactionEdit"
+msgid "Edit transaction"
+msgstr "Úprava transakce"
+
+msgctxt "TransactionEdit"
+msgid "No memo"
+msgstr "Žádná poznámka"
+
+msgctxt "TransactionReport"
+msgid "No transactions"
+msgstr "Žádné transakce"
+
+msgctxt "TransactionReport"
+msgid "Transactions"
+msgstr "Transakce"
+
+#. Type of transaction, expenses or income
+msgctxt "TransactionReport"
+msgid "Type"
+msgstr "Typ"
+
+msgctxt "TransferWindow"
+msgid "Add account transfer"
+msgstr "Přidat převod účtu"
+
+msgctxt "TransferWindow"
+msgid "Cancel"
+msgstr "Zrušit"
+
+msgctxt "TransferWindow"
+msgid "Date:"
+msgstr "Datum:"
+
+msgctxt "TransferWindow"
+msgid "Edit transfer"
+msgstr "Úprava přenosu"
+
+msgctxt "TransferWindow"
+msgid "From account:"
+msgstr "Z účtu:"
+
+msgctxt "TransferWindow"
+msgid "If you intend to transfer money, it will need to be an amount that is not zero."
+msgstr "Pokud máte v úmyslu převést peníze, musí se jednat o částku, která není nulová."
+
+msgctxt "TransferWindow"
+msgid "Memo:"
+msgstr "Memo:"
+
+msgctxt "TransferWindow"
+msgid "Not transferring any money"
+msgstr ""
+"Nepřevádění peněz\n"
+
+msgctxt "TransferWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "TransferWindow"
+msgid "To account:"
+msgstr ""
+"Na účet:\n"

@@ -10,8 +10,12 @@
 #ifndef DATABASE_H
 #define DATABASE_H
 
-#include <Locker.h>
-#include <String.h>
+#include <ngui/Locker.h>
+
+#include <filesystem>
+#include <memory>
+#include <string>
+#include <vector>
 
 #include <time.h>
 
@@ -19,7 +23,6 @@
 #include "CBLocale.h"
 #include "CppSQLite3.h"
 #include "Notifier.h"
-#include "ObjectList.h"
 
 class Fixed;
 class BudgetEntry;
@@ -34,7 +37,7 @@ enum category_type {
 };
 // clang-format on
 
-BString AccountTypeToString(const AccountType& type);
+std::string AccountTypeToString(const AccountType& type);
 bool IsInternalCategory(const char* category);
 
 class Database : public Notifier {
@@ -50,22 +53,25 @@ public:
 
 	Account* CurrentAccount() const { return fCurrent; }
 
-	Account* AccountAt(int32 index) { return fList.ItemAt(index); }
+	Account* AccountAt(int32 index)
+	{
+		return index >= 0 && index < CountAccounts() ? fList[index].get() : NULL;
+	}
 
 	Account* AccountByName(const char* name);
 	Account* AccountByID(const uint32& accountid);
 
-	int32 CountAccounts() { return fList.CountItems(); }
+	int32 CountAccounts() { return static_cast<int32>(fList.size()); }
 
 	void PrintToStream() const;
 
-	int32 IndexOf(Account* acc) { return fList.IndexOf(acc); }
+	int32 IndexOf(Account* acc);
 
 	void CloseAccount(Account* item);
 	void ReopenAccount(Account* item);
 
-	bool ImportFile(const entry_ref& ref);
-	bool ExportFile(const entry_ref& ref);
+	bool ImportFile(const std::filesystem::path& path);
+	bool ExportFile(const std::filesystem::path& path);
 
 	// ---------------------------------------------------------------------------
 	// SQLite-based functions
@@ -124,6 +130,7 @@ public:
 
 private:
 	status_t _ApplyMigrations();
+	void _ClearAccounts();
 	status_t _CreateDBBackup(int32 version);
 	status_t _DeescapeDatabase();
 	int32 _GetLastKey(const char* table, const char* column);
@@ -135,15 +142,18 @@ private:
 		const int32& count = -1, const int32& destination = -1);
 
 	Account* fCurrent;
-	BObjectList<Account> fList;
+	std::vector<std::unique_ptr<Account>> fList;
+	// NewGUI port: removed accounts stay alive until the database is
+	// destroyed, as notifications carry their pointer to other threads.
+	std::vector<std::unique_ptr<Account>> fRemovedAccounts;
 
-	BLocker fLocker;
-	BString fPath;
+	ngui::BLocker fLocker;
+	std::string fPath;
 	CppSQLite3DB fDB;
 };
 
-BString EscapeIllegalCharacters(const char* string);
-BString DeescapeIllegalCharacters(const char* string);
+std::string EscapeIllegalCharacters(const char* string);
+std::string DeescapeIllegalCharacters(const char* string);
 
 extern Locale gDefaultLocale;
 extern Locale gCurrentLocale;

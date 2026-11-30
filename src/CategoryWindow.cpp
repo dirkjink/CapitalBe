@@ -11,19 +11,31 @@
  */
 #include "CategoryWindow.h"
 
-#include <Button.h>
-#include <Catalog.h>
-#include <LayoutBuilder.h>
-#include <ListItem.h>
-#include <Message.h>
-#include <Messenger.h>
-#include <OutlineListView.h>
-#include <RadioButton.h>
-#include <Region.h>
-#include <ScrollView.h>
-#include <StringView.h>
-#include <TextView.h>
-#include <View.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Button.h>
+#include <ngui/Catalog.h>
+#include <ngui/ControlLook.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/Looper.h>
+#include <ngui/Message.h>
+#include <ngui/Messenger.h>
+#include <ngui/OutlineListView.h>
+#include <ngui/Palette.h>
+#include <ngui/RadioButton.h>
+#include <ngui/ScrollView.h>
+#include <ngui/SpaceLayoutItem.h>
+#include <ngui/StringItem.h>
+#include <ngui/StringView.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/gfx/Canvas.h>
+
+#include <cmath>
+#include <cstring>
+#include <memory>
+#include <string>
 
 #include "AutoTextControl.h"
 #include "Database.h"
@@ -32,6 +44,8 @@
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CategoryWindow"
+
+using namespace ngui;
 
 // clang-format off
 enum {
@@ -48,15 +62,16 @@ enum {
 
 class CategoryItem : public BStringItem {
 public:
-	CategoryItem(const BString& name);
-	void DrawItem(BView* owner, BRect frame, bool complete = false);
+	CategoryItem(const std::string& name);
+	void DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
+		const gfx::Color& textColor, bool complete = false) override;
 };
 
 class CategoryView : public BView {
 public:
-	CategoryView(const char* name, const int32& flags);
-	void AttachedToWindow();
-	void MessageReceived(BMessage* msg);
+	CategoryView(const char* name, BViewFlags flags);
+	void AttachedToWindow() override;
+	void MessageReceived(BMessage* msg) override;
 
 private:
 	float RefreshCategoryList();
@@ -69,10 +84,12 @@ private:
 	float fBestWidth;
 };
 
+// NewGUI port: the windows below run on their own threads and report to
+// their target through a messenger (was a BView*).
 class CategoryInputWindow : public BWindow {
 public:
-	CategoryInputWindow(BView* target);
-	void MessageReceived(BMessage* msg);
+	CategoryInputWindow(BMessenger target);
+	void MessageReceived(BMessage* msg) override;
 
 private:
 	AutoTextControl* fNameBox;
@@ -81,27 +98,27 @@ private:
 
 	BRadioButton* fExpenses;
 	BRadioButton* fIncome;
-	BView* fTarget;
+	BMessenger fTarget;
 };
 
 class CategoryEditWindow : public BWindow {
 public:
-	CategoryEditWindow(const char* oldname, BView* target);
-	void MessageReceived(BMessage* msg);
+	CategoryEditWindow(const char* oldname, BMessenger target);
+	void MessageReceived(BMessage* msg) override;
 
 private:
 	AutoTextControl* fNameBox;
 
 	BButton* fOKButton;
-	BString fOldName;
-	BView* fTarget;
+	std::string fOldName;
+	BMessenger fTarget;
 };
 
 class CategoryRemoveWindow : public BWindow {
 public:
-	CategoryRemoveWindow(const char* from, BView* target);
-	void MessageReceived(BMessage* msg);
-	void FrameResized(float w, float h);
+	CategoryRemoveWindow(const char* from, BMessenger target);
+	void MessageReceived(BMessage* msg) override;
+	void FrameResized(float w, float h) override;
 
 private:
 	BOutlineListView* fListView;
@@ -109,49 +126,72 @@ private:
 	CategoryItem *fIncomeItem, *fExpensesItem;
 
 	BButton* fOKButton;
-	BView* fTarget;
+	BMessenger fTarget;
 };
 
 
-CategoryView::CategoryView(const char* name, const int32& flags)
-	: BView(name, flags)
+namespace {
+
+// Shows \a window centered in \a frame on its own thread (Haiku:
+// window->CenterIn(frame); window->Show()).
+void
+ShowCentered(std::unique_ptr<BWindow> window, const gfx::Rect& frame)
+{
+	window->CenterIn(frame);
+	window->Show();
+	(void)BLooper::Run(std::move(window));
+}
+
+}	// namespace
+
+
+CategoryView::CategoryView(const char* name, BViewFlags flags)
+	: BView(name, flags),
+	  fIncomeItem(NULL),
+	  fExpensesItem(NULL),
+	  fBestWidth(0)
 {
 	// the buttons
-	HelpButton* helpButton = new HelpButton("menus.html", "#categories");
+	auto helpButton = std::make_unique<HelpButton>("menus.html", "#categories");
 
-	fEditButton = new BButton(
-		"editbutton", B_TRANSLATE("Edit" B_UTF8_ELLIPSIS), new BMessage(M_SHOW_EDIT_WINDOW));
-	fRemoveButton = new BButton(
-		"removebutton", B_TRANSLATE("Remove" B_UTF8_ELLIPSIS), new BMessage(M_SHOW_REMOVE_WINDOW));
+	auto editButton = std::make_unique<BButton>("editbutton", B_TRANSLATE("Edit" B_UTF8_ELLIPSIS),
+		std::make_unique<BMessage>(M_SHOW_EDIT_WINDOW));
+	fEditButton = editButton.get();
+	auto removeButton = std::make_unique<BButton>("removebutton",
+		B_TRANSLATE("Remove" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(M_SHOW_REMOVE_WINDOW));
+	fRemoveButton = removeButton.get();
 
-	fAddButton = new BButton(
-		"addbutton", B_TRANSLATE("Add" B_UTF8_ELLIPSIS), new BMessage(M_SHOW_ADD_WINDOW));
+	auto addButton = std::make_unique<BButton>("addbutton", B_TRANSLATE("Add" B_UTF8_ELLIPSIS),
+		std::make_unique<BMessage>(M_SHOW_ADD_WINDOW));
+	fAddButton = addButton.get();
 
 	fEditButton->SetEnabled(false);
 	fRemoveButton->SetEnabled(false);
 
 	// the category list
-	fListView = new BOutlineListView("categorylist", B_SINGLE_SELECTION_LIST,
-		B_WILL_DRAW | B_FRAME_EVENTS | B_NAVIGABLE | B_FULL_UPDATE_ON_RESIZE);
-	BScrollView* scrollView = new BScrollView("scrollview", fListView, 0, false, true);
-	fListView->SetSelectionMessage(new BMessage(M_SELECT_ITEM));
+	auto listView = std::make_unique<BOutlineListView>("categorylist",
+		BListViewType::SingleSelection,
+		BViewFlag::WillDraw | BViewFlag::FrameEvents | BViewFlag::Navigable
+			| BViewFlag::FullUpdateOnResize);
+	fListView = listView.get();
+	auto scrollView = std::make_unique<BScrollView>(
+		"scrollview", std::move(listView), BViewFlags{}, false, true);
+	fListView->SetSelectionMessage(std::make_unique<BMessage>(M_SELECT_ITEM));
 
-	fIncomeItem = new CategoryItem(B_TRANSLATE_CONTEXT("Income", "CommonTerms"));
-	fExpensesItem = new CategoryItem(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"));
-
+	// NewGUI port: RefreshCategoryList() makes the income and expenses items
 	RefreshCategoryList();
 
 	// clang-format off
-	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_DEFAULT_SPACING)
-		.Add(scrollView)
-		.AddGroup(B_HORIZONTAL)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
+		.SetInsets(kUseDefaultSpacing)
+		.Add(std::move(scrollView))
+		.AddGroup(BOrientation::Horizontal)
 			.AddGlue(0)
-			.Add(helpButton)
+			.Add(std::move(helpButton))
 			.AddGlue(1)
-			.Add(fEditButton)
-			.Add(fRemoveButton)
-			.Add(fAddButton)
+			.Add(std::move(editButton))
+			.Add(std::move(removeButton))
+			.Add(std::move(addButton))
 			.AddGlue()
 			.End()
 		.End();
@@ -162,6 +202,7 @@ CategoryView::CategoryView(const char* name, const int32& flags)
 void
 CategoryView::AttachedToWindow()
 {
+	BView::AttachedToWindow();
 	fListView->SetTarget(this);
 	fEditButton->SetTarget(this);
 	fAddButton->SetTarget(this);
@@ -194,9 +235,7 @@ CategoryView::MessageReceived(BMessage* msg)
 		}
 		case M_SHOW_ADD_WINDOW:
 		{
-			CategoryInputWindow* catwin = new CategoryInputWindow(this);
-			catwin->CenterIn(Window()->Frame());
-			catwin->Show();
+			ShowCentered(std::make_unique<CategoryInputWindow>(BMessenger(this)), Window()->Frame());
 			break;
 		}
 		case M_SHOW_REMOVE_WINDOW:
@@ -207,9 +246,9 @@ CategoryView::MessageReceived(BMessage* msg)
 			if (!item || item == fIncomeItem || item == fExpensesItem)
 				break;
 
-			CategoryRemoveWindow* catwin = new CategoryRemoveWindow(item->Text(), this);
-			catwin->CenterIn(Window()->Frame());
-			catwin->Show();
+			ShowCentered(
+				std::make_unique<CategoryRemoveWindow>(item->Text().c_str(), BMessenger(this)),
+				Window()->Frame());
 			break;
 		}
 		case M_SHOW_EDIT_WINDOW:
@@ -220,20 +259,21 @@ CategoryView::MessageReceived(BMessage* msg)
 			if (!item || item == fIncomeItem || item == fExpensesItem)
 				break;
 
-			CategoryEditWindow* catwin = new CategoryEditWindow(item->Text(), this);
-			catwin->CenterIn(Window()->Frame());
-			catwin->Show();
+			ShowCentered(
+				std::make_unique<CategoryEditWindow>(item->Text().c_str(), BMessenger(this)),
+				Window()->Frame());
 			break;
 		}
 		case M_ADD_CATEGORY:
 		{
-			BString name;
-			bool expense;
-			if (msg->FindString("name", &name) != B_OK
-				|| msg->FindBool("expense", &expense) != B_OK)
+			auto foundName = msg->FindString("name");
+			auto foundExpense = msg->FindBool("expense");
+			if (!foundName.has_value() || !foundExpense.has_value())
 				break;
+			const std::string name(*foundName);
+			const bool expense = *foundExpense;
 
-			if (IsInternalCategory(name.String())) {
+			if (IsInternalCategory(name.c_str())) {
 				ShowAlert(B_TRANSLATE("Can't use this category name"),
 					B_TRANSLATE(
 						"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', "
@@ -243,15 +283,16 @@ CategoryView::MessageReceived(BMessage* msg)
 				break;
 			}
 
-			gDatabase.AddCategory(name.String(), expense);
+			gDatabase.AddCategory(name.c_str(), expense);
 			RefreshCategoryList();
 			break;
 		}
 		case M_REMOVE_CATEGORY:
 		{
-			BString newcat;
-			if (msg->FindString("newcat", &newcat) != B_OK)
+			auto foundNewcat = msg->FindString("newcat");
+			if (!foundNewcat.has_value())
 				break;
+			const std::string newcat(*foundNewcat);
 
 			int32 index = fListView->CurrentSelection();
 			CategoryItem* item = (CategoryItem*)fListView->ItemAt(index);
@@ -259,17 +300,18 @@ CategoryView::MessageReceived(BMessage* msg)
 			if (!item || item == fIncomeItem || item == fExpensesItem)
 				break;
 
-			gDatabase.RecategorizeTransactions(item->Text(), newcat.String());
-			gDatabase.RemoveCategory(item->Text());
+			gDatabase.RecategorizeTransactions(item->Text().c_str(), newcat.c_str());
+			gDatabase.RemoveCategory(item->Text().c_str());
 			RefreshCategoryList();
 
 			break;
 		}
 		case M_EDIT_CATEGORY:
 		{
-			BString newname;
-			if (msg->FindString("newname", &newname) != B_OK)
+			auto foundNewname = msg->FindString("newname");
+			if (!foundNewname.has_value())
 				break;
+			const std::string newname(*foundNewname);
 
 			int32 index = fListView->CurrentSelection();
 			CategoryItem* item = (CategoryItem*)fListView->ItemAt(index);
@@ -277,8 +319,8 @@ CategoryView::MessageReceived(BMessage* msg)
 			if (!item || item == fIncomeItem || item == fExpensesItem)
 				break;
 
-			gDatabase.RecategorizeTransactions(item->Text(), newname.String());
-			gDatabase.RemoveCategory(item->Text());
+			gDatabase.RecategorizeTransactions(item->Text().c_str(), newname.c_str());
+			gDatabase.RemoveCategory(item->Text().c_str());
 			RefreshCategoryList();
 			break;
 		}
@@ -294,16 +336,16 @@ CategoryView::MessageReceived(BMessage* msg)
 float
 CategoryView::RefreshCategoryList()
 {
-	if (fListView->CountItems() > 0) {
-		if (fListView->HasItem(fIncomeItem))
-			fListView->RemoveItem(fIncomeItem);
-		if (fListView->HasItem(fExpensesItem))
-			fListView->RemoveItem(fExpensesItem);
-
-		fListView->MakeEmpty();
-	}
-	fListView->AddItem(fIncomeItem);
-	fListView->AddItem(fExpensesItem);
+	// NewGUI port: the list owns its items; the income and expenses items are
+	// made anew (Haiku took them out and put them back)
+	fListView->MakeEmpty();
+	auto incomeItem = std::make_unique<CategoryItem>(B_TRANSLATE_CONTEXT("Income", "CommonTerms"));
+	fIncomeItem = incomeItem.get();
+	auto expensesItem
+		= std::make_unique<CategoryItem>(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"));
+	fExpensesItem = expensesItem.get();
+	fListView->AddItem(std::move(incomeItem));
+	fListView->AddItem(std::move(expensesItem));
 
 	int32 maxchars;
 	float maxlength;
@@ -319,21 +361,21 @@ CategoryView::RefreshCategoryList()
 	CppSQLite3Query query = gDatabase.DBQuery(
 		"SELECT * FROM categorylist ORDER BY name DESC", "CategoryView::CategoryView");
 	while (!query.eof()) {
-		BString name = query.getStringField(0);
-		if (IsInternalCategory(name.String())) {
+		std::string name = query.getStringField(0);
+		if (IsInternalCategory(name.c_str())) {
 			query.nextRow();
 			continue;
 		}
 
 		int expense = query.getIntField(1);
 		if (expense == EXPENSES)
-			fListView->AddUnder(new CategoryItem(name.String()), fExpensesItem);
+			fListView->AddUnder(std::make_unique<CategoryItem>(name), fExpensesItem);
 		else if (expense == INCOME)
-			fListView->AddUnder(new CategoryItem(name.String()), fIncomeItem);
+			fListView->AddUnder(std::make_unique<CategoryItem>(name), fIncomeItem);
 
-		if (name.CountChars() > maxchars) {
-			maxchars = name.CountChars();
-			maxlength = StringWidth(name.String());
+		if (CountChars(name) > maxchars) {
+			maxchars = CountChars(name);
+			maxlength = StringWidth(name);
 		}
 
 		query.nextRow();
@@ -343,89 +385,109 @@ CategoryView::RefreshCategoryList()
 }
 
 
-CategoryWindow::CategoryWindow(const BRect& frame)
-	: BWindow(frame, B_TRANSLATE("Categories"), B_DOCUMENT_WINDOW_LOOK, B_NORMAL_WINDOW_FEEL,
-		  B_ASYNCHRONOUS_CONTROLS | B_AUTO_UPDATE_SIZE_LIMITS | B_CLOSE_ON_ESCAPE)
+CategoryWindow::CategoryWindow(const gfx::Rect& frame)
+	: BWindow(frame, B_TRANSLATE("Categories"), BWindowLook::Document, BWindowFeel::Normal,
+		  BWindowFlag::AutoUpdateSizeLimits)
 {
-	CategoryView* view = new CategoryView("categoryview", B_WILL_DRAW);
+	auto view = std::make_unique<CategoryView>("categoryview", BViewFlag::WillDraw);
 
-	AddShortcut('A', B_COMMAND_KEY, new BMessage(M_SHOW_ADD_WINDOW), view);
-	AddShortcut('R', B_COMMAND_KEY, new BMessage(M_REMOVE_CATEGORY), view);
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('A', BModifier::Command, std::make_unique<BMessage>(M_SHOW_ADD_WINDOW), view.get());
+	AddShortcut('R', BModifier::Command, std::make_unique<BMessage>(M_REMOVE_CATEGORY), view.get());
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL).SetInsets(0).Add(view).End();
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical).SetInsets(0).Add(std::move(view)).End();
 }
 
 
-CategoryItem::CategoryItem(const BString& name)
-	: BStringItem(name.String())
+CategoryItem::CategoryItem(const std::string& name)
+	: BStringItem(name)
 {
 }
 
 
 void
-CategoryItem::DrawItem(BView* owner, BRect frame, bool complete)
+CategoryItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
+	const gfx::Color& /*textColor*/, bool /*complete*/)
 {
-	owner->SetHighUIColor(
-		IsSelected() ? B_LIST_SELECTED_BACKGROUND_COLOR : B_LIST_BACKGROUND_COLOR);
-	owner->FillRect(frame);
+	gfx::Canvas& canvas = context.canvas;
+	const gfx::Color background = context.palette.Get(
+		IsSelected() ? BColorWhich::ListSelectedBackground : BColorWhich::ListBackground);
+	canvas.FillRect(frame, gfx::Paint{.color = background});
 
 	if (IsSelected()) {
-		owner->SetHighUIColor(B_CONTROL_HIGHLIGHT_COLOR);
-		owner->StrokeRect(frame);
+		canvas.StrokeRect(
+			frame, gfx::Paint{.color = context.palette.Get(BColorWhich::ControlHighlight)});
 	}
 
-	owner->SetHighUIColor(IsSelected() ? B_LIST_SELECTED_ITEM_TEXT_COLOR : B_LIST_ITEM_TEXT_COLOR);
+	const gfx::Color textColor = context.palette.Get(
+		IsSelected() ? BColorWhich::ListSelectedItemText : BColorWhich::ListItemText);
 
 	// Compute vertical alignment factor
-	font_height fh;
+	FontHeight fh;
 	owner->GetFontHeight(&fh);
 	float fontFactor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
 
-	BRegion region(frame);
-	owner->ConstrainClippingRegion(&region);
-	owner->DrawString(Text(), BPoint(frame.left + 3, frame.bottom - fontFactor));
-	owner->ConstrainClippingRegion(NULL);
+	// Haiku's frame.bottom is inside the frame
+	canvas.Save();
+	canvas.ClipRect(frame);
+	owner->Look().DrawLabel(context, Text(), background, {},
+		gfx::Point{frame.x0 + 3, frame.y1 - 1 - fontFactor}, &textColor);
+	canvas.Restore();
 }
 
 
-CategoryInputWindow::CategoryInputWindow(BView* target)
-	: BWindow(BRect(), B_TRANSLATE("Add category"), B_FLOATING_WINDOW_LOOK, B_MODAL_APP_WINDOW_FEEL,
-		  B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE | B_NOT_MINIMIZABLE | B_NOT_V_RESIZABLE
-			  | B_AUTO_UPDATE_SIZE_LIMITS | B_CLOSE_ON_ESCAPE),
+// NewGUI port: no B_NOT_MINIMIZABLE, B_NOT_V_RESIZABLE
+CategoryInputWindow::CategoryInputWindow(BMessenger target)
+	: BWindow(gfx::Rect{}, B_TRANSLATE("Add category"), BWindowLook::Floating,
+		  BWindowFeel::ModalApp, BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
 	  fTarget(target)
 {
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
 
-	fNameBox
-		= new AutoTextControl("namebox", B_TRANSLATE("Name:"), "", new BMessage(M_NAME_CHANGED));
+	auto nameBox = std::make_unique<AutoTextControl>(
+		"namebox", B_TRANSLATE("Name:"), "", std::make_unique<BMessage>(M_NAME_CHANGED));
+	fNameBox = nameBox.get();
 	fNameBox->SetCharacterLimit(32);
 
-	fExpenses = new BRadioButton("expensesoption", B_TRANSLATE("Expenses category"), NULL);
-	fIncome = new BRadioButton("incomeoption", B_TRANSLATE("Income category"), NULL);
+	auto expenses = std::make_unique<BRadioButton>(
+		"expensesoption", B_TRANSLATE("Expenses category"), nullptr);
+	fExpenses = expenses.get();
+	auto income
+		= std::make_unique<BRadioButton>("incomeoption", B_TRANSLATE("Income category"), nullptr);
+	fIncome = income.get();
 
-	fExpenses->SetValue(B_CONTROL_ON);
+	fExpenses->SetValue(kControlOn);
 
-	fOKButton = new BButton("okbutton", B_TRANSLATE("OK"), new BMessage(M_ADD_CATEGORY));
+	auto okButton = std::make_unique<BButton>(
+		"okbutton", B_TRANSLATE("OK"), std::make_unique<BMessage>(M_ADD_CATEGORY));
+	fOKButton = okButton.get();
 	fOKButton->MakeDefault(true);
 	fOKButton->SetEnabled(false);
 
-	BButton* cancelButton
-		= new BButton("cancelbutton", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED));
+	auto cancelButton = std::make_unique<BButton>(
+		"cancelbutton", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
+
+	// NewGUI port: the label's layout item takes the control (TakeView())
+	auto nameLabelItem = fNameBox->CreateLabelLayoutItem();
+	(void)nameLabelItem->TakeView(std::move(nameBox));
 
 	// clang-format off
-	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
-		.SetInsets(B_USE_DEFAULT_SPACING)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
+		.SetInsets(kUseDefaultSpacing)
 		.AddGrid(0.f, 0.f)
-			.Add(fNameBox->CreateLabelLayoutItem(), 0, 0)
+			.Add(std::move(nameLabelItem), 0, 0)
 			.Add(fNameBox->CreateTextViewLayoutItem(), 1, 0)
-			.Add(BSpaceLayoutItem::CreateVerticalStrut(B_USE_DEFAULT_SPACING), 0, 1)
-			.Add(fExpenses, 1, 2)
-			.Add(fIncome, 1, 3)
+			.Add(BSpaceLayoutItem::CreateVerticalStrut(kUseDefaultSpacing), 0, 1)
+			.Add(std::move(expenses), 1, 2)
+			.Add(std::move(income), 1, 3)
 			.End()
-		.AddStrut(B_USE_BIG_SPACING)
-		.AddGroup(B_HORIZONTAL)
-			.Add(cancelButton)
-			.Add(fOKButton)
+		.AddStrut(kUseBigSpacing)
+		.AddGroup(BOrientation::Horizontal)
+			.Add(std::move(cancelButton))
+			.Add(std::move(okButton))
 			.End()
 		.End();
 	// clang-format on
@@ -440,7 +502,7 @@ CategoryInputWindow::MessageReceived(BMessage* msg)
 	switch (msg->what) {
 		case M_NAME_CHANGED:
 		{
-			if (strlen(fNameBox->Text()) > 0) {
+			if (!fNameBox->Text().empty()) {
 				if (!fOKButton->IsEnabled())
 					fOKButton->SetEnabled(true);
 			} else {
@@ -451,11 +513,10 @@ CategoryInputWindow::MessageReceived(BMessage* msg)
 		}
 		case M_ADD_CATEGORY:
 		{
-			BMessenger msgr(fTarget);
-			msg->AddString("name", fNameBox->Text());
-			msg->AddBool("expense", fExpenses->Value() == B_CONTROL_ON);
-			msgr.SendMessage(msg);
-			Quit();
+			(void)msg->AddString("name", fNameBox->Text());
+			(void)msg->AddBool("expense", fExpenses->Value() == kControlOn);
+			(void)fTarget.SendMessage(*msg);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 		default:
@@ -467,72 +528,82 @@ CategoryInputWindow::MessageReceived(BMessage* msg)
 }
 
 
-CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BView* target)
-	: BWindow(BRect(0, 0, 440, 380), B_TRANSLATE("Remove category"), B_FLOATING_WINDOW_LOOK,
-		  B_MODAL_APP_WINDOW_FEEL,
-		  B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE | B_NOT_MINIMIZABLE | B_AUTO_UPDATE_SIZE_LIMITS
-			  | B_CLOSE_ON_ESCAPE),
+CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
+	: BWindow(gfx::Rect{0, 0, 441, 381}, B_TRANSLATE("Remove category"), BWindowLook::Floating,
+		  BWindowFeel::ModalApp, BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
 	  fTarget(target)
 {
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
 
-	BTextView* directions = new BTextView("directions");
-	BString text(
+	auto directions = std::make_unique<BTextView>("directions");
+	std::string text(
 		B_TRANSLATE("Please choose a new category for all transactions currently in the "
 					"'%%CATEGORY_NAME%%' category."));
-	text.ReplaceFirst("%%CATEGORY_NAME%%", from);
-	directions->SetText(text.String());
-	directions->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	if (size_t pos = text.find("%%CATEGORY_NAME%%"); pos != std::string::npos)
+		text.replace(pos, strlen("%%CATEGORY_NAME%%"), from);
+	directions->SetText(text);
+	directions->SetViewUIColor(BColorWhich::PanelBackground);
 	directions->SetWordWrap(true);
 	directions->MakeEditable(false);
-	directions->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	directions->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
-	fOKButton = new BButton("okbutton", B_TRANSLATE("OK"), new BMessage(M_REMOVE_CATEGORY));
+	auto okButton = std::make_unique<BButton>(
+		"okbutton", B_TRANSLATE("OK"), std::make_unique<BMessage>(M_REMOVE_CATEGORY));
+	fOKButton = okButton.get();
 	fOKButton->SetEnabled(false);
 
-	BButton* cancelButton
-		= new BButton("cancelbutton", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED));
+	auto cancelButton = std::make_unique<BButton>(
+		"cancelbutton", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
 
-	fListView = new BOutlineListView("categorylist", B_SINGLE_SELECTION_LIST,
-		B_WILL_DRAW | B_FRAME_EVENTS | B_NAVIGABLE | B_FULL_UPDATE_ON_RESIZE);
-	BScrollView* scrollView = new BScrollView("scrollview", fListView, 0, false, true);
-	fListView->SetSelectionMessage(new BMessage(M_SELECT_ITEM));
+	auto listView = std::make_unique<BOutlineListView>("categorylist",
+		BListViewType::SingleSelection,
+		BViewFlag::WillDraw | BViewFlag::FrameEvents | BViewFlag::Navigable
+			| BViewFlag::FullUpdateOnResize);
+	fListView = listView.get();
+	auto scrollView = std::make_unique<BScrollView>(
+		"scrollview", std::move(listView), BViewFlags{}, false, true);
+	fListView->SetSelectionMessage(std::make_unique<BMessage>(M_SELECT_ITEM));
 
-	fIncomeItem = new CategoryItem(B_TRANSLATE_CONTEXT("Income", "CommonTerms"));
-	fExpensesItem = new CategoryItem(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"));
-	fListView->AddItem(fIncomeItem);
-	fListView->AddItem(fExpensesItem);
+	auto incomeItem = std::make_unique<CategoryItem>(B_TRANSLATE_CONTEXT("Income", "CommonTerms"));
+	fIncomeItem = incomeItem.get();
+	auto expensesItem
+		= std::make_unique<CategoryItem>(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"));
+	fExpensesItem = expensesItem.get();
+	fListView->AddItem(std::move(incomeItem));
+	fListView->AddItem(std::move(expensesItem));
 
 	CppSQLite3Query query = gDatabase.DBQuery(
 		"SELECT * FROM categorylist ORDER BY name DESC", "CategoryView::CategoryView");
 
 	while (!query.eof()) {
 		int expense = query.getIntField(1);
-		BString name = query.getStringField(0);
+		std::string name = query.getStringField(0);
 
-		if (name.Compare(from) == 0) {
+		if (name == from) {
 			query.nextRow();
 			continue;
 		}
 
 		if (expense == EXPENSES)
-			fListView->AddUnder(new CategoryItem(name.String()), fExpensesItem);
+			fListView->AddUnder(std::make_unique<CategoryItem>(name), fExpensesItem);
 		else if (expense == INCOME)
-			fListView->AddUnder(new CategoryItem(name.String()), fIncomeItem);
+			fListView->AddUnder(std::make_unique<CategoryItem>(name), fIncomeItem);
 
 		query.nextRow();
 	}
 
 	// clang-format off
-	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_DEFAULT_SPACING)
-		.Add(directions, 0)
-		.Add(scrollView, 5.0)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
+		.SetInsets(kUseDefaultSpacing)
+		.Add(std::move(directions), 0)
+		.Add(std::move(scrollView), 5.0)
 		// .AddStrut(B_USE_DEFAULT_SPACING)
-		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
+		.AddGroup(BOrientation::Horizontal, kUseDefaultSpacing)
 			.AddGlue()
-			.Add(cancelButton)
-			.Add(fOKButton)
+			.Add(std::move(cancelButton))
+			.Add(std::move(okButton))
 			.End()
 		.End();
 	// clang-format on
@@ -565,11 +636,10 @@ CategoryRemoveWindow::MessageReceived(BMessage* msg)
 			if (!item || item == fIncomeItem || item == fExpensesItem)
 				break;
 
-			BMessenger msgr(fTarget);
-			msg->AddString("newcat", item->Text());
-			msgr.SendMessage(msg);
+			(void)msg->AddString("newcat", item->Text());
+			(void)fTarget.SendMessage(*msg);
 
-			PostMessage(B_QUIT_REQUESTED);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 		default:
@@ -582,54 +652,61 @@ CategoryRemoveWindow::MessageReceived(BMessage* msg)
 
 
 void
-CategoryRemoveWindow::FrameResized(float w, float h)
+CategoryRemoveWindow::FrameResized(float /*w*/, float /*h*/)
 {
 }
 
 
-CategoryEditWindow::CategoryEditWindow(const char* oldname, BView* target)
-	: BWindow(BRect(), B_TRANSLATE("Edit category"), B_FLOATING_WINDOW_LOOK,
-		  B_MODAL_APP_WINDOW_FEEL,
-		  B_ASYNCHRONOUS_CONTROLS | B_NOT_ZOOMABLE | B_NOT_MINIMIZABLE | B_NOT_RESIZABLE
-			  | B_AUTO_UPDATE_SIZE_LIMITS | B_CLOSE_ON_ESCAPE),
+CategoryEditWindow::CategoryEditWindow(const char* oldname, BMessenger target)
+	: BWindow(gfx::Rect{}, B_TRANSLATE("Edit category"), BWindowLook::Floating,
+		  BWindowFeel::ModalApp,
+		  BWindowFlag::NotZoomable | BWindowFlag::NotResizable
+			  | BWindowFlag::AutoUpdateSizeLimits),
 	  fOldName(oldname),
 	  fTarget(target)
 {
-	BString temp;
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
 
-	BStringView* oldLabel = new BStringView("oldlabel", B_TRANSLATE("Name:"));
-	BStringView* oldName = new BStringView("oldname", fOldName.String());
+	auto oldLabel = std::make_unique<BStringView>("oldlabel", B_TRANSLATE("Name:"));
+	auto oldName = std::make_unique<BStringView>("oldname", fOldName);
 	oldName->SetExplicitMinSize(
-		BSize(be_plain_font->StringWidth("aQuiteLongCategoryName"), B_SIZE_UNSET));
+		gfx::Size{BFont::Plain().StringWidth("aQuiteLongCategoryName"), kSizeUnset});
 
-	fNameBox = new AutoTextControl(
-		"namebox", B_TRANSLATE("New name:"), "", new BMessage(M_NAME_CHANGED));
+	auto nameBox = std::make_unique<AutoTextControl>(
+		"namebox", B_TRANSLATE("New name:"), "", std::make_unique<BMessage>(M_NAME_CHANGED));
+	fNameBox = nameBox.get();
 	fNameBox->SetCharacterLimit(32);
 
-	fOKButton = new BButton("okbutton", B_TRANSLATE("OK"), new BMessage(M_EDIT_CATEGORY));
-	fOKButton->SetFlags(fOKButton->Flags() | B_FRAME_EVENTS);
+	auto okButton = std::make_unique<BButton>(
+		"okbutton", B_TRANSLATE("OK"), std::make_unique<BMessage>(M_EDIT_CATEGORY));
+	fOKButton = okButton.get();
+	fOKButton->SetFlags(fOKButton->Flags() | BViewFlag::FrameEvents);
 	fOKButton->MakeDefault(true);
 
-	BButton* cancelButton
-		= new BButton("cancelbutton", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED));
+	auto cancelButton = std::make_unique<BButton>(
+		"cancelbutton", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
 
 	fOKButton->SetEnabled(false);
-	fNameBox->MakeFocus(true);
+
+	// NewGUI port: the label's layout item takes the control (TakeView())
+	auto nameLabelItem = fNameBox->CreateLabelLayoutItem();
+	(void)nameLabelItem->TakeView(std::move(nameBox));
 
 	// clang-format off
-	BLayoutBuilder::Group<>(this, B_VERTICAL)
-		.SetInsets(B_USE_DEFAULT_SPACING)
-		.AddGrid(1.0f, B_USE_SMALL_SPACING)
-			.Add(oldLabel, 0, 0)
-			.Add(oldName, 1, 0)
-			.Add(fNameBox->CreateLabelLayoutItem(), 0, 1)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical)
+		.SetInsets(kUseDefaultSpacing)
+		.AddGrid(1.0f, kUseSmallSpacing)
+			.Add(std::move(oldLabel), 0, 0)
+			.Add(std::move(oldName), 1, 0)
+			.Add(std::move(nameLabelItem), 0, 1)
 			.Add(fNameBox->CreateTextViewLayoutItem(), 1, 1)
 			.End()
-		.AddStrut(B_USE_DEFAULT_SPACING)
-		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
-			.Add(cancelButton)
-			.Add(fOKButton)
+		.AddStrut(kUseDefaultSpacing)
+		.AddGroup(BOrientation::Horizontal, kUseDefaultSpacing)
+			.Add(std::move(cancelButton))
+			.Add(std::move(okButton))
 			.End()
 		.End();
 	// clang-format on
@@ -644,7 +721,7 @@ CategoryEditWindow::MessageReceived(BMessage* msg)
 	switch (msg->what) {
 		case M_NAME_CHANGED:
 		{
-			if (strlen(fNameBox->Text()) > 0) {
+			if (!fNameBox->Text().empty()) {
 				if (!fOKButton->IsEnabled())
 					fOKButton->SetEnabled(true);
 			} else {
@@ -655,10 +732,9 @@ CategoryEditWindow::MessageReceived(BMessage* msg)
 		}
 		case M_EDIT_CATEGORY:
 		{
-			BMessenger msgr(fTarget);
-			msg->AddString("newname", fNameBox->Text());
-			msgr.SendMessage(msg);
-			PostMessage(B_QUIT_REQUESTED);
+			(void)msg->AddString("newname", fNameBox->Text());
+			(void)fTarget.SendMessage(*msg);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 		default:

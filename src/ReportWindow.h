@@ -10,19 +10,21 @@
 #define REPORTWINDOW_H
 
 #include "Account.h"
-#include "DStringList.h"
 #include "Notifier.h"
 
-#include <ColumnListView.h>
-#include <Font.h>
-#include <ListItem.h>
-#include <ListView.h>
-#include <Menu.h>
-#include <MenuField.h>
-#include <MenuItem.h>
-#include <ScrollView.h>
-#include <TextControl.h>
-#include <Window.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/Font.h>
+#include <ngui/ListItem.h>
+#include <ngui/ListView.h>
+#include <ngui/Menu.h>
+#include <ngui/MenuField.h>
+#include <ngui/MenuItem.h>
+#include <ngui/ScrollView.h>
+#include <ngui/StringItem.h>
+#include <ngui/TextControl.h>
+#include <ngui/Window.h>
+
+#include <string>
 
 #include <time.h>
 
@@ -49,19 +51,22 @@ enum {
 };
 // clang-format on
 
-class ReportWindow : public BWindow, public Observer {
+// NewGUI port: FrameResized() and _FixGridScrollbar() are gone. They set the
+// scroll ranges of the category list and the grid by hand; NewGUI's
+// BListView (with frame events) and BColumnListView keep their scroll bars
+// right themselves.
+class ReportWindow : public ngui::BWindow, public Observer {
 public:
-	ReportWindow(BRect frame);
+	ReportWindow(ngui::gfx::Rect frame);
 
-	void MessageReceived(BMessage* msg);
-	void FrameResized(float w, float h);
-	bool QuitRequested();
+	void MessageReceived(ngui::BMessage* msg) override;
+	bool QuitRequested() override;
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
 
 private:
 	void _AddAccount(Account* acc);
-	void _FixGridScrollbar();
+	ngui::BRow* _AddRow();
 	void _RenderReport();
 
 	void _ComputeCashFlow();
@@ -71,13 +76,13 @@ private:
 
 	void _CalcCategoryString();
 
-	BMenuField* fReportField;
-	BMenuField* fSubtotalField;
-	BListView* fAccountList;
-	BListView* fCategoryList;
-	BColumnListView* fGridView;
-	BView* fGraphView;
-	BScrollView* fCategoryScroller;
+	ngui::BMenuField* fReportField;
+	ngui::BMenuField* fSubtotalField;
+	ngui::BListView* fAccountList;
+	ngui::BListView* fCategoryList;
+	ngui::BColumnListView* fGridView;
+	ngui::BView* fGraphView;
+	ngui::BScrollView* fCategoryScroller;
 	DateBox *fStartDateBox, *fEndDateBox;
 	StickyDrawButton* fGraphButton;
 
@@ -85,14 +90,14 @@ private:
 	uint8 fReportMode;
 	time_t fStartDate, fEndDate;
 
-	BFont fTitleFont, fHeaderFont;
-	BString fAccountString, fCategoryString;
+	ngui::BFont fTitleFont, fHeaderFont;
+	std::string fAccountString, fCategoryString;
 };
 
-class AccountItem : public BStringItem {
+class AccountItem : public ngui::BStringItem {
 public:
 	AccountItem(Account* acc)
-		: BStringItem("")
+		: ngui::BStringItem("")
 	{
 		if (acc)
 			SetText(acc->Name());

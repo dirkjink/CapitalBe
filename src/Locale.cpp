@@ -7,26 +7,39 @@
  *	bitigchi (Emir Sari)
  *	dospuntos (Johan Wagenheim)
  */
-#include "App.h"
 #include "CBLocale.h"
+#include "Preferences.h"
+#include "TimeSupport.h"
 
-#include <AppFileInfo.h>
-#include <Catalog.h>
-#include <DateFormat.h>
-#include <Debug.h>
-#include <File.h>
-#include <FindDirectory.h>
-#include <Locale.h>
-#include <NumberFormat.h>
-#include <OS.h>
-#include <Roster.h>
-#include <String.h>
-#include <Url.h>
+#include <ngui/Application.h>
+#include <ngui/Catalog.h>
+#include <ngui/DateFormat.h>
+#include <ngui/NumberFormat.h>
+
+#include <climits>
+#include <clocale>
+#include <cmath>
+#include <filesystem>
+#include <fstream>
+#include <memory>
+#include <vector>
 
 #include <ctype.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 #include <time.h>
+
+#ifndef _WIN32
+#include <locale.h>
+#endif
+
+using namespace ngui;
+
+// NewGUI port: App.h's M_QUIT_NOW and MainWindow.h's kIssuesURL, without
+// including the GUI's headers into the data core.
+static const uint32 kQuitNowMessage = 'qnow';
+static const char kIssuesURL[] = "https://github.com/HaikuArchives/CapitalBe/issues/";
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Locale"
@@ -60,38 +73,38 @@ Locale::operator==(const Locale& other) const
 
 
 void
-Locale::Flatten(BFile* file)
+Locale::Flatten(std::string& out)
 {
-	BString str("\t<Locale>\n");
-	str << "\t\t<DateFormat Value=\"ddmmyyyy\" />\n";
-	str << "\t\t<CurrencySymbol Value=\"" << fCurrencySymbol << "\" />\n";
+	std::string str("\t<Locale>\n");
+	str += "\t\t<DateFormat Value=\"ddmmyyyy\" />\n";
+	str += "\t\t<CurrencySymbol Value=\"" + fCurrencySymbol + "\" />\n";
 	if (!fPrefixSymbol)
-		str << "\t\t<CurrencySuffixFlag />\n";
-	str << "\t</Locale>\n";
-	file->Write(str.String(), str.Length());
+		str += "\t\t<CurrencySuffixFlag />\n";
+	str += "\t</Locale>\n";
+	out += str;
 }
 
 
 status_t
-Locale::CurrencyToString(const Fixed& amount, BString& string)
+Locale::CurrencyToString(const Fixed& amount, std::string& string)
 {
 	BNumberFormat numberFormatter;
-	BString separator = numberFormatter.GetSeparator(B_DECIMAL_SEPARATOR);
+	std::string separator = numberFormatter.DecimalSeparator();
 
 	// Determine the formatted number as a string
-	BString num;
-	if (strcmp(fCurrencySymbol, "") == 0)  // Using default locale
-		return numberFormatter.FormatMonetary(string, amount.AsDouble());
-	else {	// Using custom locale
-		if (numberFormatter.Format(
-				num, fCurrencyDecimalPlace > 0 ? amount.AsDouble() : amount.IntegerPart())
-			!= B_OK)
-			return B_ERROR;
+	std::string num;
+	if (fCurrencySymbol.empty()) {	// Using default locale
+		string = FormatMonetary(amount.AsDouble());
+		return B_OK;
+	} else {  // Using custom locale
+		num = fCurrencyDecimalPlace > 0
+			? numberFormatter.Format(amount.AsDouble())
+			: numberFormatter.Format(static_cast<int64>(amount.IntegerPart()));
 	}
 
 	// Check if the number already has a decimal separator
-	int32 separatorIndex = num.FindFirst(separator);
-	if (separatorIndex == B_ERROR) {
+	std::string::size_type separatorIndex = num.find(separator);
+	if (separatorIndex == std::string::npos) {
 		// No decimal separator found, append one if needed
 		if (fCurrencyDecimalPlace > 0) {
 			num += separator;
@@ -100,23 +113,23 @@ Locale::CurrencyToString(const Fixed& amount, BString& string)
 		}
 	} else {
 		// Ensure the number has exactly fCurrencyDecimalPlace decimals
-		int32 currentDecimals = num.Length() - separatorIndex - 1;
+		int32 currentDecimals = num.size() - (separatorIndex + separator.size());
 		if (currentDecimals < fCurrencyDecimalPlace) {
 			for (int i = 0; i < fCurrencyDecimalPlace - currentDecimals; ++i)
 				num += '0';
 		} else if (currentDecimals > fCurrencyDecimalPlace)
-			num.Truncate(separatorIndex + 1 + fCurrencyDecimalPlace);
+			num.resize(separatorIndex + separator.size() + fCurrencyDecimalPlace);
 	}
 
 	// Append or prepend the currency symbol
 	if (fPrefixSymbol)
-		num.Prepend(fCurrencySymbol);
+		num.insert(0, fCurrencySymbol);
 	else
-		num.Append(fCurrencySymbol);
+		num.append(fCurrencySymbol);
 
 	// Prepend a negative sign if the amount is negative
 	if (amount < 0)
-		string.Prepend("-");
+		string.insert(0, "-");
 
 	// Set the final string
 	string = num;
@@ -134,42 +147,61 @@ Locale::StringToCurrency(const char* string, Fixed& amount)
 		return B_ERROR;
 
 	BNumberFormat numberFormatter;
-	BString decimalSymbol = numberFormatter.GetSeparator(B_DECIMAL_SEPARATOR);
-	BString groupingSeparator = numberFormatter.GetSeparator(B_GROUPING_SEPARATOR);
-	BString dollars(string), cents;
+	std::string decimalSymbol = numberFormatter.DecimalSeparator();
+	std::string groupingSeparator = numberFormatter.GroupingSeparator();
+	std::string dollars(string), cents;
 
-	dollars.RemoveAll(groupingSeparator);
+	RemoveAll(dollars, groupingSeparator);
 	// Remove currency symbol
-	if (strcmp(fCurrencySymbol, "") == 0) {
+	if (fCurrencySymbol.empty()) {
 		// Remove currency symbol
 		// https://discuss.haiku-os.org/t/parsing-a-currency-formatted-string-to-number/15077/3
-		BString format5, format6;
-		numberFormatter.FormatMonetary(format5, 5.0);
-		numberFormatter.FormatMonetary(format6, 6.0);
-		int i = 0;
-		while (i < format5.Length() && format5[i] == format6[i])
+		std::string format5 = FormatMonetary(5.0);
+		std::string format6 = FormatMonetary(6.0);
+		std::string::size_type i = 0;
+		while (i < format5.size() && i < format6.size() && format5[i] == format6[i])
 			i++;
-		while (i >= 0 && (format5[i] & 0xc0) == 0x80)
+		while (i > 0 && i < format5.size() && (format5[i] & 0xc0) == 0x80)
 			i--;
-		format5.Truncate(i);
-		dollars.RemoveFirst(format5);
+		format5.resize(i);
+		RemoveFirst(dollars, format5);
+
+		// NewGUI port: FormatMonetary() may put the sign beside the symbol
+		// ("CHF-7.00") or write parentheses: keep the sign, the digits and the
+		// decimal separator.
+		const bool parentheses = dollars.find('(') != std::string::npos;
+		std::string kept;
+		for (std::string::size_type at = 0; at < dollars.size();) {
+			if (!decimalSymbol.empty()
+				&& dollars.compare(at, decimalSymbol.size(), decimalSymbol) == 0) {
+				kept += decimalSymbol;
+				at += decimalSymbol.size();
+				continue;
+			}
+			if (isdigit(static_cast<unsigned char>(dollars[at])) || dollars[at] == '-')
+				kept += dollars[at];
+			at++;
+		}
+		if (parentheses && kept.find('-') == std::string::npos)
+			kept.insert(0, "-");
+		dollars = kept;
 	} else {
-		dollars.RemoveAll(fCurrencySymbol);
+		RemoveAll(dollars, fCurrencySymbol);
 	}
 
-	int32 index = dollars.FindFirst(decimalSymbol);
-	if (index < 0) {
+	std::string::size_type index = dollars.find(decimalSymbol);
+	if (index == std::string::npos) {
 		// We're working with whole dollars here. :)
 		cents = "00";
 	} else {
-		cents = dollars.String() + index + 1;
-		dollars.Truncate(index);
+		cents = dollars.substr(index + decimalSymbol.size());
+		dollars.resize(index);
 		if (dollars == "-0")
-			cents.Prepend("-");
+			cents.insert(0, "-");
 	}
 
-	amount = atol(dollars.String());
-	float temp = atol(cents.String());
+	amount = atol(dollars.c_str());
+	long temp = atol(cents.c_str());
 	if (amount < 0)
 		temp = -temp;
 
@@ -179,10 +211,11 @@ Locale::StringToCurrency(const char* string, Fixed& amount)
 
 
 status_t
-Locale::DateToString(time_t date, BString& string)
+Locale::DateToString(time_t date, std::string& string)
 {
 	BDateFormat dateFormatter;
-	return dateFormatter.Format(string, date, B_SHORT_DATE_FORMAT);
+	string = dateFormatter.Format(date, BDateFormatStyle::Short);
+	return B_OK;
 }
 
 
@@ -192,20 +225,232 @@ Locale::StringToDate(const char* instring, time_t& date)
 	if (instring == NULL)
 		return B_BAD_VALUE;
 
-	BDateFormat dateFormatter;
-	BDate parseDate;
-	BDateTime dateTime;
-	BDateTime now = BDateTime::CurrentDateTime(B_LOCAL_TIME);
+	// Use current date if parse failed
+	if (ParseShortDate(instring, date) != B_OK)
+		date = time(NULL);
 
-	if (dateFormatter.Parse(instring, B_SHORT_DATE_FORMAT, parseDate) == B_OK)
-		dateTime.SetDate(parseDate);
+	return B_OK;
+}
 
-	// Use current date if date is 1/1/70, parse failed
-	if (dateTime.Time_t() == 14400)
-		date = now.Time_t();
-	else
-		date = dateTime.Time_t();
 
+// The user's monetary conventions, as std::localeconv() gives them.
+struct MonetaryFormat {
+	std::string symbol;
+	std::string decimalPoint;
+	std::string thousandsSeparator;
+	std::string positiveSign;
+	std::string negativeSign;
+	int fractionDigits = 2;
+	bool positivePrecedes = true;
+	bool negativePrecedes = true;
+	int positiveSeparatedBySpace = 0;
+	int negativeSeparatedBySpace = 0;
+	int positiveSignPosition = 1;
+	int negativeSignPosition = 1;
+};
+
+
+static int
+LconvValue(char value, int unspecified)
+{
+	return value == CHAR_MAX ? unspecified : static_cast<int>(value);
+}
+
+
+static MonetaryFormat
+ReadMonetaryFormat()
+{
+	MonetaryFormat format;
+#ifndef _WIN32
+	// The categories of the environment for this thread only: setlocale()
+	// would change them for the whole application.
+	locale_t handle = newlocale(LC_MONETARY_MASK, "", static_cast<locale_t>(nullptr));
+	if (handle == static_cast<locale_t>(nullptr))
+		return format;
+	locale_t previous = uselocale(handle);
+#endif
+	if (const struct lconv* conventions = std::localeconv(); conventions != nullptr) {
+		format.symbol = conventions->currency_symbol ? conventions->currency_symbol : "";
+		format.decimalPoint
+			= conventions->mon_decimal_point ? conventions->mon_decimal_point : "";
+		format.thousandsSeparator
+			= conventions->mon_thousands_sep ? conventions->mon_thousands_sep : "";
+		format.positiveSign = conventions->positive_sign ? conventions->positive_sign : "";
+		format.negativeSign = conventions->negative_sign ? conventions->negative_sign : "";
+		format.fractionDigits = LconvValue(conventions->frac_digits, 2);
+		format.positivePrecedes = LconvValue(conventions->p_cs_precedes, 1) != 0;
+		format.negativePrecedes = LconvValue(conventions->n_cs_precedes, 1) != 0;
+		format.positiveSeparatedBySpace = LconvValue(conventions->p_sep_by_space, 0);
+		format.negativeSeparatedBySpace = LconvValue(conventions->n_sep_by_space, 0);
+		format.positiveSignPosition = LconvValue(conventions->p_sign_posn, 1);
+		format.negativeSignPosition = LconvValue(conventions->n_sign_posn, 1);
+	}
+#ifndef _WIN32
+	uselocale(previous);
+	freelocale(handle);
+#endif
+	if (format.fractionDigits < 0 || format.fractionDigits > 6)
+		format.fractionDigits = 2;
+	return format;
+}
+
+
+std::string
+FormatMonetary(double amount)
+{
+	static const MonetaryFormat format = ReadMonetaryFormat();
+	const BNumberFormat numberFormatter;
+
+	if (format.symbol.empty())
+		return numberFormatter.Format(amount, 2);
+
+	const bool negative = amount < 0;
+	const std::string digits = numberFormatter.Format(std::fabs(amount), format.fractionDigits);
+
+	// BNumberFormat writes the numeric separators; money may have its own.
+	std::string value;
+	const std::string& decimal = numberFormatter.DecimalSeparator();
+	const std::string& grouping = numberFormatter.GroupingSeparator();
+	for (std::string::size_type i = 0; i < digits.size();) {
+		if (!decimal.empty() && digits.compare(i, decimal.size(), decimal) == 0) {
+			value += format.decimalPoint.empty() ? decimal : format.decimalPoint;
+			i += decimal.size();
+		} else if (!grouping.empty() && digits.compare(i, grouping.size(), grouping) == 0) {
+			value += format.thousandsSeparator;
+			i += grouping.size();
+		} else
+			value += digits[i++];
+	}
+
+	std::string sign = negative ? format.negativeSign : format.positiveSign;
+	if (negative && sign.empty())
+		sign = "-";
+	const bool precedes = negative ? format.negativePrecedes : format.positivePrecedes;
+	const int separatedBySpace
+		= negative ? format.negativeSeparatedBySpace : format.positiveSeparatedBySpace;
+	const int signPosition = negative ? format.negativeSignPosition : format.positiveSignPosition;
+
+	// The symbol with the sign, if it sits next to it (C's sign positions 3, 4)
+	std::string symbol = format.symbol;
+	if (signPosition == 3)
+		symbol = sign + symbol;
+	else if (signPosition == 4)
+		symbol += sign;
+
+	const std::string space = separatedBySpace == 1 ? " " : "";
+	std::string result = precedes ? symbol + space + value : value + space + symbol;
+	switch (signPosition) {
+		case 0:
+			result = "(" + result + ")";
+			break;
+		case 1:
+			result = sign + (separatedBySpace == 2 && !sign.empty() ? " " : "") + result;
+			break;
+		case 2:
+			result += (separatedBySpace == 2 && !sign.empty() ? " " : "") + sign;
+			break;
+		default:
+			break;
+	}
+	return result;
+}
+
+
+// The order in which the short date style writes day, month and year.
+struct ShortDateOrder {
+	// The index of the day, the month and the year among the numbers
+	int day = 1;
+	int month = 0;
+	int year = 2;
+};
+
+
+static std::vector<std::string>
+DigitGroups(const char* text)
+{
+	std::vector<std::string> groups;
+	std::string group;
+	for (const char* c = text; *c != '\0'; c++) {
+		if (isdigit(static_cast<unsigned char>(*c)))
+			group += *c;
+		else if (!group.empty()) {
+			groups.push_back(group);
+			group.clear();
+		}
+	}
+	if (!group.empty())
+		groups.push_back(group);
+	return groups;
+}
+
+
+static ShortDateOrder
+LearnShortDateOrder()
+{
+	// 22 November 2033 tells day (22), month (11) and year (33 or 2033) apart.
+	struct tm known = {};
+	known.tm_year = 2033 - 1900;
+	known.tm_mon = 10;
+	known.tm_mday = 22;
+	known.tm_hour = 12;
+	known.tm_isdst = -1;
+	const time_t time = mktime(&known);
+
+	const std::string text = BDateFormat().Format(time, BDateFormatStyle::Short);
+	const std::vector<std::string> groups = DigitGroups(text.c_str());
+
+	ShortDateOrder order;
+	ShortDateOrder learned{-1, -1, -1};
+	for (size_t i = 0; i < groups.size(); i++) {
+		const int value = atoi(groups[i].c_str());
+		if (value == 22)
+			learned.day = static_cast<int>(i);
+		else if (value == 11)
+			learned.month = static_cast<int>(i);
+		else if (value == 33 || value == 2033)
+			learned.year = static_cast<int>(i);
+	}
+	if (groups.size() == 3 && learned.day >= 0 && learned.month >= 0 && learned.year >= 0)
+		order = learned;
+	return order;
+}
+
+
+status_t
+ParseShortDate(const char* text, time_t& date)
+{
+	if (text == NULL)
+		return B_BAD_VALUE;
+
+	static const ShortDateOrder order = LearnShortDateOrder();
+
+	const std::vector<std::string> groups = DigitGroups(text);
+	if (groups.size() != 3)
+		return B_BAD_VALUE;
+	for (const std::string& group : groups) {
+		if (group.size() > 4)
+			return B_BAD_VALUE;
+	}
+
+	const int day = atoi(groups[order.day].c_str());
+	const int month = atoi(groups[order.month].c_str());
+	int year = atoi(groups[order.year].c_str());
+	if (groups[order.year].size() <= 2)
+		year += 2000;
+
+	if (month < 1 || month > 12 || day < 1 || day > DaysInMonth(month - 1, year))
+		return B_BAD_VALUE;
+
+	struct tm timestruct = {};
+	timestruct.tm_year = year - 1900;
+	timestruct.tm_mon = month - 1;
+	timestruct.tm_mday = day;
+	timestruct.tm_isdst = -1;
+	const time_t result = mktime(&timestruct);
+	if (result == static_cast<time_t>(-1))
+		return B_BAD_VALUE;
+
+	date = result;
 	return B_OK;
 }
 
@@ -220,115 +465,86 @@ Locale::_SetDefaults()
 
 
 void
-ShowAlert(const char* header, const char* message, alert_type type)
+ShowAlert(const char* header, const char* message, BAlertType type)
 {
-	BAlert* alert = new BAlert(header, message, "OK", NULL, NULL, B_WIDTH_AS_USUAL, type);
-	alert->Go();
+	auto alert = std::make_unique<BAlert>(header != NULL ? header : "",
+		message != NULL ? message : "", "OK", "", "", BButtonWidth::AsUsual, type);
+	(void)BAlert::Go(std::move(alert));
 }
 
 
+// NewGUI port: the version comes from the build (CAPITALBE_VERSION, the
+// project's version in CMakeLists.txt) instead of the executable's version
+// resource (BAppFileInfo), which has no variety (alpha, beta…).
 void
-GetVersionString(BString& string)
+GetVersionString(std::string& string)
 {
-	app_info ai;
-	version_info vi;
-	be_app->GetAppInfo(&ai);
-	BFile file(&ai.ref, B_READ_ONLY);
-	BAppFileInfo appinfo(&file);
-	appinfo.GetVersionInfo(&vi, B_APP_VERSION_KIND);
-
-	BString variety;
-	switch (vi.variety) {
-		case 0:
-			variety = "Development";
-			break;
-		case 1:
-			variety = "Alpha";
-			break;
-		case 2:
-			variety = "Beta";
-			break;
-		case 3:
-			variety = "Gamma";
-			break;
-		case 4:
-			variety = "Release Candidate";
-			break;
-		default:
-			variety = "Final";
-			break;
-	}
-
-	string = "";
-	string << vi.major << "." << vi.middle << " ";
-
-	if (variety != "Final")
-		string << variety << " " << vi.internal;
-	else
-		string << "Final";
+#ifdef CAPITALBE_VERSION
+	string = CAPITALBE_VERSION;
+#else
+	string = "unknown";
+#endif
 }
 
 // This function saves typing and makes debug messages more friendly and easier to
 // test
+//
+// NewGUI port: BAlert::Go() is asynchronous, so ShowBug() cannot wait for the
+// answer before it writes the report, as the original did. It writes the
+// report into UserSettingsDirectory()/CapitalBe at once and then asks: "Open
+// issue tracker" opens it in the browser (the original's "Save bugreport"
+// saved and then opened it), and either button quits the application, as in
+// the original.
 void
 ShowBug(const char* string)
 {
-	BString message = B_TRANSLATE(
-		"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
-		"Would you like to:\n\n1) Save the bug to a text file for uploading to\n"
-		"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n\n"
-		"2) Just quit and do nothing\n");
-
-	BAlert* alert = new BAlert(B_TRANSLATE("Agh! Bug!"), message.String(),
-		B_TRANSLATE("Save bugreport"), B_TRANSLATE("Quit"));
-	int32 value = alert->Go();
-
-	if (value == 1) {
-		be_app->PostMessage(M_QUIT_NOW);
-		return;
-	}
-
 	// Generate the report text
-	message = "CapitalBe Bug Report\n\n";
+	std::string report = "CapitalBe Bug Report\n\n";
 
-	BString version;
+	std::string version;
 	GetVersionString(version);
-	message << "Version: " << version << "\n";
-	message << "Error: " << string << "\n";
+	report += "Version: " + version + "\n";
+	report += std::string("Error: ") + (string != NULL ? string : "") + "\n";
 
-	if (value == 0) {
-		// Generate a text file of the bug on the Desktop
-		BPath path;
-		find_directory(B_USER_SETTINGS_DIRECTORY, &path, true);
-		BString filename(path.Path());
-		filename << "CapitalBe Bug Report " << real_time_clock() << ".txt";
-		BFile file(filename.String(), B_READ_WRITE | B_CREATE_FILE | B_ERASE_FILE);
-		file.Write(message.String(), message.Length());
-		file.Unset();
-
-// Open issue tracker in browser
-#if B_HAIKU_VERSION < B_HAIKU_VERSION_1_PRE_BETA_6
-		BUrl url(kIssuesURL);
-#else
-		BUrl url(kIssuesURL, true);
-#endif
-		url.OpenWithPreferredApplication();
+	// Generate a text file of the bug in the settings
+	std::error_code error;
+	const std::filesystem::path directory = UserSettingsDirectory() / "CapitalBe";
+	std::filesystem::create_directories(directory, error);
+	const std::filesystem::path path
+		= directory / Format("CapitalBe Bug Report %lld.txt", static_cast<long long>(time(NULL)));
+	{
+		std::ofstream file(path, std::ios::binary | std::ios::trunc);
+		file.write(report.data(), static_cast<std::streamsize>(report.size()));
 	}
+	fprintf(stderr, "%s", report.c_str());
 
-	be_app->PostMessage(M_QUIT_NOW);
+	std::string message = B_TRANSLATE(
+		"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+		"The bug was saved to a text file for uploading to\n"
+		"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues):\n\n");
+	message += path.string();
+
+	auto alert = std::make_unique<BAlert>(B_TRANSLATE("Agh! Bug!"), message,
+		B_TRANSLATE("Open issue tracker"), B_TRANSLATE("Quit"));
+	(void)BAlert::Go(std::move(alert), [](int32 which) {
+		// Open issue tracker in browser
+		if (which == 0)
+			(void)OpenUrl(kIssuesURL);
+		(void)AppMessenger().SendMessage(BMessage(kQuitNowMessage));
+	});
 }
 
 // Code from Haiku's String.cpp
 void
-CapitalizeEachWord(BString& string)
+CapitalizeEachWord(std::string& string)
 {
-	if (string.CountChars() < 1)
+	if (CountChars(string) < 1)
 		return;
 
-	char* index = string.LockBuffer(string.Length());
+	char* index = string.data();
 
 	int32 count = 0;
-	int32 length = string.Length();
+	int32 length = string.size();
 
 	do {
 		// Find the first alphabetical character...
@@ -349,8 +565,6 @@ CapitalizeEachWord(BString& string)
 				break;
 		}
 	} while (count < length);
-
-	string.UnlockBuffer();
 }
 
 
@@ -386,14 +600,14 @@ GetCurrencyOnlyMask()
 
 
 void
-IllegalCharsToEntities(BString* string)
+IllegalCharsToEntities(std::string* string)
 {
 	if (!string)
 		return;
 
-	string->ReplaceAll("<", "&lt;");
-	string->ReplaceAll(">", "&gt;");
-	string->ReplaceAll("&", "&amp;");
-	string->ReplaceAll("'", "&apos;");
-	string->ReplaceAll("\"", "&quot;");
+	ReplaceAll(*string, "<", "&lt;");
+	ReplaceAll(*string, ">", "&gt;");
+	ReplaceAll(*string, "&", "&amp;");
+	ReplaceAll(*string, "'", "&apos;");
+	ReplaceAll(*string, "\"", "&quot;");
 }

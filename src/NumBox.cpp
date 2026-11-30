@@ -10,6 +10,11 @@
 #include "NumBox.h"
 #include "MsgDefs.h"
 
+#include <ngui/InterfaceDefs.h>
+#include <ngui/TextView.h>
+
+using namespace ngui;
+
 
 NumBoxFilter::NumBoxFilter(NumBox* box)
 	: AutoTextControlFilter(box)
@@ -17,57 +22,58 @@ NumBoxFilter::NumBoxFilter(NumBox* box)
 }
 
 
-filter_result
+BFilterResult
 NumBoxFilter::KeyFilter(const int32& key, const int32& mod)
 {
 	// Here is where all the *real* work for a date box is done.
-	if (key == B_TAB) {
+	if (key == keys::kTab) {
 		if (!((NumBox*)TextControl())->IsTabFiltering())
-			return B_DISPATCH_MESSAGE;
+			return BFilterResult::Dispatch;
 
-		if (mod & B_SHIFT_KEY)
-			SendMessage(new BMessage(M_PREVIOUS_FIELD));
+		if (HasModifier(mod, BModifier::Shift))
+			SendMessage(BMessage(M_PREVIOUS_FIELD));
 		else
-			SendMessage(new BMessage(M_NEXT_FIELD));
-		return B_SKIP_MESSAGE;
+			SendMessage(BMessage(M_NEXT_FIELD));
+		return BFilterResult::Skip;
 	}
 
 #ifdef ENTER_NAVIGATION
-	if (key == B_ENTER) {
-		SendMessage(new BMessage(M_ENTER_NAVIGATION));
-		return B_SKIP_MESSAGE;
+	if (key == keys::kEnter) {
+		SendMessage(BMessage(M_ENTER_NAVIGATION));
+		return BFilterResult::Skip;
 	}
 #endif
 
 	//	if(key == B_ESCAPE && !IsEscapeCancel())
 	//		return B_SKIP_MESSAGE;
 
-	return B_DISPATCH_MESSAGE;
+	return BFilterResult::Dispatch;
 }
 
 
-NumBox::NumBox(const char* name, const char* label, const char* text, BMessage* msg, uint32 flags)
-	: AutoTextControl(name, label, text, msg, flags),
+NumBox::NumBox(const char* name, const char* label, const char* text,
+	std::unique_ptr<BMessage> msg, BViewFlags flags)
+	: AutoTextControl(name, label, text, std::move(msg), flags),
 	  fFilterTab(true),
 	  fAllowNegatives(true)
 {
-	SetFilter(new NumBoxFilter(this));
+	SetFilter(std::make_unique<NumBoxFilter>(this));
 
 	const char num_disallowed[]
 		= " `~!@#%^&*()_+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
 		  "ZXCVBNM<>?/qwertyuiopasdfghjklzxcvbnm$¥£";
 	int32 i = 0;
 	while (num_disallowed[i]) {
-		TextView()->DisallowChar(num_disallowed[i]);
+		TextView()->DisallowChar(static_cast<unsigned char>(num_disallowed[i]));
 		i++;
 	}
 }
 
 
 bool
-NumBox::Validate(bool alert)
+NumBox::Validate(bool /*alert*/)
 {
-	if (strlen(Text()) < 1)
+	if (Text().empty())
 		SetText("0");
 
 	return true;

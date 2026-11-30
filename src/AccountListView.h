@@ -8,46 +8,50 @@
 #ifndef ACCOUNTLISTITEM_H
 #define ACCOUNTLISTITEM_H
 
-#include <ListItem.h>
-#include <ListView.h>
-#include <PopUpMenu.h>
+#include "PortSupport.h"
+
+#include <ngui/ListItem.h>
+#include <ngui/ListView.h>
+#include <ngui/Messenger.h>
+#include <ngui/PopUpMenu.h>
 
 class Account;
 
 
-class AccountList : public BListView {
+class AccountList : public ngui::BListView {
 public:
 	AccountList();
 	~AccountList();
 
-	virtual void MessageReceived(BMessage* message);
-	void MouseDown(BPoint position);
+	virtual void MessageReceived(ngui::BMessage* message) override;
+	void MouseDown(ngui::gfx::Point position) override;
 
 private:
-	void _ShowPopUpMenu(BPoint screen);
+	void _ShowPopUpMenu(ngui::gfx::Point screen);
 	bool fShowingPopUpMenu;
 };
 
 
-class AccountContext : public BPopUpMenu {
+class AccountContext : public ngui::BPopUpMenu {
 public:
-	AccountContext(const char* name, BMessenger target);
+	AccountContext(const char* name, ngui::BMessenger target);
 	virtual ~AccountContext();
 
 private:
-	BMessenger fTarget;
+	ngui::BMessenger fTarget;
 };
 
 
-class AccountListItem : public BListItem {
+class AccountListItem : public ngui::BListItem {
 public:
 	AccountListItem(Account* acc);
-	void SetEnabled(bool enabled);
+	void SetEnabled(bool enabled) override;
 
 	bool IsEnabled() const { return fEnabled; }
 
-	void DrawItem(BView* owner, BRect frame, bool complete = false);
-	void Update(BView* owner, const BFont* finfo);
+	void DrawItem(ngui::BView* owner, ngui::DrawContext& context, ngui::gfx::Rect frame,
+		const ngui::gfx::Color& textColor, bool complete = false) override;
+	void Update(ngui::BView* owner, const ngui::TextSystem& text, const ngui::BFont* font) override;
 
 	Account* GetAccount() const { return fAccount; }
 

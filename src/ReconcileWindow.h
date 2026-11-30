@@ -10,14 +10,17 @@
 #ifndef RECONCILEWINDOW_H
 #define RECONCILEWINDOW_H
 
-#include <Button.h>
-#include <ListItem.h>
-#include <ListView.h>
-#include <Message.h>
-#include <StringView.h>
-#include <TextControl.h>
-#include <View.h>
-#include <Window.h>
+#include <ngui/Button.h>
+#include <ngui/ListItem.h>
+#include <ngui/ListView.h>
+#include <ngui/Message.h>
+#include <ngui/ScrollView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+
+#include <memory>
 
 #include "Account.h"
 #include "Help.h"
@@ -29,15 +32,15 @@ class ReconcileItem;
 
 void _AddReconcileItems(const TransactionData& data, void* recwin);
 
-class ReconcileWindow : public BWindow, public Observer {
+class ReconcileWindow : public ngui::BWindow, public Observer {
 public:
-	ReconcileWindow(const BRect frame, Account* account);
+	ReconcileWindow(const ngui::gfx::Rect frame, Account* account);
 	~ReconcileWindow();
 
-	void MessageReceived(BMessage* msg);
+	void MessageReceived(ngui::BMessage* msg) override;
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
-	bool QuitRequested();
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+	bool QuitRequested() override;
 
 private:
 	friend class _ReconcileFilter;
@@ -45,21 +48,21 @@ private:
 
 	void _ApplyChargesAndInterest();
 	bool _AutoReconcile();
-	ReconcileItem* _FindItemForID(BListView* target, const uint32& id);
-	void _InsertTransactionItem(BListView* target, ReconcileItem* item);
+	ReconcileItem* _FindItemForID(ngui::BListView* target, const uint32& id);
+	void _InsertTransactionItem(ngui::BListView* target, std::unique_ptr<ReconcileItem> item);
 
 	Account* fAccount;
 
-	BListView *fDepositList, *fChargeList;
+	ngui::BListView *fDepositList, *fChargeList;
 	CurrencyBox *fOpening, *fClosing, *fCharges, *fInterest;
 	DateBox* fDate;
-	BButton *fReset, *fReconcile, *fCancel, *fAutoReconcile;
+	ngui::BButton *fReset, *fReconcile, *fCancel, *fAutoReconcile;
 
 	// fTotal is the sum of all of the deposits, checks, and charges
 	// The way to tell if we are done is if fDifference + fTotal == 0
 	Fixed fDepositTotal, fChargeTotal, fDifference, fTotal;
-	BStringView *fDepLabel, *fChargeLabel, *fTotalLabel, *fDateLabel, *fChargesLabel;
-	BScrollView *fDepScroll, *fChargeScroll;
+	ngui::BStringView *fDepLabel, *fChargeLabel, *fTotalLabel, *fDateLabel, *fChargesLabel;
+	ngui::BScrollView *fDepScroll, *fChargeScroll;
 
 	HelpButton* fHelpButton;
 

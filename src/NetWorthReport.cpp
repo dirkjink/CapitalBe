@@ -10,15 +10,18 @@
  */
 #include "Account.h"
 #include "CBLocale.h"
-#include "ColumnListView.h"
-#include "ColumnTypes.h"
 #include "Database.h"
 #include "ReportGrid.h"
 #include "ReportWindow.h"
 #include "TimeSupport.h"
 
-#include <Catalog.h>
-#include <FormattingConventions.h>
+#include <ngui/Catalog.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/ColumnTypes.h>
+
+#include <vector>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -30,12 +33,11 @@ ReportWindow::_ComputeNetWorth()
 {
 	// Total of all accounts
 	// Calculate the number of columns and the starting date for each one
-	BObjectList<time_t> timelist(20, true);
+	std::vector<time_t> timelist;
 
 	if (fSubtotalMode != SUBTOTAL_NONE) {
 		for (time_t t = fStartDate; t < fEndDate;) {
-			time_t* item = new time_t(t);
-			timelist.AddItem(item);
+			timelist.push_back(t);
 
 			switch (fSubtotalMode) {
 				case SUBTOTAL_MONTH:
@@ -61,26 +63,26 @@ ReportWindow::_ComputeNetWorth()
 			}
 		}
 	}
-	timelist.AddItem(new time_t(fEndDate));
+	timelist.push_back(fEndDate);
+	const int32 timecount = static_cast<int32>(timelist.size());
 
-	ReportGrid accountgrid(1, timelist.CountItems());
-	BString longestname(B_TRANSLATE("Total worth"));
-	int longestnamelength = longestname.CountChars();
+	ReportGrid accountgrid(1, timecount);
+	std::string longestname(B_TRANSLATE("Total worth"));
+	int longestnamelength = CountChars(longestname);
 
 
-	for (int32 subtotal_index = 0; subtotal_index < timelist.CountItems(); subtotal_index++) {
-		time_t subtotal_start = *((time_t*)timelist.ItemAt(subtotal_index));
+	for (int32 subtotal_index = 0; subtotal_index < timecount; subtotal_index++) {
+		time_t subtotal_start = timelist[subtotal_index];
 
-		char rowtitle[128];
-		struct tm* timestruct = localtime(&subtotal_start);
-
-		BString datestring;
+		std::string datestring;
 		gDefaultLocale.DateToString(subtotal_start, datestring);
-		accountgrid.SetRowTitle(subtotal_index, datestring);
+		accountgrid.SetRowTitle(subtotal_index, datestring.c_str());
 
-		int length = strlen(rowtitle);
+		// NewGUI port: measures the row title (the original measured an
+		// uninitialized buffer)
+		int length = CountChars(datestring);
 		if (length > longestnamelength) {
-			longestname = rowtitle;
+			longestname = datestring;
 			longestnamelength = length;
 		}
 
@@ -100,34 +102,28 @@ ReportWindow::_ComputeNetWorth()
 
 	// Now that we have all the data, we need to set up the rows and columns for the report grid
 
-	BColumn* col = new BStringColumn(B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
-		fGridView->StringWidth(longestname.String()) + 20, 10, 300, B_TRUNCATE_END);
-	fGridView->AddColumn(col, 0);
-	col = new BStringColumn(
-		B_TRANSLATE("Total"), fGridView->StringWidth("$100,000,000.00"), 10, 300, B_TRUNCATE_END);
-	fGridView->AddColumn(col, 1);
+	fGridView->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
+		fGridView->StringWidth(longestname) + 20, 10, 300, TruncationMode::End), 0);
+	fGridView->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE("Total"),
+		fGridView->StringWidth("$100,000,000.00"), 10, 300, TruncationMode::End), 1);
 
-	fGridView->AddRow(new BRow());
-	BRow* titlerow = new BRow();
-	fGridView->AddRow(titlerow);
-	titlerow->SetField(new BStringField(B_TRANSLATE("Total worth")), 0);
-	fGridView->AddRow(new BRow());
+	_AddRow();
+	BRow* titlerow = _AddRow();
+	titlerow->SetField(std::make_unique<BStringField>(B_TRANSLATE("Total worth")), 0);
+	_AddRow();
 
 	// Now that the grid is set up, start adding data to the grid
 	for (int32 rowindex = 0; rowindex < accountgrid.CountItems(); rowindex++) {
-		BRow* row = new BRow();
-		fGridView->AddRow(row);
+		BRow* row = _AddRow();
 
-		BStringField* catname = new BStringField(accountgrid.RowTitle(rowindex));
-		row->SetField(catname, 0);
+		row->SetField(std::make_unique<BStringField>(accountgrid.RowTitle(rowindex)), 0);
 
-		BString temp;
+		std::string temp;
 		Fixed f;
 
 		accountgrid.ValueAt(0, rowindex, f);
 		gCurrentLocale.CurrencyToString(f, temp);
 
-		BStringField* amountfield = new BStringField(temp.String());
-		row->SetField(amountfield, 1);
+		row->SetField(std::make_unique<BStringField>(temp), 1);
 	}
 }

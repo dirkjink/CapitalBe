@@ -11,17 +11,23 @@
  */
 #include "ScheduleAddWindow.h"
 
-#include <Box.h>
-#include <Button.h>
-#include <Catalog.h>
-#include <LayoutBuilder.h>
-#include <MenuBar.h>
-#include <MenuField.h>
-#include <MenuItem.h>
-#include <SeparatorView.h>
-#include <String.h>
-#include <StringView.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Box.h>
+#include <ngui/Button.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/MenuBar.h>
+#include <ngui/MenuField.h>
+#include <ngui/MenuItem.h>
+#include <ngui/SeparatorView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
 #include <stdlib.h>
+
+#include <memory>
+#include <string>
 
 #include "CBLocale.h"
 #include "CalendarButton.h"
@@ -31,6 +37,8 @@
 #include "NumBox.h"
 #include "ScheduledExecutor.h"
 #include "ScheduledTransData.h"
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -50,158 +58,177 @@ enum {
 };
 // clang-format on
 
-ScheduleAddWindow::ScheduleAddWindow(const BRect& frame, const TransactionData& data)
-	: BWindow(frame, B_TRANSLATE("Schedule transaction"), B_TITLED_WINDOW_LOOK,
-		  B_MODAL_APP_WINDOW_FEEL,
-		  B_NOT_ZOOMABLE | B_NOT_MINIMIZABLE | B_AUTO_UPDATE_SIZE_LIMITS | B_CLOSE_ON_ESCAPE),
+ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame, const TransactionData& data)
+	: BWindow(frame, B_TRANSLATE("Schedule transaction"), BWindowLook::Titled,
+		  BWindowFeel::ModalApp, BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
 	  fTransData(data)
 {
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
+
+	const BFont plainFont = BFont::Plain();
+
+	// NewGUI port: the text controls show only their text views; the layout
+	// item of each takes the control (TakeView())
+	auto textItem = [](std::unique_ptr<BTextControl> control) {
+		auto item = control->CreateTextViewLayoutItem();
+		(void)item->TakeView(std::move(control));
+		return item;
+	};
 
 	// Payee
-	BStringView* payeeLabel
-		= new BStringView("payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-	payeeLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	auto payeeLabel
+		= std::make_unique<BStringView>("payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
+	payeeLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 	payeeLabel->SetExplicitMinSize(
-		BSize(be_plain_font->StringWidth("anAveragelyLongPayee"), B_SIZE_UNSET));
-	BTextControl* payee = new BTextControl("payee", NULL, data.Payee(), NULL);
+		gfx::Size{plainFont.StringWidth("anAveragelyLongPayee"), kSizeUnset});
+	auto payee = std::make_unique<BTextControl>("payee", "", data.Payee(), nullptr);
 	payee->SetEnabled(false);
 
 	// Amount
-	BStringView* amountLabel
-		= new BStringView("amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
+	auto amountLabel = std::make_unique<BStringView>(
+		"amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
 	amountLabel->SetExplicitSize(
-		BSize(be_plain_font->StringWidth("$10,000,000,000.00"), B_SIZE_UNSET));
-	BString temp;
+		gfx::Size{plainFont.StringWidth("$10,000,000,000.00"), kSizeUnset});
+	std::string temp;
 	gCurrentLocale.CurrencyToString(data.Amount().AbsoluteValue(), temp);
-	BTextControl* amount = new BTextControl("amount", NULL, temp.String(), NULL);
+	auto amount = std::make_unique<BTextControl>("amount", "", temp, nullptr);
 	amount->SetEnabled(false);
 
 	// Category
-	BStringView* categoryLabel
-		= new BStringView("categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
+	auto categoryLabel = std::make_unique<BStringView>(
+		"categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
 	categoryLabel->SetExplicitSize(
-		BSize(be_plain_font->StringWidth("aLongCategoryName"), B_SIZE_UNSET));
-	BString label;
+		gfx::Size{plainFont.StringWidth("aLongCategoryName"), kSizeUnset});
+	std::string label;
 	if (data.CountCategories() > 1) {
-		label << B_TRANSLATE_ALL(
+		label += B_TRANSLATE_ALL(
 			"Split", "CommonTerms", "The noun 'split', as in 'a split-category'");
 	} else
-		label << data.NameAt(0);
+		label += data.NameAt(0);
 
-	BTextControl* category = new BTextControl("category", NULL, label.String(), NULL);
+	auto category = std::make_unique<BTextControl>("category", "", label, nullptr);
 	category->SetEnabled(false);
 
 	// Memo
-	BStringView* memoLabel
-		= new BStringView("memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-	memoLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	auto memoLabel
+		= std::make_unique<BStringView>("memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
+	memoLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 	memoLabel->SetExplicitMinSize(
-		BSize(be_plain_font->StringWidth("$10,000,000,000.00"), B_SIZE_UNSET));
-	BTextControl* memo = new BTextControl("memo", NULL, data.Memo(), NULL);
+		gfx::Size{plainFont.StringWidth("$10,000,000,000.00"), kSizeUnset});
+	auto memo = std::make_unique<BTextControl>("memo", "", data.Memo(), nullptr);
 	memo->SetEnabled(false);
 
-	fIntervalMenu = new BMenu("Frequency");
-	fIntervalMenu->AddItem(new BMenuItem(B_TRANSLATE("Weekly"), new BMessage(M_SCHEDULED_WEEKLY)));
-	fIntervalMenu->AddItem(
-		new BMenuItem(B_TRANSLATE("Monthly"), new BMessage(M_SCHEDULED_MONTHLY)));
-	fIntervalMenu->AddItem(
-		new BMenuItem(B_TRANSLATE("Quarterly"), new BMessage(M_SCHEDULED_QUARTERLY)));
-	fIntervalMenu->AddItem(
-		new BMenuItem(B_TRANSLATE("Annually"), new BMessage(M_SCHEDULED_ANNUALLY)));
+	auto intervalMenu = std::make_unique<BMenu>("Frequency");
+	fIntervalMenu = intervalMenu.get();
+	fIntervalMenu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("Weekly"), std::make_unique<BMessage>(M_SCHEDULED_WEEKLY)));
+	fIntervalMenu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("Monthly"), std::make_unique<BMessage>(M_SCHEDULED_MONTHLY)));
+	fIntervalMenu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("Quarterly"), std::make_unique<BMessage>(M_SCHEDULED_QUARTERLY)));
+	fIntervalMenu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("Annually"), std::make_unique<BMessage>(M_SCHEDULED_ANNUALLY)));
 	fIntervalMenu->ItemAt(1)->SetMarked(true);
 	fIntervalMenu->SetLabelFromMarked(true);
 
-	BMenuField* intervalfield
-		= new BMenuField("intervalfield", B_TRANSLATE("Frequency:"), fIntervalMenu);
+	auto intervalfield = std::make_unique<BMenuField>(
+		"intervalfield", B_TRANSLATE("Frequency:"), std::move(intervalMenu));
 
-	BStringView* startLabel = new BStringView("startlabel", B_TRANSLATE("Starting date:"));
+	auto startLabel = std::make_unique<BStringView>("startlabel", B_TRANSLATE("Starting date:"));
 	startLabel->SetExplicitMinSize(
-		BSize(be_plain_font->StringWidth(B_TRANSLATE("Starting date:")) + 10, B_SIZE_UNSET));
-	fStartDate = new DateBox("startdate", NULL, "", new BMessage(M_DATE_CHANGED));
+		gfx::Size{plainFont.StringWidth(B_TRANSLATE("Starting date:")) + 10, kSizeUnset});
+	auto startDate
+		= std::make_unique<DateBox>("startdate", nullptr, "", std::make_unique<BMessage>(M_DATE_CHANGED));
+	fStartDate = startDate.get();
 	fStartDate->UseTabFiltering(false);
 	gDefaultLocale.DateToString(data.Date(), temp);
-	fStartDate->SetText(temp.String());
+	fStartDate->SetText(temp);
 	fStartDate->SetDate(data.Date());
 
-	CalendarButton* calendarButton = new CalendarButton(fStartDate);
+	auto calendarButton = std::make_unique<CalendarButton>(fStartDate);
 
-	fRepeatAlways
-		= new BRadioButton("inftimes", B_TRANSLATE("Indefinitely"), new BMessage(M_REPEAT_ALWAYS));
-	fRepeatAlways->SetValue(B_CONTROL_ON);
+	auto repeatAlways = std::make_unique<BRadioButton>(
+		"inftimes", B_TRANSLATE("Indefinitely"), std::make_unique<BMessage>(M_REPEAT_ALWAYS));
+	fRepeatAlways = repeatAlways.get();
+	fRepeatAlways->SetValue(kControlOn);
 
-	fRepeatLimited = new BRadioButton("limitedtimes", " ", new BMessage(M_REPEAT_LIMITED));
+	auto repeatLimited = std::make_unique<BRadioButton>(
+		"limitedtimes", " ", std::make_unique<BMessage>(M_REPEAT_LIMITED));
+	fRepeatLimited = repeatLimited.get();
 
-	fRepeatCount = new NumBox("repeatcount", NULL, "999", new BMessage(M_COUNT_CHANGED));
+	auto repeatCount
+		= std::make_unique<NumBox>("repeatcount", nullptr, "999", std::make_unique<BMessage>(M_COUNT_CHANGED));
+	fRepeatCount = repeatCount.get();
 	fRepeatCount->UseTabFiltering(false);
 	fRepeatCount->SetEnabled(false);
 	temp = " ";
-	temp << B_TRANSLATE("times");
-	BStringView* timesLabel = new BStringView("timeslabel", temp);
-	timesLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	BStringView* repeatLabel = new BStringView("repeatlabel", B_TRANSLATE("Repeat:"));
-	repeatLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
-	BStringView* dummy = new BStringView("dummy", "");	// used to align "Repeat" label
-	dummy->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	temp += B_TRANSLATE("times");
+	auto timesLabel = std::make_unique<BStringView>("timeslabel", temp);
+	timesLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+	auto repeatLabel = std::make_unique<BStringView>("repeatlabel", B_TRANSLATE("Repeat:"));
+	repeatLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+	auto dummy = std::make_unique<BStringView>("dummy", "");	// used to align "Repeat" label
+	dummy->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
-	BButton* okButton
-		= new BButton("okbutton", B_TRANSLATE("OK"), new BMessage(M_SCHEDULE_TRANSACTION));
+	auto okButton = std::make_unique<BButton>(
+		"okbutton", B_TRANSLATE("OK"), std::make_unique<BMessage>(M_SCHEDULE_TRANSACTION));
 	okButton->MakeDefault(true);
 
-	BButton* cancelButton
-		= new BButton("cancelbutton", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED));
+	auto cancelButton = std::make_unique<BButton>(
+		"cancelbutton", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
 
-	HelpButton* helpButton = new HelpButton("menus.html", "#schedule");
+	auto helpButton = std::make_unique<HelpButton>("menus.html", "#schedule");
 
 	// clang-format off
-	BView* calendarStartWidget = new BView("calendarstartwidget", B_WILL_DRAW);
-	BLayoutBuilder::Group<>(calendarStartWidget, B_HORIZONTAL, -2)
-		.Add(fStartDate->CreateTextViewLayoutItem())
-		.Add(calendarButton)
+	auto calendarStartWidget = std::make_unique<BView>("calendarstartwidget", BViewFlag::WillDraw);
+	BLayoutBuilder::Group<>(calendarStartWidget.get(), BOrientation::Horizontal, -2)
+		.Add(textItem(std::move(startDate)))
+		.Add(std::move(calendarButton))
 		.End();
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
-		.SetInsets(B_USE_WINDOW_SPACING)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
+		.SetInsets(kUseWindowSpacing)
 		.AddGrid(1.0f, 0.0f)
-			.Add(payeeLabel, 0, 0)
-			.Add(payee->CreateTextViewLayoutItem(), 0, 1)
-			.Add(amountLabel, 1, 0)
-			.Add(amount->CreateTextViewLayoutItem(), 1, 1)
+			.Add(std::move(payeeLabel), 0, 0)
+			.Add(textItem(std::move(payee)), 0, 1)
+			.Add(std::move(amountLabel), 1, 0)
+			.Add(textItem(std::move(amount)), 1, 1)
 			.End()
 		.AddGrid(1.0f, 0.0f)
-			.Add(categoryLabel, 0, 0)
-			.Add(category->CreateTextViewLayoutItem(), 0, 1)
-			.Add(memoLabel, 1, 0)
-			.Add(memo->CreateTextViewLayoutItem(), 1, 1)
+			.Add(std::move(categoryLabel), 0, 0)
+			.Add(textItem(std::move(category)), 0, 1)
+			.Add(std::move(memoLabel), 1, 0)
+			.Add(textItem(std::move(memo)), 1, 1)
 			.End()
-		.AddStrut(B_USE_DEFAULT_SPACING)
-		.Add(new BSeparatorView(B_HORIZONTAL, B_PLAIN_BORDER))
-		.AddStrut(B_USE_DEFAULT_SPACING)
-		.AddGrid(1.0f, B_USE_DEFAULT_SPACING)
+		.AddStrut(kUseDefaultSpacing)
+		.Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal, BBorderStyle::Plain))
+		.AddStrut(kUseDefaultSpacing)
+		.AddGrid(1.0f, kUseDefaultSpacing)
 			.SetColumnWeight(1, 2.0f)
-			.Add(intervalfield->CreateLabelLayoutItem(), 0, 0)
-			.Add(intervalfield->CreateMenuBarLayoutItem(), 1, 0)
-			.Add(startLabel, 0, 1)
-			.Add(calendarStartWidget, 1, 1)
-			.Add(repeatLabel, 0, 2)
-			.Add(dummy, 0, 3)
-			.AddGroup(B_VERTICAL, 1.0f, 1, 2, 1, 2)
-				.Add(fRepeatAlways)
-				.AddGroup(B_HORIZONTAL, 0)
-					.Add(fRepeatLimited)
-					.Add(fRepeatCount)
-					.Add(timesLabel)
+			.AddMenuField(std::move(intervalfield), 0, 0)
+			.Add(std::move(startLabel), 0, 1)
+			.Add(std::move(calendarStartWidget), 1, 1)
+			.Add(std::move(repeatLabel), 0, 2)
+			.Add(std::move(dummy), 0, 3)
+			.AddGroup(BOrientation::Vertical, 1.0f, 1, 2, 1, 2)
+				.Add(std::move(repeatAlways))
+				.AddGroup(BOrientation::Horizontal, 0)
+					.Add(std::move(repeatLimited))
+					.Add(std::move(repeatCount))
+					.Add(std::move(timesLabel))
 					.End()
 				.End()
 			.AddGlue(4, 0, 4)
 			.End()
-		.AddStrut(B_USE_BIG_SPACING)
-		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
+		.AddStrut(kUseBigSpacing)
+		.AddGroup(BOrientation::Horizontal, kUseDefaultSpacing)
 			.AddGlue(0)
-			.Add(helpButton)
+			.Add(std::move(helpButton))
 			.AddGlue(1)
-			.Add(cancelButton)
-			.Add(okButton)
+			.Add(std::move(cancelButton))
+			.Add(std::move(okButton))
 			.End()
 		.End();
 	// clang-format on
@@ -226,11 +253,11 @@ ScheduleAddWindow::MessageReceived(BMessage* msg)
 		}
 		case M_COUNT_CHANGED:
 		{
-			if (fRepeatLimited->Value() == B_CONTROL_ON) {
-				if (strlen(fRepeatCount->Text()) < 1)
+			if (fRepeatLimited->Value() == kControlOn) {
+				if (fRepeatCount->Text().empty())
 					fRepeatCount->SetText("1");
 
-				if (atoi(fRepeatCount->Text()) < 1)
+				if (atoi(std::string(fRepeatCount->Text()).c_str()) < 1)
 					fRepeatCount->SetText("1");
 			}
 			break;
@@ -274,12 +301,12 @@ ScheduleAddWindow::MessageReceived(BMessage* msg)
 			}
 
 			if (fRepeatCount->IsEnabled())
-				stdata.SetCount(atoi(fRepeatCount->Text()));
+				stdata.SetCount(atoi(std::string(fRepeatCount->Text()).c_str()));
 
 			time_t tempdate;
-			BString datestr = fStartDate->Text();
-			if (datestr.CountChars() < 3
-				|| gDefaultLocale.StringToDate(datestr.String(), tempdate) != B_OK) {
+			std::string datestr(fStartDate->Text());
+			if (CountChars(datestr) < 3
+				|| gDefaultLocale.StringToDate(datestr.c_str(), tempdate) != B_OK) {
 				ShowAlert(B_TRANSLATE_CONTEXT(
 							  "CapitalBe didn't understand the date you entered", "TextInput"),
 					B_TRANSLATE_CONTEXT(
@@ -302,7 +329,7 @@ ScheduleAddWindow::MessageReceived(BMessage* msg)
 
 			HandleScheduledTransactions();
 
-			PostMessage(B_QUIT_REQUESTED);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 		default:

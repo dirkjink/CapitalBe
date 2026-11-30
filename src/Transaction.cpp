@@ -11,7 +11,6 @@
 #include "CBLocale.h"
 #include "Database.h"
 
-#include <File.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -39,11 +38,11 @@ TransactionType::SetType(const char* data)
 	}
 
 	fTypeData = data;
-	if (fTypeData.ICompare("ATM") == 0)
+	if (ICompare(fTypeData, "ATM") == 0)
 		fTypeCode = TRANS_ATM;
-	else if (fTypeData.ICompare("DEP") == 0)
+	else if (ICompare(fTypeData, "DEP") == 0)
 		fTypeCode = TRANS_DEP;
-	else if (fTypeData.ICompare("XFER") == 0)
+	else if (ICompare(fTypeData, "XFER") == 0)
 		fTypeCode = TRANS_XFER;
 	else
 		fTypeCode = TRANS_OTHER;

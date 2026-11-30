@@ -10,173 +10,75 @@
 
 #include "IconMenuItem.h"
 
-#include <Bitmap.h>
-#include <ControlLook.h>
-#include <Debug.h>
-#include <Menu.h>
-#include <MenuField.h>
+#include <ngui/ControlLook.h>
+#include <ngui/Font.h>
+#include <ngui/IconUtils.h>
+#include <ngui/Menu.h>
+#include <ngui/MenuField.h>
+#include <ngui/MimeType.h>
+#include <ngui/gfx/Canvas.h>
+
+#include <algorithm>
+#include <cmath>
+
+using namespace ngui;
+
+
+float
+ComposeIconSize(int32 size)
+{
+	const float scale = std::max(1.0f, BFont::Plain().Size() / 12.0f);
+	return ceilf(size * scale);
+}
 
 
 // #include "IconCache.h"
 
-IconMenuItem::IconMenuItem(const char* label, BMessage* message, BBitmap* icon, icon_size which)
-	: BMenuItem(label, message),
-	  fDeviceIcon(NULL),
+IconMenuItem::IconMenuItem(
+	const char* label, std::unique_ptr<BMessage> message, const BBitmap* icon, int32 which)
+	: BMenuItem(label != NULL ? label : "", std::move(message)),
+	  fDeviceIcon(nullptr),
 	  fHeightDelta(0),
 	  fWhich(which)
 {
 	_SetIcon(icon);
-
-	// IconMenuItem is used in synchronously invoked menus, make sure
-	// we invoke with a timeout
-	SetTimeout(kSynchMenuInvokeTimeout);
 }
 
 
 IconMenuItem::IconMenuItem(
-	const char* label, BMessage* message, const BNodeInfo* nodeInfo, icon_size which)
-	: BMenuItem(label, message),
-	  fDeviceIcon(NULL),
+	const char* label, std::unique_ptr<BMessage> message, const char* iconType, int32 which)
+	: BMenuItem(label != NULL ? label : "", std::move(message)),
+	  fDeviceIcon(nullptr),
 	  fHeightDelta(0),
 	  fWhich(which)
 {
-	if (nodeInfo != NULL) {
-		fDeviceIcon = new BBitmap(
-			BRect(BPoint(0, 0), be_control_look->ComposeIconSize(which)), kDefaultIconDepth);
-		if (nodeInfo->GetTrackerIcon(fDeviceIcon, (icon_size)-1) != B_OK) {
-			delete fDeviceIcon;
-			fDeviceIcon = NULL;
-		}
-	}
-
-	// IconMenuItem is used in synchronously invoked menus, make sure
-	// we invoke with a timeout
-	SetTimeout(kSynchMenuInvokeTimeout);
+	_SetIconFromType(iconType);
 }
 
 
-IconMenuItem::IconMenuItem(
-	const char* label, BMessage* message, const char* iconType, icon_size which)
-	: BMenuItem(label, message),
-	  fDeviceIcon(NULL),
+IconMenuItem::IconMenuItem(std::unique_ptr<BMenu> submenu, std::unique_ptr<BMessage> message,
+	const char* iconType, int32 which)
+	: BMenuItem(std::move(submenu), std::move(message)),
+	  fDeviceIcon(nullptr),
 	  fHeightDelta(0),
 	  fWhich(which)
 {
-	BMimeType mime(iconType);
-	fDeviceIcon = new BBitmap(
-		BRect(BPoint(0, 0), be_control_look->ComposeIconSize(which)), kDefaultIconDepth);
-
-	if (mime.GetIcon(fDeviceIcon, which) != B_OK) {
-		BMimeType super;
-		mime.GetSupertype(&super);
-		if (super.GetIcon(fDeviceIcon, which) != B_OK) {
-			delete fDeviceIcon;
-			fDeviceIcon = NULL;
-		}
-	}
-
-	// IconMenuItem is used in synchronously invoked menus, make sure
-	// we invoke with a timeout
-	SetTimeout(kSynchMenuInvokeTimeout);
+	_SetIconFromType(iconType);
 }
 
 
-IconMenuItem::IconMenuItem(BMenu* submenu, BMessage* message, const char* iconType, icon_size which)
-	: BMenuItem(submenu, message),
-	  fDeviceIcon(NULL),
-	  fHeightDelta(0),
-	  fWhich(which)
-{
-	BMimeType mime(iconType);
-	fDeviceIcon = new BBitmap(
-		BRect(BPoint(0, 0), be_control_look->ComposeIconSize(which)), kDefaultIconDepth);
-
-	if (mime.GetIcon(fDeviceIcon, which) != B_OK) {
-		BMimeType super;
-		mime.GetSupertype(&super);
-		if (super.GetIcon(fDeviceIcon, which) != B_OK) {
-			delete fDeviceIcon;
-			fDeviceIcon = NULL;
-		}
-	}
-
-	// IconMenuItem is used in synchronously invoked menus, make sure
-	// we invoke with a timeout
-	SetTimeout(kSynchMenuInvokeTimeout);
-}
-
-
-IconMenuItem::IconMenuItem(BMenu* menu, BMessage* message, BBitmap* icon, icon_size which)
-	: BMenuItem(menu, message),
-	  fDeviceIcon(NULL),
+IconMenuItem::IconMenuItem(std::unique_ptr<BMenu> menu, std::unique_ptr<BMessage> message,
+	const BBitmap* icon, int32 which)
+	: BMenuItem(std::move(menu), std::move(message)),
+	  fDeviceIcon(nullptr),
 	  fHeightDelta(0),
 	  fWhich(which)
 {
 	_SetIcon(icon);
-
-	// IconMenuItem is used in synchronously invoked menus, make sure
-	// we invoke with a timeout
-	SetTimeout(kSynchMenuInvokeTimeout);
 }
 
 
-IconMenuItem::IconMenuItem(BMessage* data)
-	: BMenuItem(data),
-	  fDeviceIcon(NULL),
-	  fHeightDelta(0),
-	  fWhich(B_MINI_ICON)
-{
-	if (data != NULL) {
-		fWhich = (icon_size)data->GetInt32("_which", B_MINI_ICON);
-
-		fDeviceIcon = new BBitmap(
-			BRect(BPoint(0, 0), be_control_look->ComposeIconSize(fWhich)), kDefaultIconDepth);
-
-		if (data->HasData("_deviceIconBits", B_RAW_TYPE)) {
-			ssize_t numBytes;
-			const void* bits;
-			if (data->FindData("_deviceIconBits", B_RAW_TYPE, &bits, &numBytes) == B_OK)
-				fDeviceIcon->SetBits(bits, numBytes, (int32)0, kDefaultIconDepth);
-		}
-	}
-
-	// IconMenuItem is used in synchronously invoked menus, make sure
-	// we invoke with a timeout
-	SetTimeout(kSynchMenuInvokeTimeout);
-}
-
-
-BArchivable*
-IconMenuItem::Instantiate(BMessage* data)
-{
-	// if (validate_instantiation(data, "IconMenuItem"))
-	return new IconMenuItem(data);
-
-	return NULL;
-}
-
-
-status_t
-IconMenuItem::Archive(BMessage* data, bool deep) const
-{
-	status_t result = _inherited::Archive(data, deep);
-
-	if (result == B_OK)
-		result = data->AddInt32("_which", (int32)fWhich);
-
-	if (result == B_OK && fDeviceIcon != NULL) {
-		result = data->AddData(
-			"_deviceIconBits", B_RAW_TYPE, fDeviceIcon->Bits(), fDeviceIcon->BitsLength());
-	}
-
-	return result;
-}
-
-
-IconMenuItem::~IconMenuItem()
-{
-	delete fDeviceIcon;
-}
+IconMenuItem::~IconMenuItem() {}
 
 
 void
@@ -184,9 +86,9 @@ IconMenuItem::GetContentSize(float* width, float* height)
 {
 	_inherited::GetContentSize(width, height);
 
-	int32 iconHeight = fWhich;
+	float iconHeight = ComposeIconSize(fWhich);
 	if (fDeviceIcon != NULL)
-		iconHeight = fDeviceIcon->Bounds().IntegerHeight() + 1;
+		iconHeight = fDeviceIcon->Bounds().Height();
 
 	fHeightDelta = iconHeight - *height;
 	if (*height < iconHeight)
@@ -197,36 +99,33 @@ IconMenuItem::GetContentSize(float* width, float* height)
 
 
 void
-IconMenuItem::DrawContent()
+IconMenuItem::DrawContent(DrawContext& context)
 {
-	BPoint drawPoint(ContentLocation());
+	// NewGUI port: the label is moved by translating the canvas (Haiku moved
+	// the menu's pen)
+	gfx::Point drawPoint{0, 0};
 	if (fDeviceIcon != NULL)
-		drawPoint.x += (fDeviceIcon->Bounds().Width() + 1) + 4.0f;
+		drawPoint.x += fDeviceIcon->Bounds().Width() + 4.0f;
 
 	if (fHeightDelta > 0)
 		drawPoint.y += ceilf(fHeightDelta / 2);
 
-	Menu()->MovePenTo(drawPoint);
-	_inherited::DrawContent();
+	context.canvas.Save();
+	context.canvas.Translate(drawPoint.x, drawPoint.y);
+	_inherited::DrawContent(context);
+	context.canvas.Restore();
 
-	Menu()->PushState();
-
-	BPoint where(ContentLocation());
+	gfx::Point where(ContentLocation());
 	float deltaHeight = fHeightDelta < 0 ? -fHeightDelta : 0;
 	where.y += ceilf(deltaHeight / 2);
 
 	if (fDeviceIcon != NULL) {
-		if (IsEnabled()) {
-			Menu()->SetDrawingMode(B_OP_ALPHA);
-		} else {
-			Menu()->SetDrawingMode(B_OP_ALPHA);
-			Menu()->SetHighColor(0, 0, 0, 64);
-			Menu()->SetBlendingMode(B_CONSTANT_ALPHA, B_ALPHA_OVERLAY);
-		}
-		Menu()->DrawBitmapAsync(fDeviceIcon, where);
+		// Haiku: a disabled item's icon with the constant alpha 64
+		const float alpha = IsEnabled() ? 1.0f : 64 / 255.0f;
+		const gfx::Rect bounds = fDeviceIcon->Bounds();
+		context.canvas.DrawImage(fDeviceIcon->Image(), bounds,
+			gfx::Rect::FromSize(where, bounds.Size()), alpha);
 	}
-
-	Menu()->PopState();
 }
 
 
@@ -276,23 +175,32 @@ IconMenuItem::SetMarked(bool mark)
 	// our topmost menu's item is an IconMenuItem
 
 	// update the icon
-	topLevelIconMenuItem->_SetIcon(fDeviceIcon);
+	topLevelIconMenuItem->_SetIcon(fDeviceIcon.get());
 	menu->Invalidate();
 }
 
 
 void
-IconMenuItem::_SetIcon(BBitmap* icon)
+IconMenuItem::_SetIcon(const BBitmap* icon)
 {
 	if (icon != NULL) {
-		if (fDeviceIcon != NULL)
-			delete fDeviceIcon;
-
-		fDeviceIcon = new BBitmap(
-			BRect(BPoint(0, 0), be_control_look->ComposeIconSize(fWhich)), icon->ColorSpace());
-		fDeviceIcon->ImportBits(icon);
+		const float size = ComposeIconSize(fWhich);
+		fDeviceIcon = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size}, icon->ColorSpace());
+		(void)fDeviceIcon->ImportBits(*icon, gfx::Point{0, 0}, gfx::Point{0, 0},
+			icon->Bounds().Size());
 	} else {
-		delete fDeviceIcon;
-		fDeviceIcon = NULL;
+		fDeviceIcon.reset();
 	}
+}
+
+
+void
+IconMenuItem::_SetIconFromType(const char* iconType)
+{
+	// Haiku: BMimeType::GetIcon() of the type, else of its supertype
+	const float size = ComposeIconSize(fWhich);
+	fDeviceIcon = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size}, BColorSpace::RGBA32);
+	if (iconType == NULL
+		|| !BIconUtils::GetTypeIcon(BMimeType(iconType), fDeviceIcon.get()).has_value())
+		fDeviceIcon.reset();
 }

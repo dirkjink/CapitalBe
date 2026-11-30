@@ -11,6 +11,10 @@
 #include "AutoTextControl.h"
 #include "Database.h"
 
+#include <memory>
+#include <string>
+#include <string_view>
+
 class CategoryBox;
 
 // clang-format off
@@ -22,23 +26,42 @@ enum {
 class CategoryBoxFilter : public AutoTextControlFilter {
 public:
 	CategoryBoxFilter(CategoryBox* box);
-	filter_result KeyFilter(const int32& key, const int32& mod);
+	ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
 };
 
 class CategoryBox : public AutoTextControl {
 public:
-	CategoryBox(const char* name, const char* label, const char* text, BMessage* msg,
-		uint32 flags = B_WILL_DRAW | B_NAVIGABLE);
+	CategoryBox(const char* name, const char* label, const char* text,
+		std::unique_ptr<ngui::BMessage> msg,
+		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::Navigable);
 
-	bool Validate();
-	void SetType(BString type) { fType = type; }
-	BString GetType() { return fType; }
+	// NewGUI port: Haiku's alerts waited for the answer, NewGUI's do not
+	// (BAlert::Go() is asynchronous). When Validate() has to ask whether an
+	// empty or a new category is income or expenses, it shows the question
+	// and returns false. Once the user chose a type, the box sends \a retry
+	// (if given) to the messenger of its filter (GetFilter()->GetMessenger()),
+	// so that the caller can do again what needed the category; Validate()
+	// then returns true for that text. Cancel sends nothing.
+	bool Validate(std::unique_ptr<ngui::BMessage> retry = nullptr);
+	void SetType(std::string type) { fType = type; }
+	std::string GetType() { return fType; }
+
+	// Forgets the type the user chose for the old text.
+	void SetText(std::string_view text) override;
+	void MessageReceived(ngui::BMessage* message) override;
 
 private:
-	bool _SetTypeFromCategory(BString category);
-	bool _AddNewCategory(BString category);
+	bool _SetTypeFromCategory(std::string category);
+	bool _AddNewCategory(std::string category);
+	void _AskForType(const char* title, const std::string& text, bool uncategorized);
 	friend CategoryBoxFilter;
-	BString fType;
+	std::string fType;
+
+	// the text for which the user chose fType in the alert
+	std::string fAnsweredCategory;
+	// sent when the user answered, see Validate()
+	std::unique_ptr<ngui::BMessage> fRetryMessage;
+	bool fAsking;
 };
 
 #endif	// CATEGORYBOX_H

@@ -10,10 +10,11 @@
 
 #include "Fixed.h"
 
-#include <ListItem.h>
-#include <String.h>
+#include <ngui/StringItem.h>
 
-class SplitItem : public BStringItem {
+#include <string>
+
+class SplitItem : public ngui::BStringItem {
 public:
 	SplitItem();
 	~SplitItem();
@@ -30,9 +31,9 @@ public:
 
 private:
 	void _UpdateLabel();
-	BString fName;
+	std::string fName;
 	Fixed fAmount;
-	BString fMemo;
+	std::string fMemo;
 };
 
 #endif	// SPLIT_ITEM_H

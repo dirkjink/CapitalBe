@@ -13,12 +13,14 @@
 #include "AccountListView.h"
 #include "Fixed.h"
 
-#include <Button.h>
-#include <ListView.h>
-#include <StringView.h>
-#include <TextControl.h>
-#include <View.h>
-#include <Window.h>
+#include <ngui/Button.h>
+#include <ngui/ListView.h>
+#include <ngui/Message.h>
+#include <ngui/Messenger.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
 
 #include <time.h>
 
@@ -29,13 +31,15 @@ class DateBox;
 class CurrencyBox;
 
 
-class TransferWindow : public BWindow {
+// NewGUI port: the window reports to a messenger (was a BHandler*), as it
+// runs on its own thread.
+class TransferWindow : public ngui::BWindow {
 public:
-	TransferWindow(BHandler* target);
-	TransferWindow(BHandler* target, Account* src, Account* dest, const Fixed& amount);
-	void MessageReceived(BMessage* msg);
+	TransferWindow(ngui::BMessenger target);
+	TransferWindow(ngui::BMessenger target, Account* src, Account* dest, const Fixed& amount);
+	void MessageReceived(ngui::BMessage* msg) override;
 
-	void SetMessage(BMessage msg);
+	void SetMessage(ngui::BMessage msg);
 
 private:
 	friend class TransferFilter;
@@ -43,17 +47,17 @@ private:
 	void _InitObject(Account* src, Account* dest, const Fixed& amount);
 	void _HandleOKButton();
 
-	BTextControl* fMemo;
+	ngui::BTextControl* fMemo;
 	DateBox* fDate;
 	CurrencyBox* fAmount;
 
-	BButton *fCancel, *fOK;
+	ngui::BButton *fCancel, *fOK;
 
-	BStringView *fFromLabel, *fToLabel;
-	BListView *fSourceList, *fDestList;
+	ngui::BStringView *fFromLabel, *fToLabel;
+	ngui::BListView *fSourceList, *fDestList;
 
-	BMessenger fMessenger;
-	BMessage fMessage;
+	ngui::BMessenger fMessenger;
+	ngui::BMessage fMessage;
 };
 
 #endif	// TRANSFERWINDOW_H

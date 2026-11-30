@@ -10,6 +10,10 @@
 #include "NavTextBox.h"
 #include "MsgDefs.h"
 
+#include <ngui/InterfaceDefs.h>
+
+using namespace ngui;
+
 
 NavTextBoxFilter::NavTextBoxFilter(NavTextBox* box)
 	: AutoTextControlFilter(box)
@@ -17,40 +21,40 @@ NavTextBoxFilter::NavTextBoxFilter(NavTextBox* box)
 }
 
 
-filter_result
+BFilterResult
 NavTextBoxFilter::KeyFilter(const int32& key, const int32& mod)
 {
 	// Here is where all the *real* work for a date box is done.
-	if (key == B_TAB && ((NavTextBox*)TextControl())->IsTabFiltering()) {
-		if (mod & B_SHIFT_KEY)
-			SendMessage(new BMessage(M_PREVIOUS_FIELD));
+	if (key == keys::kTab && ((NavTextBox*)TextControl())->IsTabFiltering()) {
+		if (HasModifier(mod, BModifier::Shift))
+			SendMessage(BMessage(M_PREVIOUS_FIELD));
 		else
-			SendMessage(new BMessage(M_NEXT_FIELD));
-		return B_SKIP_MESSAGE;
+			SendMessage(BMessage(M_NEXT_FIELD));
+		return BFilterResult::Skip;
 	}
 
 #ifdef ENTER_NAVIGATION
-	if (key == B_ENTER) {
-		SendMessage(new BMessage(M_ENTER_NAVIGATION));
-		return B_SKIP_MESSAGE;
+	if (key == keys::kEnter) {
+		SendMessage(BMessage(M_ENTER_NAVIGATION));
+		return BFilterResult::Skip;
 	}
 #endif
 
-	return B_DISPATCH_MESSAGE;
+	return BFilterResult::Dispatch;
 }
 
 
-NavTextBox::NavTextBox(
-	const char* name, const char* label, const char* text, BMessage* msg, uint32 flags)
-	: AutoTextControl(name, label, text, msg, flags),
+NavTextBox::NavTextBox(const char* name, const char* label, const char* text,
+	std::unique_ptr<BMessage> msg, BViewFlags flags)
+	: AutoTextControl(name, label, text, std::move(msg), flags),
 	  fFilterTab(true)
 {
-	SetFilter(new NavTextBoxFilter(this));
+	SetFilter(std::make_unique<NavTextBoxFilter>(this));
 }
 
 
 bool
-NavTextBox::Validate(const bool& alert)
+NavTextBox::Validate(const bool& /*alert*/)
 {
 	return true;
 }

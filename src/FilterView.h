@@ -11,10 +11,11 @@
 
 #include "NumBox.h"
 
-#include <Button.h>
-#include <Menu.h>
-#include <TextControl.h>
-#include <View.h>
+#include <ngui/Button.h>
+#include <ngui/Menu.h>
+#include <ngui/Messenger.h>
+#include <ngui/TextControl.h>
+#include <ngui/View.h>
 
 // clang-format off
 enum {
@@ -24,33 +25,33 @@ enum {
 };
 // clang-format on
 
-class FilterView : public BView {
+class FilterView : public ngui::BView {
 public:
-	FilterView(const char* name, int32 flags);
+	FilterView(const char* name, ngui::BViewFlags flags);
 	~FilterView();
 
-	void AttachedToWindow();
-	void MessageReceived(BMessage* msg);
+	void AttachedToWindow() override;
+	void MessageReceived(ngui::BMessage* msg) override;
 
-	void SetMessenger(BMessenger* msgr) { fMessenger = msgr; }
+	void SetMessenger(ngui::BMessenger msgr) { fMessenger = msgr; }
 	bool IsEmpty();
 
 private:
 	void _MakeEmpty();
 	void _SendFilterMessage();
 
-	BMenu* fPeriodMenu;
-	BMenu* fCompareMenu;
+	ngui::BMenu* fPeriodMenu;
+	ngui::BMenu* fCompareMenu;
 
-	BTextControl* fPayee;
-	BTextControl* fCategory;
-	BTextControl* fMemo;
+	ngui::BTextControl* fPayee;
+	ngui::BTextControl* fCategory;
+	ngui::BTextControl* fMemo;
 	NumBox* fAmount;
 
-	BButton* fClear;
-	BButton* fFilter;
+	ngui::BButton* fClear;
+	ngui::BButton* fFilter;
 
-	BMessenger* fMessenger;
+	ngui::BMessenger fMessenger;
 };
 
 

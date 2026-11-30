@@ -10,14 +10,16 @@
 #ifndef SPLITVIEW_H
 #define SPLITVIEW_H
 
-#include <Button.h>
-#include <CheckBox.h>
-#include <List.h>
-#include <ListView.h>
-#include <ScrollView.h>
-#include <StringView.h>
-#include <TextControl.h>
-#include <View.h>
+#include <ngui/Button.h>
+#include <ngui/CheckBox.h>
+#include <ngui/ListView.h>
+#include <ngui/Messenger.h>
+#include <ngui/ScrollView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/View.h>
+
+#include <memory>
 
 #include "CategoryButton.h"
 #include "Fixed.h"
@@ -50,23 +52,25 @@ class CurrencyBox;
 class CategoryBox;
 class NavTextBox;
 class HelpButton;
+class SplitTotalView;
 
-class SplitView : public BView, public Observer {
+class SplitView : public ngui::BView, public Observer {
 public:
-	SplitView(const char* name, const TransactionData& trans, const int32& flags);
+	SplitView(const char* name, const TransactionData& trans, const ngui::BViewFlags& flags);
 	~SplitView();
 
-	void AttachedToWindow();
-	void DetachedFromWindow();
-	void MessageReceived(BMessage* msg);
+	void AttachedToWindow() override;
+	void AllAttached() override;
+	void DetachedFromWindow() override;
+	void MessageReceived(ngui::BMessage* msg) override;
 
 	void SetFields(const char* date, const char* type, const char* payee, const char* amount,
 		const char* category, const char* memo);
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
 	void MakeEmpty();
-	void MakeFocus(bool value = true);
-	void FrameResized(float width, float height);
+	void MakeFocus(bool value = true) override;
+	void FrameResized(float width, float height) override;
 
 	bool IsSplitHidden() const { return fSplitContainer->IsHidden(); }
 	void ToggleSplit();
@@ -80,7 +84,7 @@ private:
 	//	bool ValidateCategoryField();
 	bool _ValidateSplitItems();
 	Fixed _CalculateTotal();
-	Category* _MakeCategory();
+	std::unique_ptr<Category> _MakeCategory();
 
 	DateBox* fDate;
 	PayeeBox* fPayee;
@@ -88,20 +92,21 @@ private:
 	CategoryBox* fCategory;
 	CategoryButton* fCategoryButton;
 	NavTextBox* fMemo;
+	// NewGUI port: the window owns the filter while the view is attached
 	SplitViewFilter* fKeyFilter;
-	BMessenger* fMessenger;
-	BButton *fEnter, *fTransfer;
+	ngui::BMessenger fMessenger;
+	ngui::BButton *fEnter, *fTransfer;
 
-	BCheckBox* fSplit;
+	ngui::BCheckBox* fSplit;
 
-	BView* fSplitContainer;
+	ngui::BView* fSplitContainer;
 	CategoryBox* fSplitCategory;
-	BTextControl *fSplitAmount, *fSplitMemo;
-	BListView* fSplitItems;
-	BScrollView* fSplitScroller;
-	BButton *fAddSplit, *fRemoveSplit;
-	BStringView* fSplitTotal;
-	BCheckBox* fReconciled;
+	ngui::BTextControl *fSplitAmount, *fSplitMemo;
+	ngui::BListView* fSplitItems;
+	ngui::BScrollView* fSplitScroller;
+	ngui::BButton *fAddSplit, *fRemoveSplit;
+	SplitTotalView* fSplitTotal;
+	ngui::BCheckBox* fReconciled;
 
 	time_t fCurrentDate;
 	bool fStartExpanded;

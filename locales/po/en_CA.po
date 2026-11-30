@@ -1,0 +1,1129 @@
+# English (Canada) translation of CapitalBe.
+# Converted from locales/en_CA.catkeys by tools/catkeys2po.py.
+# Distributed under the terms of the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: CapitalBe\n"
+"Language: en_CA\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "Account"
+msgid "Account settings"
+msgstr "Account settings"
+
+msgctxt "Account"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "Account"
+msgid "Closed"
+msgstr "Closed"
+
+msgctxt "Account"
+msgid "Name:"
+msgstr "Name:"
+
+msgctxt "Account"
+msgid "New account"
+msgstr "New account"
+
+msgctxt "Account"
+msgid "OK"
+msgstr "Alright"
+
+msgctxt "Account"
+msgid "Opening balance:"
+msgstr "Opening balance:"
+
+msgctxt "Account"
+msgid "Opening date:"
+msgstr "Opening date:"
+
+msgctxt "Account"
+msgid "Use a negative opening balance."
+msgstr "Use a negative opening balance."
+
+msgctxt "Account"
+msgid "Use system currency format"
+msgstr "Use system currency format"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "App"
+msgid ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+msgstr ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+
+msgctxt "App"
+msgid "CapitalBe is a simple application to keep track of your personal finances."
+msgstr "CapitalBe is a simple application to keep track of your personal finances."
+
+#. MIME type short description
+msgctxt "App"
+msgid "CapitalBe ledger"
+msgstr "CapitalBe ledger"
+
+#. MIME type long description
+msgctxt "App"
+msgid "CapitalBe ledger containing accounts, transactions etc."
+msgstr "CapitalBe ledger containing accounts, transactions etc."
+
+msgctxt "App"
+msgid "CapitalBe: Create new ledger"
+msgstr "CapitalBe: Create new ledger"
+
+msgctxt "App"
+msgid "CapitalBe: Open ledger"
+msgstr "CapitalBe: Open ledger"
+
+msgctxt "App"
+msgid "Create new ledger"
+msgstr "Create new ledger"
+
+msgctxt "App"
+msgid "Distributed under the terms of the MIT License."
+msgstr "Distributed under the terms of the MIT License."
+
+msgctxt "App"
+msgid "OK"
+msgstr "Alright"
+
+msgctxt "App"
+msgid "Open ledger"
+msgstr "Open ledger"
+
+msgctxt "App"
+msgid ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+msgstr ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+
+msgctxt "App"
+msgid ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+msgstr ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+
+msgctxt "App"
+msgid ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+msgstr ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+
+msgctxt "BudgetWindow"
+msgid "12 month statistics"
+msgstr "12 month statistics"
+
+msgctxt "BudgetWindow"
+msgid "Annually"
+msgstr "Annually"
+
+msgctxt "BudgetWindow"
+msgid "Average"
+msgstr "Average"
+
+msgctxt "BudgetWindow"
+msgid "Budget"
+msgstr "Budget"
+
+msgctxt "BudgetWindow"
+msgid "Budget category:"
+msgstr "Budget category:"
+
+msgctxt "BudgetWindow"
+msgid "Budget category: %category%"
+msgstr "Budget category: %category%"
+
+msgctxt "BudgetWindow"
+msgid "Frequency"
+msgstr "Frequency"
+
+msgctxt "BudgetWindow"
+msgid "Highest"
+msgstr "Highest"
+
+msgctxt "BudgetWindow"
+msgid "Lowest"
+msgstr "Lowest"
+
+msgctxt "BudgetWindow"
+msgid "Monthly"
+msgstr "Monthly"
+
+msgctxt "BudgetWindow"
+msgid "Quarterly"
+msgstr "Quarterly"
+
+msgctxt "BudgetWindow"
+msgid "Recalculate all"
+msgstr "Recalculate all"
+
+msgctxt "BudgetWindow"
+msgid "Set all to zero"
+msgstr "Set all to zero"
+
+msgctxt "BudgetWindow"
+msgid "Summary"
+msgstr "Summary"
+
+msgctxt "BudgetWindow"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "BudgetWindow"
+msgid "Transfer"
+msgstr "Transfer"
+
+msgctxt "BudgetWindow"
+msgid "Unknown"
+msgstr "Unknown"
+
+msgctxt "BudgetWindow"
+msgid "Weekly"
+msgstr "Weekly"
+
+msgctxt "CategoryButton"
+msgid "Edit categories…"
+msgstr "Edit categories…"
+
+msgctxt "CategoryWindow"
+msgid "Add category"
+msgstr "Add category"
+
+msgctxt "CategoryWindow"
+msgid "Add…"
+msgstr "Add…"
+
+msgctxt "CategoryWindow"
+msgid "Can't use this category name"
+msgstr "Can't use this category name"
+
+msgctxt "CategoryWindow"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "CategoryWindow"
+msgid ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+msgstr ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+
+msgctxt "CategoryWindow"
+msgid "Categories"
+msgstr "Categories"
+
+msgctxt "CategoryWindow"
+msgid "Category is missing"
+msgstr "Category is missing"
+
+msgctxt "CategoryWindow"
+msgid ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+msgstr ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+
+msgctxt "CategoryWindow"
+msgid "Edit category"
+msgstr "Edit category"
+
+msgctxt "CategoryWindow"
+msgid "Edit…"
+msgstr "Edit…"
+
+msgctxt "CategoryWindow"
+msgid "Expenses category"
+msgstr "Expenses category"
+
+msgctxt "CategoryWindow"
+msgid "Income category"
+msgstr "Income category"
+
+msgctxt "CategoryWindow"
+msgid "Name:"
+msgstr "Name:"
+
+msgctxt "CategoryWindow"
+msgid "New category"
+msgstr "New category"
+
+msgctxt "CategoryWindow"
+msgid "New name:"
+msgstr "New name:"
+
+msgctxt "CategoryWindow"
+msgid "OK"
+msgstr "Alright"
+
+msgctxt "CategoryWindow"
+msgid "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+msgstr "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+
+msgctxt "CategoryWindow"
+msgid "Remove category"
+msgstr "Remove category"
+
+msgctxt "CategoryWindow"
+msgid "Remove…"
+msgstr "Remove…"
+
+msgctxt "CategoryWindow"
+msgid ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+msgstr ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+
+msgctxt "CheckView"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "CommonTerms"
+msgid "Amount"
+msgstr "Amount"
+
+msgctxt "CommonTerms"
+msgid "Category"
+msgstr "Category"
+
+msgctxt "CommonTerms"
+msgid "Date"
+msgstr "Date"
+
+msgctxt "CommonTerms"
+msgid "Expenses"
+msgstr "Expenses"
+
+msgctxt "CommonTerms"
+msgid "Income"
+msgstr "Income"
+
+msgctxt "CommonTerms"
+msgid "Memo"
+msgstr "Memo"
+
+msgctxt "CommonTerms"
+msgid "Opening balance"
+msgstr "Opening balance"
+
+msgctxt "CommonTerms"
+msgid "Payee"
+msgstr "Payee"
+
+#. The noun 'split', as in 'a split-category'
+msgctxt "CommonTerms"
+msgid "Split"
+msgstr "Split"
+
+msgctxt "CommonTerms"
+msgid "Transfer"
+msgstr "Transfer"
+
+msgctxt "CommonTerms"
+msgid "Uncategorized"
+msgstr "Uncategorized"
+
+msgctxt "FilterView"
+msgid "All transactions"
+msgstr "All transactions"
+
+msgctxt "FilterView"
+msgid "Clear"
+msgstr "Clear"
+
+msgctxt "FilterView"
+msgid "Filter"
+msgstr "Filter"
+
+msgctxt "FilterView"
+msgid "Last month"
+msgstr "Last month"
+
+msgctxt "FilterView"
+msgid "Last quarter"
+msgstr "Last quarter"
+
+msgctxt "FilterView"
+msgid "Last year"
+msgstr "Last year"
+
+msgctxt "FilterView"
+msgid "Period:"
+msgstr "Period:"
+
+msgctxt "FilterView"
+msgid "This month"
+msgstr "This month"
+
+msgctxt "FilterView"
+msgid "This quarter"
+msgstr "This quarter"
+
+msgctxt "FilterView"
+msgid "This year"
+msgstr "This year"
+
+msgctxt "Import"
+msgid "<No payee entered>"
+msgstr "<No payee entered>"
+
+msgctxt "Import"
+msgid "Bank account"
+msgstr "Bank account"
+
+msgctxt "Import"
+msgid "Cash account"
+msgstr "Cash account"
+
+msgctxt "Import"
+msgid "Credit card account"
+msgstr "Credit card account"
+
+msgctxt "Locale"
+msgid "Agh! Bug!"
+msgstr "Agh! Bug!"
+
+msgctxt "Locale"
+msgid ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+msgstr ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+
+msgctxt "Locale"
+msgid "Quit"
+msgstr "Quit"
+
+msgctxt "Locale"
+msgid "Save bugreport"
+msgstr "Save bugreport"
+
+msgctxt "MainWindow"
+msgid "<No accounts>"
+msgstr "<No accounts>"
+
+msgctxt "MainWindow"
+msgid "About CapitalBe"
+msgstr "About CapitalBe"
+
+msgctxt "MainWindow"
+msgid "Account"
+msgstr "Account"
+
+msgctxt "MainWindow"
+msgid "Account total"
+msgstr "Account total"
+
+msgctxt "MainWindow"
+msgid "Balance"
+msgstr "Balance"
+
+msgctxt "MainWindow"
+msgid "Budget"
+msgstr "Budget"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "MainWindow"
+msgid "Categories…"
+msgstr "Categories…"
+
+msgctxt "MainWindow"
+msgid "Clear filter"
+msgstr "Clear filter"
+
+msgctxt "MainWindow"
+msgid "Close"
+msgstr "Close"
+
+msgctxt "MainWindow"
+msgid "Closed account"
+msgstr "Closed account"
+
+msgctxt "MainWindow"
+msgid "Could not export your financial data to the file '%%FILENAME%%'"
+msgstr "Could not export your financial data to the file '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Could not import the data in the file '%%FILENAME%%'"
+msgstr "Could not import the data in the file '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Delete"
+
+msgctxt "MainWindow"
+msgid "Delete…"
+msgstr "Delete…"
+
+msgctxt "MainWindow"
+msgid "Edit…"
+msgstr "Edit…"
+
+msgctxt "MainWindow"
+msgid "Enter a transfer…"
+msgstr "Enter a transfer…"
+
+msgctxt "MainWindow"
+msgid "Export"
+msgstr "Export"
+
+msgctxt "MainWindow"
+msgid "Export to QIF file…"
+msgstr "Export to QIF file…"
+
+msgctxt "MainWindow"
+msgid "Go to filter"
+msgstr "Go to filter"
+
+msgctxt "MainWindow"
+msgid "Help…"
+msgstr "Help…"
+
+msgctxt "MainWindow"
+msgid "Import"
+msgstr "Import"
+
+msgctxt "MainWindow"
+msgid "Import from QIF file…"
+msgstr "Import from QIF file…"
+
+msgctxt "MainWindow"
+msgid "Ledger"
+msgstr "Ledger"
+
+msgctxt "MainWindow"
+msgid "New ledger"
+msgstr "New ledger"
+
+msgctxt "MainWindow"
+msgid "New ledger…"
+msgstr "New ledger…"
+
+msgctxt "MainWindow"
+msgid "New…"
+msgstr "New…"
+
+msgctxt "MainWindow"
+msgid "Next"
+msgstr "Next"
+
+msgctxt "MainWindow"
+msgid "Not enough accounts for a transfer"
+msgstr "Not enough accounts for a transfer"
+
+msgctxt "MainWindow"
+msgid "Once deleted, you will not be able to get back any data on this account."
+msgstr "Once deleted, you will not be able to get back any data on this account."
+
+msgctxt "MainWindow"
+msgid "Oops!"
+msgstr "Oops!"
+
+msgctxt "MainWindow"
+msgid "Open ledger"
+msgstr "Open ledger"
+
+msgctxt "MainWindow"
+msgid "Opening balance"
+msgstr "Opening balance"
+
+msgctxt "MainWindow"
+msgid "Open…"
+msgstr "Open…"
+
+msgctxt "MainWindow"
+msgid "Previous"
+msgstr "Previous"
+
+msgctxt "MainWindow"
+msgid "Quit"
+msgstr "Quit"
+
+msgctxt "MainWindow"
+msgid "Really delete account?"
+msgstr "Really delete account?"
+
+msgctxt "MainWindow"
+msgid "Reconcile…"
+msgstr "Reconcile…"
+
+msgctxt "MainWindow"
+msgid "Reopen"
+msgstr "Reopen"
+
+msgctxt "MainWindow"
+msgid "Report a bug…"
+msgstr "Report a bug…"
+
+msgctxt "MainWindow"
+msgid "Reports"
+msgstr "Reports"
+
+msgctxt "MainWindow"
+msgid "Schedule this transaction…"
+msgstr "Schedule this transaction…"
+
+msgctxt "MainWindow"
+msgid "Scheduled transactions"
+msgstr "Scheduled transactions"
+
+msgctxt "MainWindow"
+msgid "Scheduling error"
+msgstr "Scheduling error"
+
+msgctxt "MainWindow"
+msgid "Settings…"
+msgstr "Settings…"
+
+msgctxt "MainWindow"
+msgid "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+msgstr "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+
+msgctxt "MainWindow"
+msgid "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+msgstr "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+
+msgctxt "MainWindow"
+msgid "This really shouldn't happen, so you probably should report a bug for this."
+msgstr "This really shouldn't happen, so you probably should report a bug for this."
+
+msgctxt "MainWindow"
+msgid "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+msgstr "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+
+msgctxt "MainWindow"
+msgid "Tools"
+msgstr "Tools"
+
+msgctxt "MainWindow"
+msgid "Transaction"
+msgstr "Transaction"
+
+msgctxt "MainWindow"
+msgid "Transfer from '%%PAYEE%%'"
+msgstr "Transfer from '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfer to '%%PAYEE%%'"
+msgstr "Transfer to '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfers generated by scheduling cannot be scheduled themselves."
+msgstr "Transfers generated by scheduling cannot be scheduled themselves."
+
+msgctxt "MainWindow"
+msgid "Use as filter"
+msgstr "Use as filter"
+
+msgctxt "MainWindow"
+msgid "Use as new transaction"
+msgstr "Use as new transaction"
+
+msgctxt "MainWindow"
+msgid "You cannot schedule transactions on a closed account."
+msgstr "You cannot schedule transactions on a closed account."
+
+msgctxt "MainWindow"
+msgid "You need to have an account created in order to reconcile it."
+msgstr "You need to have an account created in order to reconcile it."
+
+msgctxt "MainWindow"
+msgid "You need to have at least 2 accounts to perform a transfer."
+msgstr "You need to have at least 2 accounts to perform a transfer."
+
+msgctxt "MainWindow"
+msgid "You need to select an account in order to reconcile it."
+msgstr "You need to select an account in order to reconcile it."
+
+msgctxt "MainWindow"
+msgid "This account has %d scheduled transaction that will be removed."
+msgid_plural "This account has %d scheduled transactions that will be removed."
+msgstr[0] "This account has %d scheduled transaction that will be removed."
+msgstr[1] "This account has %d scheduled transactions that will be removed."
+
+msgctxt "NetWorthReport"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "NetWorthReport"
+msgid "Total worth"
+msgstr "Total worth"
+
+msgctxt "PrefWindow"
+msgid "Appears before amount"
+msgstr "Appears before amount"
+
+msgctxt "PrefWindow"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "PrefWindow"
+msgid "Closed account:"
+msgstr "Closed account:"
+
+msgctxt "PrefWindow"
+msgid "Color for negative amounts"
+msgstr "Colour for negative amounts"
+
+msgctxt "PrefWindow"
+msgid "Currency format"
+msgstr "Currency format"
+
+msgctxt "PrefWindow"
+msgid "Decimals:"
+msgstr "Decimals:"
+
+msgctxt "PrefWindow"
+msgid "OK"
+msgstr "Alright"
+
+msgctxt "PrefWindow"
+msgid "Preview:"
+msgstr "Preview:"
+
+msgctxt "PrefWindow"
+msgid "Selected:"
+msgstr "Selected:"
+
+msgctxt "PrefWindow"
+msgid "Settings"
+msgstr "Settings"
+
+msgctxt "PrefWindow"
+msgid "Symbol:"
+msgstr "Symbol:"
+
+msgctxt "PrefWindow"
+msgid "Unselected:"
+msgstr "Unselected:"
+
+msgctxt "ReconcileWindow"
+msgid "Account interest"
+msgstr "Account interest"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charge"
+msgstr "Bank charge"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charges"
+msgstr "Bank charges"
+
+msgctxt "ReconcileWindow"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Bank charges'"
+msgstr "CapitalBe didn't understand the amount for 'Bank charges'"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Interest earned'"
+msgstr "CapitalBe didn't understand the amount for 'Interest earned'"
+
+msgctxt "ReconcileWindow"
+msgid "Couldn't Quick balance"
+msgstr "Couldn't Quick balance"
+
+msgctxt "ReconcileWindow"
+msgid "DEP"
+msgstr "DEP"
+
+msgctxt "ReconcileWindow"
+msgid "Date is missing"
+msgstr "Date is missing"
+
+msgctxt "ReconcileWindow"
+msgid "Ending balance"
+msgstr "Ending balance"
+
+msgctxt "ReconcileWindow"
+msgid "Interest earned"
+msgstr "Interest earned"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance"
+msgstr "Quick balance"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+msgstr "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance successful!"
+msgstr "Quick balance successful!"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile"
+msgstr "Reconcile"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile:"
+msgstr "Reconcile:"
+
+msgctxt "ReconcileWindow"
+msgid "Reset"
+msgstr "Reset"
+
+msgctxt "ReconcileWindow"
+msgid "Starting balance"
+msgstr "Starting balance"
+
+msgctxt "ReconcileWindow"
+msgid "Success!"
+msgstr "Success!"
+
+msgctxt "ReconcileWindow"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "There may be a typo or the wrong kind of currency symbol for this account."
+
+msgctxt "ReconcileWindow"
+msgid "Total charges:"
+msgstr "Total charges:"
+
+msgctxt "ReconcileWindow"
+msgid "Total charges: %s"
+msgstr "Total charges: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits:"
+msgstr "Total deposits:"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits: %s"
+msgstr "Total deposits: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Unreconciled total: %s"
+msgstr "Unreconciled total: %s"
+
+msgctxt "ReconcileWindow"
+msgid "You need to enter the date for the statement to 'Quick balance'."
+msgstr "You need to enter the date for the statement to 'Quick balance'."
+
+msgctxt "RegisterView"
+msgid "Accounts"
+msgstr "Accounts"
+
+msgctxt "RegisterView"
+msgid "Filter"
+msgstr "Filter"
+
+msgctxt "RegisterView"
+msgid "QuickTracker"
+msgstr "QuickTracker"
+
+msgctxt "RegisterView"
+msgid "Transactions"
+msgstr "Transactions"
+
+msgctxt "RegisterView"
+msgid "Transactions (filtered)"
+msgstr "Transactions (filtered)"
+
+msgctxt "ReportWindow"
+msgid "Accounts:"
+msgstr "Accounts:"
+
+msgctxt "ReportWindow"
+msgid "Categories:"
+msgstr "Categories:"
+
+msgctxt "ReportWindow"
+msgid "Ending date:"
+msgstr "Ending date:"
+
+msgctxt "ReportWindow"
+msgid "Month"
+msgstr "Month"
+
+msgctxt "ReportWindow"
+msgid "None"
+msgstr "None"
+
+msgctxt "ReportWindow"
+msgid "Quarter"
+msgstr "Quarter"
+
+msgctxt "ReportWindow"
+msgid "Reports"
+msgstr "Reports"
+
+msgctxt "ReportWindow"
+msgid "Reports:"
+msgstr "Reports:"
+
+msgctxt "ReportWindow"
+msgid "Starting date:"
+msgstr "Starting date:"
+
+msgctxt "ReportWindow"
+msgid "Subtotal:"
+msgstr "Subtotal:"
+
+msgctxt "ReportWindow"
+msgid "Total worth"
+msgstr "Total worth"
+
+msgctxt "ReportWindow"
+msgid "Transactions"
+msgstr "Transactions"
+
+msgctxt "ReportWindow"
+msgid "Year"
+msgstr "Year"
+
+msgctxt "ScheduleAddWindow"
+msgid "Annually"
+msgstr "Annually"
+
+msgctxt "ScheduleAddWindow"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "ScheduleAddWindow"
+msgid "Frequency:"
+msgstr "Frequency:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Indefinitely"
+msgstr "Indefinitely"
+
+msgctxt "ScheduleAddWindow"
+msgid "Monthly"
+msgstr "Monthly"
+
+msgctxt "ScheduleAddWindow"
+msgid "OK"
+msgstr "Alright"
+
+msgctxt "ScheduleAddWindow"
+msgid "Quarterly"
+msgstr "Quarterly"
+
+msgctxt "ScheduleAddWindow"
+msgid "Repeat:"
+msgstr "Repeat:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Schedule transaction"
+msgstr "Schedule transaction"
+
+msgctxt "ScheduleAddWindow"
+msgid "Starting date:"
+msgstr "Starting date:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Weekly"
+msgstr "Weekly"
+
+msgctxt "ScheduleAddWindow"
+msgid "times"
+msgstr "times"
+
+msgctxt "ScheduleListWindow"
+msgid "Annually"
+msgstr "Annually"
+
+msgctxt "ScheduleListWindow"
+msgid "Frequency"
+msgstr "Frequency"
+
+msgctxt "ScheduleListWindow"
+msgid "Memo"
+msgstr "Memo"
+
+msgctxt "ScheduleListWindow"
+msgid "Monthly"
+msgstr "Monthly"
+
+msgctxt "ScheduleListWindow"
+msgid "Next payment"
+msgstr "Next payment"
+
+msgctxt "ScheduleListWindow"
+msgid "Quarterly"
+msgstr "Quarterly"
+
+msgctxt "ScheduleListWindow"
+msgid "Remove"
+msgstr "Remove"
+
+msgctxt "ScheduleListWindow"
+msgid "Repeats"
+msgstr "Repeats"
+
+msgctxt "ScheduleListWindow"
+msgid "Scheduled transactions"
+msgstr "Scheduled transactions"
+
+msgctxt "ScheduleListWindow"
+msgid "Unknown"
+msgstr "Unknown"
+
+msgctxt "ScheduleListWindow"
+msgid "Unlimited"
+msgstr "Unlimited"
+
+msgctxt "ScheduleListWindow"
+msgid "Weekly"
+msgstr "Weekly"
+
+msgctxt "ScheduledTransItem"
+msgid "No memo"
+msgstr "No memo"
+
+msgctxt "SplitView"
+msgid "Add item"
+msgstr "Add item"
+
+msgctxt "SplitView"
+msgid "Enter"
+msgstr "Enter"
+
+msgctxt "SplitView"
+msgid "Remove item"
+msgstr "Remove item"
+
+msgctxt "SplitView"
+msgid "Show split"
+msgstr "Show split"
+
+msgctxt "SplitView"
+msgid "The split total must match the amount box"
+msgstr "The split total must match the amount box"
+
+msgctxt "SplitView"
+msgid "Total:"
+msgstr "Total:"
+
+msgctxt "SplitView"
+msgid "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+msgstr "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+
+msgctxt "System name"
+msgid "CapitalBe"
+msgstr "CapitalBe"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the amount"
+msgstr "CapitalBe didn't understand the amount"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the date you entered"
+msgstr "CapitalBe didn't understand the date you entered"
+
+msgctxt "TextInput"
+msgid "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+msgstr "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+
+msgctxt "TextInput"
+msgid "Payee is missing"
+msgstr "Payee is missing"
+
+msgctxt "TextInput"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "There may be a typo or the wrong kind of currency symbol for this account."
+
+msgctxt "TextInput"
+msgid "You need to enter a payee."
+msgstr "You need to enter a payee."
+
+msgctxt "TransactionEdit"
+msgid "Edit transaction"
+msgstr "Edit transaction"
+
+msgctxt "TransactionEdit"
+msgid "No memo"
+msgstr "No memo"
+
+msgctxt "TransactionReport"
+msgid "No transactions"
+msgstr "No transactions"
+
+msgctxt "TransactionReport"
+msgid "Transactions"
+msgstr "Transactions"
+
+#. Type of transaction, expenses or income
+msgctxt "TransactionReport"
+msgid "Type"
+msgstr "Type"
+
+msgctxt "TransferWindow"
+msgid "Add account transfer"
+msgstr "Add account transfer"
+
+msgctxt "TransferWindow"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "TransferWindow"
+msgid "Date:"
+msgstr "Date:"
+
+msgctxt "TransferWindow"
+msgid "Edit transfer"
+msgstr "Edit transfer"
+
+msgctxt "TransferWindow"
+msgid "From account:"
+msgstr "From account:"
+
+msgctxt "TransferWindow"
+msgid "If you intend to transfer money, it will need to be an amount that is not zero."
+msgstr "If you intend to transfer money, it will need to be an amount that is not zero."
+
+msgctxt "TransferWindow"
+msgid "Memo:"
+msgstr "Memo:"
+
+msgctxt "TransferWindow"
+msgid "Not transferring any money"
+msgstr "Not transferring any money"
+
+msgctxt "TransferWindow"
+msgid "OK"
+msgstr "Alright"
+
+msgctxt "TransferWindow"
+msgid "To account:"
+msgstr "To account:"

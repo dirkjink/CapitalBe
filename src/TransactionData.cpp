@@ -10,7 +10,6 @@
 #include "CBLocale.h"
 #include "Database.h"
 
-#include <File.h>
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -25,6 +24,7 @@
 TransactionData::TransactionData()
 	: fDate(0),
 	  fType(""),
+	  fAccount(NULL),
 	  fStatus(TRANS_OPEN),
 	  fID(0),
 	  fTimeStamp(0)
@@ -92,7 +92,7 @@ TransactionData::Set(Account* account, const char* date, const char* type, const
 	fType.SetType(type);
 	gDefaultLocale.StringToDate(date, fDate);
 
-	fPayee = payee;
+	fPayee = payee != NULL ? payee : "";
 	if (gCurrentLocale.StringToCurrency(amount, fAmount) != B_OK)
 		fAmount = 0;
 
@@ -105,7 +105,7 @@ TransactionData::Set(Account* account, const char* date, const char* type, const
 	}
 
 	SetCategory(category);
-	fMemo = memo;
+	fMemo = memo != NULL ? memo : "";
 	fStatus = status;
 
 	return B_OK;
@@ -131,28 +131,29 @@ TransactionData::Year()
 void
 TransactionData::PrintToStream()
 {
-	BString str, temp;
+	std::string str, temp;
 	gDefaultLocale.DateToString(fDate, str);
 
-	str.Prepend("<TRANS>");
+	str.insert(0, "<TRANS>");
 
-	str << "  " << fType.Type() << "  " << fPayee << "  " << (float)(fAmount.AsFloat()) << "  ";
-	printf("%s", str.String());
+	str += std::string("  ") + fType.Type() + "  " + fPayee + "  "
+		+ Format("%g", (float)(fAmount.AsFloat())) + "  ";
+	printf("%s", str.c_str());
 
 	fCategory.PrintToStream();
 
 	str = "";
-	str << "  " << fMemo << "  ";
+	str += "  " + fMemo + "  ";
 	if (fStatus == TRANS_CLEARED)
-		str << "cleared";
+		str += "cleared";
 	else if (fStatus == TRANS_RECONCILED)
-		str << "reconciled";
+		str += "reconciled";
 	else
-		str << "cpen";
+		str += "cpen";
 
-	str << "  "
-		<< "</TRANS>\n";
-	printf("%s", str.String());
+	str += "  "
+		   "</TRANS>\n";
+	printf("%s", str.c_str());
 }
 
 

@@ -12,18 +12,18 @@
 #ifndef PREFWIN_H
 #define PREFWIN_H
 
-#include <Box.h>
-#include <Button.h>
-#include <CheckBox.h>
-#include <ColorControl.h>
-#include <MenuField.h>
-#include <Message.h>
-#include <RadioButton.h>
-#include <Spinner.h>
-#include <String.h>
-#include <StringView.h>
-#include <View.h>
-#include <Window.h>
+#include <ngui/Box.h>
+#include <ngui/Button.h>
+#include <ngui/CheckBox.h>
+#include <ngui/ColorControl.h>
+#include <ngui/Message.h>
+#include <ngui/Messenger.h>
+#include <ngui/Spinner.h>
+#include <ngui/StringView.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Color.h>
 
 #include "AutoTextControl.h"
 #include "CBLocale.h"
@@ -54,56 +54,58 @@ enum {
 };
 // clang-format on
 
-class PrefWindow : public BWindow {
+// NewGUI port: M_NEG_COLOR_CHANGED to the target also carries the new color
+// in "color".
+class PrefWindow : public ngui::BWindow {
 public:
-	PrefWindow(const BRect& frame, BMessenger target);
+	PrefWindow(const ngui::gfx::Rect& frame, ngui::BMessenger target);
 
-	void AllAttached();
-	void MessageReceived(BMessage* msg);
+	void MessageReceived(ngui::BMessage* msg) override;
 
 private:
-	BMessenger fTarget;
+	ngui::BMessenger fTarget;
 	CurrencyPrefView* fCurrencyPrefView;
 	NegativeNumberView* fNegNumberView;
 };
 
 
-class CurrencyPrefView : public BView {
+class CurrencyPrefView : public ngui::BView {
 public:
-	CurrencyPrefView(const char* name, Locale* locale = NULL, const int32& flags = B_WILL_DRAW);
+	CurrencyPrefView(const char* name, Locale* locale = NULL,
+		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
 
-	void AttachedToWindow();
-	void MessageReceived(BMessage* msg);
+	void AttachedToWindow() override;
+	void MessageReceived(ngui::BMessage* msg) override;
 
 	void GetSettings(Locale& locale);
 
 private:
 	void _UpdateCurrencyLabel();
 
-	BBox* fCurrencyBox;
+	ngui::BBox* fCurrencyBox;
 	AutoTextControl* fCurrencySymbolBox;
-	BCheckBox* fCurrencySymbolPrefix;
-	BSpinner* fDecimalSpinner;
-	BStringView* fCurrencyPreview;
+	ngui::BCheckBox* fCurrencySymbolPrefix;
+	ngui::BSpinner* fDecimalSpinner;
+	ngui::BStringView* fCurrencyPreview;
 	Locale fLocale;
 	Fixed fSampleAmount;
 };
 
 
-class NegativeNumberView : public BView {
+class NegativeNumberView : public ngui::BView {
 public:
-	NegativeNumberView(const char* name, rgb_color negColor);
+	NegativeNumberView(const char* name, ngui::gfx::Color negColor);
 
-	void AttachedToWindow();
-	void MessageReceived(BMessage* msg);
+	void AttachedToWindow() override;
+	void MessageReceived(ngui::BMessage* msg) override;
 
-	void GetColor(rgb_color& color);
+	void GetColor(ngui::gfx::Color& color);
 
 private:
-	void _UpdateColor(rgb_color color);
+	void _UpdateColor(ngui::gfx::Color color);
 
-	BColorControl* fColorPicker;
-	BTextView *fSelectedPreview, *fUnselectedPreview, *fClosedPreview;
+	ngui::BColorControl* fColorPicker;
+	ngui::BTextView *fSelectedPreview, *fUnselectedPreview, *fClosedPreview;
 };
 
 #endif	// PREFWIN_H

@@ -1,0 +1,1129 @@
+# Catalan translation of CapitalBe.
+# Converted from locales/ca.catkeys by tools/catkeys2po.py.
+# Distributed under the terms of the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: CapitalBe\n"
+"Language: ca\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "Account"
+msgid "Account settings"
+msgstr "Configuració del compte"
+
+msgctxt "Account"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "Account"
+msgid "Closed"
+msgstr "Tancat"
+
+msgctxt "Account"
+msgid "Name:"
+msgstr "Nom:"
+
+msgctxt "Account"
+msgid "New account"
+msgstr "Compte nou"
+
+msgctxt "Account"
+msgid "OK"
+msgstr "D'acord"
+
+msgctxt "Account"
+msgid "Opening balance:"
+msgstr "Balanç inicial:"
+
+msgctxt "Account"
+msgid "Opening date:"
+msgstr "Data d'obertura:"
+
+msgctxt "Account"
+msgid "Use a negative opening balance."
+msgstr "Usa un balanç d'obertura negatiu."
+
+msgctxt "Account"
+msgid "Use system currency format"
+msgstr "Usa el format de moneda del sistema"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "App"
+msgid ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+msgstr ""
+"El CapitalBe no ha pogut trobar l'últim registre obert a %filename%.\n"
+
+msgctxt "App"
+msgid "CapitalBe is a simple application to keep track of your personal finances."
+msgstr "El CapitalBe és una aplicació senzilla per fer un seguiment de les finances personals."
+
+#. MIME type short description
+msgctxt "App"
+msgid "CapitalBe ledger"
+msgstr "Llibre de comptes del CapitalBe"
+
+#. MIME type long description
+msgctxt "App"
+msgid "CapitalBe ledger containing accounts, transactions etc."
+msgstr "Llibre de comptes del CapitalBe que conté comptes, transaccions, etc."
+
+msgctxt "App"
+msgid "CapitalBe: Create new ledger"
+msgstr "CapitalBe: crea un llibre de comptes nou"
+
+msgctxt "App"
+msgid "CapitalBe: Open ledger"
+msgstr "CapitalBe: obre un llibre de comptes"
+
+msgctxt "App"
+msgid "Create new ledger"
+msgstr "Crea un llibre de comptes nou"
+
+msgctxt "App"
+msgid "Distributed under the terms of the MIT License."
+msgstr "Es distribueix d'acord amb els termes de la llicència MIT."
+
+msgctxt "App"
+msgid "OK"
+msgstr "D'acord"
+
+msgctxt "App"
+msgid "Open ledger"
+msgstr "Obre un llibre de comptes"
+
+msgctxt "App"
+msgid ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+msgstr ""
+"Sembla que el fitxer %filename% no és un registre del CapitalBe.\n"
+"O no té el tipus de fitxer Ledger CapitalBe.\n"
+
+msgctxt "App"
+msgid ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+msgstr ""
+"Sembla que el llibre de comptes %filename% ja està obert.\n"
+"Introduir dades al mateix llibre en paral·lel probablement comportarà la pèrdua d'informació.\n"
+
+msgctxt "App"
+msgid ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+msgstr ""
+"Us donem la benvinguda al CapitalBe!\n"
+"\n"
+"Sembla que no hi ha cap llibre on es guardin tots els vostres comptes i transaccions. Podeu obrir un llibre de comptes existent o crear-ne un nou.\n"
+
+msgctxt "BudgetWindow"
+msgid "12 month statistics"
+msgstr "Estadístiques de 12 mesos"
+
+msgctxt "BudgetWindow"
+msgid "Annually"
+msgstr "Anualment"
+
+msgctxt "BudgetWindow"
+msgid "Average"
+msgstr "Mitjana"
+
+msgctxt "BudgetWindow"
+msgid "Budget"
+msgstr "Pressupost"
+
+msgctxt "BudgetWindow"
+msgid "Budget category:"
+msgstr "Categoria del pressupost:"
+
+msgctxt "BudgetWindow"
+msgid "Budget category: %category%"
+msgstr "Categoria del pressupost: %category%"
+
+msgctxt "BudgetWindow"
+msgid "Frequency"
+msgstr "Frequency"
+
+msgctxt "BudgetWindow"
+msgid "Highest"
+msgstr "La més alta"
+
+msgctxt "BudgetWindow"
+msgid "Lowest"
+msgstr "La més baixa"
+
+msgctxt "BudgetWindow"
+msgid "Monthly"
+msgstr "Mensualment"
+
+msgctxt "BudgetWindow"
+msgid "Quarterly"
+msgstr "Trimestralment"
+
+msgctxt "BudgetWindow"
+msgid "Recalculate all"
+msgstr "Recalcula-ho tot"
+
+msgctxt "BudgetWindow"
+msgid "Set all to zero"
+msgstr "Estableix-ho tot a zero"
+
+msgctxt "BudgetWindow"
+msgid "Summary"
+msgstr "Resum"
+
+msgctxt "BudgetWindow"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "BudgetWindow"
+msgid "Transfer"
+msgstr "Transferència"
+
+msgctxt "BudgetWindow"
+msgid "Unknown"
+msgstr "Desconegut"
+
+msgctxt "BudgetWindow"
+msgid "Weekly"
+msgstr "Setmanalment"
+
+msgctxt "CategoryButton"
+msgid "Edit categories…"
+msgstr "Edita la categoria…"
+
+msgctxt "CategoryWindow"
+msgid "Add category"
+msgstr "Afegeix-hi una categoria"
+
+msgctxt "CategoryWindow"
+msgid "Add…"
+msgstr "Afegeix..."
+
+msgctxt "CategoryWindow"
+msgid "Can't use this category name"
+msgstr "No es pot usar aquest nom de categoria."
+
+msgctxt "CategoryWindow"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "CategoryWindow"
+msgid ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+msgstr ""
+"El CapitalBe usa Ingressos, Despeses, Balanç inicial, Dividir, Transferència i Sense categoria per gestionar els comptes, de manera que no els podeu usar com a noms de categoria.\n"
+"\n"
+"Trieu un nom diferent. per a la categoria nova."
+
+msgctxt "CategoryWindow"
+msgid "Categories"
+msgstr "Categories"
+
+msgctxt "CategoryWindow"
+msgid "Category is missing"
+msgstr "Hi manca la categoria"
+
+msgctxt "CategoryWindow"
+msgid ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+msgstr ""
+"Realment voleu afegir aquesta transacció sense una categoria?\n"
+"\n"
+"Tanmateix, heu de seleccionar un tipus de transacció: ingressos o despeses.\n"
+
+msgctxt "CategoryWindow"
+msgid "Edit category"
+msgstr "Edita la categoria"
+
+msgctxt "CategoryWindow"
+msgid "Edit…"
+msgstr "Edita…"
+
+msgctxt "CategoryWindow"
+msgid "Expenses category"
+msgstr "Categoria de despeses"
+
+msgctxt "CategoryWindow"
+msgid "Income category"
+msgstr "Categoria d'ingressos"
+
+msgctxt "CategoryWindow"
+msgid "Name:"
+msgstr "Nom:"
+
+msgctxt "CategoryWindow"
+msgid "New category"
+msgstr "Categoria nova"
+
+msgctxt "CategoryWindow"
+msgid "New name:"
+msgstr "Nom nou:"
+
+msgctxt "CategoryWindow"
+msgid "OK"
+msgstr "D'acord"
+
+msgctxt "CategoryWindow"
+msgid "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+msgstr "Trieu una categoria nova per a totes les transaccions que es troben actualment a la categoria %%CATEGORY_NAME%%."
+
+msgctxt "CategoryWindow"
+msgid "Remove category"
+msgstr "Suprimeix la categoria"
+
+msgctxt "CategoryWindow"
+msgid "Remove…"
+msgstr "Suprimeix..."
+
+msgctxt "CategoryWindow"
+msgid ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+msgstr ""
+"Heu creat la categoria \"%categoryname%\".\n"
+"\n"
+"Seleccioneu un tipus de transacció per a aquesta: ingressos o despeses."
+
+msgctxt "CheckView"
+msgid "Enter"
+msgstr "Retorn"
+
+msgctxt "CommonTerms"
+msgid "Amount"
+msgstr "Quantitat"
+
+msgctxt "CommonTerms"
+msgid "Category"
+msgstr "Categoria"
+
+msgctxt "CommonTerms"
+msgid "Date"
+msgstr "Data"
+
+msgctxt "CommonTerms"
+msgid "Expenses"
+msgstr "Despeses"
+
+msgctxt "CommonTerms"
+msgid "Income"
+msgstr "Ingressos"
+
+msgctxt "CommonTerms"
+msgid "Memo"
+msgstr "Resum"
+
+msgctxt "CommonTerms"
+msgid "Opening balance"
+msgstr "Balanç inicial"
+
+msgctxt "CommonTerms"
+msgid "Payee"
+msgstr "Beneficiari"
+
+#. The noun 'split', as in 'a split-category'
+msgctxt "CommonTerms"
+msgid "Split"
+msgstr "Dividir"
+
+msgctxt "CommonTerms"
+msgid "Transfer"
+msgstr "Transferència"
+
+msgctxt "CommonTerms"
+msgid "Uncategorized"
+msgstr "Sense categoria"
+
+msgctxt "FilterView"
+msgid "All transactions"
+msgstr "Totes les transaccions"
+
+msgctxt "FilterView"
+msgid "Clear"
+msgstr "Neteja"
+
+msgctxt "FilterView"
+msgid "Filter"
+msgstr "Filtratge"
+
+msgctxt "FilterView"
+msgid "Last month"
+msgstr "El mes passat"
+
+msgctxt "FilterView"
+msgid "Last quarter"
+msgstr "El darrer trimestre"
+
+msgctxt "FilterView"
+msgid "Last year"
+msgstr "L'any passat"
+
+msgctxt "FilterView"
+msgid "Period:"
+msgstr "Període:"
+
+msgctxt "FilterView"
+msgid "This month"
+msgstr "Aquest mes"
+
+msgctxt "FilterView"
+msgid "This quarter"
+msgstr "Aquest trimestre"
+
+msgctxt "FilterView"
+msgid "This year"
+msgstr "Aquest any"
+
+msgctxt "Import"
+msgid "<No payee entered>"
+msgstr "<No s'ha introduït cap beneficiari.>"
+
+msgctxt "Import"
+msgid "Bank account"
+msgstr "Compte bancari"
+
+msgctxt "Import"
+msgid "Cash account"
+msgstr "Compte d'efectiu"
+
+msgctxt "Import"
+msgid "Credit card account"
+msgstr "Compte de targeta de crèdit"
+
+msgctxt "Locale"
+msgid "Agh! Bug!"
+msgstr "Ai! Error!"
+
+msgctxt "Locale"
+msgid ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+msgstr ""
+"El CapitalBe ha trobat un error. Això no hauria de passar, però ha passat.\n"
+"Què voleu fer?\n"
+"\n"
+"1) Desar l'error en un fitxer de text per carregar-lo al\n"
+"Rastrejador de problemes del CapitalBe (https://github.com/HaikuArchives/CapitalBe/issues) \n"
+"\n"
+"2) Només sortir-ne i no fer res\n"
+
+msgctxt "Locale"
+msgid "Quit"
+msgstr "Surt"
+
+msgctxt "Locale"
+msgid "Save bugreport"
+msgstr "Desa l'informe d'error"
+
+msgctxt "MainWindow"
+msgid "<No accounts>"
+msgstr "<Sense comptes>"
+
+msgctxt "MainWindow"
+msgid "About CapitalBe"
+msgstr "Quant al CapitalBe"
+
+msgctxt "MainWindow"
+msgid "Account"
+msgstr "Compte"
+
+msgctxt "MainWindow"
+msgid "Account total"
+msgstr "Total del compte"
+
+msgctxt "MainWindow"
+msgid "Balance"
+msgstr "Balanç"
+
+msgctxt "MainWindow"
+msgid "Budget"
+msgstr "Pressupost"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "MainWindow"
+msgid "Categories…"
+msgstr "Categories…"
+
+msgctxt "MainWindow"
+msgid "Clear filter"
+msgstr "Esborra el filtre"
+
+msgctxt "MainWindow"
+msgid "Close"
+msgstr "Tanca"
+
+msgctxt "MainWindow"
+msgid "Closed account"
+msgstr "Tanca el compte"
+
+msgctxt "MainWindow"
+msgid "Could not export your financial data to the file '%%FILENAME%%'"
+msgstr "No s'han pogut exportar les vostres dades financeres al fitxer '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Could not import the data in the file '%%FILENAME%%'"
+msgstr "No s'han pogut importar les dades del fitxer '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Suprimeix"
+
+msgctxt "MainWindow"
+msgid "Delete…"
+msgstr "Suprimeix..."
+
+msgctxt "MainWindow"
+msgid "Edit…"
+msgstr "Edita…"
+
+msgctxt "MainWindow"
+msgid "Enter a transfer…"
+msgstr "Introduïu una transferència..."
+
+msgctxt "MainWindow"
+msgid "Export"
+msgstr "Exporta"
+
+msgctxt "MainWindow"
+msgid "Export to QIF file…"
+msgstr "Exporta-ho a un fitxer QIF..."
+
+msgctxt "MainWindow"
+msgid "Go to filter"
+msgstr "Ves al filtratge"
+
+msgctxt "MainWindow"
+msgid "Help…"
+msgstr "Ajuda…"
+
+msgctxt "MainWindow"
+msgid "Import"
+msgstr "Importa"
+
+msgctxt "MainWindow"
+msgid "Import from QIF file…"
+msgstr "Importa des d'un fitxer QIF..."
+
+msgctxt "MainWindow"
+msgid "Ledger"
+msgstr "Llibre"
+
+msgctxt "MainWindow"
+msgid "New ledger"
+msgstr "Llibre de comptes nou"
+
+msgctxt "MainWindow"
+msgid "New ledger…"
+msgstr "Llibre nou..."
+
+msgctxt "MainWindow"
+msgid "New…"
+msgstr "Nou..."
+
+msgctxt "MainWindow"
+msgid "Next"
+msgstr "Següent"
+
+msgctxt "MainWindow"
+msgid "Not enough accounts for a transfer"
+msgstr "No hi ha prou comptes per a una transferència"
+
+msgctxt "MainWindow"
+msgid "Once deleted, you will not be able to get back any data on this account."
+msgstr "Un cop suprimit, no podreu recuperar cap dada d'aquest compte."
+
+msgctxt "MainWindow"
+msgid "Oops!"
+msgstr "Ui!"
+
+msgctxt "MainWindow"
+msgid "Open ledger"
+msgstr "Obre un llibre"
+
+msgctxt "MainWindow"
+msgid "Opening balance"
+msgstr "Saldo inicial"
+
+msgctxt "MainWindow"
+msgid "Open…"
+msgstr "Obre..."
+
+msgctxt "MainWindow"
+msgid "Previous"
+msgstr "Anterior"
+
+msgctxt "MainWindow"
+msgid "Quit"
+msgstr "Surt"
+
+msgctxt "MainWindow"
+msgid "Really delete account?"
+msgstr "Realment voleu suprimir el compte?"
+
+msgctxt "MainWindow"
+msgid "Reconcile…"
+msgstr "Reconciliació…"
+
+msgctxt "MainWindow"
+msgid "Reopen"
+msgstr "Torna'l a obrir"
+
+msgctxt "MainWindow"
+msgid "Report a bug…"
+msgstr "Informeu d'un error..."
+
+msgctxt "MainWindow"
+msgid "Reports"
+msgstr "Informes"
+
+msgctxt "MainWindow"
+msgid "Schedule this transaction…"
+msgstr "Programa aquesta transacció..."
+
+msgctxt "MainWindow"
+msgid "Scheduled transactions"
+msgstr "Transaccions programades"
+
+msgctxt "MainWindow"
+msgid "Scheduling error"
+msgstr "Error de programació"
+
+msgctxt "MainWindow"
+msgid "Settings…"
+msgstr "Configuració..."
+
+msgctxt "MainWindow"
+msgid "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Aquest compte està tancat i la configuració no es pot editar. Torneu a obrir el compte si hi heu de fer canvis."
+
+msgctxt "MainWindow"
+msgid "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+msgstr "Això passa quan el tipus de fitxer no és compatible, quan les dades del fitxer estan malmeses o quan li doneu una recepta de quiche."
+
+msgctxt "MainWindow"
+msgid "This really shouldn't happen, so you probably should report a bug for this."
+msgstr "Això realment no hauria de passar, així que probablement hauríeu d'enviar un correu electrònic d'assistència al respecte."
+
+msgctxt "MainWindow"
+msgid "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Aquesta transacció pertany a un compte tancat i no es pot editar. Torneu a obrir el compte si hi heu de fer canvis."
+
+msgctxt "MainWindow"
+msgid "Tools"
+msgstr "Eines"
+
+msgctxt "MainWindow"
+msgid "Transaction"
+msgstr "Transacció"
+
+msgctxt "MainWindow"
+msgid "Transfer from '%%PAYEE%%'"
+msgstr "Transfereix de '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfer to '%%PAYEE%%'"
+msgstr "Transfereix a '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfers generated by scheduling cannot be scheduled themselves."
+msgstr "Les transferències generades per la programació no es poden programar a si mateixes."
+
+msgctxt "MainWindow"
+msgid "Use as filter"
+msgstr "Usa com a filtre"
+
+msgctxt "MainWindow"
+msgid "Use as new transaction"
+msgstr "Usa com a transacció nova"
+
+msgctxt "MainWindow"
+msgid "You cannot schedule transactions on a closed account."
+msgstr "No podeu programar transaccions en un compte tancat."
+
+msgctxt "MainWindow"
+msgid "You need to have an account created in order to reconcile it."
+msgstr "Heu de tenir un compte creat per conciliar-lo."
+
+msgctxt "MainWindow"
+msgid "You need to have at least 2 accounts to perform a transfer."
+msgstr "Cal tenir almenys 2 comptes per fer una transferència."
+
+msgctxt "MainWindow"
+msgid "You need to select an account in order to reconcile it."
+msgstr "Heu de seleccionar un compte per conciliar-lo."
+
+msgctxt "MainWindow"
+msgid "This account has %d scheduled transaction that will be removed."
+msgid_plural "This account has %d scheduled transactions that will be removed."
+msgstr[0] "Aquest compte té %d transacció programada que se suprimirà."
+msgstr[1] ""
+
+msgctxt "NetWorthReport"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "NetWorthReport"
+msgid "Total worth"
+msgstr "Valor total"
+
+msgctxt "PrefWindow"
+msgid "Appears before amount"
+msgstr "Apareix abans de la quantitat"
+
+msgctxt "PrefWindow"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "PrefWindow"
+msgid "Closed account:"
+msgstr "Compte tancat:"
+
+msgctxt "PrefWindow"
+msgid "Color for negative amounts"
+msgstr "Color per a les quantitats negatives"
+
+msgctxt "PrefWindow"
+msgid "Currency format"
+msgstr "Format de la moneda"
+
+msgctxt "PrefWindow"
+msgid "Decimals:"
+msgstr "Decimals:"
+
+msgctxt "PrefWindow"
+msgid "OK"
+msgstr "D'acord"
+
+msgctxt "PrefWindow"
+msgid "Preview:"
+msgstr "Vista prèvia:"
+
+msgctxt "PrefWindow"
+msgid "Selected:"
+msgstr "Seleccionat:"
+
+msgctxt "PrefWindow"
+msgid "Settings"
+msgstr "Configuració"
+
+msgctxt "PrefWindow"
+msgid "Symbol:"
+msgstr "Símbol:"
+
+msgctxt "PrefWindow"
+msgid "Unselected:"
+msgstr "Sense seleccionar:"
+
+msgctxt "ReconcileWindow"
+msgid "Account interest"
+msgstr "Interessos del compte"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charge"
+msgstr "Càrrec bancari"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charges"
+msgstr "Càrrecs bancaris"
+
+msgctxt "ReconcileWindow"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Bank charges'"
+msgstr "El CapitalBe no ha entès l'import de les despeses bancàries"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Interest earned'"
+msgstr "El CapitalBe no ha entès l'import dels interessos guanyats"
+
+msgctxt "ReconcileWindow"
+msgid "Couldn't Quick balance"
+msgstr "No s'ha pogut fer el balanç ràpidament"
+
+msgctxt "ReconcileWindow"
+msgid "DEP"
+msgstr "DIP"
+
+msgctxt "ReconcileWindow"
+msgid "Date is missing"
+msgstr "Manca la data"
+
+msgctxt "ReconcileWindow"
+msgid "Ending balance"
+msgstr "Balanç final"
+
+msgctxt "ReconcileWindow"
+msgid "Interest earned"
+msgstr "Interessos guanyats"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance"
+msgstr "Balanç ràpid"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+msgstr "El balanç ràpid ha fallat. Això no vol dir que hàgiu fet alguna cosa malament, és només que el balanç ràpid funciona en casos més senzills per equilibrar un compte diferent d'aquest. Ho sentim."
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance successful!"
+msgstr "Balanç ràpid correcte!"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile"
+msgstr "Reconcilia"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile:"
+msgstr "Reconcilia:"
+
+msgctxt "ReconcileWindow"
+msgid "Reset"
+msgstr "Restableix"
+
+msgctxt "ReconcileWindow"
+msgid "Starting balance"
+msgstr "Balanç inicial"
+
+msgctxt "ReconcileWindow"
+msgid "Success!"
+msgstr "Correcte!"
+
+msgctxt "ReconcileWindow"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Pot ser que hi hagi una errada ortogràfica o un símbol de moneda incorrecte per a aquest compte."
+
+msgctxt "ReconcileWindow"
+msgid "Total charges:"
+msgstr "Càrrecs totals:"
+
+msgctxt "ReconcileWindow"
+msgid "Total charges: %s"
+msgstr "Càrrecs totals: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits:"
+msgstr "Dipòsits totals:"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits: %s"
+msgstr "Dipòsits totals: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Unreconciled total: %s"
+msgstr "Total no conciliat: %s"
+
+msgctxt "ReconcileWindow"
+msgid "You need to enter the date for the statement to 'Quick balance'."
+msgstr "Heu d'introduir la data de l'extracte al balanç ràpid."
+
+msgctxt "RegisterView"
+msgid "Accounts"
+msgstr "Comptes"
+
+msgctxt "RegisterView"
+msgid "Filter"
+msgstr "Filtratge"
+
+msgctxt "RegisterView"
+msgid "QuickTracker"
+msgstr "Rastrejador ràpid"
+
+msgctxt "RegisterView"
+msgid "Transactions"
+msgstr "Transaccions"
+
+msgctxt "RegisterView"
+msgid "Transactions (filtered)"
+msgstr "Transaccions (filtrades)"
+
+msgctxt "ReportWindow"
+msgid "Accounts:"
+msgstr "Comptes:"
+
+msgctxt "ReportWindow"
+msgid "Categories:"
+msgstr "Categories:"
+
+msgctxt "ReportWindow"
+msgid "Ending date:"
+msgstr "Data d'acabament:"
+
+msgctxt "ReportWindow"
+msgid "Month"
+msgstr "Mes"
+
+msgctxt "ReportWindow"
+msgid "None"
+msgstr "Cap"
+
+msgctxt "ReportWindow"
+msgid "Quarter"
+msgstr "Trimestre"
+
+msgctxt "ReportWindow"
+msgid "Reports"
+msgstr "Informes"
+
+msgctxt "ReportWindow"
+msgid "Reports:"
+msgstr "Informes:"
+
+msgctxt "ReportWindow"
+msgid "Starting date:"
+msgstr "Data d'inici:"
+
+msgctxt "ReportWindow"
+msgid "Subtotal:"
+msgstr "Subtotal:"
+
+msgctxt "ReportWindow"
+msgid "Total worth"
+msgstr "Valor total"
+
+msgctxt "ReportWindow"
+msgid "Transactions"
+msgstr "Transaccions"
+
+msgctxt "ReportWindow"
+msgid "Year"
+msgstr "Any"
+
+msgctxt "ScheduleAddWindow"
+msgid "Annually"
+msgstr "Anualment"
+
+msgctxt "ScheduleAddWindow"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "ScheduleAddWindow"
+msgid "Frequency:"
+msgstr "Freqüència:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Indefinitely"
+msgstr "Indefinidament"
+
+msgctxt "ScheduleAddWindow"
+msgid "Monthly"
+msgstr "Mensualment"
+
+msgctxt "ScheduleAddWindow"
+msgid "OK"
+msgstr "D'acord"
+
+msgctxt "ScheduleAddWindow"
+msgid "Quarterly"
+msgstr "Trimestralment"
+
+msgctxt "ScheduleAddWindow"
+msgid "Repeat:"
+msgstr "Repeteix:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Schedule transaction"
+msgstr "Programa la transacció"
+
+msgctxt "ScheduleAddWindow"
+msgid "Starting date:"
+msgstr "Data d'inici:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Weekly"
+msgstr "Setmanalment"
+
+msgctxt "ScheduleAddWindow"
+msgid "times"
+msgstr "cops"
+
+msgctxt "ScheduleListWindow"
+msgid "Annually"
+msgstr "Anualment"
+
+msgctxt "ScheduleListWindow"
+msgid "Frequency"
+msgstr "Freqüència"
+
+msgctxt "ScheduleListWindow"
+msgid "Memo"
+msgstr "Resum"
+
+msgctxt "ScheduleListWindow"
+msgid "Monthly"
+msgstr "Mensualment"
+
+msgctxt "ScheduleListWindow"
+msgid "Next payment"
+msgstr "Pagament següent"
+
+msgctxt "ScheduleListWindow"
+msgid "Quarterly"
+msgstr "Trimestralment"
+
+msgctxt "ScheduleListWindow"
+msgid "Remove"
+msgstr "Suprimeix"
+
+msgctxt "ScheduleListWindow"
+msgid "Repeats"
+msgstr "Repeticions"
+
+msgctxt "ScheduleListWindow"
+msgid "Scheduled transactions"
+msgstr "Transaccions programades"
+
+msgctxt "ScheduleListWindow"
+msgid "Unknown"
+msgstr "Desconegut"
+
+msgctxt "ScheduleListWindow"
+msgid "Unlimited"
+msgstr "Sense límit"
+
+msgctxt "ScheduleListWindow"
+msgid "Weekly"
+msgstr "Setmanalment"
+
+msgctxt "ScheduledTransItem"
+msgid "No memo"
+msgstr "Sense resum"
+
+msgctxt "SplitView"
+msgid "Add item"
+msgstr "Afegeix-hi un element"
+
+msgctxt "SplitView"
+msgid "Enter"
+msgstr "Retorn"
+
+msgctxt "SplitView"
+msgid "Remove item"
+msgstr "Suprimeix l'element"
+
+msgctxt "SplitView"
+msgid "Show split"
+msgstr "Mostra la divisió"
+
+msgctxt "SplitView"
+msgid "The split total must match the amount box"
+msgstr "El total dividit ha de coincidir amb el quadre d'import"
+
+msgctxt "SplitView"
+msgid "Total:"
+msgstr "Total:"
+
+msgctxt "SplitView"
+msgid "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+msgstr "Quan els elements dividits s'afegeixen, han de sumar fins a %%ENTERED_AMOUNT%%. Actualment, sumen %%TOTAL_AMOUNT%%"
+
+msgctxt "System name"
+msgid "CapitalBe"
+msgstr "CapitalBe"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the amount"
+msgstr "El CapitalBe no ha entès la quantitat"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the date you entered"
+msgstr "El CapitalBe no ha entès la data que heu introduït"
+
+msgctxt "TextInput"
+msgid "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+msgstr "El CapitalBe entén moltes maneres diferents d'introduir dates. Pel que sembla, aquesta no. Haureu de canviar com heu introduït aquesta data. Ho sentim."
+
+msgctxt "TextInput"
+msgid "Payee is missing"
+msgstr "Manca el beneficiari"
+
+msgctxt "TextInput"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Pot ser que hi hagi una errada ortogràfica o un símbol de moneda incorrecte per a aquest compte."
+
+msgctxt "TextInput"
+msgid "You need to enter a payee."
+msgstr "Heu d'introduir-hi un beneficiari."
+
+msgctxt "TransactionEdit"
+msgid "Edit transaction"
+msgstr "Edita la transacció"
+
+msgctxt "TransactionEdit"
+msgid "No memo"
+msgstr "Sense resum"
+
+msgctxt "TransactionReport"
+msgid "No transactions"
+msgstr "Sense transaccions"
+
+msgctxt "TransactionReport"
+msgid "Transactions"
+msgstr "Transaccions"
+
+#. Type of transaction, expenses or income
+msgctxt "TransactionReport"
+msgid "Type"
+msgstr "Tipus"
+
+msgctxt "TransferWindow"
+msgid "Add account transfer"
+msgstr "Afegeix la transferència del compte"
+
+msgctxt "TransferWindow"
+msgid "Cancel"
+msgstr "Cancel·la"
+
+msgctxt "TransferWindow"
+msgid "Date:"
+msgstr "Data:"
+
+msgctxt "TransferWindow"
+msgid "Edit transfer"
+msgstr "Edita la transferència"
+
+msgctxt "TransferWindow"
+msgid "From account:"
+msgstr "Compte d'origen:"
+
+msgctxt "TransferWindow"
+msgid "If you intend to transfer money, it will need to be an amount that is not zero."
+msgstr "Si teniu intenció de transferir diners, caldrà que sigui una quantitat que no sigui zero."
+
+msgctxt "TransferWindow"
+msgid "Memo:"
+msgstr "Resum:"
+
+msgctxt "TransferWindow"
+msgid "Not transferring any money"
+msgstr "No es transfereixen diners."
+
+msgctxt "TransferWindow"
+msgid "OK"
+msgstr "D'acord"
+
+msgctxt "TransferWindow"
+msgid "To account:"
+msgstr "Compte de destinació:"

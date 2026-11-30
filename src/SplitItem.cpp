@@ -8,6 +8,8 @@
 #include "SplitItem.h"
 #include "Database.h"
 
+using namespace ngui;
+
 
 SplitItem::SplitItem()
 	: BStringItem(""),
@@ -24,7 +26,7 @@ SplitItem::~SplitItem() {}
 void
 SplitItem::SetCategory(const char* value)
 {
-	fName = value;
+	fName = value != NULL ? value : "";
 	_UpdateLabel();
 }
 
@@ -32,7 +34,7 @@ SplitItem::SetCategory(const char* value)
 const char*
 SplitItem::GetCategory() const
 {
-	return fName.String();
+	return fName.c_str();
 }
 
 
@@ -54,7 +56,7 @@ SplitItem::GetAmount() const
 void
 SplitItem::SetMemo(const char* value)
 {
-	fMemo = value;
+	fMemo = value != NULL ? value : "";
 	_UpdateLabel();
 }
 
@@ -62,16 +64,16 @@ SplitItem::SetMemo(const char* value)
 const char*
 SplitItem::GetMemo() const
 {
-	return fMemo.String();
+	return fMemo.c_str();
 }
 
 
 void
 SplitItem::_UpdateLabel()
 {
-	BString text = fName;
-	BString amount;
+	std::string text = fName;
+	std::string amount;
 	gCurrentLocale.CurrencyToString(fAmount.AbsoluteValue(), amount);
-	text << "    " << amount << "    " << fMemo;
-	SetText(text.String());
+	text += "    " + amount + "    " + fMemo;
+	SetText(text);
 }

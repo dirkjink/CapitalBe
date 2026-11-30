@@ -10,31 +10,33 @@
 
 #include "TransactionData.h"
 
-#include <ListItem.h>
-#include <String.h>
+#include <ngui/ListItem.h>
+
+#include <string>
 
 
-void InitTransactionItemLayout(BView* owner);
+void InitTransactionItemLayout(ngui::BView* owner);
 
-class TransactionItem : public BListItem {
+class TransactionItem : public ngui::BListItem {
 public:
 	TransactionItem(const TransactionData& trans);
 
-	void DrawItem(BView* owner, BRect frame, bool complete = false);
-	void Update(BView* owner, const BFont* finfo);
+	void DrawItem(ngui::BView* owner, ngui::DrawContext& context, ngui::gfx::Rect frame,
+		const ngui::gfx::Color& textColor, bool complete = false) override;
+	void Update(ngui::BView* owner, const ngui::TextSystem& text, const ngui::BFont* font) override;
 
 	uint32 GetID() const { return fID; }
 	time_t GetDate() const { return fDate; }
-	const char* GetPayee() const { return fPayee.String(); }
+	const char* GetPayee() const { return fPayee.c_str(); }
 
 	void SetData(const TransactionData& trans);
 
 private:
 	Account* fAccount;
-	BString fCategory;
-	BString fMemo;
-	BString fPayee;
-	BString fType;
+	std::string fCategory;
+	std::string fMemo;
+	std::string fPayee;
+	std::string fType;
 	Fixed fAmount;
 
 	bigtime_t fTimeStamp;

@@ -22,13 +22,14 @@ class PayeeBox;
 class PayeeBoxFilter : public AutoTextControlFilter {
 public:
 	PayeeBoxFilter(PayeeBox* box);
-	filter_result KeyFilter(const int32& key, const int32& mod);
+	ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
 };
 
 class PayeeBox : public AutoTextControl {
 public:
-	PayeeBox(const char* name, const char* label, const char* text, BMessage* msg,
-		uint32 flags = B_WILL_DRAW | B_NAVIGABLE);
+	PayeeBox(const char* name, const char* label, const char* text,
+		std::unique_ptr<ngui::BMessage> msg,
+		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::Navigable);
 
 	bool Validate(const bool& showalert = true);
 

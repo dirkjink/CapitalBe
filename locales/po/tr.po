@@ -1,0 +1,1129 @@
+# Turkish translation of CapitalBe.
+# Converted from locales/tr.catkeys by tools/catkeys2po.py.
+# Distributed under the terms of the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: CapitalBe\n"
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "Account"
+msgid "Account settings"
+msgstr "Hesap ayarları"
+
+msgctxt "Account"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "Account"
+msgid "Closed"
+msgstr "Kapalı"
+
+msgctxt "Account"
+msgid "Name:"
+msgstr "Ad:"
+
+msgctxt "Account"
+msgid "New account"
+msgstr "Yeni hesap"
+
+msgctxt "Account"
+msgid "OK"
+msgstr "Tamam"
+
+msgctxt "Account"
+msgid "Opening balance:"
+msgstr "Açılış bakiyesi:"
+
+msgctxt "Account"
+msgid "Opening date:"
+msgstr "Açılış tarihi:"
+
+msgctxt "Account"
+msgid "Use a negative opening balance."
+msgstr "Negatif bir açılış bakiyesi kullanın."
+
+msgctxt "Account"
+msgid "Use system currency format"
+msgstr "Sistem para birimi biçimini kullan"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "App"
+msgid ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+msgstr ""
+"CapitalBe, “%filename%” konumundaki son açılan defteri bulamadı.\n"
+
+msgctxt "App"
+msgid "CapitalBe is a simple application to keep track of your personal finances."
+msgstr "CapitalBe, kişisel finansal durumunuzu izlemek için yapılmış yalın bir uygulamadır."
+
+#. MIME type short description
+msgctxt "App"
+msgid "CapitalBe ledger"
+msgstr "CapitalBe defteri"
+
+#. MIME type long description
+msgctxt "App"
+msgid "CapitalBe ledger containing accounts, transactions etc."
+msgstr "CapitalBe defterleri; hesapları, işlemleri ve benzeri ögeleri içerir."
+
+msgctxt "App"
+msgid "CapitalBe: Create new ledger"
+msgstr "CapitalBe: Yeni defter oluştur"
+
+msgctxt "App"
+msgid "CapitalBe: Open ledger"
+msgstr "CapitalBe: Defter aç"
+
+msgctxt "App"
+msgid "Create new ledger"
+msgstr "Yeni defter oluştur"
+
+msgctxt "App"
+msgid "Distributed under the terms of the MIT License."
+msgstr "MIT Lisansı hükümleri altında dağıtılır."
+
+msgctxt "App"
+msgid "OK"
+msgstr "Tamam"
+
+msgctxt "App"
+msgid "Open ledger"
+msgstr "Defter aç"
+
+msgctxt "App"
+msgid ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+msgstr ""
+"“%filename%” dosyası bir CapitalBe defteri değil gibi görünüyor.\n"
+"Bunun dışında, “CapitalBe defteri” dosya türüne sahip de olmayabilir.\n"
+
+msgctxt "App"
+msgid ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+msgstr ""
+"“%filename%” defteri halihazırda açık gibi görünüyor.\n"
+"Aynı deftere başka bir örnekten paralel olarak veri girişi yapmak veri kaybına neden olabilir.\n"
+
+msgctxt "App"
+msgid ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+msgstr ""
+"CapitalBe’ye hoş geldiniz!\n"
+"\n"
+"Hesaplarınızın ve işlemlerinizin içine kaydedildiği bir “defteriniz” yok gibi görünüyor. Var olan bir defteri açabilir veya yeni bir defter oluşturmak isteyebilirsiniz.\n"
+
+msgctxt "BudgetWindow"
+msgid "12 month statistics"
+msgstr "12 aylık istatistikler"
+
+msgctxt "BudgetWindow"
+msgid "Annually"
+msgstr "Yıllık"
+
+msgctxt "BudgetWindow"
+msgid "Average"
+msgstr "Ortalama"
+
+msgctxt "BudgetWindow"
+msgid "Budget"
+msgstr "Bütçe"
+
+msgctxt "BudgetWindow"
+msgid "Budget category:"
+msgstr "Bütçe kategorisi:"
+
+msgctxt "BudgetWindow"
+msgid "Budget category: %category%"
+msgstr "Bütçe kategorisi: %category%"
+
+msgctxt "BudgetWindow"
+msgid "Frequency"
+msgstr "Sıklık"
+
+msgctxt "BudgetWindow"
+msgid "Highest"
+msgstr "En yüksek"
+
+msgctxt "BudgetWindow"
+msgid "Lowest"
+msgstr "En düşük"
+
+msgctxt "BudgetWindow"
+msgid "Monthly"
+msgstr "Aylık"
+
+msgctxt "BudgetWindow"
+msgid "Quarterly"
+msgstr "Dört aylık"
+
+msgctxt "BudgetWindow"
+msgid "Recalculate all"
+msgstr "Tümünü yeniden hesapla"
+
+msgctxt "BudgetWindow"
+msgid "Set all to zero"
+msgstr "Tümünü sıfır olarak ayarla"
+
+msgctxt "BudgetWindow"
+msgid "Summary"
+msgstr "Özet"
+
+msgctxt "BudgetWindow"
+msgid "Total"
+msgstr "Toplam"
+
+msgctxt "BudgetWindow"
+msgid "Transfer"
+msgstr "Havale"
+
+msgctxt "BudgetWindow"
+msgid "Unknown"
+msgstr "Bilinmiyor"
+
+msgctxt "BudgetWindow"
+msgid "Weekly"
+msgstr "Haftalık"
+
+msgctxt "CategoryButton"
+msgid "Edit categories…"
+msgstr "Kategorileri düzenle…"
+
+msgctxt "CategoryWindow"
+msgid "Add category"
+msgstr "Kategori ekle"
+
+msgctxt "CategoryWindow"
+msgid "Add…"
+msgstr "Ekle…"
+
+msgctxt "CategoryWindow"
+msgid "Can't use this category name"
+msgstr "Bu kategori adı kullanılamıyor"
+
+msgctxt "CategoryWindow"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "CategoryWindow"
+msgid ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+msgstr ""
+"CapitalBe hesapları yönetmek için “Gelir”, “Harcama”, “Açılış bakiyesi”, “Bölünmüş”, “Havale” ve “Kategorisiz” ögelerini kullanır, bundan dolayı onları kategori adları olarak kullanamazsınız.\n"
+"\n"
+"Yeni kategoriniz için lütfen başka bir ad seçin."
+
+msgctxt "CategoryWindow"
+msgid "Categories"
+msgstr "Kategoriler"
+
+msgctxt "CategoryWindow"
+msgid "Category is missing"
+msgstr "Kategori eksik"
+
+msgctxt "CategoryWindow"
+msgid ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+msgstr ""
+"Bu işlemi bir kategori olmadan eklemek istediğinizden emin misiniz??\n"
+"\n"
+"Öyleyken bile, “gelir” veya “harcama” olmak üzere bir kategori seçmeniz gerekecektir.\n"
+
+msgctxt "CategoryWindow"
+msgid "Edit category"
+msgstr "Kategoriyi düzenle"
+
+msgctxt "CategoryWindow"
+msgid "Edit…"
+msgstr "Düzenle…"
+
+msgctxt "CategoryWindow"
+msgid "Expenses category"
+msgstr "Harcama kategorisi"
+
+msgctxt "CategoryWindow"
+msgid "Income category"
+msgstr "Gelir kategorisi"
+
+msgctxt "CategoryWindow"
+msgid "Name:"
+msgstr "Ad:"
+
+msgctxt "CategoryWindow"
+msgid "New category"
+msgstr "Yeni kategori"
+
+msgctxt "CategoryWindow"
+msgid "New name:"
+msgstr "Yeni ad:"
+
+msgctxt "CategoryWindow"
+msgid "OK"
+msgstr "Tamam"
+
+msgctxt "CategoryWindow"
+msgid "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+msgstr "Şu anda “%%CATEGORY_NAME%%” kategorisinde olan tüm işlemler için lütfen yeni bir kategori seçin."
+
+msgctxt "CategoryWindow"
+msgid "Remove category"
+msgstr "Kategoriyi kaldır"
+
+msgctxt "CategoryWindow"
+msgid "Remove…"
+msgstr "Kaldır…"
+
+msgctxt "CategoryWindow"
+msgid ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+msgstr ""
+"“%categoryname%” adında yeni bir kategori oluşturdunuz.\n"
+"\n"
+"“Gelir” veya “Harcama” içinden biri olmak üzere bir işlem türü seçin."
+
+msgctxt "CheckView"
+msgid "Enter"
+msgstr "Gir"
+
+msgctxt "CommonTerms"
+msgid "Amount"
+msgstr "Tutar"
+
+msgctxt "CommonTerms"
+msgid "Category"
+msgstr "Kategori"
+
+msgctxt "CommonTerms"
+msgid "Date"
+msgstr "Tarih"
+
+msgctxt "CommonTerms"
+msgid "Expenses"
+msgstr "Harcama"
+
+msgctxt "CommonTerms"
+msgid "Income"
+msgstr "Gelir"
+
+msgctxt "CommonTerms"
+msgid "Memo"
+msgstr "Not"
+
+msgctxt "CommonTerms"
+msgid "Opening balance"
+msgstr "Açılış bakiyesi"
+
+msgctxt "CommonTerms"
+msgid "Payee"
+msgstr "Alacaklı"
+
+#. The noun 'split', as in 'a split-category'
+msgctxt "CommonTerms"
+msgid "Split"
+msgstr "Bölünmüş"
+
+msgctxt "CommonTerms"
+msgid "Transfer"
+msgstr "Havale"
+
+msgctxt "CommonTerms"
+msgid "Uncategorized"
+msgstr "Kategorisiz"
+
+msgctxt "FilterView"
+msgid "All transactions"
+msgstr "Tüm işlemler"
+
+msgctxt "FilterView"
+msgid "Clear"
+msgstr "Temizle"
+
+msgctxt "FilterView"
+msgid "Filter"
+msgstr "Süz"
+
+msgctxt "FilterView"
+msgid "Last month"
+msgstr "Son ay"
+
+msgctxt "FilterView"
+msgid "Last quarter"
+msgstr "Son çeyrek"
+
+msgctxt "FilterView"
+msgid "Last year"
+msgstr "Son yıl"
+
+msgctxt "FilterView"
+msgid "Period:"
+msgstr "Periyot:"
+
+msgctxt "FilterView"
+msgid "This month"
+msgstr "Bu ay"
+
+msgctxt "FilterView"
+msgid "This quarter"
+msgstr "Bu çeyrek"
+
+msgctxt "FilterView"
+msgid "This year"
+msgstr "Bu yıl"
+
+msgctxt "Import"
+msgid "<No payee entered>"
+msgstr "<Girilen alacaklı yok>"
+
+msgctxt "Import"
+msgid "Bank account"
+msgstr "Banka hesabı"
+
+msgctxt "Import"
+msgid "Cash account"
+msgstr "Nakit hesabı"
+
+msgctxt "Import"
+msgid "Credit card account"
+msgstr "Kredi kartı hesabı"
+
+msgctxt "Locale"
+msgid "Agh! Bug!"
+msgstr "Tüh, bir hataya denk geldik!"
+
+msgctxt "Locale"
+msgid ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+msgstr ""
+"CapitalBe’deki bir hataya denk geldiniz. Bunun olmamasını umardık; ancak ne yazık ki oldu bir kere.\n"
+"Şunları yapabilirsiniz:\n"
+"\n"
+"1) Hata raporunu bir metin dosyasına kaydedip\n"
+"CapitalBe’nin hata izleyicisine yükleyebilir (https://github.com/HaikuArchives/CapitalBe/issues);\n"
+"\n"
+"2) Programdan çıkıp hiçbir şey yapmayabilirsiniz\n"
+
+msgctxt "Locale"
+msgid "Quit"
+msgstr "Çık"
+
+msgctxt "Locale"
+msgid "Save bugreport"
+msgstr "Hata raporunu kaydet"
+
+msgctxt "MainWindow"
+msgid "<No accounts>"
+msgstr "<Hesap yok>"
+
+msgctxt "MainWindow"
+msgid "About CapitalBe"
+msgstr "CapitalBe hakkında"
+
+msgctxt "MainWindow"
+msgid "Account"
+msgstr "Hesap"
+
+msgctxt "MainWindow"
+msgid "Account total"
+msgstr "Hesap toplamı"
+
+msgctxt "MainWindow"
+msgid "Balance"
+msgstr "Bakiye"
+
+msgctxt "MainWindow"
+msgid "Budget"
+msgstr "Bütçe"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "MainWindow"
+msgid "Categories…"
+msgstr "Kategoriler…"
+
+msgctxt "MainWindow"
+msgid "Clear filter"
+msgstr "Süzgeci temizle"
+
+msgctxt "MainWindow"
+msgid "Close"
+msgstr "Kapat"
+
+msgctxt "MainWindow"
+msgid "Closed account"
+msgstr "Kapalı hesap"
+
+msgctxt "MainWindow"
+msgid "Could not export your financial data to the file '%%FILENAME%%'"
+msgstr "Finansal veriniz “%%FILENAME%%” dosyasına dışa aktarılamadı"
+
+msgctxt "MainWindow"
+msgid "Could not import the data in the file '%%FILENAME%%'"
+msgstr "“%%FILENAME%%” dosyasındaki veri içe aktarılamadı"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Sil"
+
+msgctxt "MainWindow"
+msgid "Delete…"
+msgstr "Sil…"
+
+msgctxt "MainWindow"
+msgid "Edit…"
+msgstr "Düzenle…"
+
+msgctxt "MainWindow"
+msgid "Enter a transfer…"
+msgstr "Bir havale gir…"
+
+msgctxt "MainWindow"
+msgid "Export"
+msgstr "Dışa aktar"
+
+msgctxt "MainWindow"
+msgid "Export to QIF file…"
+msgstr "QIF dosyasına dışa aktar…"
+
+msgctxt "MainWindow"
+msgid "Go to filter"
+msgstr "Süzgece git"
+
+msgctxt "MainWindow"
+msgid "Help…"
+msgstr "Yardım…"
+
+msgctxt "MainWindow"
+msgid "Import"
+msgstr "İçe aktar"
+
+msgctxt "MainWindow"
+msgid "Import from QIF file…"
+msgstr "QIF dosyasından içe aktar…"
+
+msgctxt "MainWindow"
+msgid "Ledger"
+msgstr "Defter"
+
+msgctxt "MainWindow"
+msgid "New ledger"
+msgstr "Yeni defter"
+
+msgctxt "MainWindow"
+msgid "New ledger…"
+msgstr "Yeni defter…"
+
+msgctxt "MainWindow"
+msgid "New…"
+msgstr "Yeni…"
+
+msgctxt "MainWindow"
+msgid "Next"
+msgstr "Sonraki"
+
+msgctxt "MainWindow"
+msgid "Not enough accounts for a transfer"
+msgstr "Havale için yeterli hesap yok"
+
+msgctxt "MainWindow"
+msgid "Once deleted, you will not be able to get back any data on this account."
+msgstr "Sildikten sonra bu hesaptaki herhangi bir veriyi geri alamazsınız."
+
+msgctxt "MainWindow"
+msgid "Oops!"
+msgstr "Ay!"
+
+msgctxt "MainWindow"
+msgid "Open ledger"
+msgstr "Defter aç"
+
+msgctxt "MainWindow"
+msgid "Opening balance"
+msgstr "Açılış bakiyesi"
+
+msgctxt "MainWindow"
+msgid "Open…"
+msgstr "Aç…"
+
+msgctxt "MainWindow"
+msgid "Previous"
+msgstr "Önceki"
+
+msgctxt "MainWindow"
+msgid "Quit"
+msgstr "Çık"
+
+msgctxt "MainWindow"
+msgid "Really delete account?"
+msgstr "Hesap gerçekten silinsin mi?"
+
+msgctxt "MainWindow"
+msgid "Reconcile…"
+msgstr "Mutabakat yap…"
+
+msgctxt "MainWindow"
+msgid "Reopen"
+msgstr "Yeniden aç"
+
+msgctxt "MainWindow"
+msgid "Report a bug…"
+msgstr "Bir hata bildir…"
+
+msgctxt "MainWindow"
+msgid "Reports"
+msgstr "Raporlar"
+
+msgctxt "MainWindow"
+msgid "Schedule this transaction…"
+msgstr "Bu işlemi planla…"
+
+msgctxt "MainWindow"
+msgid "Scheduled transactions"
+msgstr "Planlı işlemler"
+
+msgctxt "MainWindow"
+msgid "Scheduling error"
+msgstr "Planlama hatası"
+
+msgctxt "MainWindow"
+msgid "Settings…"
+msgstr "Ayarlar…"
+
+msgctxt "MainWindow"
+msgid "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Bu hesap kapatıldı ve ayarları artık düzenlenemez. Değişiklik yapmanız gerekiyorsa lütfen onu yeniden açın."
+
+msgctxt "MainWindow"
+msgid "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+msgstr "Bu genelde, dosya türü desteklenmediğinde, dosyanın verisi hasar görmüşse veya içerik olarak menemen tarifi koyduysanız olur."
+
+msgctxt "MainWindow"
+msgid "This really shouldn't happen, so you probably should report a bug for this."
+msgstr "Bunun gerçekten olmaması gerekiyordu, siz en iyisi bir hata raporu gönderin."
+
+msgctxt "MainWindow"
+msgid "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Bu işlem kapatılmış bir hesaba ait ve artık düzenlenemez. Değişiklik yapmanız gerekiyorsa lütfen hesabı yeniden açın."
+
+msgctxt "MainWindow"
+msgid "Tools"
+msgstr "Araçlar"
+
+msgctxt "MainWindow"
+msgid "Transaction"
+msgstr "İşlem"
+
+msgctxt "MainWindow"
+msgid "Transfer from '%%PAYEE%%'"
+msgstr "“%%PAYEE%%” kişisinden havale al"
+
+msgctxt "MainWindow"
+msgid "Transfer to '%%PAYEE%%'"
+msgstr "“%%PAYEE%%” kişisine havale et"
+
+msgctxt "MainWindow"
+msgid "Transfers generated by scheduling cannot be scheduled themselves."
+msgstr "Planlama tarafından üretilen havalelerin kendileri planlanamazlar."
+
+msgctxt "MainWindow"
+msgid "Use as filter"
+msgstr "Süzgeç olarak kullan"
+
+msgctxt "MainWindow"
+msgid "Use as new transaction"
+msgstr "Yeni işlem olarak kullan"
+
+msgctxt "MainWindow"
+msgid "You cannot schedule transactions on a closed account."
+msgstr "Kapalı bir hesapta işlemler planlayamazsınız."
+
+msgctxt "MainWindow"
+msgid "You need to have an account created in order to reconcile it."
+msgstr "Onu mutabık kılmak için bir hesap oluşturmuş olmanız gerekir."
+
+msgctxt "MainWindow"
+msgid "You need to have at least 2 accounts to perform a transfer."
+msgstr "Bir havale gerçekleştirmek için en az iki hesabınız olmalı."
+
+msgctxt "MainWindow"
+msgid "You need to select an account in order to reconcile it."
+msgstr "Onu mutabık kılmak için bir hesap seçmeniz gerekir."
+
+msgctxt "MainWindow"
+msgid "This account has %d scheduled transaction that will be removed."
+msgid_plural "This account has %d scheduled transactions that will be removed."
+msgstr[0] "Bu hesapta kaldırılacak %d planlı işlem var."
+msgstr[1] "Bu hesapta kaldırılacak %d planlı işlem var."
+
+msgctxt "NetWorthReport"
+msgid "Total"
+msgstr "Toplam"
+
+msgctxt "NetWorthReport"
+msgid "Total worth"
+msgstr "Toplam değer"
+
+msgctxt "PrefWindow"
+msgid "Appears before amount"
+msgstr "Tutardan önce görünür"
+
+msgctxt "PrefWindow"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "PrefWindow"
+msgid "Closed account:"
+msgstr "Kapatılan hesap:"
+
+msgctxt "PrefWindow"
+msgid "Color for negative amounts"
+msgstr "Negatif tutarların rengi"
+
+msgctxt "PrefWindow"
+msgid "Currency format"
+msgstr "Para birimi biçimi"
+
+msgctxt "PrefWindow"
+msgid "Decimals:"
+msgstr "Ondalıklar:"
+
+msgctxt "PrefWindow"
+msgid "OK"
+msgstr "Tamam"
+
+msgctxt "PrefWindow"
+msgid "Preview:"
+msgstr "Önizleme:"
+
+msgctxt "PrefWindow"
+msgid "Selected:"
+msgstr "Seçili:"
+
+msgctxt "PrefWindow"
+msgid "Settings"
+msgstr "Ayarlar"
+
+msgctxt "PrefWindow"
+msgid "Symbol:"
+msgstr "Sembol:"
+
+msgctxt "PrefWindow"
+msgid "Unselected:"
+msgstr "Seçili değil:"
+
+msgctxt "ReconcileWindow"
+msgid "Account interest"
+msgstr "Hesap faizi"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charge"
+msgstr "Banka kesintisi"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charges"
+msgstr "Banka kesintileri"
+
+msgctxt "ReconcileWindow"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Bank charges'"
+msgstr "CapitalBe, “banka kesintileri” için olan tutarı anlamadı"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Interest earned'"
+msgstr "CapitalBe, “kazanılan faiz” için olan tutarı anlamadı"
+
+msgctxt "ReconcileWindow"
+msgid "Couldn't Quick balance"
+msgstr "Tez bakiye alınamadı"
+
+msgctxt "ReconcileWindow"
+msgid "DEP"
+msgstr "DEP"
+
+msgctxt "ReconcileWindow"
+msgid "Date is missing"
+msgstr "Tarih eksik"
+
+msgctxt "ReconcileWindow"
+msgid "Ending balance"
+msgstr "Bitiş bakiyesi"
+
+msgctxt "ReconcileWindow"
+msgid "Interest earned"
+msgstr "Kazanılan faiz"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance"
+msgstr "Tez bakiye"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+msgstr "Tez bakiye alınamadı. Bu, yanlış bir şey yaptığınız anlamına gelmeyebilir; “tez bakiye”, bu hesaptan daha basit olan hesaplarda çalışabilir. Üzgünüz."
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance successful!"
+msgstr "Tez bakiye başarılı!"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile"
+msgstr "Mutabakat yap"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile:"
+msgstr "Mutabakat:"
+
+msgctxt "ReconcileWindow"
+msgid "Reset"
+msgstr "Sıfırla"
+
+msgctxt "ReconcileWindow"
+msgid "Starting balance"
+msgstr "Başlangıç bakiyesi"
+
+msgctxt "ReconcileWindow"
+msgid "Success!"
+msgstr "Başarılı!"
+
+msgctxt "ReconcileWindow"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Bu hesap için olan para birimi simgesi yanlış olabilir veya bir yazım yanlışı bulunabilir."
+
+msgctxt "ReconcileWindow"
+msgid "Total charges:"
+msgstr "Toplam kesintiler:"
+
+msgctxt "ReconcileWindow"
+msgid "Total charges: %s"
+msgstr "Toplam kesintiler: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits:"
+msgstr "Toplam para yatırma:"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits: %s"
+msgstr "Toplam para yatırma: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Unreconciled total: %s"
+msgstr "Mutabakat yapılacak toplam: %s"
+
+msgctxt "ReconcileWindow"
+msgid "You need to enter the date for the statement to 'Quick balance'."
+msgstr "“Tez bakiye” yapmak için hesap özeti için olan tarihi girmelisiniz."
+
+msgctxt "RegisterView"
+msgid "Accounts"
+msgstr "Hesaplar"
+
+msgctxt "RegisterView"
+msgid "Filter"
+msgstr "Süz"
+
+msgctxt "RegisterView"
+msgid "QuickTracker"
+msgstr "Tez izleyici"
+
+msgctxt "RegisterView"
+msgid "Transactions"
+msgstr "İşlemler"
+
+msgctxt "RegisterView"
+msgid "Transactions (filtered)"
+msgstr "İşlemler (süzülmüş)"
+
+msgctxt "ReportWindow"
+msgid "Accounts:"
+msgstr "Hesaplar:"
+
+msgctxt "ReportWindow"
+msgid "Categories:"
+msgstr "Kategoriler:"
+
+msgctxt "ReportWindow"
+msgid "Ending date:"
+msgstr "Bitiş tarihi:"
+
+msgctxt "ReportWindow"
+msgid "Month"
+msgstr "Ay"
+
+msgctxt "ReportWindow"
+msgid "None"
+msgstr "Yok"
+
+msgctxt "ReportWindow"
+msgid "Quarter"
+msgstr "Dört ay"
+
+msgctxt "ReportWindow"
+msgid "Reports"
+msgstr "Raporlar"
+
+msgctxt "ReportWindow"
+msgid "Reports:"
+msgstr "Raporlar:"
+
+msgctxt "ReportWindow"
+msgid "Starting date:"
+msgstr "Başlangıç tarihi:"
+
+msgctxt "ReportWindow"
+msgid "Subtotal:"
+msgstr "Alt toplam:"
+
+msgctxt "ReportWindow"
+msgid "Total worth"
+msgstr "Toplam değer"
+
+msgctxt "ReportWindow"
+msgid "Transactions"
+msgstr "İşlemler"
+
+msgctxt "ReportWindow"
+msgid "Year"
+msgstr "Yıl"
+
+msgctxt "ScheduleAddWindow"
+msgid "Annually"
+msgstr "Yıllık"
+
+msgctxt "ScheduleAddWindow"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "ScheduleAddWindow"
+msgid "Frequency:"
+msgstr "Sıklık:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Indefinitely"
+msgstr "Süresiz"
+
+msgctxt "ScheduleAddWindow"
+msgid "Monthly"
+msgstr "Aylık"
+
+msgctxt "ScheduleAddWindow"
+msgid "OK"
+msgstr "Tamam"
+
+msgctxt "ScheduleAddWindow"
+msgid "Quarterly"
+msgstr "Dört aylık"
+
+msgctxt "ScheduleAddWindow"
+msgid "Repeat:"
+msgstr "Yinele:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Schedule transaction"
+msgstr "İşlem planla"
+
+msgctxt "ScheduleAddWindow"
+msgid "Starting date:"
+msgstr "Başlangıç tarihi:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Weekly"
+msgstr "Haftalık"
+
+msgctxt "ScheduleAddWindow"
+msgid "times"
+msgstr "kez"
+
+msgctxt "ScheduleListWindow"
+msgid "Annually"
+msgstr "Yıllık"
+
+msgctxt "ScheduleListWindow"
+msgid "Frequency"
+msgstr "Sıklık"
+
+msgctxt "ScheduleListWindow"
+msgid "Memo"
+msgstr "Not"
+
+msgctxt "ScheduleListWindow"
+msgid "Monthly"
+msgstr "Aylık"
+
+msgctxt "ScheduleListWindow"
+msgid "Next payment"
+msgstr "Sonraki ödeme"
+
+msgctxt "ScheduleListWindow"
+msgid "Quarterly"
+msgstr "Dört aylık"
+
+msgctxt "ScheduleListWindow"
+msgid "Remove"
+msgstr "Kaldır"
+
+msgctxt "ScheduleListWindow"
+msgid "Repeats"
+msgstr "Yinelemeler"
+
+msgctxt "ScheduleListWindow"
+msgid "Scheduled transactions"
+msgstr "Planlı işlemler"
+
+msgctxt "ScheduleListWindow"
+msgid "Unknown"
+msgstr "Bilinmeyen"
+
+msgctxt "ScheduleListWindow"
+msgid "Unlimited"
+msgstr "Sınırsız"
+
+msgctxt "ScheduleListWindow"
+msgid "Weekly"
+msgstr "Haftalık"
+
+msgctxt "ScheduledTransItem"
+msgid "No memo"
+msgstr "Not yok"
+
+msgctxt "SplitView"
+msgid "Add item"
+msgstr "Öge ekle"
+
+msgctxt "SplitView"
+msgid "Enter"
+msgstr "Gir"
+
+msgctxt "SplitView"
+msgid "Remove item"
+msgstr "Ögeyi kaldır"
+
+msgctxt "SplitView"
+msgid "Show split"
+msgstr "Bölmeyi göster"
+
+msgctxt "SplitView"
+msgid "The split total must match the amount box"
+msgstr "Bölme toplamı tutar kutusu ile eşleşmelidir"
+
+msgctxt "SplitView"
+msgid "Total:"
+msgstr "Toplam:"
+
+msgctxt "SplitView"
+msgid "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+msgstr "Bölünen ögeler toplandıklarında %%ENTERED_AMOUNT%% toplamını vermelidir. Şu andaki toplam %%TOTAL_AMOUNT%%."
+
+msgctxt "System name"
+msgid "CapitalBe"
+msgstr "CapitalBe"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the amount"
+msgstr "CapitalBe tutarı anlamadı"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the date you entered"
+msgstr "CapitalBe girdiğiniz tarihi anlamadı"
+
+msgctxt "TextInput"
+msgid "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+msgstr "CapitalBe birçok tarih biçimini anlar; ancak görünüşe göre bu onlardan biri değildi. Tarih biçiminizi değiştirmeniz gerekiyor. Üzgünüz."
+
+msgctxt "TextInput"
+msgid "Payee is missing"
+msgstr "Alacaklı eksik"
+
+msgctxt "TextInput"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Bu hesap için olan para birimi simgesi yanlış olabilir veya bir yazım yanlışı bulunabilir."
+
+msgctxt "TextInput"
+msgid "You need to enter a payee."
+msgstr "Bir alacaklı girmeniz gerekiyor."
+
+msgctxt "TransactionEdit"
+msgid "Edit transaction"
+msgstr "İşlemi düzenle"
+
+msgctxt "TransactionEdit"
+msgid "No memo"
+msgstr "Not yok"
+
+msgctxt "TransactionReport"
+msgid "No transactions"
+msgstr "İşlem yok"
+
+msgctxt "TransactionReport"
+msgid "Transactions"
+msgstr "İşlemler"
+
+#. Type of transaction, expenses or income
+msgctxt "TransactionReport"
+msgid "Type"
+msgstr "Tür"
+
+msgctxt "TransferWindow"
+msgid "Add account transfer"
+msgstr "Hesap havalesi ekle"
+
+msgctxt "TransferWindow"
+msgid "Cancel"
+msgstr "Vazgeç"
+
+msgctxt "TransferWindow"
+msgid "Date:"
+msgstr "Tarih:"
+
+msgctxt "TransferWindow"
+msgid "Edit transfer"
+msgstr "Havaleyi düzenle"
+
+msgctxt "TransferWindow"
+msgid "From account:"
+msgstr "Şu hesaptan:"
+
+msgctxt "TransferWindow"
+msgid "If you intend to transfer money, it will need to be an amount that is not zero."
+msgstr "Para havalesi yapmayı planlıyorsanız sıfır olmayan bir tutar olmalı."
+
+msgctxt "TransferWindow"
+msgid "Memo:"
+msgstr "Not:"
+
+msgctxt "TransferWindow"
+msgid "Not transferring any money"
+msgstr "Para havalesi yapılmıyor"
+
+msgctxt "TransferWindow"
+msgid "OK"
+msgstr "Tamam"
+
+msgctxt "TransferWindow"
+msgid "To account:"
+msgstr "Şu hesaba:"

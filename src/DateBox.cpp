@@ -14,7 +14,13 @@
 #include "MsgDefs.h"
 #include "TimeSupport.h"
 
-#include <Catalog.h>
+#include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/TextView.h>
+
+#include <string>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -27,77 +33,78 @@ DateBoxFilter::DateBoxFilter(DateBox* box)
 }
 
 
-filter_result
+BFilterResult
 DateBoxFilter::KeyFilter(const int32& key, const int32& mod)
 {
 	// Here is where all the *real* work for a date box is done.
-	if (mod & B_COMMAND_KEY)
-		return B_DISPATCH_MESSAGE;
+	if (HasModifier(mod, BModifier::Command))
+		return BFilterResult::Dispatch;
 
-	if (key == B_TAB) {
+	if (key == keys::kTab) {
 		if (!((DateBox*)TextControl())->IsTabFiltering())
-			return B_DISPATCH_MESSAGE;
+			return BFilterResult::Dispatch;
 
-		if (mod & B_SHIFT_KEY)
-			SendMessage(new BMessage(M_PREVIOUS_FIELD));
+		if (HasModifier(mod, BModifier::Shift))
+			SendMessage(BMessage(M_PREVIOUS_FIELD));
 		else
-			SendMessage(new BMessage(M_NEXT_FIELD));
-		return B_SKIP_MESSAGE;
+			SendMessage(BMessage(M_NEXT_FIELD));
+		return BFilterResult::Skip;
 	}
 
 #ifdef ENTER_NAVIGATION
-	if (key == B_ENTER) {
-		SendMessage(new BMessage(M_ENTER_NAVIGATION));
-		return B_SKIP_MESSAGE;
+	if (key == keys::kEnter) {
+		SendMessage(BMessage(M_ENTER_NAVIGATION));
+		return BFilterResult::Skip;
 	}
 #endif
 
 	// Weed out navigation keys
-	if (key < 32 && key != B_PAGE_UP && key != B_PAGE_DOWN && key != B_UP_ARROW
-		&& key != B_DOWN_ARROW)
-		return B_DISPATCH_MESSAGE;
+	if (key < 32 && key != keys::kPageUp && key != keys::kPageDown && key != keys::kUpArrow
+		&& key != keys::kDownArrow)
+		return BFilterResult::Dispatch;
 
 	int32 start, end;
 	DateBox* box = (DateBox*)TextControl();
 	box->TextView()->GetSelection(&start, &end);
 
-	BString string;
-	if (key == B_UP_ARROW) {
-		if (strlen(box->Text()) > 0) {
-			if (mod & B_SHIFT_KEY)
+	std::string string;
+	if (key == keys::kUpArrow) {
+		if (!box->Text().empty()) {
+			if (HasModifier(mod, BModifier::Shift))
 				box->fCurrentDate = IncrementDateByMonth(box->fCurrentDate);
 			else
 				box->fCurrentDate = IncrementDateByDay(box->fCurrentDate);
 		}
-	} else if (key == B_DOWN_ARROW) {
-		if (strlen(box->Text()) > 0) {
-			if (mod & B_SHIFT_KEY)
+	} else if (key == keys::kDownArrow) {
+		if (!box->Text().empty()) {
+			if (HasModifier(mod, BModifier::Shift))
 				box->fCurrentDate = DecrementDateByMonth(box->fCurrentDate);
 			else
 				box->fCurrentDate = DecrementDateByDay(box->fCurrentDate);
 		}
-	} else if (key == B_PAGE_UP) {
-		if (strlen(box->Text()) > 0)
+	} else if (key == keys::kPageUp) {
+		if (!box->Text().empty())
 			box->fCurrentDate = IncrementDateByYear(box->fCurrentDate);
-	} else if (key == B_PAGE_DOWN) {
-		if (strlen(box->Text()) > 0)
+	} else if (key == keys::kPageDown) {
+		if (!box->Text().empty())
 			box->fCurrentDate = DecrementDateByYear(box->fCurrentDate);
 	} else
-		return B_DISPATCH_MESSAGE;
+		return BFilterResult::Dispatch;
 
 	gDefaultLocale.DateToString(box->fCurrentDate, string);
-	box->SetText(string.String());
+	box->SetText(string);
 	box->TextView()->SelectAll();
-	TextControl()->Invoke();
-	return B_SKIP_MESSAGE;
+	(void)TextControl()->Invoke();
+	return BFilterResult::Skip;
 }
 
 
-DateBox::DateBox(const char* name, const char* label, const char* text, BMessage* msg, uint32 flags)
-	: AutoTextControl(name, label, text, msg, flags),
+DateBox::DateBox(const char* name, const char* label, const char* text,
+	std::unique_ptr<BMessage> msg, BViewFlags flags)
+	: AutoTextControl(name, label, text, std::move(msg), flags),
 	  fFilterTab(true)
 {
-	SetFilter(new DateBoxFilter(this));
+	SetFilter(std::make_unique<DateBoxFilter>(this));
 	fCurrentDate = GetCurrentDate();
 
 	const char date_disallowed[]
@@ -105,7 +112,7 @@ DateBox::DateBox(const char* name, const char* label, const char* text, BMessage
 		  "ZXCVBNM,<>?qwertyuiopasdfghjklzxcvbnm";
 	int32 i = 0;
 	while (date_disallowed[i]) {
-		TextView()->DisallowChar(date_disallowed[i]);
+		TextView()->DisallowChar(static_cast<unsigned char>(date_disallowed[i]));
 		i++;
 	}
 
@@ -118,13 +125,13 @@ DateBox::DateBox(const char* name, const char* label, const char* text, BMessage
 bool
 DateBox::Validate(const bool& alert)
 {
-	BString date;
+	std::string date;
 	time_t tdate;
-	if (strlen(Text()) < 1) {
-		BString date;
+	if (Text().empty()) {
+		std::string date;
 		gDefaultLocale.DateToString(fCurrentDate, date);
-		SetText(date.String());
-	} else if (gDefaultLocale.StringToDate(Text(), tdate) != B_OK) {
+		SetText(date);
+	} else if (gDefaultLocale.StringToDate(std::string(Text()).c_str(), tdate) != B_OK) {
 		if (alert) {
 			ShowAlert(B_TRANSLATE("CapitalBe didn't understand the date you entered"),
 				B_TRANSLATE("CapitalBe understands lots of different ways of entering dates. "
@@ -136,7 +143,7 @@ DateBox::Validate(const bool& alert)
 	} else {
 		fCurrentDate = tdate;
 		gDefaultLocale.DateToString(fCurrentDate, date);
-		SetText(date.String());
+		SetText(date);
 	}
 
 	bool valid = fCurrentDate > GetCurrentDate();

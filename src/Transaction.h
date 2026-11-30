@@ -12,7 +12,7 @@
 #include "Category.h"
 #include "Fixed.h"
 
-#include <String.h>
+#include <string>
 
 class Account;
 
@@ -43,12 +43,12 @@ public:
 	TransactionType(const char* data) { SetType(data); }
 
 	void SetType(const char* data);
-	const char* Type() const { return fTypeData.String(); }
+	const char* Type() const { return fTypeData.c_str(); }
 	uint8 TypeCode() const { return fTypeCode; }
 
 private:
 	uint8 fTypeCode;
-	BString fTypeData;
+	std::string fTypeData;
 };
 
 class Transaction {

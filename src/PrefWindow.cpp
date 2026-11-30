@@ -12,49 +12,59 @@
 #include "PrefWindow.h"
 #include "Preferences.h"
 
-#include <Box.h>
-#include <Catalog.h>
-#include <Font.h>
-#include <LayoutBuilder.h>
-#include <Menu.h>
-#include <MenuItem.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Box.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/Palette.h>
+
+#include <memory>
+#include <string>
 
 #include "Database.h"
 #include "Help.h"
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "PrefWindow"
 
 
-PrefWindow::PrefWindow(const BRect& frame, BMessenger target)
-	: BWindow(frame, B_TRANSLATE("Settings"), B_FLOATING_WINDOW_LOOK, B_MODAL_APP_WINDOW_FEEL,
-		  B_ASYNCHRONOUS_CONTROLS | B_NOT_RESIZABLE | B_NOT_ZOOMABLE | B_AUTO_UPDATE_SIZE_LIMITS
-			  | B_CLOSE_ON_ESCAPE),
+PrefWindow::PrefWindow(const gfx::Rect& frame, BMessenger target)
+	: BWindow(frame, B_TRANSLATE("Settings"), BWindowLook::Floating, BWindowFeel::ModalApp,
+		  BWindowFlag::NotResizable | BWindowFlag::NotZoomable
+			  | BWindowFlag::AutoUpdateSizeLimits),
 	  fTarget(target)
 {
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
-	AddShortcut('Q', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('Q', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
 
-	fNegNumberView = new NegativeNumberView("negcolor", gNegativeColor);
+	auto negNumberView = std::make_unique<NegativeNumberView>("negcolor", gNegativeColor);
+	fNegNumberView = negNumberView.get();
 
-	HelpButton* helpButton = new HelpButton("menus.html", "#app-settings");
-	BButton* cancel
-		= new BButton("cancelbutton", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED));
-	BButton* ok = new BButton("okbutton", B_TRANSLATE("OK"), new BMessage(M_EDIT_OPTIONS));
+	auto helpButton = std::make_unique<HelpButton>("menus.html", "#app-settings");
+	auto cancel = std::make_unique<BButton>(
+		"cancelbutton", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
+	auto ok = std::make_unique<BButton>(
+		"okbutton", B_TRANSLATE("OK"), std::make_unique<BMessage>(M_EDIT_OPTIONS));
 
-	SetDefaultButton(ok);
+	ok->MakeDefault(true);
 
 	// clang-format off
-	BLayoutBuilder::Group<>(this, B_VERTICAL, B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_DEFAULT_SPACING)
-		.Add(fNegNumberView)
-		.AddGroup(B_HORIZONTAL, B_USE_DEFAULT_SPACING)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
+		.SetInsets(kUseDefaultSpacing)
+		.Add(std::move(negNumberView))
+		.AddGroup(BOrientation::Horizontal, kUseDefaultSpacing)
 			.AddGlue(0)
-			.Add(helpButton)
+			.Add(std::move(helpButton))
 			.AddGlue(1)
-			.Add(cancel)
-			.Add(ok)
+			.Add(std::move(cancel))
+			.Add(std::move(ok))
 			.End()
 		.End();
 	// clang-format on
@@ -71,12 +81,13 @@ PrefWindow::MessageReceived(BMessage* msg)
 		{
 			fNegNumberView->GetColor(gNegativeColor);
 			prefsLock.Lock();
-			gPreferences.RemoveData("negativecolor");
-			gPreferences.AddColor("negativecolor", gNegativeColor);
+			(void)gPreferences.SetColor("negativecolor", gNegativeColor);
 			prefsLock.Unlock();
 
-			fTarget.SendMessage(M_NEG_COLOR_CHANGED);
-			PostMessage(B_QUIT_REQUESTED);
+			BMessage changed(M_NEG_COLOR_CHANGED);
+			(void)changed.AddColor("color", gNegativeColor);
+			(void)fTarget.SendMessage(changed);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 		default:
@@ -85,56 +96,64 @@ PrefWindow::MessageReceived(BMessage* msg)
 }
 
 
-CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale, const int32& flags)
+CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale, BViewFlags flags)
 	: BView(name, flags),
+	  fCurrencyPreview(NULL),
 	  fSampleAmount((long)12345678, true)
 {
-	BString temp;
-
 	if (locale)
 		fLocale = *locale;
 	else
 		fLocale = gDefaultLocale;
 
-	fCurrencyBox = new BBox("CurrencyBox");
+	auto currencyBox = std::make_unique<BBox>("CurrencyBox");
+	fCurrencyBox = currencyBox.get();
 
-	fCurrencySymbolBox = new AutoTextControl("moneysym", B_TRANSLATE("Symbol:"),
-		fLocale.CurrencySymbol(), new BMessage(M_NEW_CURRENCY_SYMBOL));
+	auto currencySymbolBox = std::make_unique<AutoTextControl>("moneysym", B_TRANSLATE("Symbol:"),
+		fLocale.CurrencySymbol(), std::make_unique<BMessage>(M_NEW_CURRENCY_SYMBOL));
+	fCurrencySymbolBox = currencySymbolBox.get();
 	fCurrencySymbolBox->SetCharacterLimit(4);
 
-	fCurrencySymbolPrefix = new BCheckBox(
-		"prefixcheck", B_TRANSLATE("Appears before amount"), new BMessage(M_NEW_CURRENCY_SYMBOL));
+	auto currencySymbolPrefix = std::make_unique<BCheckBox>("prefixcheck",
+		B_TRANSLATE("Appears before amount"), std::make_unique<BMessage>(M_NEW_CURRENCY_SYMBOL));
+	fCurrencySymbolPrefix = currencySymbolPrefix.get();
 	fCurrencySymbolPrefix->SetValue(
-		(fLocale.IsCurrencySymbolPrefix()) ? B_CONTROL_ON : B_CONTROL_OFF);
+		(fLocale.IsCurrencySymbolPrefix()) ? kControlOn : kControlOff);
 
-	fDecimalSpinner
-		= new BSpinner("width", B_TRANSLATE("Decimals:"), new BMessage(M_NEW_CURRENCY_SYMBOL));
+	auto decimalSpinner = std::make_unique<BSpinner>(
+		"width", B_TRANSLATE("Decimals:"), std::make_unique<BMessage>(M_NEW_CURRENCY_SYMBOL));
+	fDecimalSpinner = decimalSpinner.get();
 	fDecimalSpinner->SetMinValue(0);
 	fDecimalSpinner->SetMaxValue(3);
-	fDecimalSpinner->SetValue(locale->CurrencyDecimalPlace());
+	// NewGUI port: fLocale (the original read locale, which may be NULL)
+	fDecimalSpinner->SetValue(fLocale.CurrencyDecimalPlace());
+
+	// NewGUI port: the label's layout item takes the control (TakeView())
+	auto symbolLabelItem = fCurrencySymbolBox->CreateLabelLayoutItem();
+	(void)symbolLabelItem->TakeView(std::move(currencySymbolBox));
 
 	// clang-format off
-	BLayoutBuilder::Group<>(fCurrencyBox, B_VERTICAL, B_USE_DEFAULT_SPACING)
-		.SetInsets(B_USE_DEFAULT_SPACING)
+	BLayoutBuilder::Group<>(fCurrencyBox, BOrientation::Vertical, kUseDefaultSpacing)
+		.SetInsets(kUseDefaultSpacing)
 		.AddGlue()
-		.AddGroup(B_HORIZONTAL)
+		.AddGroup(BOrientation::Horizontal)
 			.AddGlue()
-			.AddGrid(B_USE_DEFAULT_SPACING, B_USE_SMALL_SPACING)
-				.Add(fCurrencySymbolBox->CreateLabelLayoutItem(), 0, 2)
+			.AddGrid(kUseDefaultSpacing, kUseSmallSpacing)
+				.Add(std::move(symbolLabelItem), 0, 2)
 				.Add(fCurrencySymbolBox->CreateTextViewLayoutItem(), 1, 2)
-				.Add(fCurrencySymbolPrefix, 2, 2, 3, 1)
-				.Add(fDecimalSpinner, 0, 3, 2)
+				.Add(std::move(currencySymbolPrefix), 2, 2, 3, 1)
+				.Add(std::move(decimalSpinner), 0, 3, 2)
 				.End()
 			.AddGlue()
 			.End()
 		.End();
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL)
-		.Add(fCurrencyBox)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical)
+		.Add(std::move(currencyBox))
 		.End();
 	// clang-format on
 
-	if (strcmp(locale->CurrencySymbol(), "") == 0) {
+	if (strcmp(fLocale.CurrencySymbol(), "") == 0) {
 		fLocale.SetCurrencySymbol("$");
 		fCurrencySymbolBox->SetText(fLocale.CurrencySymbol());
 		_UpdateCurrencyLabel();
@@ -145,6 +164,7 @@ CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale, const int32
 void
 CurrencyPrefView::AttachedToWindow()
 {
+	BView::AttachedToWindow();
 	fCurrencySymbolBox->SetTarget(this);
 	fCurrencySymbolPrefix->SetTarget(this);
 	fDecimalSpinner->SetTarget(this);
@@ -159,11 +179,11 @@ CurrencyPrefView::MessageReceived(BMessage* msg)
 	switch (msg->what) {
 		case M_NEW_CURRENCY_SYMBOL:
 		{
-			if (strlen(fCurrencySymbolBox->Text()) < 1)
+			if (fCurrencySymbolBox->Text().empty())
 				break;
 
-			fLocale.SetCurrencySymbol(fCurrencySymbolBox->Text());
-			fLocale.SetCurrencySymbolPrefix(fCurrencySymbolPrefix->Value() == B_CONTROL_ON);
+			fLocale.SetCurrencySymbol(std::string(fCurrencySymbolBox->Text()).c_str());
+			fLocale.SetCurrencySymbolPrefix(fCurrencySymbolPrefix->Value() == kControlOn);
 			fLocale.SetCurrencyDecimalPlace(fDecimalSpinner->Value());
 			_UpdateCurrencyLabel();
 			break;
@@ -178,78 +198,82 @@ CurrencyPrefView::MessageReceived(BMessage* msg)
 void
 CurrencyPrefView::_UpdateCurrencyLabel()
 {
-	BString temp, label;
+	std::string temp, label;
 	label = B_TRANSLATE("Currency format");
 	fLocale.CurrencyToString(fSampleAmount, temp);
-	label << ": " << temp;
-	fCurrencyBox->SetLabel(label.String());
+	label += ": " + temp;
+	fCurrencyBox->SetLabel(label);
 }
 
 
 void
 CurrencyPrefView::GetSettings(Locale& locale)
 {
-	locale.SetCurrencySymbol(fCurrencySymbolBox->Text());
-	locale.SetCurrencySymbolPrefix(fCurrencySymbolPrefix->Value() == B_CONTROL_ON);
+	locale.SetCurrencySymbol(std::string(fCurrencySymbolBox->Text()).c_str());
+	locale.SetCurrencySymbolPrefix(fCurrencySymbolPrefix->Value() == kControlOn);
 	locale.SetCurrencyDecimalPlace(fDecimalSpinner->Value());
 }
 
 
-NegativeNumberView::NegativeNumberView(const char* name, rgb_color negColor)
-	: BView(name, B_WILL_DRAW)
+NegativeNumberView::NegativeNumberView(const char* name, gfx::Color negColor)
+	: BView(name, BViewFlag::WillDraw)
 {
-	BBox* negColorBox = new BBox("negativecolor");
+	auto negColorBox = std::make_unique<BBox>("negativecolor");
 	negColorBox->SetLabel(B_TRANSLATE("Color for negative amounts"));
 
 	// Color picker
-	fColorPicker = new BColorControl(
-		B_ORIGIN, B_CELLS_32x8, 8.0, "colorpicker", new BMessage(M_UPDATE_COLOR));
+	auto colorPicker = std::make_unique<BColorControl>(gfx::Point{0, 0},
+		BColorControlLayout::Cells32x8, 8.0, "colorpicker",
+		std::make_unique<BMessage>(M_UPDATE_COLOR));
+	fColorPicker = colorPicker.get();
 	fColorPicker->SetValue(negColor);
 
 	// Preview of the colored text on different background colors
 	Fixed sample((long)-12345678, true);
-	BString negativeAmount;
+	std::string negativeAmount;
 	gDefaultLocale.CurrencyToString(sample, negativeAmount);
 
-	BStringView* label = new BStringView("label", B_TRANSLATE("Preview:"));
-	label->SetFont(be_bold_font);
+	auto label = std::make_unique<BStringView>("label", B_TRANSLATE("Preview:"));
+	label->SetFont(BFont::Bold());
 
-	rgb_color initColor = negColor;
-	fUnselectedPreview = new BTextView("unselected");
-	fUnselectedPreview->SetAlignment(B_ALIGN_CENTER);
-	fUnselectedPreview->SetViewColor(ui_color(B_LIST_BACKGROUND_COLOR));
+	auto unselectedPreview = std::make_unique<BTextView>("unselected");
+	fUnselectedPreview = unselectedPreview.get();
+	fUnselectedPreview->SetAlignment(BHorizontalAlignment::Center);
+	fUnselectedPreview->SetViewUIColor(BColorWhich::ListBackground);
 	fUnselectedPreview->SetText(negativeAmount);
 
-	fSelectedPreview = new BTextView("selected");
-	fSelectedPreview->SetAlignment(B_ALIGN_CENTER);
-	fSelectedPreview->SetViewUIColor(B_LIST_SELECTED_BACKGROUND_COLOR);
+	auto selectedPreview = std::make_unique<BTextView>("selected");
+	fSelectedPreview = selectedPreview.get();
+	fSelectedPreview->SetAlignment(BHorizontalAlignment::Center);
+	fSelectedPreview->SetViewUIColor(BColorWhich::ListSelectedBackground);
 	fSelectedPreview->SetText(negativeAmount);
 
-	fClosedPreview = new BTextView("unselected-closed");
-	fClosedPreview->SetAlignment(B_ALIGN_CENTER);
-	fClosedPreview->SetViewColor(ui_color(B_LIST_BACKGROUND_COLOR));
+	auto closedPreview = std::make_unique<BTextView>("unselected-closed");
+	fClosedPreview = closedPreview.get();
+	fClosedPreview->SetAlignment(BHorizontalAlignment::Center);
+	fClosedPreview->SetViewUIColor(BColorWhich::ListBackground);
 	fClosedPreview->SetText(negativeAmount);
 
 	_UpdateColor(negColor);
 
 	// clang-format off
-	BLayoutBuilder::Group<>(negColorBox, B_VERTICAL, B_USE_DEFAULT_SPACING)
+	BLayoutBuilder::Group<>(negColorBox.get(), BOrientation::Vertical, kUseDefaultSpacing)
 		.SetInsets(
-			B_USE_DEFAULT_SPACING, B_USE_BIG_SPACING, B_USE_DEFAULT_SPACING, B_USE_DEFAULT_SPACING)
-		.Add(fColorPicker)
-		.Add(label)
-		.AddGrid(B_USE_SMALL_SPACING, B_USE_SMALL_SPACING)
-			.Add(new BStringView("labelunselected", B_TRANSLATE("Unselected:")), 0, 0)
-			.Add(fUnselectedPreview, 2, 0)
-			.Add(new BStringView("labelselected", B_TRANSLATE("Selected:")), 0, 1)
-			.Add(fSelectedPreview, 2, 1)
-			.Add(new BStringView("labelclosed", B_TRANSLATE("Closed account:")), 0, 2)
-			.Add(fClosedPreview, 2, 2)
+			kUseDefaultSpacing, kUseBigSpacing, kUseDefaultSpacing, kUseDefaultSpacing)
+		.Add(std::move(colorPicker))
+		.Add(std::move(label))
+		.AddGrid(kUseSmallSpacing, kUseSmallSpacing)
+			.Add(std::make_unique<BStringView>("labelunselected", B_TRANSLATE("Unselected:")), 0, 0)
+			.Add(std::move(unselectedPreview), 2, 0)
+			.Add(std::make_unique<BStringView>("labelselected", B_TRANSLATE("Selected:")), 0, 1)
+			.Add(std::move(selectedPreview), 2, 1)
+			.Add(std::make_unique<BStringView>("labelclosed", B_TRANSLATE("Closed account:")), 0, 2)
+			.Add(std::move(closedPreview), 2, 2)
 			.End()
 		.End();
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL)
-		.Add(negColorBox)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical)
+		.Add(std::move(negColorBox))
 		.End();
 	// clang-format on
 }
@@ -279,19 +303,20 @@ NegativeNumberView::MessageReceived(BMessage* msg)
 
 
 void
-NegativeNumberView::GetColor(rgb_color& color)
+NegativeNumberView::GetColor(gfx::Color& color)
 {
 	color = fColorPicker->ValueAsColor();
 }
 
 
 void
-NegativeNumberView::_UpdateColor(rgb_color color)
+NegativeNumberView::_UpdateColor(gfx::Color color)
 {
-	fUnselectedPreview->SetFontAndColor(be_plain_font, B_FONT_ALL, &color);
-	fSelectedPreview->SetFontAndColor(be_plain_font, B_FONT_ALL, &color);
+	const BFont plain = BFont::Plain();
+	fUnselectedPreview->SetFontAndColor(&plain, kFontAll, &color);
+	fSelectedPreview->SetFontAndColor(&plain, kFontAll, &color);
 
-	float tint = GetMutedTint(ui_color(B_LIST_BACKGROUND_COLOR), CB_MUTED_TEXT);
-	rgb_color closed = tint_color(color, tint);
-	fClosedPreview->SetFontAndColor(be_plain_font, B_FONT_ALL, &closed);
+	float tint = GetMutedTint(ui_color(BColorWhich::ListBackground), CB_MUTED_TEXT);
+	gfx::Color closed = TintColor(color, tint);
+	fClosedPreview->SetFontAndColor(&plain, kFontAll, &closed);
 }

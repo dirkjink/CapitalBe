@@ -10,7 +10,10 @@
 #include "ScheduledTransData.h"
 #include "TimeSupport.h"
 
-#include <Catalog.h>
+#include <ngui/Catalog.h>
+
+#include <string>
+#include <vector>
 
 
 void
@@ -31,19 +34,23 @@ HandleScheduledTransactions()
 	if (transcount < 1)
 		return;
 
-	uint32 idlist[transcount];
+	std::vector<uint32> idlist(transcount);
 
 	query = gDatabase.DBQuery(
 		"SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON a.accountid = "
 		"b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
 		"ScheduleListView::RefreshScheduleList: get transids");
+	// NewGUI port: no scheduled transaction of an open account
+	if (query.eof())
+		return;
+
 	uint32 count = 0;
 	idlist[count] = query.getInt64Field(0);
 	query.nextRow();
 
 	while (!query.eof()) {
 		uint32 value = query.getInt64Field(0);
-		if (value != idlist[count]) {
+		if (value != idlist[count] && count + 1 < idlist.size()) {
 			count++;
 			idlist[count] = value;
 		}
@@ -75,9 +82,10 @@ HandleScheduledTransactions()
 			if (destAccount >= 0) {
 				ScheduledTransData ddata = sdata;
 				ddata.SetAccount(gDatabase.AccountByID(destAccount));
-				BString payee = B_TRANSLATE_CONTEXT("Transfer from '%%PAYEE%%'", "MainWindow");
-				payee.ReplaceFirst("%%PAYEE%%", sdata.GetAccount()->Name());
-				ddata.SetPayee(payee);
+				std::string payee = B_TRANSLATE_CONTEXT("Transfer from '%%PAYEE%%'", "MainWindow");
+				if (const auto at = payee.find("%%PAYEE%%"); at != std::string::npos)
+					payee.replace(at, 9, sdata.GetAccount()->Name());
+				ddata.SetPayee(payee.c_str());
 				ddata.SetAmount(sdata.Amount().InvertAsCopy());
 				gDatabase.AddTransaction(ddata);
 			}

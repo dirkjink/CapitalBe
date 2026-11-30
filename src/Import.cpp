@@ -12,19 +12,21 @@
 #include "Budget.h"
 #include "CBLocale.h"
 #include "Category.h"
-#include "DStringList.h"
 #include "Database.h"
-#include "ObjectList.h"
-#include "TextFile.h"
 #include "Transaction.h"
 #include "TransactionData.h"
 
-#include <Catalog.h>
-#include <File.h>
-#include <StringList.h>
-#include <TypeConstants.h>
+#include <ngui/Catalog.h>
+
+#include <algorithm>
+#include <fstream>
+#include <memory>
+#include <string>
+#include <vector>
 
 #include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
 #include <time.h>
 
 #define DEBUG_IMPORT
@@ -51,60 +53,87 @@ bool debuggerflag = false;
 	All I know is that they exist when Business Lists are exported from Q2004.
 */
 
-BString ReadCategories(BObjectList<Category>& list, TextFile& file);
-BString ReadTransactions(Account* account, TextFile& file);
-BString ReadAccounts(BObjectList<Account>& list, TextFile& file);
+// NewGUI port: TextFile's ReadLine() and IsEOF() for a std::ifstream. As
+// with TextFile, the end of the file is reached once a line was read past it.
+static std::string
+ReadLine(std::ifstream& file)
+{
+	std::string line;
+	std::getline(file, line);
+	return line;
+}
 
-BString DateToQIFDate(const time_t& date);
-time_t QIFDateToDate(const BString& date);
-BString MakeCategoryString(const DStringList& list, const bool& isexpense);
+
+static bool
+IsEOF(std::ifstream& file)
+{
+	return !file.good();
+}
+
+
+// BString::ReplaceFirst()
+static void
+ReplaceFirst(std::string& string, const char* from, const char* to)
+{
+	if (const auto at = string.find(from); at != std::string::npos)
+		string.replace(at, strlen(from), to);
+}
+
+
+std::string ReadCategories(std::vector<std::unique_ptr<Category>>& list, std::ifstream& file);
+std::string ReadTransactions(Account* account, std::ifstream& file);
+std::string ReadAccounts(std::vector<Account*>& list, std::ifstream& file);
+
+std::string DateToQIFDate(const time_t& date);
+time_t QIFDateToDate(const std::string& date);
+std::string MakeCategoryString(const std::vector<std::string>& list, const bool& isexpense);
 
 
 bool
-ImportQIF(const entry_ref& ref)
+ImportQIF(const std::filesystem::path& path)
 {
-	TextFile file(ref, B_READ_ONLY);
+	std::ifstream file(path, std::ios::binary);
 
 	STRACE(("Importing QIF file\n"));
-	BObjectList<Category> catlist(20);
-	BObjectList<Account> accountlist(20);
+	std::vector<std::unique_ptr<Category>> catlist;
+	std::vector<Account*> accountlist;
 	int32 accountindex = 0;
 	bool importSuccess = false;
 
-	BString string = file.ReadLine();
+	std::string string = ReadLine(file);
 
-	while (!file.IsEOF()) {
+	while (!IsEOF(file)) {
 		Account* currentaccount;
-		BString accountname;
+		std::string accountname;
 
-		if (string.CountChars() < 1)
+		if (CountChars(string) < 1)
 			break;
 
-		string.RemoveAll("\r");
+		RemoveAll(string, "\r");
 
-		if (string.FindFirst("!Type:Cat") != B_ERROR) {
+		if (string.find("!Type:Cat") != std::string::npos) {
 			string = ReadCategories(catlist, file);
 			importSuccess = true;
-		} else if (string.FindFirst("!Type:Bank") != B_ERROR) {
+		} else if (string.find("!Type:Bank") != std::string::npos) {
 			STRACE(("Bank Account\n"));
 			accountindex++;
-			accountname.SetToFormat("<%s %i>", B_TRANSLATE("Bank account"), accountindex);
+			accountname = Format("<%s %i>", B_TRANSLATE("Bank account"), accountindex);
 
-			currentaccount = gDatabase.AddAccount(accountname.String(), ACCOUNT_BANK, "Open");
+			currentaccount = gDatabase.AddAccount(accountname.c_str(), ACCOUNT_BANK, "Open");
 			string = ReadTransactions(currentaccount, file);
 			importSuccess = true;
-		} else if (string.FindFirst("!Type:Cash") != B_ERROR) {
+		} else if (string.find("!Type:Cash") != std::string::npos) {
 			accountindex++;
-			accountname.SetToFormat("<%s %i>", B_TRANSLATE("Cash account"), accountindex);
+			accountname = Format("<%s %i>", B_TRANSLATE("Cash account"), accountindex);
 
-			currentaccount = gDatabase.AddAccount(accountname.String(), ACCOUNT_CASH, "Open");
+			currentaccount = gDatabase.AddAccount(accountname.c_str(), ACCOUNT_CASH, "Open");
 			string = ReadTransactions(currentaccount, file);
 			importSuccess = true;
-		} else if (string.FindFirst("!Type:CCard") != B_ERROR) {
+		} else if (string.find("!Type:CCard") != std::string::npos) {
 			accountindex++;
-			accountname.SetToFormat("<%s %i>", B_TRANSLATE("Credit card account"), accountindex);
+			accountname = Format("<%s %i>", B_TRANSLATE("Credit card account"), accountindex);
 
-			currentaccount = gDatabase.AddAccount(accountname.String(), ACCOUNT_CREDIT, "Open");
+			currentaccount = gDatabase.AddAccount(accountname.c_str(), ACCOUNT_CREDIT, "Open");
 			string = ReadTransactions(currentaccount, file);
 			importSuccess = true;
 		}
@@ -129,7 +158,7 @@ ImportQIF(const entry_ref& ref)
 		*/
 		else {
 			//			STRACE(("Line %s\n",string.String()));
-			string = file.ReadLine();
+			string = ReadLine(file);
 		}
 	}
 
@@ -137,15 +166,15 @@ ImportQIF(const entry_ref& ref)
 }
 
 
-BString
-ReadCategories(BObjectList<Category>& list, TextFile& file)
+std::string
+ReadCategories([[maybe_unused]] std::vector<std::unique_ptr<Category>>& list, std::ifstream& file)
 {
 	STRACE(("Importing category list\n"));
-	BString catdata = file.ReadLine();
-	catdata.RemoveAll("\r");
+	std::string catdata = ReadLine(file);
+	RemoveAll(catdata, "\r");
 
 	Category* cat = new Category();
-	while (catdata.ByteAt(0) != '!' && !file.IsEOF()) {
+	while (catdata[0] != '!' && !IsEOF(file)) {
 		/*		switch(catdata.ByteAt(0))
 				{
 					case 'N':
@@ -179,8 +208,8 @@ ReadCategories(BObjectList<Category>& list, TextFile& file)
 						break;
 				}
 		*/
-		catdata = file.ReadLine();
-		catdata.RemoveAll("\r");
+		catdata = ReadLine(file);
+		RemoveAll(catdata, "\r");
 	}
 	delete cat;
 	// STRACE(("Added %i categories\n", list.CountItems()));
@@ -188,29 +217,29 @@ ReadCategories(BObjectList<Category>& list, TextFile& file)
 }
 
 
-BString
-ReadAccounts(BObjectList<Account>& list, TextFile& file)
+std::string
+ReadAccounts(std::vector<Account*>& list, std::ifstream& file)
 {
 	STRACE(("Importing accounts\n"));
-	BString accdata = file.ReadLine();
+	std::string accdata = ReadLine(file);
 
-	BString accname = "";
+	std::string accname = "";
 
-	while (accdata.ByteAt(0) != '!' && !file.IsEOF()) {
-		accdata.RemoveAll("\r");
-		switch (accdata.ByteAt(0)) {
+	while (accdata[0] != '!' && !IsEOF(file)) {
+		RemoveAll(accdata, "\r");
+		switch (accdata[0]) {
 			case 'N':
 			{
-				accname = accdata.String() + 1;
+				accname = accdata.c_str() + 1;
 				break;
 			}
 			case '^':
 			{
-				if (accname.CountChars() < 1)
+				if (CountChars(accname) < 1)
 					break;
 
-				Account* acc = gDatabase.AddAccount(accname.String(), ACCOUNT_BANK);
-				list.AddItem(acc);
+				Account* acc = gDatabase.AddAccount(accname.c_str(), ACCOUNT_BANK);
+				list.push_back(acc);
 				accname = "";
 				break;
 			}
@@ -218,30 +247,29 @@ ReadAccounts(BObjectList<Account>& list, TextFile& file)
 				break;
 		}
 
-		accdata = file.ReadLine();
+		accdata = ReadLine(file);
 	}
 	return accdata;
 }
 
 
-BString
-ReadTransactions(Account* account, TextFile& file)
+std::string
+ReadTransactions(Account* account, std::ifstream& file)
 {
 	gDatabase.SetNotify(false);
 	gDatabase.DBCommand("BEGIN EXCLUSIVE", "Import:Turn off autocommit");
 	STRACE(("Importing bank transactions to %s\n", account ? account->Name() : "<unnamed>"));
 
-	time_t date;
 	TransactionData data;
 	data.SetAccount(account);
 
-	BString transdata = file.ReadLine();
+	std::string transdata = ReadLine(file);
 
 	bool splitmode = false;
-	while (transdata.ByteAt(0) != '!' && !file.IsEOF()) {
-		transdata.RemoveAll("\r");
+	while (transdata[0] != '!' && !IsEOF(file)) {
+		RemoveAll(transdata, "\r");
 
-		switch (transdata.ByteAt(0)) {
+		switch (transdata[0]) {
 			case 'D':
 			{
 				// Date. Note that there are two formats.
@@ -249,9 +277,9 @@ ReadTransactions(Account* account, TextFile& file)
 				// StringToDate - MM/DD/YY. The other is downright
 				// funky: MM/DD/' F . F is an offset from the year 2000,
 				// so a line reading D1/23' 5 is 1/23/2005.
-				transdata.RemoveFirst("D");
-				transdata.ReplaceFirst("' ", "/200");
-				transdata.ReplaceFirst("'", "/20");
+				RemoveFirst(transdata, "D");
+				ReplaceFirst(transdata, "' ", "/200");
+				ReplaceFirst(transdata, "'", "/20");
 				data.SetDate(QIFDateToDate(transdata));
 				break;
 			}
@@ -264,18 +292,18 @@ ReadTransactions(Account* account, TextFile& file)
 			}
 			case 'M':
 			{
-				data.SetMemo(transdata.String() + 1);
+				data.SetMemo(transdata.c_str() + 1);
 				break;
 			}
 			case 'N':
 			{
-				data.SetType(transdata.String() + 1);
+				data.SetType(transdata.c_str() + 1);
 				break;
 			}
 			case 'P':
 			{
 				// Payee
-				data.SetPayee(transdata.String() + 1);
+				data.SetPayee(transdata.c_str() + 1);
 				break;
 			}
 			case 'S':
@@ -285,26 +313,26 @@ ReadTransactions(Account* account, TextFile& file)
 					splitmode = true;
 				}
 
-				BString splitamount = file.ReadLine();
-				BString splitmemo;
-				if (splitamount.ByteAt(0) == 'E') {
-					splitmemo = splitamount.String() + 1;
-					splitmemo.RemoveAll("\r");
+				std::string splitamount = ReadLine(file);
+				std::string splitmemo;
+				if (splitamount[0] == 'E') {
+					splitmemo = splitamount.c_str() + 1;
+					RemoveAll(splitmemo, "\r");
 
-					splitamount = file.ReadLine();
-					splitamount.RemoveAll("\r");
+					splitamount = ReadLine(file);
+					RemoveAll(splitamount, "\r");
 				}
 
-				if (splitamount.ByteAt(0) != '$')
+				if (splitamount[0] != '$')
 					break;
 
 				Fixed splitfixed;
-				if (gCurrentLocale.StringToCurrency(splitamount.String() + 1, splitfixed) != B_OK)
+				if (gCurrentLocale.StringToCurrency(splitamount.c_str() + 1, splitfixed) != B_OK)
 					break;
 
-				data.AddCategory(transdata.String() + 1, splitfixed, false);
-				if (splitmemo.CountChars() > 0)
-					data.SetMemoAt(data.CountCategories() - 1, splitmemo.String());
+				data.AddCategory(transdata.c_str() + 1, splitfixed, false);
+				if (CountChars(splitmemo) > 0)
+					data.SetMemoAt(data.CountCategories() - 1, splitmemo.c_str());
 
 				break;
 			}
@@ -312,7 +340,7 @@ ReadTransactions(Account* account, TextFile& file)
 			case 'T':
 			{
 				Fixed amount;
-				if (gCurrentLocale.StringToCurrency(transdata.String() + 1, amount) == B_OK)
+				if (gCurrentLocale.StringToCurrency(transdata.c_str() + 1, amount) == B_OK)
 					data.SetAmount(amount);
 
 				if (amount.IsPositive())
@@ -324,7 +352,7 @@ ReadTransactions(Account* account, TextFile& file)
 			case 'L':
 			{
 				// Category
-				data.SetCategory(transdata.String() + 1);
+				data.SetCategory(transdata.c_str() + 1);
 				break;
 			}
 			case '^':
@@ -354,7 +382,7 @@ ReadTransactions(Account* account, TextFile& file)
 			default:
 				break;
 		}
-		transdata = file.ReadLine();
+		transdata = ReadLine(file);
 	}
 	gDatabase.SetNotify(true);
 	gDatabase.DBCommand("COMMIT", "turn on autocommit");
@@ -363,81 +391,80 @@ ReadTransactions(Account* account, TextFile& file)
 
 
 bool
-ExportQIF(const entry_ref& ref)
+ExportQIF(const std::filesystem::path& path)
 {
-	BFile file(&ref, B_CREATE_FILE | B_READ_WRITE);
-	if (file.InitCheck() != B_OK)
+	std::ofstream file(path, std::ios::binary | std::ios::trunc);
+	if (!file)
 		return false;
 
-	BString text;
+	std::string text;
 	CppSQLite3Query query;
-	BString command;
+	std::string command;
 
 	// Export categories and budget
-	DStringList incomelist, expenselist;
+	std::vector<std::string> incomelist, expenselist;
 	query = gDatabase.DBQuery(
 		"SELECT * FROM categorylist ORDER BY name", "ExportQIF:get category list");
 	while (!query.eof()) {
 		if (query.getIntField(1) == 1)
-			incomelist.AddItem(query.getStringField(0));
+			incomelist.push_back(query.getStringField(0));
 		else
-			expenselist.AddItem(query.getStringField(0));
+			expenselist.push_back(query.getStringField(0));
 		query.nextRow();
 	}
 	query.finalize();
 
-	if (incomelist.CountItems() > 0 || expenselist.CountItems() > 0)
-		text << "!Type:Cat\n";
+	if (incomelist.size() > 0 || expenselist.size() > 0)
+		text += "!Type:Cat\n";
 
-	text << MakeCategoryString(incomelist, false);
-	text << MakeCategoryString(expenselist, true);
+	text += MakeCategoryString(incomelist, false);
+	text += MakeCategoryString(expenselist, true);
 
-	if (text.CountChars() > 0)
-		file.Write(text.String(), text.Length());
+	if (CountChars(text) > 0)
+		file.write(text.data(), static_cast<std::streamsize>(text.size()));
 	text = "";
 
 	// Export account list
-	text << "!Account\n";
+	text += "!Account\n";
 	for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
 		Account* account = gDatabase.AccountAt(i);
-		text << "N" << account->Name() << "\nBank\n^\n";
+		text += std::string("N") + account->Name() + "\nBank\n^\n";
 	}
 
-	file.Write(text.String(), text.Length());
+	file.write(text.data(), static_cast<std::streamsize>(text.size()));
 	text = "";
 
 	// Export accounts
 	for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
 		Account* account = gDatabase.AccountAt(i);
-		text << "!Account\n"
-			 << "N" << account->Name() << "\nTBank\n^\n!Type:Bank\n";
+		text += std::string("!Account\n") + "N" + account->Name() + "\nTBank\n^\n!Type:Bank\n";
 
 		command = "SELECT * FROM account_";
-		command << account->GetID() << " ORDER BY date;";
-		query = gDatabase.DBQuery(command.String(), "ExportQIF:get transactions from accounts");
+		command += std::to_string(account->GetID()) + " ORDER BY date;";
+		query = gDatabase.DBQuery(command.c_str(), "ExportQIF:get transactions from accounts");
 
 		while (!query.eof()) {
 			time_t date = query.getInt64Field(2);
-			text << "D" << DateToQIFDate(date) << "\n";
+			text += "D" + DateToQIFDate(date) + "\n";
 
 			int32 amount = query.getInt64Field(5);
 			Fixed fixed(amount, true);
-			BString temp;
+			std::string temp;
 			gDefaultLocale.CurrencyToString(fixed, temp);
-			temp.RemoveFirst(gDefaultLocale.CurrencySymbol());
-			text << "U" << temp << "\nT" << temp << "\n";
+			RemoveFirst(temp, gDefaultLocale.CurrencySymbol());
+			text += "U" + temp + "\nT" + temp + "\n";
 
-			text << "N" << query.getStringField(3) << "\n";
-			text << "P" << query.getStringField(4) << "\n";
+			text += std::string("N") + query.getStringField(3) + "\n";
+			text += std::string("P") + query.getStringField(4) + "\n";
 
 			temp = query.getStringField(7);
-			if (temp.CountChars() > 0)
-				text << "M" << temp << "\n";
+			if (CountChars(temp) > 0)
+				text += "M" + temp + "\n";
 
-			text << "L" << query.getStringField(6) << "\n^\n";
+			text += std::string("L") + query.getStringField(6) + "\n^\n";
 			query.nextRow();
 		}
-		file.Write(text.String(), text.Length());
+		file.write(text.data(), static_cast<std::streamsize>(text.size()));
 		text = "";
 	}
 	query.finalize();
@@ -448,28 +475,28 @@ ExportQIF(const entry_ref& ref)
 }
 
 
-BString
+std::string
 DateToQIFDate(const time_t& date)
 {
 	struct tm* timestruct;
 
 	timestruct = localtime(&date);
 
-	BString qifdate;
+	std::string qifdate;
 	if (timestruct) {
 		if (timestruct->tm_year < 100) {
-			qifdate << (timestruct->tm_mon + 1) << "/" << timestruct->tm_mday << "/"
-					<< timestruct->tm_year;
+			qifdate += std::to_string(timestruct->tm_mon + 1) + "/"
+				+ std::to_string(timestruct->tm_mday) + "/" + std::to_string(timestruct->tm_year);
 		} else {
-			qifdate << (timestruct->tm_mon + 1) << "/";
+			qifdate += std::to_string(timestruct->tm_mon + 1) + "/";
 
 			if (timestruct->tm_mday < 10)
 				qifdate += " ";
-			qifdate << timestruct->tm_mday << "'";
+			qifdate += std::to_string(timestruct->tm_mday) + "'";
 
 			if ((timestruct->tm_year - 100) < 10)
 				qifdate += " ";
-			qifdate << (timestruct->tm_year - 100);
+			qifdate += std::to_string(timestruct->tm_year - 100);
 		}
 	}
 
@@ -478,39 +505,47 @@ DateToQIFDate(const time_t& date)
 
 
 time_t
-QIFDateToDate(const BString& date)
+QIFDateToDate(const std::string& date)
 {
-	BStringList list;
-	date.Split("/", true, list);
+	// BString::Split("/", true, list): the parts between the slashes
+	std::vector<std::string> list;
+	std::string::size_type start = 0;
+	while (true) {
+		const std::string::size_type slash = date.find('/', start);
+		list.push_back(date.substr(start, slash - start));
+		if (slash == std::string::npos)
+			break;
+		start = slash + 1;
+	}
+	list.resize(std::max<std::size_t>(list.size(), 3));
 
 	time_t time = ::time(NULL);
 	struct tm* timestruct = localtime(&time);
-	timestruct->tm_mon = atoi(list.StringAt(0)) - 1;
-	timestruct->tm_mday = atoi(list.StringAt(1));
-	timestruct->tm_year = atoi(list.StringAt(2)) - 1900;
+	timestruct->tm_mon = atoi(list[0].c_str()) - 1;
+	timestruct->tm_mday = atoi(list[1].c_str());
+	timestruct->tm_year = atoi(list[2].c_str()) - 1900;
 
 	return mktime(timestruct);
 }
 
 
-BString
-MakeCategoryString(const DStringList& list, const bool& isexpense)
+std::string
+MakeCategoryString(const std::vector<std::string>& list, const bool& isexpense)
 {
-	BString text;
+	std::string text;
 	CppSQLite3Query query;
 
-	for (int32 i = 0; i < list.CountItems(); i++) {
-		BString* category = list.ItemAt(i);
-		BString unescaped(category->String());
-		text << "N" << unescaped.String() << "\nD" << unescaped.String() << "\n"
-			 << (isexpense ? "E" : "I") << "\n";
+	for (size_t i = 0; i < list.size(); i++) {
+		const std::string* category = &list[i];
+		std::string unescaped(*category);
+		text += "N" + unescaped + "\nD" + unescaped + "\n" + (isexpense ? "E" : "I") + "\n";
 
 		// See if the category is in the budget and, if so, write it to disk if nonzero
 		BudgetEntry entry;
-		if (gDatabase.GetBudgetEntry(unescaped.String(), entry)) {
+		if (gDatabase.GetBudgetEntry(unescaped.c_str(), entry)) {
 			Fixed f = entry.amount;
 
-			bool error = false;
+			[[maybe_unused]] bool error = false;
 			switch (entry.period) {
 				case BUDGET_WEEKLY:
 				{
@@ -539,17 +574,17 @@ MakeCategoryString(const DStringList& list, const bool& isexpense)
 				}
 			}
 
-			BString temp;
+			std::string temp;
 			gDefaultLocale.CurrencyToString(f, temp);
-			temp.RemoveFirst(gDefaultLocale.CurrencySymbol());
-			temp.Prepend("B");
+			RemoveFirst(temp, gDefaultLocale.CurrencySymbol());
+			temp.insert(0, "B");
 			temp += "\n";
 
 			for (int32 i = 0; i < 12; i++)
 				text += temp;
 		}
 
-		text << "^\n";
+		text += "^\n";
 	}
 
 	return text;

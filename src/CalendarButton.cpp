@@ -9,9 +9,16 @@
 #include "CalendarMenuWindow.h"
 #include "Database.h"
 
-#include <Bitmap.h>
-#include <DateFormat.h>
-#include <Picture.h>
+#include <ngui/AppDefs.h>
+#include <ngui/ControlLook.h>
+#include <ngui/Font.h>
+#include <ngui/Message.h>
+#include <ngui/Palette.h>
+#include <ngui/gfx/Canvas.h>
+
+#include <cmath>
+
+using namespace ngui;
 
 // clang-format off
 enum {
@@ -21,12 +28,12 @@ enum {
 // clang-format on
 
 CalendarButton::CalendarButton(DateBox* datebox)
-	: BButton("calenderbutton", "", new BMessage(M_SHOW_CALENDER)),
+	: BButton("calenderbutton", "", std::make_unique<BMessage>(M_SHOW_CALENDER)),
 	  fDateBox(datebox)
 {
-	float height;
-	fDateBox->GetPreferredSize(NULL, &height);
-	BSize size(height - 2, height);
+	float width, height;
+	fDateBox->GetPreferredSize(&width, &height);
+	gfx::Size size{height - 2, height};
 	SetExplicitSize(size);
 
 	_UpdateIcon();
@@ -36,6 +43,7 @@ CalendarButton::CalendarButton(DateBox* datebox)
 void
 CalendarButton::AttachedToWindow()
 {
+	BButton::AttachedToWindow();
 	SetTarget(this);
 }
 
@@ -51,19 +59,20 @@ CalendarButton::MessageReceived(BMessage* msg)
 		}
 		case M_SET_DATE:
 		{
-			int32 day, month, year;
-			BString date;
-			msg->FindInt32("day", &day);
-			msg->FindInt32("month", &month);
-			msg->FindInt32("year", &year);
+			int32 day = msg->GetInt32("day", 1);
+			int32 month = msg->GetInt32("month", 1);
+			int32 year = msg->GetInt32("year", 1970);
+			std::string date;
 
-			BDate thedate(year, month, day);
-			BDateTime dateTime;
-			dateTime.SetDate(thedate);
-			gDefaultLocale.DateToString(dateTime.Time_t(), date);
+			struct tm thedate = {};
+			thedate.tm_year = year - 1900;
+			thedate.tm_mon = month - 1;
+			thedate.tm_mday = day;
+			thedate.tm_isdst = -1;
+			gDefaultLocale.DateToString(mktime(&thedate), date);
 
 			fDateBox->SetText(date);
-			fDateBox->Invoke();
+			(void)fDateBox->Invoke();
 			fDateBox->Validate();
 
 			_UpdateIcon();
@@ -77,57 +86,64 @@ CalendarButton::MessageReceived(BMessage* msg)
 }
 
 
-BBitmap*
-CalendarButton::_DrawIcon()
+void
+CalendarButton::Draw(DrawContext& context)
 {
-	font_height fh;
+	BButton::Draw(context);
+
+	FontHeight fh;
 	GetFontHeight(&fh);
 	float fontHeight = floorf(fh.ascent + fh.descent + fh.leading);
-	BRect rect(0, 0, fontHeight - 2, fontHeight);
+	// Haiku's BRect(0, 0, fontHeight - 2, fontHeight), centered on the button
+	gfx::Rect bounds = Bounds();
+	gfx::Size size{fontHeight - 1, fontHeight + 1};
+	gfx::Rect rect = gfx::Rect::FromSize(gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
+		floorf(bounds.y0 + (bounds.Height() - size.h) / 2)}, size);
+	_DrawIcon(context, rect);
+}
 
-	BView* view = new BView(rect, NULL, B_FOLLOW_ALL, B_WILL_DRAW);
-	BBitmap* bitmap = new BBitmap(rect, B_RGBA32, true);
-	bitmap->Lock();
-	bitmap->AddChild(view);
 
-	view->SetDrawingMode(B_OP_COPY);
-	view->SetHighUIColor(B_PANEL_BACKGROUND_COLOR);
-	view->SetLowUIColor(B_PANEL_BACKGROUND_COLOR);
+void
+CalendarButton::_DrawIcon(DrawContext& context, gfx::Rect rect)
+{
+	// NewGUI port: drawn over the button instead of into a bitmap
+	const gfx::Color background = context.palette.Get(BColorWhich::PanelBackground);
+	const gfx::Color high = context.palette.Get(BColorWhich::ControlText);
+	gfx::Canvas& canvas = context.canvas;
 
-	view->FillRect(rect);
-	view->SetHighUIColor(B_CONTROL_TEXT_COLOR);
-	view->SetPenSize(1.0);
-	view->StrokeRect(rect);
+	canvas.FillRect(rect, gfx::Paint{.color = background});
+	canvas.StrokeRect(rect, gfx::Paint{.color = high, .strokeWidth = 1.0});
 
-	rect.bottom = rect.Height() / 3;
-	view->FillRect(rect);
+	gfx::Rect top = rect;
+	top.y1 = top.y0 + ceilf(rect.Height() / 3);
+	canvas.FillRect(top, gfx::Paint{.color = high});
 
-	BFont font(be_plain_font);
+	BFont font(BFont::Plain());
 	font.SetSize(font.Size() * 0.7);
-	view->SetFont(&font, B_FONT_SIZE);
+	DrawContext dayContext{context.canvas, context.caps, context.palette, context.text,
+		context.scale, &font};
 
-	float dateWidth = view->StringWidth(fDay);
-	rect = view->Bounds();
-	view->DrawString(fDay.String(),
-		BPoint(ceilf((rect.Width() / 2) - dateWidth / 2), ceilf(rect.bottom - rect.Height() / 8)));
-
-	view->RemoveSelf();
-	bitmap->Unlock();
-	delete view;
-
-	return bitmap;
+	float dateWidth = font.StringWidth(fDay);
+	Look().DrawLabel(dayContext, fDay, background, {},
+		gfx::Point{rect.x0 + ceilf((rect.Width() / 2) - dateWidth / 2),
+			rect.y0 + ceilf(rect.Height() - 1 - rect.Height() / 8)},
+		&high);
 }
 
 
 void
 CalendarButton::_UpdateIcon()
 {
-	fDay = "";
-	BDateTime now = BDateTime::CurrentDateTime(B_LOCAL_TIME);
-	BDate date = now.Time_t();
-	fDay << date.Day();
+	time_t now = time(NULL);
+	struct tm date = {};
+#if defined(_WIN32)
+	localtime_s(&date, &now);
+#else
+	localtime_r(&now, &date);
+#endif
+	fDay = std::to_string(date.tm_mday);
 
-	SetIcon(_DrawIcon());
+	Invalidate();
 }
 
 
@@ -135,29 +151,30 @@ void
 CalendarButton::_ShowPopUpCalendar()
 {
 	if (fCalendarWindow.IsValid()) {
-		BMessage activate(B_SET_PROPERTY);
-		activate.AddSpecifier("Active");
-		activate.AddBool("data", true);
+		BMessage activate(kSetProperty);
+		(void)activate.AddSpecifier("Active");
+		(void)activate.AddBool("data", true);
 
-		if (fCalendarWindow.SendMessage(&activate) == B_OK)
+		if (fCalendarWindow.SendMessage(activate).has_value())
 			return;
 	}
 
-	BDate date = fDateBox->GetDate();
-	BMessage* invocationMessage = new BMessage(M_SET_DATE);
+	time_t date = fDateBox->GetDate();
+	auto invocationMessage = std::make_unique<BMessage>(M_SET_DATE);
 
 	// Get the center of the BButton
-	BRect buttonRect(Bounds());
-	BPoint where = buttonRect.LeftTop();
+	gfx::Rect buttonRect(Bounds());
+	gfx::Point where = buttonRect.LeftTop();
 	where.x += buttonRect.Width() / 2;
 	where.y += buttonRect.Height() / 2;
-	ConvertToScreen(&where);
+	where = ConvertToScreen(where);
 
-	CalendarMenuWindow* window = new CalendarMenuWindow(this, where);
+	auto window = std::make_unique<CalendarMenuWindow>(this, where);
 	window->SetDate(date);
-	window->SetInvocationMessage(invocationMessage);
-	window->SetDate(date);
-	fCalendarWindow = BMessenger(window);
+	window->SetInvocationMessage(std::move(invocationMessage));
 	window->Show();
-	window->MoveOnScreen(B_MOVE_IF_PARTIALLY_OFFSCREEN);
+	window->MoveOnScreen(BMoveOnScreenFlag::MoveIfPartiallyOffscreen);
+	// NewGUI: the window runs on its own thread
+	if (auto messenger = BLooper::Run(std::move(window)); messenger.has_value())
+		fCalendarWindow = *messenger;
 }

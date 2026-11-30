@@ -14,7 +14,8 @@
 ScheduledTransData::ScheduledTransData()
 	: fInterval(SCHEDULED_UNKNOWN),
 	  fCount(0),
-	  fNextDate(0)
+	  fNextDate(0),
+	  fDestination(-1)
 {
 }
 
@@ -32,6 +33,11 @@ ScheduledTransData::ScheduledTransData(Account* account, const char* date, const
 
 
 ScheduledTransData::ScheduledTransData(const ScheduledTransData& trans)
+	: TransactionData(trans),
+	  fInterval(SCHEDULED_UNKNOWN),
+	  fCount(0),
+	  fNextDate(trans.GetNextDueDate()),
+	  fDestination(-1)
 {
 	*this = trans;
 }

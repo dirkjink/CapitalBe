@@ -1,0 +1,1129 @@
+# Friulian translation of CapitalBe.
+# Converted from locales/fur.catkeys by tools/catkeys2po.py.
+# Distributed under the terms of the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: CapitalBe\n"
+"Language: fur\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "Account"
+msgid "Account settings"
+msgstr "Impostazions cont"
+
+msgctxt "Account"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "Account"
+msgid "Closed"
+msgstr "Sierât"
+
+msgctxt "Account"
+msgid "Name:"
+msgstr "Non:"
+
+msgctxt "Account"
+msgid "New account"
+msgstr "Gnûf cont"
+
+msgctxt "Account"
+msgid "OK"
+msgstr "Va ben"
+
+msgctxt "Account"
+msgid "Opening balance:"
+msgstr "Salt iniziâl:"
+
+msgctxt "Account"
+msgid "Opening date:"
+msgstr "Date di viertidure:"
+
+msgctxt "Account"
+msgid "Use a negative opening balance."
+msgstr "Dopre un salt iniziâl passîf."
+
+msgctxt "Account"
+msgid "Use system currency format"
+msgstr "Dopre il formât di valude dal sisteme"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "App"
+msgid ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+msgstr ""
+"CapitalBe nol è rivât a cjatâ l'ultin libri contabil viert '%filename%'.\n"
+
+msgctxt "App"
+msgid "CapitalBe is a simple application to keep track of your personal finances."
+msgstr "CapitalBe e je une semplice aplicazion par tignî di voli lis financis personâls."
+
+#. MIME type short description
+msgctxt "App"
+msgid "CapitalBe ledger"
+msgstr "Libri contabil di CapitalBe"
+
+#. MIME type long description
+msgctxt "App"
+msgid "CapitalBe ledger containing accounts, transactions etc."
+msgstr "Libri contabil di CapitalBe che al conten conts, transazions e v.i."
+
+msgctxt "App"
+msgid "CapitalBe: Create new ledger"
+msgstr "CapitalBe: Cree gnûf libri contabil"
+
+msgctxt "App"
+msgid "CapitalBe: Open ledger"
+msgstr "CapitalBe: Vierç libri contabil"
+
+msgctxt "App"
+msgid "Create new ledger"
+msgstr "Cree gnûf libri contabil"
+
+msgctxt "App"
+msgid "Distributed under the terms of the MIT License."
+msgstr "Distribuît sot i tiermis de licence MIT."
+
+msgctxt "App"
+msgid "OK"
+msgstr "Va ben"
+
+msgctxt "App"
+msgid "Open ledger"
+msgstr "Vierç libri contabil"
+
+msgctxt "App"
+msgid ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+msgstr ""
+"Al somee che il file '%filename%' nol sedi un libri contabil di CapitalBe.\n"
+"Opûr nol à il gjenar di file 'CapitalBe ledger'.\n"
+
+msgctxt "App"
+msgid ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+msgstr ""
+"Al somee che il libri contabil '%filename%' al sedi za viert.\n"
+"Al è probabil che, lant a inserî in paralêl i dâts tal stes libri contabil, tu pierdarâs dâts.\n"
+
+msgctxt "App"
+msgid ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+msgstr ""
+"Benvignûts su CapitalBe!\n"
+"\n"
+"Al somee che nol esist un 'libri contabil' dulà salvâ ducj i conts e lis transazions. Tu puedis vierzi un libri contabil esistent, o creâ un gnûf.\n"
+
+msgctxt "BudgetWindow"
+msgid "12 month statistics"
+msgstr "Statistichis di 12 mês"
+
+msgctxt "BudgetWindow"
+msgid "Annually"
+msgstr "Anuâl"
+
+msgctxt "BudgetWindow"
+msgid "Average"
+msgstr "Medie"
+
+msgctxt "BudgetWindow"
+msgid "Budget"
+msgstr "Belanç"
+
+msgctxt "BudgetWindow"
+msgid "Budget category:"
+msgstr "Categorie belanç:"
+
+msgctxt "BudgetWindow"
+msgid "Budget category: %category%"
+msgstr "Categorie belanç: %category%"
+
+msgctxt "BudgetWindow"
+msgid "Frequency"
+msgstr "Frecuence"
+
+msgctxt "BudgetWindow"
+msgid "Highest"
+msgstr "Plui alt"
+
+msgctxt "BudgetWindow"
+msgid "Lowest"
+msgstr "Plui bas"
+
+msgctxt "BudgetWindow"
+msgid "Monthly"
+msgstr "Mensîl"
+
+msgctxt "BudgetWindow"
+msgid "Quarterly"
+msgstr "Trimestrâl"
+
+msgctxt "BudgetWindow"
+msgid "Recalculate all"
+msgstr "Torne calcole dut"
+
+msgctxt "BudgetWindow"
+msgid "Set all to zero"
+msgstr "Met dut a zero"
+
+msgctxt "BudgetWindow"
+msgid "Summary"
+msgstr "Sintesi"
+
+msgctxt "BudgetWindow"
+msgid "Total"
+msgstr "Totâl"
+
+msgctxt "BudgetWindow"
+msgid "Transfer"
+msgstr "Trasferiment"
+
+msgctxt "BudgetWindow"
+msgid "Unknown"
+msgstr "No cognossût"
+
+msgctxt "BudgetWindow"
+msgid "Weekly"
+msgstr "Setemanâl"
+
+msgctxt "CategoryButton"
+msgid "Edit categories…"
+msgstr "Modifiche categoriis…"
+
+msgctxt "CategoryWindow"
+msgid "Add category"
+msgstr "Zonte categorie"
+
+msgctxt "CategoryWindow"
+msgid "Add…"
+msgstr "Zonte…"
+
+msgctxt "CategoryWindow"
+msgid "Can't use this category name"
+msgstr "Impussibil doprâ chest non di categorie"
+
+msgctxt "CategoryWindow"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "CategoryWindow"
+msgid ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+msgstr ""
+"CapitalBe al dopre 'Introit', 'Spesis', 'Salt iniziâl', 'Frazion', 'Trasferiment' e 'Cence categorie' par gjestî i conts, in mût di no doprâju tant che nons di categorie.\n"
+"\n"
+"Sielç un altri non pe tô gnove categorie."
+
+msgctxt "CategoryWindow"
+msgid "Categories"
+msgstr "Categoriis"
+
+msgctxt "CategoryWindow"
+msgid "Category is missing"
+msgstr "E mancje la categorie"
+
+msgctxt "CategoryWindow"
+msgid ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+msgstr ""
+"Desideristu pardabon zontâ cheste transazion cence categorie?\n"
+"\n"
+"Distès tu varâs di selezionâ un gjenar di transazion, 'introit' o 'spesis'.\n"
+
+msgctxt "CategoryWindow"
+msgid "Edit category"
+msgstr "Modifiche categorie"
+
+msgctxt "CategoryWindow"
+msgid "Edit…"
+msgstr "Modifiche…"
+
+msgctxt "CategoryWindow"
+msgid "Expenses category"
+msgstr "Categorie spese"
+
+msgctxt "CategoryWindow"
+msgid "Income category"
+msgstr "Categorie introit"
+
+msgctxt "CategoryWindow"
+msgid "Name:"
+msgstr "Non:"
+
+msgctxt "CategoryWindow"
+msgid "New category"
+msgstr "Gnove categorie"
+
+msgctxt "CategoryWindow"
+msgid "New name:"
+msgstr "Gnûf non:"
+
+msgctxt "CategoryWindow"
+msgid "OK"
+msgstr "Va ben"
+
+msgctxt "CategoryWindow"
+msgid "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+msgstr "Sielç une gnove categorie par dutis lis transazions che in chest moment a son inte categorie '%%CATEGORY_NAME%%'."
+
+msgctxt "CategoryWindow"
+msgid "Remove category"
+msgstr "Gjave categorie"
+
+msgctxt "CategoryWindow"
+msgid "Remove…"
+msgstr "Gjave…"
+
+msgctxt "CategoryWindow"
+msgid ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+msgstr ""
+"Tu âs creât la gnove categorie '%categoryname%'.\n"
+"\n"
+"Selezionii un gjenar di spese, 'introit' o 'spese'."
+
+msgctxt "CheckView"
+msgid "Enter"
+msgstr "Inserìs"
+
+msgctxt "CommonTerms"
+msgid "Amount"
+msgstr "Cuantitât"
+
+msgctxt "CommonTerms"
+msgid "Category"
+msgstr "Categorie"
+
+msgctxt "CommonTerms"
+msgid "Date"
+msgstr "Date"
+
+msgctxt "CommonTerms"
+msgid "Expenses"
+msgstr "Spese"
+
+msgctxt "CommonTerms"
+msgid "Income"
+msgstr "Introit"
+
+msgctxt "CommonTerms"
+msgid "Memo"
+msgstr "Pro memoria"
+
+msgctxt "CommonTerms"
+msgid "Opening balance"
+msgstr "Salt iniziâl"
+
+msgctxt "CommonTerms"
+msgid "Payee"
+msgstr "Beneficiari"
+
+#. The noun 'split', as in 'a split-category'
+msgctxt "CommonTerms"
+msgid "Split"
+msgstr "Frazion"
+
+msgctxt "CommonTerms"
+msgid "Transfer"
+msgstr "Trasferiment"
+
+msgctxt "CommonTerms"
+msgid "Uncategorized"
+msgstr "Cence categorie"
+
+msgctxt "FilterView"
+msgid "All transactions"
+msgstr "Dutis lis transazions"
+
+msgctxt "FilterView"
+msgid "Clear"
+msgstr "Nete"
+
+msgctxt "FilterView"
+msgid "Filter"
+msgstr "Filtre"
+
+msgctxt "FilterView"
+msgid "Last month"
+msgstr "Ultin mês"
+
+msgctxt "FilterView"
+msgid "Last quarter"
+msgstr "Ultin trimestri"
+
+msgctxt "FilterView"
+msgid "Last year"
+msgstr "Ultin an"
+
+msgctxt "FilterView"
+msgid "Period:"
+msgstr "Periodi:"
+
+msgctxt "FilterView"
+msgid "This month"
+msgstr "Chest mês"
+
+msgctxt "FilterView"
+msgid "This quarter"
+msgstr "Chest trimestri"
+
+msgctxt "FilterView"
+msgid "This year"
+msgstr "Chest an"
+
+msgctxt "Import"
+msgid "<No payee entered>"
+msgstr "<Nissun beneficiari inserît>"
+
+msgctxt "Import"
+msgid "Bank account"
+msgstr "Cont bancari"
+
+msgctxt "Import"
+msgid "Cash account"
+msgstr "Cont di casse"
+
+msgctxt "Import"
+msgid "Credit card account"
+msgstr "Cont de cjarte di credit"
+
+msgctxt "Locale"
+msgid "Agh! Bug!"
+msgstr "Orpo! Erôr!"
+
+msgctxt "Locale"
+msgid ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+msgstr ""
+"Al è vignût fûr un erôr in CapitalBe. Chest nol varès di sucedi, ma al è capitât.\n"
+"Desideristu:\n"
+"\n"
+"1) Salvâ l'erôr suntun file di test e cjariâlu tal sisteme di\n"
+"segnalazion erôrs di CapitalBe (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Lâ fûr e no fâ nuie\n"
+
+msgctxt "Locale"
+msgid "Quit"
+msgstr "Jes"
+
+msgctxt "Locale"
+msgid "Save bugreport"
+msgstr "Salve segnalazion erôr"
+
+msgctxt "MainWindow"
+msgid "<No accounts>"
+msgstr "<Nissun cont>"
+
+msgctxt "MainWindow"
+msgid "About CapitalBe"
+msgstr "Informazions su CapitalBe"
+
+msgctxt "MainWindow"
+msgid "Account"
+msgstr "Cont"
+
+msgctxt "MainWindow"
+msgid "Account total"
+msgstr "Totâl conts"
+
+msgctxt "MainWindow"
+msgid "Balance"
+msgstr "Salt"
+
+msgctxt "MainWindow"
+msgid "Budget"
+msgstr "Belanç"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "MainWindow"
+msgid "Categories…"
+msgstr "Categoriis…"
+
+msgctxt "MainWindow"
+msgid "Clear filter"
+msgstr "Nete filtri"
+
+msgctxt "MainWindow"
+msgid "Close"
+msgstr "Siere"
+
+msgctxt "MainWindow"
+msgid "Closed account"
+msgstr "Cont sierât"
+
+msgctxt "MainWindow"
+msgid "Could not export your financial data to the file '%%FILENAME%%'"
+msgstr "Impussibil espuartâ i tiei dâts finanziaris sul file '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Could not import the data in the file '%%FILENAME%%'"
+msgstr "Impussibil impuartâ i dâts tal file '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Elimine"
+
+msgctxt "MainWindow"
+msgid "Delete…"
+msgstr "Elimine…"
+
+msgctxt "MainWindow"
+msgid "Edit…"
+msgstr "Modifiche…"
+
+msgctxt "MainWindow"
+msgid "Enter a transfer…"
+msgstr "Inserìs un trasferiment…"
+
+msgctxt "MainWindow"
+msgid "Export"
+msgstr "Espuarte"
+
+msgctxt "MainWindow"
+msgid "Export to QIF file…"
+msgstr "Espuarte su file QIF…"
+
+msgctxt "MainWindow"
+msgid "Go to filter"
+msgstr "Va al filtri"
+
+msgctxt "MainWindow"
+msgid "Help…"
+msgstr "Jutori…"
+
+msgctxt "MainWindow"
+msgid "Import"
+msgstr "Impuarte"
+
+msgctxt "MainWindow"
+msgid "Import from QIF file…"
+msgstr "Impuarte di file QIF…"
+
+msgctxt "MainWindow"
+msgid "Ledger"
+msgstr "Libri contabil"
+
+msgctxt "MainWindow"
+msgid "New ledger"
+msgstr "Gnûf libri contabil"
+
+msgctxt "MainWindow"
+msgid "New ledger…"
+msgstr "Gnûf libri contabil…"
+
+msgctxt "MainWindow"
+msgid "New…"
+msgstr "Gnûf…"
+
+msgctxt "MainWindow"
+msgid "Next"
+msgstr "Sucessîf"
+
+msgctxt "MainWindow"
+msgid "Not enough accounts for a transfer"
+msgstr "No vonde conts par un trasferiment"
+
+msgctxt "MainWindow"
+msgid "Once deleted, you will not be able to get back any data on this account."
+msgstr "Une volte eliminât, no tu rivarâs a recuperâ nissun dât di chest cont."
+
+msgctxt "MainWindow"
+msgid "Oops!"
+msgstr "Orpo!"
+
+msgctxt "MainWindow"
+msgid "Open ledger"
+msgstr "Vierç libri contabil"
+
+msgctxt "MainWindow"
+msgid "Opening balance"
+msgstr "Salt iniziâl"
+
+msgctxt "MainWindow"
+msgid "Open…"
+msgstr "Vierç…"
+
+msgctxt "MainWindow"
+msgid "Previous"
+msgstr "Precedent"
+
+msgctxt "MainWindow"
+msgid "Quit"
+msgstr "Jes"
+
+msgctxt "MainWindow"
+msgid "Really delete account?"
+msgstr "Eliminâ pardabon il cont?"
+
+msgctxt "MainWindow"
+msgid "Reconcile…"
+msgstr "Riconcilie…"
+
+msgctxt "MainWindow"
+msgid "Reopen"
+msgstr "Torne vierç"
+
+msgctxt "MainWindow"
+msgid "Report a bug…"
+msgstr "Segnale un probleme…"
+
+msgctxt "MainWindow"
+msgid "Reports"
+msgstr "Rapuarts"
+
+msgctxt "MainWindow"
+msgid "Schedule this transaction…"
+msgstr "Programe cheste transazion…"
+
+msgctxt "MainWindow"
+msgid "Scheduled transactions"
+msgstr "Transazions programadis"
+
+msgctxt "MainWindow"
+msgid "Scheduling error"
+msgstr "Erôr di programazion"
+
+msgctxt "MainWindow"
+msgid "Settings…"
+msgstr "Impostazions…"
+
+msgctxt "MainWindow"
+msgid "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Chest cont al è sierât e nol è pussibil modificâ lis impostazions. Torne vierç il cont se tu âs bisugne di fâ modifichis."
+
+msgctxt "MainWindow"
+msgid "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+msgstr "Chest al sucêt cuant che il gjenar di file nol è supuartât, cuant che i dâts dal file a son ruvinâts, o cuant che tu i dâs di mangjâ une ricete par une quiche."
+
+msgctxt "MainWindow"
+msgid "This really shouldn't happen, so you probably should report a bug for this."
+msgstr "Chest nol varès mai di sucedi, duncje al sarès just se tu segnalassis chest probleme."
+
+msgctxt "MainWindow"
+msgid "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Cheste transazion e aparten a un cont sierât e nol è pussibil modificâle. Torne vierç il cont se ti covente fâ modifichis."
+
+msgctxt "MainWindow"
+msgid "Tools"
+msgstr "Struments"
+
+msgctxt "MainWindow"
+msgid "Transaction"
+msgstr "Transazion"
+
+msgctxt "MainWindow"
+msgid "Transfer from '%%PAYEE%%'"
+msgstr "Trasferiment di '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfer to '%%PAYEE%%'"
+msgstr "Trasferiment a '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfers generated by scheduling cannot be scheduled themselves."
+msgstr "Nol è pussibil programâ i trasferiments che a vegnin gjenerâts midiant une programazion."
+
+msgctxt "MainWindow"
+msgid "Use as filter"
+msgstr "Dopre come filtri"
+
+msgctxt "MainWindow"
+msgid "Use as new transaction"
+msgstr "Dopre come gnove transazion"
+
+msgctxt "MainWindow"
+msgid "You cannot schedule transactions on a closed account."
+msgstr "No tu puedis programâ transazions su un cont sierât."
+
+msgctxt "MainWindow"
+msgid "You need to have an account created in order to reconcile it."
+msgstr "Ti covente un cont creât par podê riconciliâlu."
+
+msgctxt "MainWindow"
+msgid "You need to have at least 2 accounts to perform a transfer."
+msgstr "Ti coventin almancul 2 conts par fâ un trasferiment."
+
+msgctxt "MainWindow"
+msgid "You need to select an account in order to reconcile it."
+msgstr "Tu âs di selezionâ un cont par podê riconciliâlu."
+
+msgctxt "MainWindow"
+msgid "This account has %d scheduled transaction that will be removed."
+msgid_plural "This account has %d scheduled transactions that will be removed."
+msgstr[0] "Chest cont al à %d transazion programade che e vignarà gjavade."
+msgstr[1] "Chest cont al à %d transazions programadis che a vignaran gjavadis."
+
+msgctxt "NetWorthReport"
+msgid "Total"
+msgstr "Totâl"
+
+msgctxt "NetWorthReport"
+msgid "Total worth"
+msgstr "Patrimoni totâl"
+
+msgctxt "PrefWindow"
+msgid "Appears before amount"
+msgstr "Al ven fûr prime de cuantitât"
+
+msgctxt "PrefWindow"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "PrefWindow"
+msgid "Closed account:"
+msgstr "Cont sierât:"
+
+msgctxt "PrefWindow"
+msgid "Color for negative amounts"
+msgstr "Colôr pai impuarts negatîfs"
+
+msgctxt "PrefWindow"
+msgid "Currency format"
+msgstr "Formât valude"
+
+msgctxt "PrefWindow"
+msgid "Decimals:"
+msgstr "Decimâi:"
+
+msgctxt "PrefWindow"
+msgid "OK"
+msgstr "Va ben"
+
+msgctxt "PrefWindow"
+msgid "Preview:"
+msgstr "Anteprime:"
+
+msgctxt "PrefWindow"
+msgid "Selected:"
+msgstr "Selezionât:"
+
+msgctxt "PrefWindow"
+msgid "Settings"
+msgstr "Impostazions"
+
+msgctxt "PrefWindow"
+msgid "Symbol:"
+msgstr "Simbul:"
+
+msgctxt "PrefWindow"
+msgid "Unselected:"
+msgstr "Deselezionât:"
+
+msgctxt "ReconcileWindow"
+msgid "Account interest"
+msgstr "Interès sul cont"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charge"
+msgstr "Spese bancjarie"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charges"
+msgstr "Spesis bancjariis"
+
+msgctxt "ReconcileWindow"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Bank charges'"
+msgstr "CapitalBe nol à capît l'impuart par 'Spesis bancjariis'"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Interest earned'"
+msgstr "CapitalBe nol à capît l'impuart par 'Interès madressût'"
+
+msgctxt "ReconcileWindow"
+msgid "Couldn't Quick balance"
+msgstr "Impussibil fâ il Salt rapit"
+
+msgctxt "ReconcileWindow"
+msgid "DEP"
+msgstr "DIP"
+
+msgctxt "ReconcileWindow"
+msgid "Date is missing"
+msgstr "E mancje la date"
+
+msgctxt "ReconcileWindow"
+msgid "Ending balance"
+msgstr "Salt finâl"
+
+msgctxt "ReconcileWindow"
+msgid "Interest earned"
+msgstr "Interès madressût"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance"
+msgstr "Salt rapit"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+msgstr "Salt rapit falît. Chest nol significhe che tu âs fat alc di sbaliât - al significhe nome che 'Salt rapit' al funzione cun casistichis semplicis di salt sul cont rispiet a chest achì. Nus displâs."
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance successful!"
+msgstr "Salt rapit lât a bon fin!"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile"
+msgstr "Riconcilie"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile:"
+msgstr "Riconcilie:"
+
+msgctxt "ReconcileWindow"
+msgid "Reset"
+msgstr "Ripristine"
+
+msgctxt "ReconcileWindow"
+msgid "Starting balance"
+msgstr "Salt iniziâl"
+
+msgctxt "ReconcileWindow"
+msgid "Success!"
+msgstr "Sucès!"
+
+msgctxt "ReconcileWindow"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Al podarès jessi un erôr di scriture o il gjenar sbaliât di simbul di valude par chest cont."
+
+msgctxt "ReconcileWindow"
+msgid "Total charges:"
+msgstr "Totâl adebits:"
+
+msgctxt "ReconcileWindow"
+msgid "Total charges: %s"
+msgstr "Totâl adebits: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits:"
+msgstr "Totâl dipuesits:"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits: %s"
+msgstr "Totâl dipuesits: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Unreconciled total: %s"
+msgstr "Totâl no riconciliâts: %s"
+
+msgctxt "ReconcileWindow"
+msgid "You need to enter the date for the statement to 'Quick balance'."
+msgstr "Tu âs di inserî la date pal estrat cont dal 'Salt rapit'."
+
+msgctxt "RegisterView"
+msgid "Accounts"
+msgstr "Conts"
+
+msgctxt "RegisterView"
+msgid "Filter"
+msgstr "Filtri"
+
+msgctxt "RegisterView"
+msgid "QuickTracker"
+msgstr "Belanç rapit"
+
+msgctxt "RegisterView"
+msgid "Transactions"
+msgstr "Transazions"
+
+msgctxt "RegisterView"
+msgid "Transactions (filtered)"
+msgstr "Transazions (filtradis)"
+
+msgctxt "ReportWindow"
+msgid "Accounts:"
+msgstr "Conts:"
+
+msgctxt "ReportWindow"
+msgid "Categories:"
+msgstr "Categoriis:"
+
+msgctxt "ReportWindow"
+msgid "Ending date:"
+msgstr "Date di fin:"
+
+msgctxt "ReportWindow"
+msgid "Month"
+msgstr "Mês"
+
+msgctxt "ReportWindow"
+msgid "None"
+msgstr "Nissun"
+
+msgctxt "ReportWindow"
+msgid "Quarter"
+msgstr "Trimestri"
+
+msgctxt "ReportWindow"
+msgid "Reports"
+msgstr "Rapuarts"
+
+msgctxt "ReportWindow"
+msgid "Reports:"
+msgstr "Rapuarts:"
+
+msgctxt "ReportWindow"
+msgid "Starting date:"
+msgstr "Date di inizi:"
+
+msgctxt "ReportWindow"
+msgid "Subtotal:"
+msgstr "Totâl parziâl:"
+
+msgctxt "ReportWindow"
+msgid "Total worth"
+msgstr "Patrimoni totâl"
+
+msgctxt "ReportWindow"
+msgid "Transactions"
+msgstr "Transazions"
+
+msgctxt "ReportWindow"
+msgid "Year"
+msgstr "An"
+
+msgctxt "ScheduleAddWindow"
+msgid "Annually"
+msgstr "Anuâl"
+
+msgctxt "ScheduleAddWindow"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "ScheduleAddWindow"
+msgid "Frequency:"
+msgstr "Frecuence:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Indefinitely"
+msgstr "Indefinît"
+
+msgctxt "ScheduleAddWindow"
+msgid "Monthly"
+msgstr "Mensîl"
+
+msgctxt "ScheduleAddWindow"
+msgid "OK"
+msgstr "Va ben"
+
+msgctxt "ScheduleAddWindow"
+msgid "Quarterly"
+msgstr "Trimestrâl"
+
+msgctxt "ScheduleAddWindow"
+msgid "Repeat:"
+msgstr "Ripetizion:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Schedule transaction"
+msgstr "Programe transazion"
+
+msgctxt "ScheduleAddWindow"
+msgid "Starting date:"
+msgstr "Date di inizi:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Weekly"
+msgstr "Setemanâl"
+
+msgctxt "ScheduleAddWindow"
+msgid "times"
+msgstr "voltis"
+
+msgctxt "ScheduleListWindow"
+msgid "Annually"
+msgstr "Anuâl"
+
+msgctxt "ScheduleListWindow"
+msgid "Frequency"
+msgstr "Frecuence"
+
+msgctxt "ScheduleListWindow"
+msgid "Memo"
+msgstr "Pro memoria"
+
+msgctxt "ScheduleListWindow"
+msgid "Monthly"
+msgstr "Mensîl"
+
+msgctxt "ScheduleListWindow"
+msgid "Next payment"
+msgstr "Prossim paiament"
+
+msgctxt "ScheduleListWindow"
+msgid "Quarterly"
+msgstr "Trimestrâl"
+
+msgctxt "ScheduleListWindow"
+msgid "Remove"
+msgstr "Gjave"
+
+msgctxt "ScheduleListWindow"
+msgid "Repeats"
+msgstr "Si ripet"
+
+msgctxt "ScheduleListWindow"
+msgid "Scheduled transactions"
+msgstr "Transazions programadis"
+
+msgctxt "ScheduleListWindow"
+msgid "Unknown"
+msgstr "No cognossût"
+
+msgctxt "ScheduleListWindow"
+msgid "Unlimited"
+msgstr "Ilimitât"
+
+msgctxt "ScheduleListWindow"
+msgid "Weekly"
+msgstr "Setemanâl"
+
+msgctxt "ScheduledTransItem"
+msgid "No memo"
+msgstr "Nissun pro memoria"
+
+msgctxt "SplitView"
+msgid "Add item"
+msgstr "Zonte element"
+
+msgctxt "SplitView"
+msgid "Enter"
+msgstr "Inserìs"
+
+msgctxt "SplitView"
+msgid "Remove item"
+msgstr "Gjave element"
+
+msgctxt "SplitView"
+msgid "Show split"
+msgstr "Mostre frazion"
+
+msgctxt "SplitView"
+msgid "The split total must match the amount box"
+msgstr "Il totâl des frazions al à di corispuindi al impuart indicât te casele 'impuart'."
+
+msgctxt "SplitView"
+msgid "Total:"
+msgstr "Totâl:"
+
+msgctxt "SplitView"
+msgid "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+msgstr "Cuant che i elements frazionâts a vegnin zontâts ducj adun, la lôr sume e scugne corispuindi al impuart inserît %%ENTERED_AMOUNT%%. In chest moment, la lôr sume e rive a %%TOTAL_AMOUNT%%"
+
+msgctxt "System name"
+msgid "CapitalBe"
+msgstr "CapitalBe"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the amount"
+msgstr "CapitalBe nol è rivât a capî l'impuart"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the date you entered"
+msgstr "CapitalBe nol è rivât a capî la date che tu âs inserît"
+
+msgctxt "TextInput"
+msgid "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+msgstr "CapitalBe al rive a capî tantis manieris diferentis di inserî lis datis. Dut câs al some che nol vali par chest câs. Tu scugnis cambiâ la modalitât di inseriment di cheste date. Nus displâs pal inconvenient."
+
+msgctxt "TextInput"
+msgid "Payee is missing"
+msgstr "Al mancje il beneficiari"
+
+msgctxt "TextInput"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Al podarès jessi un erôr di scriture o il gjenar sbaliât di simbul di valude par chest cont."
+
+msgctxt "TextInput"
+msgid "You need to enter a payee."
+msgstr "Tu âs di inserî un beneficiari."
+
+msgctxt "TransactionEdit"
+msgid "Edit transaction"
+msgstr "Modifiche transazion"
+
+msgctxt "TransactionEdit"
+msgid "No memo"
+msgstr "Nissun pro memoria"
+
+msgctxt "TransactionReport"
+msgid "No transactions"
+msgstr "Nissune transazion"
+
+msgctxt "TransactionReport"
+msgid "Transactions"
+msgstr "Transazions"
+
+#. Type of transaction, expenses or income
+msgctxt "TransactionReport"
+msgid "Type"
+msgstr "Gjenar"
+
+msgctxt "TransferWindow"
+msgid "Add account transfer"
+msgstr "Zonte trasferiment di cont"
+
+msgctxt "TransferWindow"
+msgid "Cancel"
+msgstr "Anule"
+
+msgctxt "TransferWindow"
+msgid "Date:"
+msgstr "Date:"
+
+msgctxt "TransferWindow"
+msgid "Edit transfer"
+msgstr "Modifiche trasferiment"
+
+msgctxt "TransferWindow"
+msgid "From account:"
+msgstr "Dal cont:"
+
+msgctxt "TransferWindow"
+msgid "If you intend to transfer money, it will need to be an amount that is not zero."
+msgstr "Se tu intindis trasferî bêçs, al coventarà un impuart diviers di zero."
+
+msgctxt "TransferWindow"
+msgid "Memo:"
+msgstr "Pro memoria:"
+
+msgctxt "TransferWindow"
+msgid "Not transferring any money"
+msgstr "Trasferiment cence bêçs"
+
+msgctxt "TransferWindow"
+msgid "OK"
+msgstr "Va ben"
+
+msgctxt "TransferWindow"
+msgid "To account:"
+msgstr "Al cont:"

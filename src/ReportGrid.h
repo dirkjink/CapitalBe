@@ -8,10 +8,12 @@
 #ifndef GRID_H
 #define GRID_H
 
-#include <List.h>
-#include <String.h>
 #include "Fixed.h"
-#include "ObjectList.h"
+#include "PortSupport.h"
+
+#include <memory>
+#include <string>
+#include <vector>
 
 class ReportGrid {
 public:
@@ -27,7 +29,7 @@ public:
 
 	void AddItem(const int32& index = -1);
 	void RemoveItem(const int32& index);
-	int32 CountItems() const { return fList.CountItems(); }
+	int32 CountItems() const { return static_cast<int32>(fList.size()); }
 
 	void MakeEmpty();
 	void Sort();
@@ -35,7 +37,7 @@ public:
 	void PrintToStream();
 
 	uint32 Width() const { return fWidth; }
-	uint32 Height() const { return (uint32)fList.CountItems(); }
+	uint32 Height() const { return (uint32)fList.size(); }
 
 private:
 	class GridRecord {
@@ -43,21 +45,24 @@ private:
 		GridRecord(const uint32& size, const char* title = NULL);
 		~GridRecord();
 
-		const char* Title() const { return fTitle.String(); }
+		const char* Title() const { return fTitle.c_str(); }
 
-		void SetTitle(const char* title) { fTitle = title; }
+		void SetTitle(const char* title) { fTitle = title != NULL ? title : ""; }
 
 		status_t ValueAt(const uint32& index, Fixed& fixed);
 		status_t SetValue(const uint32& index, const Fixed& fixed);
 
 	private:
-		BObjectList<Fixed> fList;
-		BString fTitle;
+		std::vector<Fixed> fList;
+		std::string fTitle;
 	};
 
-	static int CompareGridrecord(const GridRecord* item1, const GridRecord* item2);
+	static bool CompareGridrecord(
+		const std::unique_ptr<GridRecord>& item1, const std::unique_ptr<GridRecord>& item2);
 
-	BObjectList<GridRecord> fList;
+	GridRecord* _RecordAt(const int32& index) const;
+
+	std::vector<std::unique_ptr<GridRecord>> fList;
 	uint32 fWidth;
 };
 

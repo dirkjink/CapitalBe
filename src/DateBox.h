@@ -10,18 +10,21 @@
 
 #include "AutoTextControl.h"
 
+#include <time.h>
+
 class DateBox;
 
 class DateBoxFilter : public AutoTextControlFilter {
 public:
 	DateBoxFilter(DateBox* box);
-	filter_result KeyFilter(const int32& key, const int32& mod);
+	ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
 };
 
 class DateBox : public AutoTextControl {
 public:
-	DateBox(const char* name, const char* label, const char* text, BMessage* msg,
-		uint32 flags = B_WILL_DRAW | B_NAVIGABLE);
+	DateBox(const char* name, const char* label, const char* text,
+		std::unique_ptr<ngui::BMessage> msg,
+		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::Navigable);
 
 	void SetDate(const time_t& date) { fCurrentDate = date; }
 	time_t GetDate() const { return fCurrentDate; }

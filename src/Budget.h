@@ -8,8 +8,9 @@
 #ifndef BUDGET_H
 #define BUDGET_H
 
-#include <String.h>
 #include "Fixed.h"
+
+#include <string>
 
 // This is ordered from smallest interval to largest for a reason. :^)
 // Note that if this is changed, you need to also change the SUBTOTAL_ enum in
@@ -34,13 +35,13 @@ public:
 	void Set(
 		const char* name, const Fixed& amount, const BudgetPeriod& period, const bool& isexpense);
 
-	BString name;
+	std::string name;
 	Fixed amount;
 	BudgetPeriod period;
 	bool isexpense;
 };
 
-BString BudgetPeriodToString(const BudgetPeriod& period);
+std::string BudgetPeriodToString(const BudgetPeriod& period);
 BudgetPeriod StringToBudgetPeriod(const char* string);
 
 #endif	// BUDGET_H

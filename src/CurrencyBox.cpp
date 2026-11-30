@@ -14,7 +14,13 @@
 #include "Database.h"
 #include "MsgDefs.h"
 
-#include <Catalog.h>
+#include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/TextView.h>
+
+#include <string>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -27,44 +33,44 @@ CurrencyBoxFilter::CurrencyBoxFilter(CurrencyBox* box)
 }
 
 
-filter_result
+BFilterResult
 CurrencyBoxFilter::KeyFilter(const int32& key, const int32& mod)
 {
 	// Here is where all the *real* work for a date box is done.
-	if (key == B_TAB && ((NavTextBox*)TextControl())->IsTabFiltering()) {
-		if (mod & B_SHIFT_KEY)
-			SendMessage(new BMessage(M_PREVIOUS_FIELD));
+	if (key == keys::kTab && ((NavTextBox*)TextControl())->IsTabFiltering()) {
+		if (HasModifier(mod, BModifier::Shift))
+			SendMessage(BMessage(M_PREVIOUS_FIELD));
 		else
-			SendMessage(new BMessage(M_NEXT_FIELD));
-		return B_SKIP_MESSAGE;
+			SendMessage(BMessage(M_NEXT_FIELD));
+		return BFilterResult::Skip;
 	}
 
 #ifdef ENTER_NAVIGATION
-	if (key == B_ENTER) {
-		SendMessage(new BMessage(M_ENTER_NAVIGATION));
-		return B_SKIP_MESSAGE;
+	if (key == keys::kEnter) {
+		SendMessage(BMessage(M_ENTER_NAVIGATION));
+		return BFilterResult::Skip;
 	}
 #endif
 
 	//	if(key == B_ESCAPE && !IsEscapeCancel())
 	//		return B_SKIP_MESSAGE;
 
-	return B_DISPATCH_MESSAGE;
+	return BFilterResult::Dispatch;
 }
 
 
-CurrencyBox::CurrencyBox(
-	const char* name, const char* label, const char* text, BMessage* msg, uint32 flags)
-	: NavTextBox(name, label, text, msg, flags)
+CurrencyBox::CurrencyBox(const char* name, const char* label, const char* text,
+	std::unique_ptr<BMessage> msg, BViewFlags flags)
+	: NavTextBox(name, label, text, std::move(msg), flags)
 {
-	SetFilter(new CurrencyBoxFilter(this));
+	SetFilter(std::make_unique<CurrencyBoxFilter>(this));
 
 	const char amount_disallowed[]
 		= " `~!@#%^&*()_-+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
 		  "ZXCVBNM<>?/qwertyuiopasdfghjklzxcvbnm";
 	int32 i = 0;
 	while (amount_disallowed[i]) {
-		TextView()->DisallowChar(amount_disallowed[i]);
+		TextView()->DisallowChar(static_cast<unsigned char>(amount_disallowed[i]));
 		i++;
 	}
 	SetCharacterLimit(20);
@@ -72,13 +78,13 @@ CurrencyBox::CurrencyBox(
 
 
 bool
-CurrencyBox::Validate(bool alert)
+CurrencyBox::Validate(const bool& alert)
 {
-	if (strlen(Text()) < 1)
+	if (Text().empty())
 		SetText("0");
 
 	Fixed amount;
-	if (gCurrentLocale.StringToCurrency(Text(), amount) != B_OK) {
+	if (gCurrentLocale.StringToCurrency(std::string(Text()).c_str(), amount) != B_OK) {
 		if (alert) {
 			ShowAlert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount", "TextInput"),
 				B_TRANSLATE_CONTEXT("There may be a typo or the wrong kind of currency symbol "
@@ -88,9 +94,9 @@ CurrencyBox::Validate(bool alert)
 		}
 		return false;
 	} else {
-		BString string;
+		std::string string;
 		gCurrentLocale.CurrencyToString(amount, string);
-		SetText(string.String());
+		SetText(string);
 	}
 
 	return true;

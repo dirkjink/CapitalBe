@@ -11,11 +11,10 @@
 
 #include "CBLocale.h"
 #include "Notifier.h"
-#include "ObjectList.h"
 #include "Transaction.h"
 #include "TransactionData.h"
 
-#include <String.h>
+#include <string>
 
 // clang-format off
 typedef enum {
@@ -31,7 +30,7 @@ public:
 	~Account();
 
 	void SetName(const char* name);
-	const char* Name() const { return fName.String(); }
+	const char* Name() const { return fName.c_str(); }
 
 	void SetID(const time_t& id) { fID = id; }
 	uint32 GetID() const { return fID; }
@@ -42,9 +41,9 @@ public:
 	uint32 CurrentTransaction() const { return fCurrentTransaction; }
 	bool SetCurrentTransaction(const uint32& id);
 
-	BString AutocompleteCategory(const char* input);
-	BString AutocompletePayee(const char* input);
-	// BString AutocompleteType(const char* input);
+	std::string AutocompleteCategory(const char* input);
+	std::string AutocompletePayee(const char* input);
+	// std::string AutocompleteType(const char* input);
 
 	Fixed Balance();
 	Fixed BalanceAt(const time_t& time);
@@ -62,7 +61,7 @@ public:
 	bool IsUsingDefaultLocale() const { return fUseDefaultLocale; }
 
 private:
-	BString fName;
+	std::string fName;
 	uint32 fID;
 	bool fClosed;
 	uint32 fCurrentTransaction;

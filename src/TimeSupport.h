@@ -8,7 +8,9 @@
 #ifndef TIMESUPPORT_H
 #define TIMESUPPORT_H
 
-#include <String.h>
+#include "PortSupport.h"
+
+#include <string>
 
 #include <time.h>
 
@@ -35,7 +37,7 @@ time_t GetLastMonth();
 time_t GetLastQuarter();
 time_t GetLastYear();
 
-BString GetShortMonthName(const uint8& number);
+std::string GetShortMonthName(const uint8& number);
 
 int GetQuarterForDate(const time_t& t);
 int GetQuarterMonthForDate(const time_t& t);

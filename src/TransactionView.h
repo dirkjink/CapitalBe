@@ -11,11 +11,14 @@
 #ifndef TRANSACTIONVIEW_H
 #define TRANSACTIONVIEW_H
 
-#include <ListView.h>
-#include <PopUpMenu.h>
-#include <ScrollView.h>
-#include <StringView.h>
-#include <View.h>
+#include <ngui/ListView.h>
+#include <ngui/Messenger.h>
+#include <ngui/PopUpMenu.h>
+#include <ngui/ScrollView.h>
+#include <ngui/StringView.h>
+#include <ngui/View.h>
+
+#include <string>
 
 #include "Account.h"
 #include "Notifier.h"
@@ -27,48 +30,48 @@
 class TransactionItem;
 
 
-class TransactionList : public BListView {
+class TransactionList : public ngui::BListView {
 public:
 	TransactionList();
 	~TransactionList();
 
-	virtual void MessageReceived(BMessage* message);
-	void MouseDown(BPoint position);
+	virtual void MessageReceived(ngui::BMessage* message) override;
+	void MouseDown(ngui::gfx::Point position) override;
 
 private:
-	void _ShowPopUpMenu(BPoint screen);
+	void _ShowPopUpMenu(ngui::gfx::Point screen);
 	bool fShowingPopUpMenu;
 };
 
 
-class TransactionContext : public BPopUpMenu {
+class TransactionContext : public ngui::BPopUpMenu {
 public:
-	TransactionContext(const char* name, BMessenger target);
+	TransactionContext(const char* name, ngui::BMessenger target);
 	virtual ~TransactionContext();
 
 private:
-	BMessenger fTarget;
+	ngui::BMessenger fTarget;
 };
 
 
-class TransactionView : public BView, public Observer {
+class TransactionView : public ngui::BView, public Observer {
 public:
 	TransactionView();
 	~TransactionView();
 
-	void AttachedToWindow();
-	void DetachedFromWindow();
+	void AttachedToWindow() override;
+	void DetachedFromWindow() override;
 
-	void SetAccount(Account* acc, BMessage* msg = NULL);
+	void SetAccount(Account* acc, ngui::BMessage* msg = NULL);
 	TransactionItem* AddTransaction(const TransactionData& trans, const int32& index = -1);
 	void DeleteTransaction(const int32& index);
 	void EditTransaction();
 
-	void Draw(BRect updateRect);
-	void MessageReceived(BMessage* message);
+	void Draw(ngui::DrawContext& context) override;
+	void MessageReceived(ngui::BMessage* message) override;
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
-	void FrameResized(float width, float height);
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+	void FrameResized(float width, float height) override;
 
 	bool SelectNext();
 	bool SelectPrevious();
@@ -79,13 +82,14 @@ private:
 	int32 _FindItemForID(const uint32& id);
 	int32 _FindIndexForDate(const time_t& time, const char* payee);
 	void _CalculatePeriod(int32 period, time_t& start, time_t& end);
-	BString _GenerateQueryCommand(int32 accountID, BMessage* message = NULL);
+	std::string _GenerateQueryCommand(int32 accountID, ngui::BMessage* message = NULL);
 
+	// NewGUI port: the list owns its items; the original's second, owning
+	// list of them (fItemList) is gone
 	TransactionList* fListView;
-	BObjectList<TransactionItem>* fItemList;
 	Transaction* fCurrent;
-	BStringView *fCategoryLabel, *fMemoLabel;
-	BScrollView* fScrollView;
+	ngui::BStringView *fCategoryLabel, *fMemoLabel;
+	ngui::BScrollView* fScrollView;
 };
 
 #endif	// TRANSACTIONVIEW_H

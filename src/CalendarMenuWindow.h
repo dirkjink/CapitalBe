@@ -7,47 +7,58 @@
 #define _CALENDAR_MENU_WINDOW_H_
 
 
-#include <DateTime.h>
-#include <Window.h>
+#include "PortSupport.h"
+
+#include <ngui/Messenger.h>
+#include <ngui/Window.h>
+
+#include <memory>
+
+#include <time.h>
 
 
+namespace ngui {
+class BButton;
 class BMessage;
 class BStringView;
-
-namespace BPrivate {
-class BCalendarView;
 }
 
-using BPrivate::BCalendarView;
+class CalendarView;
 
 
-class CalendarMenuWindow : public BWindow {
+/*!	NewGUI port: a window of its own thread (BLooper::Run()); the date the
+	user chose goes to \a handler (a messenger to it is made in the
+	constructor, on \a handler's thread) as the invocation message with
+	"day", "month" and "year".
+*/
+class CalendarMenuWindow : public ngui::BWindow {
 public:
-	CalendarMenuWindow(BHandler* handler, BPoint where);
+	CalendarMenuWindow(ngui::BHandler* handler, ngui::gfx::Point where);
 	virtual ~CalendarMenuWindow();
 
-	virtual void Show();
-	virtual void WindowActivated(bool active);
-	virtual void MessageReceived(BMessage* message);
-	void SetDate(const BDate& date);
-	void SetInvocationMessage(BMessage* message);
+	// NewGUI port: hides BWindow::Show(), which is not virtual
+	void Show();
+	virtual void WindowActivated(bool active) override;
+	virtual void MessageReceived(ngui::BMessage* message) override;
+	void SetDate(time_t date);
+	void SetInvocationMessage(std::unique_ptr<ngui::BMessage> message);
 
 private:
-	void _UpdateDate(const BDate& date);
-	BButton* _SetupButton(const char* label, uint32 what, float height);
+	void _UpdateDate(int32 year, int32 month, int32 day);
+	std::unique_ptr<ngui::BButton> _SetupButton(const char* label, uint32 what, float height);
 
 private:
-	static const int kInvokationMessage = 1000;
+	static constexpr int kInvokationMessage = 1000;
 	static const int kMonthDownMessage = 1001;
 	static const int kMonthUpMessage = 1002;
 	static const int kYearDownMessage = 1003;
 	static const int kYearUpMessage = 1004;
 
-	BStringView* fYearLabel;
-	BStringView* fMonthLabel;
-	BCalendarView* fCalendarView;
-	BHandler* fHandler;
-	BMessage* fInvocationMessage;
+	ngui::BStringView* fYearLabel;
+	ngui::BStringView* fMonthLabel;
+	CalendarView* fCalendarView;
+	ngui::BMessenger fHandler;
+	std::unique_ptr<ngui::BMessage> fInvocationMessage;
 	bool fSuppressFirstClose;
 };
 

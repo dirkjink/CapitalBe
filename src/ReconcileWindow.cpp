@@ -10,13 +10,22 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include <Catalog.h>
-#include <GridLayoutBuilder.h>
-#include <LayoutBuilder.h>
-#include <MessageFilter.h>
-#include <ScrollView.h>
-#include <SeparatorView.h>
-#include <String.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/GridLayout.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/ScrollView.h>
+#include <ngui/SeparatorView.h>
+#include <ngui/TextView.h>
+
+#include <algorithm>
+#include <cstring>
+#include <memory>
+#include <string>
+#include <vector>
 
 #include "CBLocale.h"
 #include "CalendarButton.h"
@@ -33,6 +42,8 @@
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ReconcileWindow"
+
+using namespace ngui;
 
 // clang-format off
 enum {
@@ -59,163 +70,203 @@ private:
 };
 */
 
-ReconcileWindow::ReconcileWindow(const BRect frame, Account* account)
-	: BWindow(frame, "", B_TITLED_WINDOW_LOOK, B_NORMAL_WINDOW_FEEL,
-		  B_NOT_MINIMIZABLE | B_NOT_ZOOMABLE | B_CLOSE_ON_ESCAPE)
+ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
+	: BWindow(frame, "", BWindowLook::Titled, BWindowFeel::Normal, BWindowFlag::NotZoomable)
 {
-	BString temp;
+	std::string temp;
 	fCurrentDate = GetCurrentDate();
 	//	AddCommonFilter(new ReconcileFilter(this));
 
+	// NewGUI port: notifications arrive as messages on this window's thread
+	SetNotifyTarget(this);
+
 	if (account) {
 		temp = B_TRANSLATE("Reconcile:");
-		temp << " " << account->Name();
-		SetTitle(temp.String());
+		temp += " ";
+		temp += account->Name();
+		SetTitle(temp);
 		gDatabase.AddObserver(this);
 	}
 	fAccount = account;
 
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
-	AddShortcut('Q', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('Q', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
 
-	BStringView* dateLabel
-		= new BStringView("datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
-	BString datestr;
+	const BFont plainFont = BFont::Plain();
+
+	auto dateLabel
+		= std::make_unique<BStringView>("datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
+	std::string datestr;
 	gDefaultLocale.DateToString(fCurrentDate, datestr);
-	fDate = new DateBox("dateentry", NULL, datestr.String(), NULL);
-	fDate->GetFilter()->SetMessenger(new BMessenger(this));
+	// NewGUI port: the boxes send M_NEXT_FIELD … to themselves (their
+	// AttachedToWindow()), which pass them on to this window
+	auto date = std::make_unique<DateBox>("dateentry", nullptr, datestr.c_str(), nullptr);
+	fDate = date.get();
 
-	CalendarButton* calendarButton = new CalendarButton(fDate);
+	auto calendarButton = std::make_unique<CalendarButton>(fDate);
 
 	float maxwidth = 0;
-	BString label(B_TRANSLATE("Starting balance"));
-	fOpening = new CurrencyBox("starting", label, NULL, new BMessage(M_SET_BALANCES));
-	fOpening->GetFilter()->SetMessenger(new BMessenger(this));
+	std::string label(B_TRANSLATE("Starting balance"));
+	auto opening = std::make_unique<CurrencyBox>(
+		"starting", label.c_str(), "", std::make_unique<BMessage>(M_SET_BALANCES));
+	fOpening = opening.get();
 	fOpening->Validate(true);
-	maxwidth = MAX(maxwidth, be_plain_font->StringWidth(label));
+	maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
 
 	label = B_TRANSLATE("Ending balance");
-	fClosing = new CurrencyBox("closing", label, NULL, new BMessage(M_SET_BALANCES));
-	fClosing->GetFilter()->SetMessenger(new BMessenger(this));
+	auto closing = std::make_unique<CurrencyBox>(
+		"closing", label.c_str(), "", std::make_unique<BMessage>(M_SET_BALANCES));
+	fClosing = closing.get();
 	fClosing->Validate(true);
-	maxwidth = MAX(maxwidth, be_plain_font->StringWidth(label));
+	maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
 
 	label = B_TRANSLATE("Bank charges");
-	fCharges = new CurrencyBox("charges", label, NULL, new BMessage(M_FORMAT_AMOUNT));
-	fCharges->GetFilter()->SetMessenger(new BMessenger(this));
+	auto charges = std::make_unique<CurrencyBox>(
+		"charges", label.c_str(), "", std::make_unique<BMessage>(M_FORMAT_AMOUNT));
+	fCharges = charges.get();
 	fCharges->Validate(true);
-	maxwidth = MAX(maxwidth, be_plain_font->StringWidth(label));
+	maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
 
 	label = B_TRANSLATE("Interest earned");
-	fInterest = new CurrencyBox("interest", label, NULL, new BMessage(M_FORMAT_AMOUNT));
-	fInterest->GetFilter()->SetMessenger(new BMessenger(this));
+	auto interest = std::make_unique<CurrencyBox>(
+		"interest", label.c_str(), "", std::make_unique<BMessage>(M_FORMAT_AMOUNT));
+	fInterest = interest.get();
 	fInterest->Validate(true);
-	maxwidth = MAX(maxwidth, be_plain_font->StringWidth(label));
+	maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
 
-	fDepositList = new BListView("depositlist", B_SINGLE_SELECTION_LIST);
-	fDepositList->SetFlags(fDepositList->Flags() | B_FULL_UPDATE_ON_RESIZE);
-	fDepositList->SetInvocationMessage(new BMessage(M_TOGGLE_DEPOSIT));
-	fDepScroll = new BScrollView("fDepScroll", fDepositList, 0, false, true);
+	auto depositList = std::make_unique<BListView>("depositlist", BListViewType::SingleSelection);
+	fDepositList = depositList.get();
+	fDepositList->SetFlags(fDepositList->Flags() | BViewFlag::FullUpdateOnResize);
+	fDepositList->SetInvocationMessage(std::make_unique<BMessage>(M_TOGGLE_DEPOSIT));
+	auto depScroll = std::make_unique<BScrollView>(
+		"fDepScroll", std::move(depositList), BViewFlags{}, false, true);
+	fDepScroll = depScroll.get();
 
-	fChargeList = new BListView("chargelist", B_SINGLE_SELECTION_LIST);
-	fChargeList->SetFlags(fDepositList->Flags() | B_FULL_UPDATE_ON_RESIZE);
-	fChargeList->SetInvocationMessage(new BMessage(M_TOGGLE_CHARGE));
-	fChargeScroll = new BScrollView("fChargeScroll", fChargeList, 0, false, true);
+	auto chargeList = std::make_unique<BListView>("chargelist", BListViewType::SingleSelection);
+	fChargeList = chargeList.get();
+	fChargeList->SetFlags(fDepositList->Flags() | BViewFlag::FullUpdateOnResize);
+	fChargeList->SetInvocationMessage(std::make_unique<BMessage>(M_TOGGLE_CHARGE));
+	auto chargeScroll = std::make_unique<BScrollView>(
+		"fChargeScroll", std::move(chargeList), BViewFlags{}, false, true);
+	fChargeScroll = chargeScroll.get();
 
-	BString total;
+	std::string total;
 
 	gCurrentLocale.CurrencyToString(fDepositTotal, total);
 	temp = B_TRANSLATE("Total deposits:");
-	temp << " " << total;
+	temp += " " + total;
 
-	fDepLabel = new BStringView("deplabel", temp.String());
-	fDepLabel->SetAlignment(B_ALIGN_CENTER);
+	auto depLabel = std::make_unique<BStringView>("deplabel", temp);
+	fDepLabel = depLabel.get();
+	fDepLabel->SetAlignment(BHorizontalAlignment::Center);
 	fDepLabel->SetExplicitSize(
-		BSize(be_plain_font->StringWidth(temp) + be_plain_font->StringWidth("100.00.000,00"),
-			B_SIZE_UNSET));
+		gfx::Size{plainFont.StringWidth(temp) + plainFont.StringWidth("100.00.000,00"),
+			kSizeUnset});
 
 	gCurrentLocale.CurrencyToString(fChargeTotal, total);
 	temp = B_TRANSLATE("Total charges:");
-	temp << " " << total;
-	fChargeLabel = new BStringView("chargelabel", temp.String());
-	fChargeLabel->SetAlignment(B_ALIGN_CENTER);
+	temp += " " + total;
+	auto chargeLabel = std::make_unique<BStringView>("chargelabel", temp);
+	fChargeLabel = chargeLabel.get();
+	fChargeLabel->SetAlignment(BHorizontalAlignment::Center);
 	fChargeLabel->SetExplicitSize(
-		BSize(be_plain_font->StringWidth(temp) + be_plain_font->StringWidth("100.000.000,00"),
-			B_SIZE_UNSET));
+		gfx::Size{plainFont.StringWidth(temp) + plainFont.StringWidth("100.000.000,00"),
+			kSizeUnset});
 
-	fReconcile = new BButton("reconcile", B_TRANSLATE("Reconcile"), new BMessage(M_RECONCILE));
-	fCancel = new BButton("cancel", B_TRANSLATE("Cancel"), new BMessage(B_QUIT_REQUESTED));
-	fReset = new BButton("reset", B_TRANSLATE("Reset"), new BMessage(M_RESET));
-	fAutoReconcile
-		= new BButton("autoreconcile", B_TRANSLATE("Quick balance"), new BMessage(M_AUTORECONCILE));
+	auto reconcile = std::make_unique<BButton>(
+		"reconcile", B_TRANSLATE("Reconcile"), std::make_unique<BMessage>(M_RECONCILE));
+	fReconcile = reconcile.get();
+	auto cancel = std::make_unique<BButton>(
+		"cancel", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
+	fCancel = cancel.get();
+	auto reset = std::make_unique<BButton>(
+		"reset", B_TRANSLATE("Reset"), std::make_unique<BMessage>(M_RESET));
+	fReset = reset.get();
+	auto autoReconcile = std::make_unique<BButton>("autoreconcile", B_TRANSLATE("Quick balance"),
+		std::make_unique<BMessage>(M_AUTORECONCILE));
+	fAutoReconcile = autoReconcile.get();
 
-	fHelpButton = new HelpButton("reconcile.html", NULL);
+	auto helpButton = std::make_unique<HelpButton>("reconcile.html", nullptr);
+	fHelpButton = helpButton.get();
 
 	fAccount->GetLocale().CurrencyToString(fTotal + fDifference, total);
-	temp = "";
-	temp.SetToFormat(B_TRANSLATE("Unreconciled total: %s"), total.String());
-	fTotalLabel = new BStringView("totallabel", temp.String());
-	fTotalLabel->SetAlignment(B_ALIGN_CENTER);
+	temp = Format(B_TRANSLATE("Unreconciled total: %s"), total.c_str());
+	auto totalLabel = std::make_unique<BStringView>("totallabel", temp);
+	fTotalLabel = totalLabel.get();
+	fTotalLabel->SetAlignment(BHorizontalAlignment::Center);
 
 	account->DoForEachTransaction(_AddReconcileItems, this);
 
 	fDate->MakeFocus(true);
 
 	// clang-format off
-	BView* calendarWidget = new BView("calendarwidget", B_WILL_DRAW);
-	BLayoutBuilder::Group<>(calendarWidget, B_HORIZONTAL, -2)
-		.Add(fDate)
-		.Add(calendarButton)
+	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
+	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
+		.Add(std::move(date))
+		.Add(std::move(calendarButton))
 		.End();
 
-	BGridLayout* gridLayout = BGridLayoutBuilder(B_USE_DEFAULT_SPACING, 1.0f)
-		.Add(dateLabel, 0, 0)
-		.Add(calendarWidget, 0, 1)
-		.Add(fOpening->CreateLabelLayoutItem(), 1, 0)
-		.Add(fOpening->CreateTextViewLayoutItem(), 1, 1)
-		.Add(fClosing->CreateLabelLayoutItem(), 2, 0)
-		.Add(fClosing->CreateTextViewLayoutItem(), 2, 1)
-		.Add(fCharges->CreateLabelLayoutItem(), 3, 0)
-		.Add(fCharges->CreateTextViewLayoutItem(), 3, 1)
-		.Add(fInterest->CreateLabelLayoutItem(), 4, 0)
-		.Add(fInterest->CreateTextViewLayoutItem(), 4, 1);
+	// NewGUI port: the label's layout item of each box takes the box
+	// (TakeView()); the grid is built in place (no BGridLayoutBuilder)
+	auto labelItem = [](std::unique_ptr<BTextControl> control) {
+		auto item = control->CreateLabelLayoutItem();
+		(void)item->TakeView(std::move(control));
+		return item;
+	};
+	BGridLayout* gridLayout = NULL;
 
-	for (int32 i = 0; i < gridLayout->CountColumns(); i++)
-		gridLayout->SetMinColumnWidth(i, maxwidth);
-
-	BLayoutBuilder::Group<>(this, B_VERTICAL)
-		.SetInsets(B_USE_DEFAULT_SPACING)
-		.Add(gridLayout)
-		.Add(new BSeparatorView(B_HORIZONTAL, B_PLAIN_BORDER))
-		.AddGrid(B_USE_DEFAULT_SPACING, 1.0f)
-			.Add(fDepLabel, 0, 0)
-			.Add(fDepScroll, 0, 1)
-			.Add(fChargeLabel, 1, 0)
-			.Add(fChargeScroll, 1, 1)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical)
+		.SetInsets(kUseDefaultSpacing)
+		.AddGrid(kUseDefaultSpacing, 1.0f)
+			.GetLayout(&gridLayout)
+			.Add(std::move(dateLabel), 0, 0)
+			.Add(std::move(calendarWidget), 0, 1)
+			.Add(labelItem(std::move(opening)), 1, 0)
+			.Add(fOpening->CreateTextViewLayoutItem(), 1, 1)
+			.Add(labelItem(std::move(closing)), 2, 0)
+			.Add(fClosing->CreateTextViewLayoutItem(), 2, 1)
+			.Add(labelItem(std::move(charges)), 3, 0)
+			.Add(fCharges->CreateTextViewLayoutItem(), 3, 1)
+			.Add(labelItem(std::move(interest)), 4, 0)
+			.Add(fInterest->CreateTextViewLayoutItem(), 4, 1)
 			.End()
-		.AddGroup(B_HORIZONTAL)
-			.Add(fTotalLabel)
+		.Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal, BBorderStyle::Plain))
+		.AddGrid(kUseDefaultSpacing, 1.0f)
+			.Add(std::move(depLabel), 0, 0)
+			.Add(std::move(depScroll), 0, 1)
+			.Add(std::move(chargeLabel), 1, 0)
+			.Add(std::move(chargeScroll), 1, 1)
 			.End()
-		.Add(new BSeparatorView(B_HORIZONTAL, B_PLAIN_BORDER))
-		.AddGroup(B_HORIZONTAL)
-			.Add(fAutoReconcile)
-			.Add(fHelpButton)
+		.AddGroup(BOrientation::Horizontal)
+			.Add(std::move(totalLabel))
+			.End()
+		.Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal, BBorderStyle::Plain))
+		.AddGroup(BOrientation::Horizontal)
+			.Add(std::move(autoReconcile))
+			.Add(std::move(helpButton))
 			.AddGlue()
-			.Add(fReset)
+			.Add(std::move(reset))
 			.AddGlue()
-			.Add(fCancel)
-			.Add(fReconcile)
+			.Add(std::move(cancel))
+			.Add(std::move(reconcile))
 			.End()
 		.End();
 	// clang-format on
+
+	for (int32 i = 0; i < gridLayout->CountColumns(); i++)
+		gridLayout->SetMinColumnWidth(i, maxwidth);
 }
 
 
 ReconcileWindow::~ReconcileWindow()
 {
+	// NewGUI port: also here, in case the window goes without QuitRequested()
+	gDatabase.RemoveObserver(this);
+
 	prefsLock.Lock();
-	gPreferences.RemoveData("reconcileframe");
-	gPreferences.AddRect("reconcileframe", Frame());
+	(void)gPreferences.SetRect("reconcileframe", Frame());
 	prefsLock.Unlock();
 }
 
@@ -223,9 +274,12 @@ ReconcileWindow::~ReconcileWindow()
 void
 ReconcileWindow::MessageReceived(BMessage* msg)
 {
+	if (DispatchNotification(msg))
+		return;
+
 	int32 index;
 	ReconcileItem* selection;
-	BString label, temp;
+	std::string label, temp;
 
 	switch (msg->what) {
 		case M_PREVIOUS_FIELD:
@@ -277,7 +331,7 @@ ReconcileWindow::MessageReceived(BMessage* msg)
 
 			BMessage notify;
 			fAccount->Notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
-			PostMessage(B_QUIT_REQUESTED);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 		case M_RESET:
@@ -318,13 +372,12 @@ ReconcileWindow::MessageReceived(BMessage* msg)
 				fDepositList->InvalidateItem(index);
 
 				fAccount->GetLocale().CurrencyToString(fDepositTotal, label);
-				temp.SetToFormat(B_TRANSLATE("Total deposits: %s"), label.String());
-				fDepLabel->SetText(temp.String());
+				temp = Format(B_TRANSLATE("Total deposits: %s"), label.c_str());
+				fDepLabel->SetText(temp);
 
 				fAccount->GetLocale().CurrencyToString(fTotal + fDifference, label);
-				temp = "";
-				temp.SetToFormat(B_TRANSLATE("Unreconciled total: %s"), label.String());
-				fTotalLabel->SetText(temp.String());
+				temp = Format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
+				fTotalLabel->SetText(temp);
 
 				if ((fTotal + fDifference) == 0)
 					fReconcile->SetEnabled(true);
@@ -350,12 +403,11 @@ ReconcileWindow::MessageReceived(BMessage* msg)
 				fChargeList->InvalidateItem(index);
 
 				fAccount->GetLocale().CurrencyToString(fChargeTotal, label);
-				temp.SetToFormat(B_TRANSLATE("Total charges: %s"), label.String());
+				temp = Format(B_TRANSLATE("Total charges: %s"), label.c_str());
 				fChargeLabel->SetText(temp);
 
 				fAccount->GetLocale().CurrencyToString(fTotal + fDifference, label);
-				temp = "";
-				temp.SetToFormat(B_TRANSLATE("Unreconciled total: %s"), label.String());
+				temp = Format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
 				fTotalLabel->SetText(temp);
 
 				if ((fTotal + fDifference) == 0)
@@ -368,16 +420,17 @@ ReconcileWindow::MessageReceived(BMessage* msg)
 		case M_SET_BALANCES:
 		{
 			Fixed fixed, fixed2;
-			if (gCurrentLocale.StringToCurrency(fOpening->Text(), fixed) != B_OK
-				|| gCurrentLocale.StringToCurrency(fClosing->Text(), fixed2) != B_OK)
+			if (gCurrentLocale.StringToCurrency(std::string(fOpening->Text()).c_str(), fixed) != B_OK
+				|| gCurrentLocale.StringToCurrency(std::string(fClosing->Text()).c_str(), fixed2)
+					   != B_OK)
 				break;
 
 			fDifference = fixed - fixed2;
 
 			gCurrentLocale.CurrencyToString(fTotal + fDifference, label);
-			label.Prepend(" ");
-			label.Prepend("Unreconciled total:");
-			fTotalLabel->SetText(label.String());
+			label.insert(0, " ");
+			label.insert(0, "Unreconciled total:");
+			fTotalLabel->SetText(label);
 
 			if ((fTotal + fDifference) == 0)
 				fReconcile->SetEnabled(true);
@@ -411,11 +464,8 @@ ReconcileWindow::MessageReceived(BMessage* msg)
 void
 ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg)
 {
-	bool unlock = false;
-	if (!IsLocked()) {
-		unlock = true;
-		Lock();
-	}
+	// NewGUI port: runs on this window's thread (DispatchNotification()), so
+	// the window is not locked any more
 
 	// This should prevent a rather spectacular slowdown if the user decides to import some accounts
 	// while reconciling. Bizarre and unthinkable, but people is people. :P
@@ -426,19 +476,20 @@ ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg)
 		} else
 			AddWatch(WATCH_ALL);
 
-		if (unlock)
-			Unlock();
 		return;
 	}
 
 	Account* acc = NULL;
 	if ((value & WATCH_ACCOUNT) && (value & WATCH_DELETE)) {
-		if ((msg->FindPointer("item", (void**)&acc) == B_OK) && (acc == fAccount))
-			PostMessage(B_QUIT_REQUESTED);
+		if (auto item = msg->FindPointer("item"); item.has_value()) {
+			acc = static_cast<Account*>(const_cast<void*>(*item));
+			if (acc == fAccount)
+				(void)PostMessage(kQuitRequested);
+		}
 	} else if (value & WATCH_TRANSACTION) {
 		if (value & WATCH_DELETE) {
-			uint32 id;
-			if (msg->FindInt32("id", (int32*)&id) == B_OK) {
+			if (auto foundID = msg->FindInt32("id"); foundID.has_value()) {
+				uint32 id = static_cast<uint32>(*foundID);
 				ReconcileItem* deleteditem;
 				BListView* itemlist;
 
@@ -451,37 +502,33 @@ ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg)
 						itemlist = fChargeList;
 					else {
 						ShowBug("No list for ID in ReconcileWindow::HandleNotify");
-						if (unlock)
-							Unlock();
 						return;
 					}
 				}
 
-				itemlist->RemoveItem(deleteditem);
-				delete deleteditem;
+				// the list gives the item back; dropping it deletes it
+				(void)itemlist->RemoveItem(deleteditem);
 			}
 		} else if (value & WATCH_CREATE) {
-			uint32 accountid;
-			if (msg->FindInt32("accountid", (int32*)&accountid) != B_OK
-				|| accountid != fAccount->GetID()) {
-				if (unlock)
-					Unlock();
+			auto accountid = msg->FindInt32("accountid");
+			if (!accountid.has_value() || static_cast<uint32>(*accountid) != fAccount->GetID())
 				return;
-			}
 
-			TransactionData* data;
-			if (msg->FindPointer("item", (void**)&data) == B_OK) {
-				ReconcileItem* newitem = new ReconcileItem(*data);
+			// NewGUI port: the notification carries the transaction's ID (was
+			// a pointer to it in "item")
+			TransactionData data;
+			if (auto id = msg->FindInt32("id"); id.has_value()
+				&& gDatabase.GetTransaction(static_cast<uint32>(*id),
+					static_cast<uint32>(*accountid), data)) {
+				auto newitem = std::make_unique<ReconcileItem>(data);
 
-				if (data->Type().TypeCode() == TRANS_DEP)
-					_InsertTransactionItem(fDepositList, newitem);
+				if (data.Type().TypeCode() == TRANS_DEP)
+					_InsertTransactionItem(fDepositList, std::move(newitem));
 				else
-					_InsertTransactionItem(fChargeList, newitem);
+					_InsertTransactionItem(fChargeList, std::move(newitem));
 			}
 		}
 	}
-	if (unlock)
-		Unlock();
 }
 
 
@@ -496,19 +543,22 @@ ReconcileWindow::QuitRequested()
 void
 ReconcileWindow::_ApplyChargesAndInterest()
 {
+	const std::string date(fDate->Text());
+	const std::string charges(fCharges->Text());
+	const std::string interests(fInterest->Text());
+
 	Fixed charge;
-	if (strlen(fCharges->Text()) > 0
-		&& gCurrentLocale.StringToCurrency(fCharges->Text(), charge) == B_OK) {
-		TransactionData chargetrans(fAccount, fDate->Text(), "ATM", B_TRANSLATE("Bank charge"),
-			fCharges->Text(), B_TRANSLATE("Bank charge"), NULL, TRANS_RECONCILED);
+	if (charges.size() > 0 && gCurrentLocale.StringToCurrency(charges.c_str(), charge) == B_OK) {
+		TransactionData chargetrans(fAccount, date.c_str(), "ATM", B_TRANSLATE("Bank charge"),
+			charges.c_str(), B_TRANSLATE("Bank charge"), NULL, TRANS_RECONCILED);
 		gDatabase.AddTransaction(chargetrans);
 	}
 
 	Fixed interest;
-	if (strlen(fInterest->Text()) > 0
-		&& gCurrentLocale.StringToCurrency(fInterest->Text(), interest) == B_OK) {
-		TransactionData interesttrans(fAccount, fDate->Text(), B_TRANSLATE("DEP"),
-			B_TRANSLATE("Account interest"), fInterest->Text(), B_TRANSLATE("Account interest"),
+	if (interests.size() > 0
+		&& gCurrentLocale.StringToCurrency(interests.c_str(), interest) == B_OK) {
+		TransactionData interesttrans(fAccount, date.c_str(), B_TRANSLATE("DEP"),
+			B_TRANSLATE("Account interest"), interests.c_str(), B_TRANSLATE("Account interest"),
 			NULL, TRANS_RECONCILED);
 		gDatabase.AddTransaction(interesttrans);
 	}
@@ -523,13 +573,16 @@ ReconcileWindow::_AutoReconcile()
 	// statement date. If they balance, we can notify the user that we were successful
 	// and we've saved him/her quite a bit of time in finance handling. If not,
 	// we can tell the user that it failed and the conditions under which it works.
-	time_t statdate;
+	time_t statdate = 0;
 	int32 i;
 	ReconcileItem* item;
+	const std::string date(fDate->Text());
+	const std::string charges(fCharges->Text());
+	const std::string interests(fInterest->Text());
 
-	if (gDefaultLocale.StringToDate(fDate->Text(), statdate) != B_OK) {
+	if (gDefaultLocale.StringToDate(date.c_str(), statdate) != B_OK) {
 		// Do we have an empty date box?
-		if (strlen(fDate->Text()) < 1) {
+		if (date.empty()) {
 			ShowAlert(B_TRANSLATE("Date is missing"),
 				B_TRANSLATE("You need to enter the date for the statement to 'Quick balance'."));
 			return false;
@@ -537,10 +590,10 @@ ReconcileWindow::_AutoReconcile()
 	}
 
 	Fixed dep, chrg, chk, bankchrg, interest;
-	BList list;
+	std::vector<ReconcileItem*> list;
 
-	if (strlen(fCharges->Text()) > 0) {
-		if (gCurrentLocale.StringToCurrency(fCharges->Text(), bankchrg) == B_OK)
+	if (charges.size() > 0) {
+		if (gCurrentLocale.StringToCurrency(charges.c_str(), bankchrg) == B_OK)
 			bankchrg.Invert();
 		else {
 			ShowAlert(B_TRANSLATE("CapitalBe didn't understand the amount for 'Bank charges'"),
@@ -550,8 +603,8 @@ ReconcileWindow::_AutoReconcile()
 		}
 	}
 
-	if (strlen(fInterest->Text()) > 0) {
-		if (gCurrentLocale.StringToCurrency(fInterest->Text(), interest) != B_OK) {
+	if (interests.size() > 0) {
+		if (gCurrentLocale.StringToCurrency(interests.c_str(), interest) != B_OK) {
 			ShowAlert(B_TRANSLATE("CapitalBe didn't understand the amount for 'Interest earned'"),
 				B_TRANSLATE("There may be a typo or the wrong kind of currency symbol "
 							"for this account."));
@@ -566,7 +619,7 @@ ReconcileWindow::_AutoReconcile()
 
 		if (!item->IsReconciled()) {
 			dep += item->GetTransaction()->Amount();
-			list.AddItem(item);
+			list.push_back(item);
 		}
 	}
 
@@ -577,18 +630,17 @@ ReconcileWindow::_AutoReconcile()
 
 		if (!item->IsReconciled()) {
 			chrg += item->GetTransaction()->Amount();
-			list.AddItem(item);
+			list.push_back(item);
 		}
 	}
 
 	if (dep + chk + chrg + bankchrg + interest + fDifference == 0) {
-		for (i = 0; i < list.CountItems(); i++) {
-			item = (ReconcileItem*)list.ItemAt(i);
-			item->SetReconciled(true);
-		}
+		for (ReconcileItem* reconciled : list)
+			reconciled->SetReconciled(true);
 		_ApplyChargesAndInterest();
-		ShowAlert(B_TRANSLATE("Success!"), B_TRANSLATE("Quick balance successful!"), B_IDEA_ALERT);
-		PostMessage(B_QUIT_REQUESTED);
+		ShowAlert(B_TRANSLATE("Success!"), B_TRANSLATE("Quick balance successful!"),
+			BAlertType::Idea);
+		(void)PostMessage(kQuitRequested);
 		return true;
 	}
 
@@ -613,7 +665,7 @@ ReconcileWindow::_FindItemForID(BListView* target, const uint32& id)
 
 
 void
-ReconcileWindow::_InsertTransactionItem(BListView* target, ReconcileItem* item)
+ReconcileWindow::_InsertTransactionItem(BListView* target, std::unique_ptr<ReconcileItem> item)
 {
 	TransactionData* itemdata = item->GetTransaction();
 
@@ -624,12 +676,12 @@ ReconcileWindow::_InsertTransactionItem(BListView* target, ReconcileItem* item)
 		if (itemdata->Date() < tempdata->Date()
 			|| (itemdata->Date() == tempdata->Date()
 				&& strcmp(itemdata->Payee(), tempdata->Payee()) < 1)) {
-			target->AddItem(item, i);
+			target->AddItem(std::move(item), i);
 			return;
 		}
 	}
 
-	target->AddItem(item);
+	target->AddItem(std::move(item));
 }
 
 
@@ -644,7 +696,7 @@ _AddReconcileItems(const TransactionData& data, void* ptr)
 	switch (data.Type().TypeCode()) {
 		case TRANS_DEP:
 		{
-			win->fDepositList->AddItem(new ReconcileItem(data));
+			win->fDepositList->AddItem(std::make_unique<ReconcileItem>(data));
 			break;
 		}
 
@@ -652,7 +704,7 @@ _AddReconcileItems(const TransactionData& data, void* ptr)
 		case TRANS_XFER:
 		default:
 		{
-			win->fChargeList->AddItem(new ReconcileItem(data));
+			win->fChargeList->AddItem(std::make_unique<ReconcileItem>(data));
 			break;
 		}
 	}

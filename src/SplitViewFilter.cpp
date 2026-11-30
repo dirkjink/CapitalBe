@@ -14,9 +14,19 @@
 #include "Database.h"
 #include "MsgDefs.h"
 
-#include <Button.h>
-#include <Catalog.h>
-#include <TextControl.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Button.h>
+#include <ngui/Catalog.h>
+#include <ngui/TextControl.h>
+#include <ngui/TextView.h>
+#include <ngui/Window.h>
+
+#include <string>
+#include <string_view>
+
+#include <string.h>
+
+using namespace ngui;
 
 
 #undef B_TRANSLATION_CONTEXT
@@ -24,7 +34,7 @@
 
 
 SplitViewFilter::SplitViewFilter(SplitView* checkview)
-	: BMessageFilter(B_PROGRAMMED_DELIVERY, B_ANY_SOURCE, B_KEY_DOWN),
+	: BMessageFilter(BMessageDelivery::Programmed, BMessageSource::Any, kKeyDown),
 	  fView(checkview)
 {
 }
@@ -33,33 +43,33 @@ SplitViewFilter::SplitViewFilter(SplitView* checkview)
 SplitViewFilter::~SplitViewFilter() {}
 
 
-filter_result
-SplitViewFilter::Filter(BMessage* msg, BHandler** target)
+BFilterResult
+SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/)
 {
-	int32 mod;
-	if (msg->FindInt32("modifiers", &mod) == B_OK) {
-		if ((mod & B_COMMAND_KEY) || (mod & B_COMMAND_KEY) || (mod & B_OPTION_KEY))
-			return B_DISPATCH_MESSAGE;
-	}
+	int32 mod = msg->GetInt32("modifiers", 0);
+	if (HasModifier(mod, BModifier::Command) || HasModifier(mod, BModifier::Option))
+		return BFilterResult::Dispatch;
 
-	BView* v = dynamic_cast<BView*>(*target);
+	// NewGUI port: the focus view of the window (Haiku: *target)
+	BView* v = fView->Window() != NULL ? fView->Window()->CurrentFocus() : NULL;
 	if (!v)
-		return B_DISPATCH_MESSAGE;
+		return BFilterResult::Dispatch;
 
 	BTextControl* text = dynamic_cast<BTextControl*>(v->Parent());
 	BButton* button = dynamic_cast<BButton*>(v);
 	if (!text && !button)
-		return B_DISPATCH_MESSAGE;
+		return BFilterResult::Dispatch;
 
-	int32 rawchar;
-	msg->FindInt32("raw_char", &rawchar);
+	// Haiku's "raw_char": the first byte of what the key types
+	const std::string_view bytes = msg->GetString("bytes", "");
+	int32 rawchar = bytes.empty() ? 0 : static_cast<unsigned char>(bytes[0]);
 
-	if (rawchar == B_TAB) {
-		if (mod & B_SHIFT_KEY)
-			fView->fMessenger->SendMessage(new BMessage(M_PREVIOUS_FIELD));
+	if (rawchar == keys::kTab) {
+		if (HasModifier(mod, BModifier::Shift))
+			(void)fView->fMessenger.SendMessage(M_PREVIOUS_FIELD);
 		else
-			fView->fMessenger->SendMessage(new BMessage(M_NEXT_FIELD));
-		return B_SKIP_MESSAGE;
+			(void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
+		return BFilterResult::Skip;
 	}
 
 	//		Enter Key Navigation Behavior:
@@ -71,21 +81,21 @@ SplitViewFilter::Filter(BMessage* msg, BHandler** target)
 	//		category field. The regular category box is disabled while the split list is
 	//		shown. When Enter is pressed from the split memo field, it is also as if
 	//		the Enter button was pushed
-	if (rawchar == B_ENTER) {
+	if (rawchar == keys::kEnter) {
 		if (button) {
 			if (button == fView->fEnter) {
-				fView->fMessenger->SendMessage(new BMessage(M_ENTER_TRANSACTION));
-				return B_DISPATCH_MESSAGE;
+				(void)fView->fMessenger.SendMessage(M_ENTER_TRANSACTION);
+				return BFilterResult::Dispatch;
 			}
 #ifdef ENTER_NAVIGATION
 
 			else if (button == fView->fSplit) {
 				fView->ToggleSplit();
-				fView->fMessenger->SendMessage(new BMessage(M_NEXT_FIELD));
-				return B_SKIP_MESSAGE;
+				(void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
+				return BFilterResult::Skip;
 			} else {
-				fView->fMessenger->SendMessage(new BMessage(M_NEXT_FIELD));
-				return B_SKIP_MESSAGE;
+				(void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
+				return BFilterResult::Skip;
 			}
 
 #endif
@@ -104,39 +114,45 @@ SplitViewFilter::Filter(BMessage* msg, BHandler** target)
 			//			}
 
 			if (text == fView->fSplitMemo)
-				fView->fMessenger->SendMessage(new BMessage(M_ENTER_TRANSACTION));
+				(void)fView->fMessenger.SendMessage(M_ENTER_TRANSACTION);
 
 #ifdef ENTER_NAVIGATION
 
 			else
-				fView->fMessenger->SendMessage(new BMessage(M_NEXT_FIELD));
+				(void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
 
 #endif
 		}
-		return B_DISPATCH_MESSAGE;
+		return BFilterResult::Dispatch;
 	}
 
 	// Weed out navigation keys
 	//	if(text!=fView->fSplitCategory && text!=fView->fSplitAmount && text!=fView->fSplitMemo)
 	//	if(rawchar<32 || (button && rawchar==B_SPACE))
 	switch (rawchar) {
-		case B_UP_ARROW:
-		case B_DOWN_ARROW:
-		case B_LEFT_ARROW:
-		case B_RIGHT_ARROW:
-		case B_HOME:
-		case B_END:
+		case keys::kUpArrow:
+		case keys::kDownArrow:
+		case keys::kLeftArrow:
+		case keys::kRightArrow:
+		case keys::kHome:
+		case keys::kEnd:
 		{
-			return B_DISPATCH_MESSAGE;
+			return BFilterResult::Dispatch;
 		}
-		case B_SPACE:
+		case keys::kSpace:
 		{
 			if (button)
-				return B_DISPATCH_MESSAGE;
+				return BFilterResult::Dispatch;
+			[[fallthrough]];
 		}
 		default:
 			break;
 	}
+
+	// NewGUI port: a focused button that is no text control's goes on (Haiku
+	// dereferenced the NULL text control here)
+	if (!text)
+		return BFilterResult::Dispatch;
 
 	int32 start, end;
 	text->TextView()->GetSelection(&start, &end);
@@ -145,73 +161,71 @@ SplitViewFilter::Filter(BMessage* msg, BHandler** target)
 
 	if (text == fView->fSplitCategory || text == fView->fSplitAmount || text == fView->fSplitMemo) {
 		switch (rawchar) {
-			case B_UP_ARROW:
-			case B_DOWN_ARROW:
-			case B_LEFT_ARROW:
-			case B_RIGHT_ARROW:
+			case keys::kUpArrow:
+			case keys::kDownArrow:
+			case keys::kLeftArrow:
+			case keys::kRightArrow:
 			{
 				break;
 			}
-			case B_DELETE:
-			case B_BACKSPACE:
+			case keys::kDelete:
+			case keys::kBackspace:
 			{
 				// handle this case because of UTF-8 handling needed
 
 				BMessage editmsg(M_EDIT_KEY);
 
 				if (text == fView->fSplitCategory)
-					editmsg.AddInt32("command", M_SPLIT_CATEGORY_CHANGED);
+					(void)editmsg.AddInt32("command", M_SPLIT_CATEGORY_CHANGED);
 				else if (text == fView->fSplitAmount)
-					editmsg.AddInt32("command", M_SPLIT_AMOUNT_CHANGED);
+					(void)editmsg.AddInt32("command", M_SPLIT_AMOUNT_CHANGED);
 				else if (text == fView->fSplitMemo)
-					editmsg.AddInt32("command", M_SPLIT_MEMO_CHANGED);
+					(void)editmsg.AddInt32("command", M_SPLIT_MEMO_CHANGED);
 
-				fView->fMessenger->SendMessage(&editmsg);
+				(void)fView->fMessenger.SendMessage(editmsg);
 				break;
 			}
 			default:
 			{
 				if (text == fView->fSplitAmount) {
-					BString amount_disallowed(
+					std::string amount_disallowed(
 						"`~!@#$%^&*()_-+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
 						"ZXCVBNM<>?qwertyuiopasdfghjklzxcvbnm");
-					if (amount_disallowed.FindFirst(rawchar) != B_ERROR)
-						return B_SKIP_MESSAGE;
+					if (amount_disallowed.find(static_cast<char>(rawchar)) != std::string::npos)
+						return BFilterResult::Skip;
 				}
 
 				BMessage keymsg(M_EDIT_KEY);
 				if (text == fView->fSplitCategory)
-					keymsg.AddInt32("command", M_SPLIT_CATEGORY_CHANGED);
+					(void)keymsg.AddInt32("command", M_SPLIT_CATEGORY_CHANGED);
 				else if (text == fView->fSplitAmount)
-					keymsg.AddInt32("command", M_SPLIT_AMOUNT_CHANGED);
+					(void)keymsg.AddInt32("command", M_SPLIT_AMOUNT_CHANGED);
 				else if (text == fView->fSplitMemo)
-					keymsg.AddInt32("command", M_SPLIT_MEMO_CHANGED);
+					(void)keymsg.AddInt32("command", M_SPLIT_MEMO_CHANGED);
 
-				fView->fMessenger->SendMessage(&keymsg);
+				(void)fView->fMessenger.SendMessage(keymsg);
 				break;
 			}
 		}
-		if (end == (int32)strlen(text->Text())) {
+		if (end == text->TextLength()) {
 			text->TextView()->Delete(start, end);
 
-			BString string;
-			if (msg->FindString("bytes", &string) != B_OK)
-				string = "";
-			string.Prepend(text->Text());
+			std::string string(bytes);
+			string.insert(0, text->Text());
 
-			BString autocomplete = acc->AutocompleteCategory(string.String());
+			std::string autocomplete = acc->AutocompleteCategory(string.c_str());
 
-			if (autocomplete.CountChars() > 0
+			if (CountChars(autocomplete) > 0
 				&& autocomplete
 					   != B_TRANSLATE_ALL(
 						   "Split", "CommonTerms", "The noun 'split', as in 'a split-category'")) {
 				BMessage automsg(M_CATEGORY_AUTOCOMPLETE);
-				automsg.AddInt32("start", strlen(text->Text()) + 1);
-				automsg.AddString("string", autocomplete.String());
-				fView->fMessenger->SendMessage(&automsg);
+				(void)automsg.AddInt32("start", text->TextLength() + 1);
+				(void)automsg.AddString("string", autocomplete);
+				(void)fView->fMessenger.SendMessage(automsg);
 			}
 		}
 	}
 
-	return B_DISPATCH_MESSAGE;
+	return BFilterResult::Dispatch;
 }

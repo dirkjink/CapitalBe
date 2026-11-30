@@ -14,14 +14,17 @@
 #include "Database.h"
 #include "Notifier.h"
 
-#include <Application.h>
-#include <FilePanel.h>
-#include <Menu.h>
-#include <MenuItem.h>
-#include <Message.h>
-#include <MessageRunner.h>
-#include <String.h>
-#include <Window.h>
+#include <ngui/Application.h>
+#include <ngui/FilePanel.h>
+#include <ngui/Menu.h>
+#include <ngui/MenuItem.h>
+#include <ngui/Message.h>
+#include <ngui/MessageRunner.h>
+#include <ngui/Window.h>
+
+#include <filesystem>
+#include <memory>
+#include <string>
 
 class RegisterView;
 
@@ -73,50 +76,67 @@ enum {
 	M_RUN_SCHEDULED_TRANSACTIONS,
 	M_FILTER = 'filt',
 	M_SET_FILTER,
+
+	// NewGUI port: App closes the ledger of the main window (and waits for
+	// the reply) before it opens another one
+	M_CLOSE_LEDGER = 'clld',
+	// the answer of the asynchronous "Really delete account?" alert
+	M_DELETE_ACCOUNT_CONFIRMED = 'dacc',
+	// a ledger of the "Open recent" menu, in "paths"
+	M_OPEN_RECENT = 'orec',
 };
 // clang-format on
 
-class LedgerFileFilter : public BRefFilter {
+// NewGUI port: the system's file dialogs have no BRefFilter, and other
+// systems no MIME type attribute; a ledger is recognized by its content, an
+// SQLite 3 database (and the panels filter by the extension).
+class LedgerFileFilter {
 public:
-	bool Filter(
-		const entry_ref* entryRef, BNode* node, struct stat_beos* stat, const char* fileType);
-
-	bool IsValid(const entry_ref* entryRef, const BEntry* entry);
+	bool IsValid(const std::filesystem::path& path) const;
 };
 
+// NewGUI port: the lock that Haiku kept in the attribute "filelock" of the
+// ledger is a file beside it, <ledger>.lock, as other systems have no
+// attributes everywhere.
+std::filesystem::path LedgerLockPath(const std::filesystem::path& ledger);
+bool IsLedgerLocked(const std::filesystem::path& ledger);
 
-class MainWindow : public BWindow, public Observer {
+
+class MainWindow : public ngui::BWindow, public Observer {
 public:
-	MainWindow(BRect frame, BPath lastFile);
+	MainWindow(ngui::gfx::Rect frame, std::filesystem::path lastFile);
 	~MainWindow();
 
-	virtual bool QuitRequested();
-	virtual void MessageReceived(BMessage* msg);
-	virtual void Zoom(BPoint origin, float width, float height);
+	bool QuitRequested() override;
+	void MessageReceived(ngui::BMessage* msg) override;
+	void Zoom(ngui::gfx::Point origin, float width, float height) override;
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
 	void OpenAbout();
 
 private:
-	BString _GenerateFileName();
-	void _GetFileSettings(BRect* winFrame, int32* selectAcc);
+	std::string _GenerateFileName();
+	void _GetFileSettings(ngui::gfx::Rect* winFrame, int32* selectAcc);
 	void _SetFileSettings();
 
 	void _LoadData();
 	void _SetFileLock(bool state);
-	void _SetMime();
+	void _CloseLedger();
+	std::unique_ptr<ngui::BMenu> _RecentLedgersMenu();
+	void _AddRecentLedger();
 
-	void _CreateTransfer(BMessage* msg);
+	void _CreateTransfer(ngui::BMessage* msg);
 
 	RegisterView* fRegisterView;
-	BFilePanel *fNewPanel, *fOpenPanel, *fImportPanel, *fExportPanel;
+	std::unique_ptr<ngui::BFilePanel> fNewPanel, fOpenPanel, fImportPanel, fExportPanel;
 
-	BString fLastFile;
-	BMenuItem* fAccountClosedItem;
-	BMessageRunner* fRunner;
+	std::filesystem::path fLastFile;
+	ngui::BMenuItem* fAccountClosedItem;
+	std::unique_ptr<ngui::BMessageRunner> fRunner;
 
-	BRect fFrameBeforeZoom;
+	ngui::gfx::Rect fFrameBeforeZoom;
 	bool fIsZoomed;
+	bool fLedgerClosed;
 };
 
 #endif

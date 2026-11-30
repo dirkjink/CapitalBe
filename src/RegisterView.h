@@ -11,9 +11,11 @@
 #ifndef REGSITERVIEW_H
 #define REGSITERVIEW_H
 
-#include <Box.h>
-#include <ListView.h>
-#include <View.h>
+#include <ngui/Box.h>
+#include <ngui/ListView.h>
+#include <ngui/ScrollView.h>
+#include <ngui/StringView.h>
+#include <ngui/View.h>
 
 #include "AccountListView.h"
 #include "Notifier.h"
@@ -40,15 +42,15 @@ typedef enum {
 } filter_period_field;
 // clang-format on
 
-class RegisterView : public BView, public Observer {
+class RegisterView : public ngui::BView, public Observer {
 public:
 	RegisterView(const char* name, int32 select);
 	~RegisterView();
 
-	void AttachedToWindow();
-	void MessageReceived(BMessage* msg);
+	void AttachedToWindow() override;
+	void MessageReceived(ngui::BMessage* msg) override;
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
 	void SelectAccount(const int32& index);
 	void SetCheckFields(TransactionData data);
 
@@ -61,10 +63,10 @@ private:
 	CheckView* fCheckView;
 	AccountList* fAccountView;
 	FilterView* fFilterView;
-	BScrollView* fAccountScroller;
-	BStringView* fTransactionlabel;
+	ngui::BScrollView* fAccountScroller;
+	ngui::BStringView* fTransactionlabel;
 	TransactionView* fTransactionView;
-	BBox* fTrackBox;
+	ngui::BBox* fTrackBox;
 	int32 fSelectedAcc;
 };
 

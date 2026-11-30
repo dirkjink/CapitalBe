@@ -1,0 +1,1130 @@
+# Russian translation of CapitalBe.
+# Converted from locales/ru.catkeys by tools/catkeys2po.py.
+# Distributed under the terms of the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: CapitalBe\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "Account"
+msgid "Account settings"
+msgstr "Настройки аккаунта"
+
+msgctxt "Account"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "Account"
+msgid "Closed"
+msgstr "Закрытый"
+
+msgctxt "Account"
+msgid "Name:"
+msgstr "Имя:"
+
+msgctxt "Account"
+msgid "New account"
+msgstr "Новый аккаунт"
+
+msgctxt "Account"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "Account"
+msgid "Opening balance:"
+msgstr "Начальный баланс:"
+
+msgctxt "Account"
+msgid "Opening date:"
+msgstr "Начальная дата:"
+
+msgctxt "Account"
+msgid "Use a negative opening balance."
+msgstr "Использовать отрицательный начальный баланс."
+
+msgctxt "Account"
+msgid "Use system currency format"
+msgstr "Использовать системный формат валюты"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "App"
+msgid ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+msgstr ""
+"CapitalBe не удалось найти последнюю открытую книгу учета '%filename%'.\n"
+
+msgctxt "App"
+msgid "CapitalBe is a simple application to keep track of your personal finances."
+msgstr "CapitalBe — это простое приложение для отслеживания ваших личных финансов."
+
+#. MIME type short description
+msgctxt "App"
+msgid "CapitalBe ledger"
+msgstr "Книга учета CapitalBe"
+
+#. MIME type long description
+msgctxt "App"
+msgid "CapitalBe ledger containing accounts, transactions etc."
+msgstr "Книга учета CapitalBe, содержащая счета, транзакции и прочее"
+
+msgctxt "App"
+msgid "CapitalBe: Create new ledger"
+msgstr "CapitalBe: Создать новую книгу учета"
+
+msgctxt "App"
+msgid "CapitalBe: Open ledger"
+msgstr "CapitalBe: Открыть книгу учета"
+
+msgctxt "App"
+msgid "Create new ledger"
+msgstr "Создать новую книгу учета"
+
+msgctxt "App"
+msgid "Distributed under the terms of the MIT License."
+msgstr "Распространяется на условиях лицензии MIT."
+
+msgctxt "App"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "App"
+msgid "Open ledger"
+msgstr "Открыть книгу учета"
+
+msgctxt "App"
+msgid ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+msgstr ""
+"Похоже, что файл '%filename%' не является книгой учета CapitalBe.\n"
+"Или не имеет тип файла 'Книга учета CapitalBe'.\n"
+
+msgctxt "App"
+msgid ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+msgstr ""
+"Похоже, учетная книга '%filename%' уже открыта.\n"
+"Если заполнять одну и ту же учетную книгу одновременно, можно потерять данные.\n"
+
+msgctxt "App"
+msgid ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+msgstr ""
+"Добро пожаловать в CapitalBe!\n"
+"\n"
+"Похоже, у вас еще нет 'книги учета', куда сохраняются все счета и транзакции. Вы можете открыть имеющуюся книгу учета или создать новую.\n"
+
+msgctxt "BudgetWindow"
+msgid "12 month statistics"
+msgstr "Статистика за 12 месяцев"
+
+msgctxt "BudgetWindow"
+msgid "Annually"
+msgstr "Ежегодно"
+
+msgctxt "BudgetWindow"
+msgid "Average"
+msgstr "Средний"
+
+msgctxt "BudgetWindow"
+msgid "Budget"
+msgstr "Бюджет"
+
+msgctxt "BudgetWindow"
+msgid "Budget category:"
+msgstr "Категория бюджета:"
+
+msgctxt "BudgetWindow"
+msgid "Budget category: %category%"
+msgstr "Категория бюджета: %category%"
+
+msgctxt "BudgetWindow"
+msgid "Frequency"
+msgstr "Частота"
+
+msgctxt "BudgetWindow"
+msgid "Highest"
+msgstr "Самый высокий"
+
+msgctxt "BudgetWindow"
+msgid "Lowest"
+msgstr "Самый низкий"
+
+msgctxt "BudgetWindow"
+msgid "Monthly"
+msgstr "Ежемесячный"
+
+msgctxt "BudgetWindow"
+msgid "Quarterly"
+msgstr "Ежеквартальный"
+
+msgctxt "BudgetWindow"
+msgid "Recalculate all"
+msgstr "Пересчитать все"
+
+msgctxt "BudgetWindow"
+msgid "Set all to zero"
+msgstr "Установить все на ноль"
+
+msgctxt "BudgetWindow"
+msgid "Summary"
+msgstr "Краткое содержание"
+
+msgctxt "BudgetWindow"
+msgid "Total"
+msgstr "Всего"
+
+msgctxt "BudgetWindow"
+msgid "Transfer"
+msgstr "Передача"
+
+msgctxt "BudgetWindow"
+msgid "Unknown"
+msgstr "Неизвестный"
+
+msgctxt "BudgetWindow"
+msgid "Weekly"
+msgstr "Еженедельно"
+
+msgctxt "CategoryButton"
+msgid "Edit categories…"
+msgstr "Редактировать категории…"
+
+msgctxt "CategoryWindow"
+msgid "Add category"
+msgstr "Добавить категорию"
+
+msgctxt "CategoryWindow"
+msgid "Add…"
+msgstr "Добавить"
+
+msgctxt "CategoryWindow"
+msgid "Can't use this category name"
+msgstr "Невозможно использовать это название категории"
+
+msgctxt "CategoryWindow"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "CategoryWindow"
+msgid ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+msgstr ""
+"CapitalBe использует «Доход», «Расходы», «Разделение», «Перевод» и «Без категории» для управления учетными записями, поэтому вы не можете использовать их в качестве названий категорий.\n"
+"\n"
+"Выберите другое имя для своей новой категории."
+
+msgctxt "CategoryWindow"
+msgid "Categories"
+msgstr "Категории"
+
+msgctxt "CategoryWindow"
+msgid "Category is missing"
+msgstr "Категория отсутствует"
+
+msgctxt "CategoryWindow"
+msgid ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+msgstr ""
+"Вы действительно хотите добавить эту транзакцию без категории?\n"
+"\n"
+"Даже в этом случае вам нужно выбрать тип транзакции: 'income' или 'spending'.\n"
+
+msgctxt "CategoryWindow"
+msgid "Edit category"
+msgstr "Изменить категорию"
+
+msgctxt "CategoryWindow"
+msgid "Edit…"
+msgstr "Редактировать…"
+
+msgctxt "CategoryWindow"
+msgid "Expenses category"
+msgstr "Категория расходов"
+
+msgctxt "CategoryWindow"
+msgid "Income category"
+msgstr "Категория дохода"
+
+msgctxt "CategoryWindow"
+msgid "Name:"
+msgstr "Имя:"
+
+msgctxt "CategoryWindow"
+msgid "New category"
+msgstr "Новая категория"
+
+msgctxt "CategoryWindow"
+msgid "New name:"
+msgstr "Новое имя:"
+
+msgctxt "CategoryWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "CategoryWindow"
+msgid "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+msgstr "Пожалуйста, выберите новую категорию для всех транзакций, находящихся в настоящее время в категории '%%CATEGORY_NAME%%'."
+
+msgctxt "CategoryWindow"
+msgid "Remove category"
+msgstr "Удалить категорию"
+
+msgctxt "CategoryWindow"
+msgid "Remove…"
+msgstr "Удалить…"
+
+msgctxt "CategoryWindow"
+msgid ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+msgstr ""
+"Вы создали новую категорию «%categoryname%».\n"
+"\n"
+"Выберите для нее тип транзакции: 'income' или 'spending'."
+
+msgctxt "CheckView"
+msgid "Enter"
+msgstr "Ввести"
+
+msgctxt "CommonTerms"
+msgid "Amount"
+msgstr "Сумма"
+
+msgctxt "CommonTerms"
+msgid "Category"
+msgstr "Категория"
+
+msgctxt "CommonTerms"
+msgid "Date"
+msgstr "Дата"
+
+msgctxt "CommonTerms"
+msgid "Expenses"
+msgstr "Расходы"
+
+msgctxt "CommonTerms"
+msgid "Income"
+msgstr "Доход"
+
+msgctxt "CommonTerms"
+msgid "Memo"
+msgstr "Памятка"
+
+msgctxt "CommonTerms"
+msgid "Opening balance"
+msgstr "Начальный баланс"
+
+msgctxt "CommonTerms"
+msgid "Payee"
+msgstr "Получатель платежа"
+
+#. The noun 'split', as in 'a split-category'
+msgctxt "CommonTerms"
+msgid "Split"
+msgstr "Разделить "
+
+msgctxt "CommonTerms"
+msgid "Transfer"
+msgstr "Перевод"
+
+msgctxt "CommonTerms"
+msgid "Uncategorized"
+msgstr "Без категории"
+
+msgctxt "FilterView"
+msgid "All transactions"
+msgstr "Все транзакции"
+
+msgctxt "FilterView"
+msgid "Clear"
+msgstr "Очистить"
+
+msgctxt "FilterView"
+msgid "Filter"
+msgstr "Фильтер"
+
+msgctxt "FilterView"
+msgid "Last month"
+msgstr "Прошлый месяц"
+
+msgctxt "FilterView"
+msgid "Last quarter"
+msgstr "Прошедший квартал"
+
+msgctxt "FilterView"
+msgid "Last year"
+msgstr "Прошедший год"
+
+msgctxt "FilterView"
+msgid "Period:"
+msgstr "Период:"
+
+msgctxt "FilterView"
+msgid "This month"
+msgstr "Этот месяц"
+
+msgctxt "FilterView"
+msgid "This quarter"
+msgstr "Этот квартал"
+
+msgctxt "FilterView"
+msgid "This year"
+msgstr "Этот год"
+
+msgctxt "Import"
+msgid "<No payee entered>"
+msgstr "<Получатель платежа не указан>"
+
+msgctxt "Import"
+msgid "Bank account"
+msgstr "Банковский счет"
+
+msgctxt "Import"
+msgid "Cash account"
+msgstr "Денежный счет"
+
+msgctxt "Import"
+msgid "Credit card account"
+msgstr "Счет кредитной карты"
+
+msgctxt "Locale"
+msgid "Agh! Bug!"
+msgstr "Ах! Ошибка!"
+
+msgctxt "Locale"
+msgid ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+msgstr ""
+"CapitalBe столкнулся с ошибкой. Этого не должно было случиться, но это произошло.\n"
+"Хотите ли вы:\n"
+"\n"
+"1) Сохранить ошибку в текстовый файл для загрузки в систему отслеживания проблем\n"
+"CapitalBe (https://github.com/HaikuArchives/CapitalBe/issues) \n"
+"\n"
+"2) Просто выйти и ничего не делать\n"
+
+msgctxt "Locale"
+msgid "Quit"
+msgstr "Выйти"
+
+msgctxt "Locale"
+msgid "Save bugreport"
+msgstr "Сохранить отчет об ошибке"
+
+msgctxt "MainWindow"
+msgid "<No accounts>"
+msgstr "<Нет аккаунтов>"
+
+msgctxt "MainWindow"
+msgid "About CapitalBe"
+msgstr "О CapitalBe"
+
+msgctxt "MainWindow"
+msgid "Account"
+msgstr "Аккаунт"
+
+msgctxt "MainWindow"
+msgid "Account total"
+msgstr "Итого по счету"
+
+msgctxt "MainWindow"
+msgid "Balance"
+msgstr "Баланс"
+
+msgctxt "MainWindow"
+msgid "Budget"
+msgstr "Бюджет"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "MainWindow"
+msgid "Categories…"
+msgstr "Категории..."
+
+msgctxt "MainWindow"
+msgid "Clear filter"
+msgstr "Очистить фильтер"
+
+msgctxt "MainWindow"
+msgid "Close"
+msgstr "Закрыть"
+
+msgctxt "MainWindow"
+msgid "Closed account"
+msgstr "Закрытый аккаунт"
+
+msgctxt "MainWindow"
+msgid "Could not export your financial data to the file '%%FILENAME%%'"
+msgstr "Не удалось экспортировать ваши финансовые данные в файл '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Could not import the data in the file '%%FILENAME%%'"
+msgstr "Не удалось импортировать ваши финансовые данные в файл '%%FILENAME%%' "
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Удалить"
+
+msgctxt "MainWindow"
+msgid "Delete…"
+msgstr "Удалить…"
+
+msgctxt "MainWindow"
+msgid "Edit…"
+msgstr "Редактировать…"
+
+msgctxt "MainWindow"
+msgid "Enter a transfer…"
+msgstr "Введите перевод…"
+
+msgctxt "MainWindow"
+msgid "Export"
+msgstr "Экспортировать"
+
+msgctxt "MainWindow"
+msgid "Export to QIF file…"
+msgstr "Экспортировать в файл QIF…"
+
+msgctxt "MainWindow"
+msgid "Go to filter"
+msgstr "Перейти к фильтру"
+
+msgctxt "MainWindow"
+msgid "Help…"
+msgstr "Помощь…"
+
+msgctxt "MainWindow"
+msgid "Import"
+msgstr "Импортировать"
+
+msgctxt "MainWindow"
+msgid "Import from QIF file…"
+msgstr "Импортировать из файла QIF…"
+
+msgctxt "MainWindow"
+msgid "Ledger"
+msgstr "Книга учета"
+
+msgctxt "MainWindow"
+msgid "New ledger"
+msgstr "Новая книга учета"
+
+msgctxt "MainWindow"
+msgid "New ledger…"
+msgstr "Новая книга учета…"
+
+msgctxt "MainWindow"
+msgid "New…"
+msgstr "Новый…"
+
+msgctxt "MainWindow"
+msgid "Next"
+msgstr "Следующий"
+
+msgctxt "MainWindow"
+msgid "Not enough accounts for a transfer"
+msgstr "Недостаточно аккаунтов для переноса"
+
+msgctxt "MainWindow"
+msgid "Once deleted, you will not be able to get back any data on this account."
+msgstr "После удаления вы не сможете получить обратно какие-либо данные в этой учетной записи."
+
+msgctxt "MainWindow"
+msgid "Oops!"
+msgstr "Упс!"
+
+msgctxt "MainWindow"
+msgid "Open ledger"
+msgstr "Открыть книгу учета"
+
+msgctxt "MainWindow"
+msgid "Opening balance"
+msgstr "Начальный баланс"
+
+msgctxt "MainWindow"
+msgid "Open…"
+msgstr "Открыть…"
+
+msgctxt "MainWindow"
+msgid "Previous"
+msgstr "Назад"
+
+msgctxt "MainWindow"
+msgid "Quit"
+msgstr "Выйти"
+
+msgctxt "MainWindow"
+msgid "Really delete account?"
+msgstr "Действительно удалить аккаунт?"
+
+msgctxt "MainWindow"
+msgid "Reconcile…"
+msgstr "Сверить…"
+
+msgctxt "MainWindow"
+msgid "Reopen"
+msgstr "Открыть заново"
+
+msgctxt "MainWindow"
+msgid "Report a bug…"
+msgstr "Сообщить об ошибке…"
+
+msgctxt "MainWindow"
+msgid "Reports"
+msgstr "Отчеты"
+
+msgctxt "MainWindow"
+msgid "Schedule this transaction…"
+msgstr "Запланировать эту транзакцию…"
+
+msgctxt "MainWindow"
+msgid "Scheduled transactions"
+msgstr "Запланированные транзакции"
+
+msgctxt "MainWindow"
+msgid "Scheduling error"
+msgstr "Ошибка планирования"
+
+msgctxt "MainWindow"
+msgid "Settings…"
+msgstr "Настройки..."
+
+msgctxt "MainWindow"
+msgid "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Этот аккаунт закрыт, и настройки редактировать нельзя. Пожалуйста, откройте учетную запись повторно, если вам нужно внести изменения."
+
+msgctxt "MainWindow"
+msgid "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+msgstr "Это происходит, когда тип файла не поддерживается, когда данные файла повреждены или когда вы даете ему рецепт пирога с заварным кремом."
+
+msgctxt "MainWindow"
+msgid "This really shouldn't happen, so you probably should report a bug for this."
+msgstr "Этого на самом деле не должно произойти, поэтому вам, вероятно, следует сообщить об ошибке."
+
+msgctxt "MainWindow"
+msgid "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Эта транзакция принадлежит закрытому счету и не подлежит редактированию. Пожалуйста, откройте учетную запись повторно, если вам нужно внести изменения."
+
+msgctxt "MainWindow"
+msgid "Tools"
+msgstr "Инструменты"
+
+msgctxt "MainWindow"
+msgid "Transaction"
+msgstr "Сделка"
+
+msgctxt "MainWindow"
+msgid "Transfer from '%%PAYEE%%'"
+msgstr "Перевод с '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfer to '%%PAYEE%%'"
+msgstr "Перевод на счет '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfers generated by scheduling cannot be scheduled themselves."
+msgstr "Передачи, созданные по расписанию, не могут быть запланированы сами по себе."
+
+msgctxt "MainWindow"
+msgid "Use as filter"
+msgstr "Использовать как фильтр"
+
+msgctxt "MainWindow"
+msgid "Use as new transaction"
+msgstr "Использовать как новую транзакцию"
+
+msgctxt "MainWindow"
+msgid "You cannot schedule transactions on a closed account."
+msgstr "Вы не можете планировать транзакции на закрытом счете."
+
+msgctxt "MainWindow"
+msgid "You need to have an account created in order to reconcile it."
+msgstr "Вам необходимо создать учетную запись, чтобы ее согласовать."
+
+msgctxt "MainWindow"
+msgid "You need to have at least 2 accounts to perform a transfer."
+msgstr "Для выполнения перевода вам необходимо иметь как минимум 2 аккаунта."
+
+msgctxt "MainWindow"
+msgid "You need to select an account in order to reconcile it."
+msgstr "Вам необходимо выбрать учетную запись, чтобы ее согласовать."
+
+msgctxt "MainWindow"
+msgid "This account has %d scheduled transaction that will be removed."
+msgid_plural "This account has %d scheduled transactions that will be removed."
+msgstr[0] "В этом аккаунте %d запланированная транзакция, которая будет удалена."
+msgstr[1] "В этом аккаунте %d запланированная транзакция, которая будет удалена."
+msgstr[2] "В этом аккаунте %d запланированная транзакция, которая будет удалена."
+
+msgctxt "NetWorthReport"
+msgid "Total"
+msgstr "Всего"
+
+msgctxt "NetWorthReport"
+msgid "Total worth"
+msgstr "Общая стоимость"
+
+msgctxt "PrefWindow"
+msgid "Appears before amount"
+msgstr "Появляется перед суммой"
+
+msgctxt "PrefWindow"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "PrefWindow"
+msgid "Closed account:"
+msgstr "Закрытый аккаунт:"
+
+msgctxt "PrefWindow"
+msgid "Color for negative amounts"
+msgstr "Цвет для отрицательных сумм"
+
+msgctxt "PrefWindow"
+msgid "Currency format"
+msgstr "Формат валюты"
+
+msgctxt "PrefWindow"
+msgid "Decimals:"
+msgstr "Десятичные дроби:"
+
+msgctxt "PrefWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "PrefWindow"
+msgid "Preview:"
+msgstr "Предварительный просмотр:"
+
+msgctxt "PrefWindow"
+msgid "Selected:"
+msgstr "Выбрано:"
+
+msgctxt "PrefWindow"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "PrefWindow"
+msgid "Symbol:"
+msgstr "Символ:"
+
+msgctxt "PrefWindow"
+msgid "Unselected:"
+msgstr "Не выбрано:"
+
+msgctxt "ReconcileWindow"
+msgid "Account interest"
+msgstr "Проценты по счету"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charge"
+msgstr "Банковская комиссия"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charges"
+msgstr "Банковские комиссии"
+
+msgctxt "ReconcileWindow"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Bank charges'"
+msgstr "CapitalBe не понял сумму 'банковских сборов'"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Interest earned'"
+msgstr "CapitalBe не понял сумму 'Полученных процентов'"
+
+msgctxt "ReconcileWindow"
+msgid "Couldn't Quick balance"
+msgstr "Не удалось выполнить быстрый баланс"
+
+msgctxt "ReconcileWindow"
+msgid "DEP"
+msgstr "вклад"
+
+msgctxt "ReconcileWindow"
+msgid "Date is missing"
+msgstr "Дата отсутствует"
+
+msgctxt "ReconcileWindow"
+msgid "Ending balance"
+msgstr "Конечный баланс"
+
+msgctxt "ReconcileWindow"
+msgid "Interest earned"
+msgstr "Полученные проценты"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance"
+msgstr "Быстрый баланс"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+msgstr "Быстрый баланс не удался. Это не значит, что вы сделали что-то не так – просто «Быстрый баланс» работает в более простых случаях балансировки счета, чем этот. Извини."
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance successful!"
+msgstr "Быстрый баланс успешен!"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile"
+msgstr "Сверить"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile:"
+msgstr "Сверить:"
+
+msgctxt "ReconcileWindow"
+msgid "Reset"
+msgstr "Сбросить"
+
+msgctxt "ReconcileWindow"
+msgid "Starting balance"
+msgstr "Стартовый баланс"
+
+msgctxt "ReconcileWindow"
+msgid "Success!"
+msgstr "Успех!"
+
+msgctxt "ReconcileWindow"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Возможно, для этого аккаунта допущена опечатка или указан неверный символ валюты."
+
+msgctxt "ReconcileWindow"
+msgid "Total charges:"
+msgstr "Итого сборов:"
+
+msgctxt "ReconcileWindow"
+msgid "Total charges: %s"
+msgstr "Итого сборов: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits:"
+msgstr "Всего депозитов:"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits: %s"
+msgstr "Всего депозитов: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Unreconciled total: %s"
+msgstr "Невыверенная сумма: %s"
+
+msgctxt "ReconcileWindow"
+msgid "You need to enter the date for the statement to 'Quick balance'."
+msgstr "Вам необходимо ввести дату выписки в «Быстрый баланс»."
+
+msgctxt "RegisterView"
+msgid "Accounts"
+msgstr "Аккаунты"
+
+msgctxt "RegisterView"
+msgid "Filter"
+msgstr "Фильтер"
+
+msgctxt "RegisterView"
+msgid "QuickTracker"
+msgstr "QuickTracker"
+
+msgctxt "RegisterView"
+msgid "Transactions"
+msgstr "Транзакции"
+
+msgctxt "RegisterView"
+msgid "Transactions (filtered)"
+msgstr "Транзакции (отфильтровано)"
+
+msgctxt "ReportWindow"
+msgid "Accounts:"
+msgstr "Аккаунты:"
+
+msgctxt "ReportWindow"
+msgid "Categories:"
+msgstr "Категории:"
+
+msgctxt "ReportWindow"
+msgid "Ending date:"
+msgstr "Дата окончания:"
+
+msgctxt "ReportWindow"
+msgid "Month"
+msgstr "Месяц"
+
+msgctxt "ReportWindow"
+msgid "None"
+msgstr "Ничего"
+
+msgctxt "ReportWindow"
+msgid "Quarter"
+msgstr "Четверть"
+
+msgctxt "ReportWindow"
+msgid "Reports"
+msgstr "Отчеты"
+
+msgctxt "ReportWindow"
+msgid "Reports:"
+msgstr "Отчеты:"
+
+msgctxt "ReportWindow"
+msgid "Starting date:"
+msgstr "Дата начала:"
+
+msgctxt "ReportWindow"
+msgid "Subtotal:"
+msgstr "Итого:"
+
+msgctxt "ReportWindow"
+msgid "Total worth"
+msgstr "Общая стоимость"
+
+msgctxt "ReportWindow"
+msgid "Transactions"
+msgstr "Транзакции"
+
+msgctxt "ReportWindow"
+msgid "Year"
+msgstr "Год"
+
+msgctxt "ScheduleAddWindow"
+msgid "Annually"
+msgstr "Ежегодно"
+
+msgctxt "ScheduleAddWindow"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "ScheduleAddWindow"
+msgid "Frequency:"
+msgstr "Частота:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Indefinitely"
+msgstr "На неопределенный срок"
+
+msgctxt "ScheduleAddWindow"
+msgid "Monthly"
+msgstr "Ежемесячно"
+
+msgctxt "ScheduleAddWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "ScheduleAddWindow"
+msgid "Quarterly"
+msgstr "Ежеквартальный"
+
+msgctxt "ScheduleAddWindow"
+msgid "Repeat:"
+msgstr "Повторить:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Schedule transaction"
+msgstr "Запланировать транзакцию"
+
+msgctxt "ScheduleAddWindow"
+msgid "Starting date:"
+msgstr "Дата начала:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Weekly"
+msgstr "Еженедельно"
+
+msgctxt "ScheduleAddWindow"
+msgid "times"
+msgstr "раз"
+
+msgctxt "ScheduleListWindow"
+msgid "Annually"
+msgstr "Ежегодно"
+
+msgctxt "ScheduleListWindow"
+msgid "Frequency"
+msgstr "Частота"
+
+msgctxt "ScheduleListWindow"
+msgid "Memo"
+msgstr "Памятка"
+
+msgctxt "ScheduleListWindow"
+msgid "Monthly"
+msgstr "Ежемесячно"
+
+msgctxt "ScheduleListWindow"
+msgid "Next payment"
+msgstr "Следующий платеж"
+
+msgctxt "ScheduleListWindow"
+msgid "Quarterly"
+msgstr "Ежеквартальный"
+
+msgctxt "ScheduleListWindow"
+msgid "Remove"
+msgstr "Удалить"
+
+msgctxt "ScheduleListWindow"
+msgid "Repeats"
+msgstr "Повторы"
+
+msgctxt "ScheduleListWindow"
+msgid "Scheduled transactions"
+msgstr "Запланированные транзакции"
+
+msgctxt "ScheduleListWindow"
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgctxt "ScheduleListWindow"
+msgid "Unlimited"
+msgstr "Безлимитный"
+
+msgctxt "ScheduleListWindow"
+msgid "Weekly"
+msgstr "Еженедельно"
+
+msgctxt "ScheduledTransItem"
+msgid "No memo"
+msgstr "Нет заметки"
+
+msgctxt "SplitView"
+msgid "Add item"
+msgstr "Добавить элемент"
+
+msgctxt "SplitView"
+msgid "Enter"
+msgstr "Введите"
+
+msgctxt "SplitView"
+msgid "Remove item"
+msgstr "Удалить элемент"
+
+msgctxt "SplitView"
+msgid "Show split"
+msgstr "Показать разделение"
+
+msgctxt "SplitView"
+msgid "The split total must match the amount box"
+msgstr "Итоговая сумма разделения должна совпадать с полем суммы."
+
+msgctxt "SplitView"
+msgid "Total:"
+msgstr "Итого:"
+
+msgctxt "SplitView"
+msgid "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+msgstr "Когда разделенные элементы суммируются, их сумма должна составлять %%ENTERED_AMOUNT%%. На данный момент они составляют %%TOTAL_AMOUNT%%"
+
+msgctxt "System name"
+msgid "CapitalBe"
+msgstr "CapitalBe"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the amount"
+msgstr "CapitalBe не понял сумму"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the date you entered"
+msgstr "CapitalBe не понял дату, которую вы ввели"
+
+msgctxt "TextInput"
+msgid "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+msgstr "CapitalBe понимает множество различных способов ввода дат. Судя по всему, это был не один из них. Вам нужно будет изменить способ ввода этой даты. Извини."
+
+msgctxt "TextInput"
+msgid "Payee is missing"
+msgstr "Получатель платежа отсутствует"
+
+msgctxt "TextInput"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Возможно, для этого аккаунта допущена опечатка или указан неверный символ валюты."
+
+msgctxt "TextInput"
+msgid "You need to enter a payee."
+msgstr "Вам необходимо ввести получателя платежа."
+
+msgctxt "TransactionEdit"
+msgid "Edit transaction"
+msgstr "Редактировать транзакцию"
+
+msgctxt "TransactionEdit"
+msgid "No memo"
+msgstr "Нет заметки"
+
+msgctxt "TransactionReport"
+msgid "No transactions"
+msgstr "Нет транзакций"
+
+msgctxt "TransactionReport"
+msgid "Transactions"
+msgstr "Транзакции"
+
+#. Type of transaction, expenses or income
+msgctxt "TransactionReport"
+msgid "Type"
+msgstr "Тип"
+
+msgctxt "TransferWindow"
+msgid "Add account transfer"
+msgstr "Добавить перенос аккаунта"
+
+msgctxt "TransferWindow"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "TransferWindow"
+msgid "Date:"
+msgstr "Дата:"
+
+msgctxt "TransferWindow"
+msgid "Edit transfer"
+msgstr "Редактировать перевод"
+
+msgctxt "TransferWindow"
+msgid "From account:"
+msgstr "Из аккаунта:"
+
+msgctxt "TransferWindow"
+msgid "If you intend to transfer money, it will need to be an amount that is not zero."
+msgstr "Если вы собираетесь перевести деньги, это должна быть сумма, отличная от нуля."
+
+msgctxt "TransferWindow"
+msgid "Memo:"
+msgstr "Памятка:"
+
+msgctxt "TransferWindow"
+msgid "Not transferring any money"
+msgstr "Не переводя денег"
+
+msgctxt "TransferWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "TransferWindow"
+msgid "To account:"
+msgstr "На счет:"

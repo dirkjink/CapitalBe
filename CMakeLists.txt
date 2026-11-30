@@ -1,0 +1,88 @@
+# CapitalBe on NewGUI: the personal finance manager for Haiku, ported to the
+# cross-platform NewGUI toolkit (external/NewGUI, a submodule at a fixed
+# commit). The Haiku build (Makefile, rdef) stays on master.
+
+cmake_minimum_required(VERSION 3.27)
+
+if(POLICY CMP0156)
+    cmake_policy(SET CMP0156 NEW)
+endif()
+
+project(CapitalBe
+    VERSION 2.3.2
+    DESCRIPTION "Personal finance manager"
+    HOMEPAGE_URL "https://github.com/dirkjink/CapitalBe"
+    LANGUAGES CXX)
+
+option(CAPITALBE_WITH_SDL3 "Real windows through NewGUI's SDL3 platform (vcpkg feature sdl3)" OFF)
+option(CAPITALBE_BUILD_TESTS "Build the unit and UI tests (vcpkg feature tests)" OFF)
+option(CAPITALBE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+
+# NewGUI with Skia, its text subsystem and vector icons; SDL3 for windows.
+set(NGUI_WITH_SKIA ON CACHE BOOL "" FORCE)
+set(NGUI_WITH_TEXT ON CACHE BOOL "" FORCE)
+set(NGUI_WITH_SVG ON CACHE BOOL "" FORCE)
+set(NGUI_WITH_SDL3 ${CAPITALBE_WITH_SDL3} CACHE BOOL "" FORCE)
+# NewGUI builds its test kit only together with its own tests; they are left
+# out of the default build (EXCLUDE_FROM_ALL) and of ctest (label filter).
+set(NGUI_BUILD_TESTS ${CAPITALBE_BUILD_TESTS} CACHE BOOL "" FORCE)
+add_subdirectory(external/NewGUI EXCLUDE_FROM_ALL SYSTEM)
+
+find_package(unofficial-sqlite3 CONFIG REQUIRED)
+
+# Everything but main(): the tests link it as well.
+file(GLOB capitalbeSources CONFIGURE_DEPENDS "${PROJECT_SOURCE_DIR}/src/*.cpp")
+list(REMOVE_ITEM capitalbeSources "${PROJECT_SOURCE_DIR}/src/main.cpp")
+add_library(capitalbe_core STATIC ${capitalbeSources})
+target_include_directories(capitalbe_core PUBLIC "${PROJECT_SOURCE_DIR}/src")
+target_link_libraries(capitalbe_core
+    PUBLIC
+        ngui::ngui
+        ngui::skia
+        ngui::text
+        ngui::svg
+        unofficial::sqlite3::sqlite3)
+target_compile_definitions(capitalbe_core PUBLIC
+    CAPITALBE_VERSION="${PROJECT_VERSION}")
+
+add_executable(CapitalBe src/main.cpp)
+target_link_libraries(CapitalBe PRIVATE capitalbe_core)
+if(CAPITALBE_WITH_SDL3)
+    target_link_libraries(CapitalBe PRIVATE ngui::sdl3)
+    target_compile_definitions(CapitalBe PRIVATE CAPITALBE_WITH_SDL3=1)
+endif()
+
+# Beside the executable, where main() and Help look: the translations
+# (locale/, compiled by tools/catkeys2po.py), the HTML documentation and
+# Haiku's icons as SVG (for BIconUtils::GetSystemIcon()).
+add_custom_command(TARGET CapitalBe POST_BUILD
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${PROJECT_SOURCE_DIR}/locale" "$<TARGET_FILE_DIR:CapitalBe>/locale"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${PROJECT_SOURCE_DIR}/documentation" "$<TARGET_FILE_DIR:CapitalBe>/documentation"
+    COMMAND "${CMAKE_COMMAND}" -E copy_directory
+        "${PROJECT_SOURCE_DIR}/external/NewGUI/data/icons/haiku/svg"
+        "$<TARGET_FILE_DIR:CapitalBe>/icons/haiku"
+    VERBATIM)
+
+foreach(target capitalbe_core CapitalBe)
+    target_compile_features(${target} PUBLIC cxx_std_23)
+    set_target_properties(${target} PROPERTIES CXX_EXTENSIONS OFF)
+    if(MSVC)
+        target_compile_options(${target} PRIVATE /W4 /permissive- /utf-8 /Zc:__cplusplus)
+        if(CAPITALBE_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE /WX)
+        endif()
+    else()
+        # Haiku's four-character message constants ('abcd') are everywhere
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wno-multichar)
+        if(CAPITALBE_WARNINGS_AS_ERRORS)
+            target_compile_options(${target} PRIVATE -Werror)
+        endif()
+    endif()
+endforeach()
+
+if(CAPITALBE_BUILD_TESTS)
+    enable_testing()
+    add_subdirectory(tests)
+endif()

@@ -9,18 +9,24 @@
  */
 #include "ReconcileItem.h"
 
-#include <ListView.h>
-#include <Region.h>
-#include <View.h>
+#include <ngui/Font.h>
+#include <ngui/ListView.h>
+#include <ngui/Palette.h>
+#include <ngui/TextSystem.h>
+#include <ngui/View.h>
+#include <ngui/gfx/Canvas.h>
 
 #include <stdio.h>
+#include <cmath>
 #include <ctime>
+#include <string>
 
 #include "CBLocale.h"
 #include "Database.h"
 #include "Preferences.h"
 #include "TransactionData.h"
 
+using namespace ngui;
 
 ReconcileItem::ReconcileItem(const TransactionData& trans)
 	: BStringItem(""),
@@ -34,52 +40,62 @@ ReconcileItem::~ReconcileItem() {}
 
 
 void
-ReconcileItem::DrawItem(BView* owner, BRect frame, bool complete)
+ReconcileItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
+	const gfx::Color& /*textColor*/, bool /*complete*/)
 {
 	BListView* list = (BListView*)owner;
 	int32 index = list->IndexOf(this);
+	gfx::Canvas& canvas = context.canvas;
 
+	gfx::Color background;
 	if (IsSelected()) {
-		owner->SetHighUIColor(B_LIST_SELECTED_BACKGROUND_COLOR);
-		owner->FillRect(frame);
-		owner->SetHighUIColor(B_CONTROL_HIGHLIGHT_COLOR);
-		owner->StrokeRect(frame);
+		background = context.palette.Get(BColorWhich::ListSelectedBackground);
+		canvas.FillRect(frame, gfx::Paint{.color = background});
+		canvas.StrokeRect(
+			frame, gfx::Paint{.color = context.palette.Get(BColorWhich::ControlHighlight)});
 	} else {
-		if (index % 2 == 1) {  // darken odd row
-			owner->SetHighUIColor(B_LIST_BACKGROUND_COLOR,
-				GetMutedTint(ui_color(B_LIST_BACKGROUND_COLOR), CB_ALT_ROW));
-		} else
-			owner->SetHighUIColor(B_LIST_BACKGROUND_COLOR);
+		background = context.palette.Get(BColorWhich::ListBackground);
+		if (index % 2 == 1)  // darken odd row
+			background = TintColor(background, GetMutedTint(background, CB_ALT_ROW));
 
-		owner->FillRect(frame);
+		canvas.FillRect(frame, gfx::Paint{.color = background});
 	}
 
-	owner->SetFont(IsReconciled() ? be_bold_font : be_plain_font);
-	owner->SetHighUIColor(IsSelected() ? B_LIST_SELECTED_ITEM_TEXT_COLOR : B_LIST_ITEM_TEXT_COLOR);
+	// NewGUI port: no drawing state; the font goes with a DrawContext of its own
+	BFont font = IsReconciled() ? BFont::Bold() : BFont::Plain();
+	DrawContext textContext{
+		context.canvas, context.caps, context.palette, context.text, context.scale, &font};
+	const gfx::Color textColor = context.palette.Get(
+		IsSelected() ? BColorWhich::ListSelectedItemText : BColorWhich::ListItemText);
 
 	// Compute vertical alignment factor
-	font_height fh;
-	owner->GetFontHeight(&fh);
+	FontHeight fh;
+	font.GetHeight(&fh);
 	float fontFactor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
+	// Haiku's frame.bottom and frame.right are inside the frame
+	const float bottom = frame.y1 - 1;
+	const float right = frame.x1 - 1;
 
 	// Draw amount first
-	BString string;
+	std::string string;
 
 	if (fTransaction.Amount().IsNegative())
 		gCurrentLocale.CurrencyToString(fTransaction.Amount().InvertAsCopy(), string);
 	else
 		gCurrentLocale.CurrencyToString(fTransaction.Amount(), string);
 
-	float width = owner->StringWidth(string.String());
-	owner->DrawString(string.String(), BPoint(frame.right - width - 5, frame.bottom - fontFactor));
+	float width = font.StringWidth(string);
+	owner->Look().DrawLabel(textContext, string, background, {},
+		gfx::Point{right - width - 5, bottom - fontFactor}, &textColor);
 
 	// Draw Payee next
-	BRect r(frame);
-	r.right -= width + 5;
-	BRegion region(r);
-	owner->ConstrainClippingRegion(&region);
-	owner->DrawString(fTransaction.Payee(), BPoint(frame.left + 5, frame.bottom - fontFactor));
-	owner->ConstrainClippingRegion(NULL);
+	gfx::Rect r(frame);
+	r.x1 -= width + 5;
+	canvas.Save();
+	canvas.ClipRect(r);
+	owner->Look().DrawLabel(textContext, fTransaction.Payee(), background, {},
+		gfx::Point{frame.x0 + 5, bottom - fontFactor}, &textColor);
+	canvas.Restore();
 }
 
 

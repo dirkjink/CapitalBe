@@ -2,3 +2,6 @@
 CapitalBe
 objects*/
 *.pre
+
+# NewGUI port: CMake build trees
+/build/

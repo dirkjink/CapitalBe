@@ -6,8 +6,7 @@
  *	darkwyrm (Jon Yoder)
  */
 #include "TimeSupport.h"
-
-#include <OS.h>
+#include "CBLocale.h"
 
 
 time_t
@@ -223,7 +222,7 @@ GetLastYear()
 }
 
 
-BString
+std::string
 GetShortMonthName(const uint8& number)
 {
 	time_t rawtime;
@@ -233,7 +232,7 @@ GetShortMonthName(const uint8& number)
 
 	char string[32];
 	strftime(string, 32, "%b", &timestruct);
-	return BString(string);
+	return std::string(string);
 }
 
 
@@ -258,7 +257,7 @@ int
 DaysInMonth(int month, int year)
 {
 	if (month > 11 || month < 0 || year < 0) {
-		debugger("Bad value in DaysInMonth");
+		ShowBug("Bad value in DaysInMonth");
 		return 0;
 	}
 
@@ -292,7 +291,7 @@ bool
 IsLeapYear(int year)
 {
 	if (year < 0) {
-		debugger("Bad value in IsLeapYear");
+		ShowBug("Bad value in IsLeapYear");
 		return false;
 	}
 
@@ -307,7 +306,7 @@ int
 DayOfYear(int day, int month, int year)
 {
 	if (month > 11 || month < 0 || year < 0 || day < 0 || day > 31) {
-		debugger("Bad value in DayOfYear");
+		ShowBug("Bad value in DayOfYear");
 		return 0;
 	}
 

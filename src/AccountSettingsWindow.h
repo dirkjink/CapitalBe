@@ -9,10 +9,10 @@
 #ifndef NEW_ACCOUNT_WINDOW_H
 #define NEW_ACCOUNT_WINDOW_H
 
-#include <Button.h>
-#include <CheckBox.h>
-#include <View.h>
-#include <Window.h>
+#include <ngui/Button.h>
+#include <ngui/CheckBox.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
 
 #include "CurrencyBox.h"
 #include "DateBox.h"
@@ -23,10 +23,10 @@ class AutoTextControl;
 class CurrencyPrefView;
 class Account;
 
-class AccountSettingsWindow : public BWindow {
+class AccountSettingsWindow : public ngui::BWindow {
 public:
 	AccountSettingsWindow(Account* name);
-	void MessageReceived(BMessage* msg);
+	void MessageReceived(ngui::BMessage* msg) override;
 
 private:
 	friend class NewAccountFilter;
@@ -38,12 +38,12 @@ private:
 	AutoTextControl* fAccountName;
 	DateBox* fOpeningDate;
 	CurrencyBox* fOpeningAmount;
-	BButton* fNegativeButton;
-	BButton* fOK;
+	ngui::BButton* fNegativeButton;
+	ngui::BButton* fOK;
 	CurrencyPrefView* fPrefView;
 	Account* fAccount;
 	TransactionData fOpeningTransaction;
-	BCheckBox* fUseDefault;
+	ngui::BCheckBox* fUseDefault;
 };
 
 #endif	// NEW_ACCOUNT_WINDOW_H

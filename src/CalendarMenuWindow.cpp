@@ -4,22 +4,23 @@
  * Distributed under the terms of the MIT License.
  */
 #include "CalendarMenuWindow.h"
+#include "CalendarView.h"
 
-#include <Button.h>
-#include <CalendarView.h>
-#include <DateFormat.h>
-#include <GridLayoutBuilder.h>
-#include <GroupLayout.h>
-#include <GroupLayoutBuilder.h>
-#include <GroupView.h>
-#include <Locale.h>
-#include <Screen.h>
-#include <SpaceLayoutItem.h>
-#include <String.h>
-#include <StringView.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Button.h>
+#include <ngui/ControlLook.h>
+#include <ngui/Font.h>
+#include <ngui/GridLayout.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/Message.h>
+#include <ngui/Palette.h>
+#include <ngui/StringView.h>
+#include <ngui/gfx/Canvas.h>
 
+#include <string>
 
-using BPrivate::BCalendarView;
+using namespace ngui;
 
 
 //	#pragma mark - FlatButton
@@ -27,40 +28,39 @@ using BPrivate::BCalendarView;
 
 class FlatButton : public BButton {
 public:
-	FlatButton(const BString& label, uint32 what)
-		: BButton(label.String(), new BMessage(what))
+	FlatButton(const std::string& label, uint32 what)
+		: BButton(label, std::make_unique<BMessage>(what))
 	{
 	}
 	virtual ~FlatButton() {}
 
-	virtual void Draw(BRect updateRect);
+	virtual void Draw(DrawContext& context) override;
 };
 
 
 void
-FlatButton::Draw(BRect updateRect)
+FlatButton::Draw(DrawContext& context)
 {
-	updateRect = Bounds();
-	rgb_color highColor = HighColor();
+	gfx::Rect updateRect = Bounds();
+	const gfx::Color background = context.palette.Get(BColorWhich::PanelBackground);
+	const gfx::Color highColor = context.palette.Get(BColorWhich::ControlText);
 
-	SetHighColor(ui_color(B_PANEL_BACKGROUND_COLOR));
-	FillRect(updateRect);
+	context.canvas.FillRect(updateRect, gfx::Paint{.color = background});
 
-	font_height fh;
+	FontHeight fh;
 	GetFontHeight(&fh);
 
-	const char* label = Label();
+	const std::string& label = Label();
 	const float stringWidth = StringWidth(label);
-	const float x = (updateRect.right - stringWidth) / 2.0f;
-	const float labelY = updateRect.top + ((updateRect.Height() - fh.ascent - fh.descent) / 2.0f)
-						 + fh.ascent + 1.0f;
+	const float x = (updateRect.x1 - stringWidth) / 2.0f;
+	const float labelY
+		= updateRect.y0 + ((updateRect.Height() - fh.ascent - fh.descent) / 2.0f) + fh.ascent;
 
-	SetHighColor(highColor);
-	DrawString(label, BPoint(x, labelY));
+	Look().DrawLabel(context, label, background, {}, gfx::Point{x, labelY}, &highColor);
 
 	if (IsFocus()) {
-		SetHighColor(ui_color(B_KEYBOARD_NAVIGATION_COLOR));
-		StrokeRect(updateRect);
+		context.canvas.StrokeRect(updateRect,
+			gfx::Paint{.color = context.palette.Get(BColorWhich::KeyboardNavigation)});
 	}
 }
 
@@ -68,64 +68,60 @@ FlatButton::Draw(BRect updateRect)
 //	#pragma mark - CalendarMenuWindow
 
 
-CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, BPoint where)
-	: BWindow(BRect(0.0, 0.0, 100.0, 130.0), "", B_BORDERED_WINDOW,
-		  B_AUTO_UPDATE_SIZE_LIMITS | B_ASYNCHRONOUS_CONTROLS | B_CLOSE_ON_ESCAPE
-			  | B_NOT_MINIMIZABLE | B_NOT_ZOOMABLE),
+CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
+	: BWindow(gfx::Rect{0.0, 0.0, 101.0, 131.0}, "", BWindowLook::Bordered,
+		  BWindowFeel::FloatingAll,
+		  BWindowFlag::AutoUpdateSizeLimits | BWindowFlag::NotZoomable),
 	  fYearLabel(NULL),
 	  fMonthLabel(NULL),
-	  fHandler(handler),
-	  fInvocationMessage(NULL),
 	  fCalendarView(NULL),
+	  fHandler(handler),
+	  fInvocationMessage(nullptr),
 	  fSuppressFirstClose(true)
 {
-	SetFeel(B_FLOATING_ALL_WINDOW_FEEL);
+	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
+	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
+	AddShortcut('W', BModifier::Command, std::make_unique<BMessage>(kQuitRequested));
 
-	RemoveShortcut('H', B_COMMAND_KEY | B_CONTROL_KEY);
-	AddShortcut('W', B_COMMAND_KEY, new BMessage(B_QUIT_REQUESTED));
+	auto yearLabel = std::make_unique<BStringView>("year", "");
+	fYearLabel = yearLabel.get();
+	auto monthLabel = std::make_unique<BStringView>("month", "");
+	fMonthLabel = monthLabel.get();
 
-	fYearLabel = new BStringView("year", "");
-	fMonthLabel = new BStringView("month", "");
-
-	fCalendarView = new BCalendarView(Bounds(), "calendar", B_FOLLOW_ALL);
-	fCalendarView->SetInvocationMessage(new BMessage(kInvokationMessage));
-
-	BGroupLayout* layout = new BGroupLayout(B_HORIZONTAL);
-	SetLayout(layout);
+	auto calendarView = std::make_unique<CalendarView>("calendar");
+	fCalendarView = calendarView.get();
+	fCalendarView->SetInvocationMessage(std::make_unique<BMessage>(kInvokationMessage));
 
 	float width, height;
 	fMonthLabel->GetPreferredSize(&width, &height);
 
-	BGridLayout* gridLayout = BGridLayoutBuilder(5.0)
-								  .Add(_SetupButton("-", kMonthDownMessage, height), 0, 0)
-								  .Add(fMonthLabel, 1, 0)
-								  .Add(_SetupButton("+", kMonthUpMessage, height), 2, 0)
-								  .Add(BSpaceLayoutItem::CreateGlue(), 3, 0)
-								  .Add(_SetupButton("-", kYearDownMessage, height), 4, 0)
-								  .Add(fYearLabel, 5, 0)
-								  .Add(_SetupButton("+", kYearUpMessage, height), 6, 0)
-								  .SetInsets(5.0, 0.0, 5.0, 0.0);
-	gridLayout->SetMinColumnWidth(1, be_plain_font->StringWidth("September"));
-
-	BGroupView* groupView = new BGroupView(B_VERTICAL, 10.0);
-	BView* view = BGroupLayoutBuilder(B_VERTICAL, 5.0)
-					  .Add(gridLayout->View())
-					  .Add(fCalendarView)
-					  .SetInsets(5.0, 5.0, 5.0, 5.0)
-					  .TopView();
-	groupView->AddChild(view);
-	AddChild(groupView);
+	BGridLayout* gridLayout;
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 5.0)
+		.SetInsets(5.0, 5.0, 5.0, 5.0)
+		.AddGrid(5.0, 5.0)
+			.GetLayout(&gridLayout)
+			.Add(_SetupButton("-", kMonthDownMessage, height), 0, 0)
+			.Add(std::move(monthLabel), 1, 0)
+			.Add(_SetupButton("+", kMonthUpMessage, height), 2, 0)
+			.AddGlue(3, 0)
+			.Add(_SetupButton("-", kYearDownMessage, height), 4, 0)
+			.Add(std::move(yearLabel), 5, 0)
+			.Add(_SetupButton("+", kYearUpMessage, height), 6, 0)
+			.SetInsets(5.0, 0.0, 5.0, 0.0)
+		.End()
+		.Add(std::move(calendarView));
+	gridLayout->SetMinColumnWidth(1, BFont::Plain().StringWidth("September"));
 
 	// Moves the bottom left corner of the window to "where"
-	BSize size = GetLayout()->PreferredSize();
-	where.y -= size.height;
+	gfx::Size size = GetLayout()->PreferredSize();
+	where.y -= size.h;
 	MoveTo(where);
 }
 
 
 CalendarMenuWindow::~CalendarMenuWindow()
 {
-	SetInvocationMessage(NULL);
+	SetInvocationMessage(nullptr);
 }
 
 
@@ -140,21 +136,15 @@ CalendarMenuWindow::Show()
 void
 CalendarMenuWindow::WindowActivated(bool active)
 {
-	if (active)
+	// NewGUI port: there is no mouse_mode(); the window closes when it loses
+	// the focus, once it had it (Haiku's handling of focus follows mouse)
+	if (active) {
+		fSuppressFirstClose = false;
 		return;
-
-	if (mouse_mode() != B_FOCUS_FOLLOWS_MOUSE) {
-		if (!active)
-			PostMessage(B_QUIT_REQUESTED);
-	} else {
-		if (fSuppressFirstClose && !active) {
-			fSuppressFirstClose = false;
-			return;
-		}
-
-		if (!fSuppressFirstClose && !active)
-			PostMessage(B_QUIT_REQUESTED);
 	}
+
+	if (!fSuppressFirstClose)
+		(void)PostMessage(kQuitRequested);
 }
 
 
@@ -164,42 +154,50 @@ CalendarMenuWindow::MessageReceived(BMessage* message)
 	switch (message->what) {
 		case kInvokationMessage:
 		{
-			int32 day, month, year;
-			message->FindInt32("day", &day);
-			message->FindInt32("month", &month);
-			message->FindInt32("year", &year);
-			BDate date = BDate(year, month, day);
-			_UpdateDate(date);
+			int32 day = message->GetInt32("day", 1);
+			int32 month = message->GetInt32("month", 1);
+			int32 year = message->GetInt32("year", 1970);
+			_UpdateDate(year, month, day);
 
-			BMessenger msgr(fHandler);
-			fInvocationMessage->AddInt32("day", day);
-			fInvocationMessage->AddInt32("month", month);
-			fInvocationMessage->AddInt32("year", year);
-			msgr.SendMessage(fInvocationMessage);
+			if (fInvocationMessage != nullptr) {
+				BMessage invocation(*fInvocationMessage);
+				(void)invocation.AddInt32("day", day);
+				(void)invocation.AddInt32("month", month);
+				(void)invocation.AddInt32("year", year);
+				(void)fHandler.SendMessage(invocation);
+			}
 
-			// Delay closing the window to avoid a MouseUp reaching the window
-			// underneath. Remove once https://dev.haiku-os.org/ticket/19861 is fixed.
-			snooze(100000 * 2);
+			// NewGUI port: Haiku waited here 0.2 s, so that the MouseUp did
+			// not reach the window underneath (Haiku ticket 19861).
 
-			PostMessage(B_QUIT_REQUESTED);
+			(void)PostMessage(kQuitRequested);
 			break;
 		}
 
 		case kMonthDownMessage:
 		case kMonthUpMessage:
 		{
-			BDate date = fCalendarView->Date();
-			date.AddMonths(kMonthDownMessage == message->what ? -1 : 1);
-			_UpdateDate(date);
+			int32 year = fCalendarView->Year();
+			int32 month = fCalendarView->Month() + (kMonthDownMessage == message->what ? -1 : 1);
+			if (month < 1) {
+				month = 12;
+				year--;
+			} else if (month > 12) {
+				month = 1;
+				year++;
+			}
+			fCalendarView->SetYear(year);
+			fCalendarView->SetMonth(month);
+			_UpdateDate(fCalendarView->Year(), fCalendarView->Month(), fCalendarView->Day());
 			break;
 		}
 
 		case kYearDownMessage:
 		case kYearUpMessage:
 		{
-			BDate date = fCalendarView->Date();
-			date.AddYears(kYearDownMessage == message->what ? -1 : 1);
-			_UpdateDate(date);
+			fCalendarView->SetYear(
+				fCalendarView->Year() + (kYearDownMessage == message->what ? -1 : 1));
+			_UpdateDate(fCalendarView->Year(), fCalendarView->Month(), fCalendarView->Day());
 			break;
 		}
 
@@ -211,44 +209,36 @@ CalendarMenuWindow::MessageReceived(BMessage* message)
 
 
 void
-CalendarMenuWindow::SetInvocationMessage(BMessage* message)
+CalendarMenuWindow::SetInvocationMessage(std::unique_ptr<BMessage> message)
 {
-	delete fInvocationMessage;
-	fInvocationMessage = message;
+	fInvocationMessage = std::move(message);
 }
 
 
 void
-CalendarMenuWindow::SetDate(const BDate& date)
+CalendarMenuWindow::SetDate(time_t date)
 {
-	_UpdateDate(date);
+	fCalendarView->SetDate(date);
+	_UpdateDate(fCalendarView->Year(), fCalendarView->Month(), fCalendarView->Day());
 }
 
 
 void
-CalendarMenuWindow::_UpdateDate(const BDate& date)
+CalendarMenuWindow::_UpdateDate(int32 year, int32 month, int32 day)
 {
-	if (!date.IsValid())
+	if (!fCalendarView->SetDate(year, month, day))
 		return;
 
-	fCalendarView->SetDate(date);
-
-	BString yearString;
-	BString monthString;
-
-	yearString << date.Year();
-	fYearLabel->SetText(yearString);
-
-	BDateFormat().GetMonthName(date.Month(), monthString);
-	fMonthLabel->SetText(monthString);
+	fYearLabel->SetText(std::to_string(year));
+	fMonthLabel->SetText(CalendarView::MonthName(month));
 }
 
 
-BButton*
+std::unique_ptr<BButton>
 CalendarMenuWindow::_SetupButton(const char* label, uint32 what, float height)
 {
-	FlatButton* button = new FlatButton(label, what);
-	button->SetExplicitMinSize(BSize(height, height));
+	auto button = std::make_unique<FlatButton>(label, what);
+	button->SetExplicitMinSize(gfx::Size{height, height});
 
 	return button;
 }

@@ -6,101 +6,97 @@
  *	darkwyrm (Jon Yoder)
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
+ *
+ * NewGUI port: the alerts are asynchronous (their answers come back as
+ * messages), the main window runs on its own thread and is reached through a
+ * messenger, files are std::filesystem paths, and the about window is an
+ * alert (NewGUI has no BAboutWindow). There is no MIME type to install:
+ * ledgers are recognized by their content (LedgerFileFilter).
  */
-#include <AboutWindow.h>
-#include <Alert.h>
-#include <AppFileInfo.h>
-#include <Application.h>
-#include <Bitmap.h>
-#include <Catalog.h>
-#include <FilePanel.h>
-#include <FindDirectory.h>
-#include <MimeType.h>
-#include <Path.h>
-#include <Resources.h>
+#include <ngui/Alert.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Application.h>
+#include <ngui/Catalog.h>
+#include <ngui/FilePanel.h>
+#include <ngui/Invoker.h>
+#include <ngui/Looper.h>
 
-// #define DEBUG_DATABASE
+#include <cstdio>
+#include <system_error>
 
-#ifndef DEBUG_DATABASE
-
-#include <Roster.h>
 #include "App.h"
 #include "Preferences.h"
-
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "App"
 
+using namespace ngui;
 
-App::App(void)
-	: BApplication(kApplicationSignature),
-	  fMainWindow(NULL)
+
+App::App(int argc, char** argv)
+	: BApplication(kApplicationSignature, argc, argv)
 {
-	fOpenPanel = new BFilePanel(
-		B_OPEN_PANEL, new BMessenger(this), NULL, B_FILE_NODE, false, new BMessage(M_FILE_OPEN));
-
-	fNewPanel = new BFilePanel(
-		B_SAVE_PANEL, new BMessenger(this), NULL, B_FILE_NODE, false, new BMessage(M_FILE_NEW));
+	fOpenPanel = std::make_unique<BFilePanel>(BFilePanelMode::Open, BMessenger(this),
+		std::string_view(), BNodeFlavor::File, false, std::make_unique<BMessage>(M_FILE_OPEN));
+	fOpenPanel->AddFilter(B_TRANSLATE("CapitalBe ledger"), "*");
+	fNewPanel = std::make_unique<BFilePanel>(BFilePanelMode::Save, BMessenger(this),
+		std::string_view(), BNodeFlavor::File, false, std::make_unique<BMessage>(M_FILE_NEW));
 }
 
 
 App::~App()
 {
 	SavePreferences();
-
-	delete fOpenPanel;
-	delete fNewPanel;
 }
 
 
 void
 App::AboutRequested()
 {
-	BAboutWindow* abwin
-		= new BAboutWindow(B_TRANSLATE_SYSTEM_NAME("CapitalBe"), kApplicationSignature);
-	// clang-format off
-	const char* authors[] = {
-		"DarkWyrm",
-		"Humdinger",
-		"Johan Wagenheim",
-		"Raefaldhi Amartya Junior",
-		"waddlesplash",
-		NULL };
-
-	const char* thanks[] = {
-		"Davidmp (Catalan translation)",
-		"tmtfx (Friaulian translation)",
-		"Humdinger (German and Australian/British/Canadian translation)",
-		"Johan Wagenheim (Norwegian translation)",
-		"Tanausú Gómez, Pintaio and cafeina (Spanish translation)",
-		"Emir Sarı (Turkish translation)",
-		NULL };
-	// clang-format on
-	abwin->AddDescription(
-		B_TRANSLATE("CapitalBe is a simple application to keep track of your personal finances."));
-	abwin->AddCopyright(2009, "DarkWyrm");
-	abwin->AddText(B_TRANSLATE("Distributed under the terms of the MIT License."));
-	abwin->AddText("https://github.com/HaikuArchives/CapitalBe");
-	abwin->AddAuthors(authors);
-	abwin->AddSpecialThanks(thanks);
-	abwin->Show();
-	float width = be_plain_font->StringWidth(
-		"CapitalBe is a simple application to keep track of your personal finances.");
-	abwin->ResizeTo(width, width);
+	// NewGUI has no BAboutWindow (no "app parts"): an alert with the same text
+	std::string text = "CapitalBe ";
+	text += CAPITALBE_VERSION;
+	text += "\n\n";
+	text += B_TRANSLATE("CapitalBe is a simple application to keep track of your personal finances.");
+	text += "\n\nCopyright 2009 DarkWyrm\n";
+	text += B_TRANSLATE("Distributed under the terms of the MIT License.");
+	text += "\nhttps://github.com/HaikuArchives/CapitalBe\n\n";
+	text += B_TRANSLATE("Written by:");
+	text += "\nDarkWyrm, Humdinger, Johan Wagenheim, Raefaldhi Amartya Junior, waddlesplash\n\n";
+	text += B_TRANSLATE("Special thanks:");
+	text += "\nDavidmp (Catalan translation)\n"
+			"tmtfx (Friaulian translation)\n"
+			"Humdinger (German and Australian/British/Canadian translation)\n"
+			"Johan Wagenheim (Norwegian translation)\n"
+			"Tanausú Gómez, Pintaio and cafeina (Spanish translation)\n"
+			"Emir Sarı (Turkish translation)";
+	(void)BAlert::Go(std::make_unique<BAlert>(B_TRANSLATE("About CapitalBe"), text,
+		B_TRANSLATE("OK"), std::string_view(), std::string_view(), BButtonWidth::AsUsual,
+		BAlertType::Info));
 }
 
 
 void
 App::RefsReceived(BMessage* msg)
 {
-	entry_ref ref;
-	if (msg->FindRef("refs", &ref) == B_OK) {
-		BEntry entry(&ref);
-		fFile.SetTo(&entry);
+	if (auto path = msg->FindString("paths"); path.has_value()) {
+		fFile = std::filesystem::path(std::u8string(path->begin(), path->end()));
 		// If we're launching ReadyToRun() is executed
 		if (!IsLaunching())
-			_ShowMainWindow(fFile.Path());
+			_ShowMainWindow(fFile);
 	}
+}
+
+
+void
+App::ArgvReceived(std::span<const std::string> arguments)
+{
+	if (arguments.empty())
+		return;
+	const std::string& first = arguments.front();
+	fFile = std::filesystem::path(std::u8string(first.begin(), first.end()));
+	if (!IsLaunching())
+		_ShowMainWindow(fFile);
 }
 
 
@@ -112,88 +108,102 @@ App::MessageReceived(BMessage* msg)
 		{
 			Quit();
 		} break;
-
 		case M_FILE_NEW:
 		{
-			entry_ref ref;
-			const char* name;
-			if (msg->FindRef("directory", &ref) == B_OK && msg->FindString("name", &name) == B_OK) {
-				BDirectory directory(&ref);
-				BPath path(&directory, name);
-				BEntry entry(path.Path());
-				if (entry.Exists())
-					entry.Remove();
+			auto directory = msg->FindString("directory");
+			auto name = msg->FindString("name");
+			if (directory.has_value() && name.has_value()) {
+				const std::filesystem::path path
+					= std::filesystem::path(std::u8string(directory->begin(), directory->end()))
+					/ std::filesystem::path(std::u8string(name->begin(), name->end()));
+				std::error_code error;
+				if (std::filesystem::exists(path, error))
+					std::filesystem::remove(path, error);
 				_ShowMainWindow(path);
 			}
 		} break;
-
-		case B_SIMPLE_DATA:
+		case kSimpleData:
 		case M_FILE_OPEN:
 		{
-			entry_ref ref;
-			if (msg->FindRef("refs", &ref) == B_OK) {
-				BPath path(&ref);
-				BEntry entry(&ref);
+			if (auto found = msg->FindString("paths"); found.has_value()) {
+				const std::filesystem::path path(std::u8string(found->begin(), found->end()));
 				LedgerFileFilter filter;
-				if (!filter.IsValid(&ref, &entry)) {
-					BString text(
+				if (!filter.IsValid(path)) {
+					std::string text(
 						B_TRANSLATE("The file '%filename%' appears not to be a CapitalBe ledger.\n"
 									"Or it doesn't have the 'CapitalBe ledger' filetype.\n"));
-					text.ReplaceFirst("%filename%", path.Leaf());
-					BAlert* alert
-						= new BAlert(B_TRANSLATE_SYSTEM_NAME("CapitalBe"), text, B_TRANSLATE("OK"),
-							NULL, NULL, B_WIDTH_AS_USUAL, B_OFFSET_SPACING, B_INFO_ALERT);
-					alert->Go();
+					ReplaceAll(text, "%filename%", path.filename().string());
+					(void)BAlert::Go(std::make_unique<BAlert>(B_TRANSLATE("CapitalBe"), text,
+						B_TRANSLATE("OK"), std::string_view(), std::string_view(),
+						BButtonWidth::AsUsual, BButtonSpacing::Offset, BAlertType::Info));
 					return;
 				}
-
-				_ShowMainWindow(path.Path());
+				_ShowMainWindow(path);
 			}
 		} break;
-
+		case M_WELCOME_ANSWER:
+		{
+			switch (msg->GetInt32("which", 0)) {
+				case 0:
+				{
+					PostMessage(kQuitRequested);
+				} break;
+				case 1:
+				{
+					fOpenPanel->SetTitle(B_TRANSLATE("CapitalBe: Open ledger"));
+					(void)fOpenPanel->Show();
+				} break;
+				case 2:
+				{
+					fNewPanel->SetTitle(B_TRANSLATE("CapitalBe: Create new ledger"));
+					(void)fNewPanel->Show();
+				} break;
+			}
+		} break;
+		case M_LOCKED_ANSWER:
+		{
+			if (msg->GetInt32("which", 0) == 0) {
+				PostMessage(kQuitRequested);
+				return;
+			}
+			_ShowMainWindow(fPendingFile, true);
+		} break;
 		default:
 			BApplication::MessageReceived(msg);
 	}
 }
 
+
 void
 App::ReadyToRun()
 {
-	_InstallMimeType();
+	std::filesystem::path path = UserSettingsDirectory() / "CapitalBe";
+	std::error_code error;
+	std::filesystem::create_directories(path, error);
 
-	BPath path;
-	find_directory(B_USER_SETTINGS_DIRECTORY, &path, true);
-	path.Append("CapitalBe");
-	create_directory(path.Path(), 0755);
 	gSettingsPath = path;
-
 	LoadPreferences();
 
-	if (fFile.InitCheck() == B_OK) {
+	if (!fFile.empty()) {
 		_ShowMainWindow(fFile);
 		return;
 	}
 
-	BString alertText;
-	BString lastFile;
-
-	if (gPreferences.FindString("lastfile", &lastFile) == B_OK) {
-		BEntry entry(lastFile.String());
-		if (entry.Exists()) {
-			BPath path(&entry);
-			_ShowMainWindow(path);
+	std::string alertText;
+	if (auto lastFile = gPreferences.FindString("lastfile"); lastFile.has_value()) {
+		const std::filesystem::path last(std::u8string(lastFile->begin(), lastFile->end()));
+		if (std::filesystem::exists(last, error)) {
+			_ShowMainWindow(last);
 		} else {
 			alertText
 				= B_TRANSLATE("CapitalBe couldn't find the last open ledger at '%filename%'.\n");
-			alertText.ReplaceFirst("%filename%", lastFile.String());
+			ReplaceAll(alertText, "%filename%", std::string(*lastFile));
 			_ShowAlert(alertText);
 		}
 	} else {  // "lastfile" wasn't set in previous CapitalBe versions
-		lastFile << path.Path() << "/MyAccountData";  // this file was used back then
-		BEntry entry(lastFile.String());
-		if (entry.Exists()) {
-			BPath path(&entry);
-			_ShowMainWindow(path);
+		const std::filesystem::path last = path / "MyAccountData";	// this file was used back then
+		if (std::filesystem::exists(last, error)) {
+			_ShowMainWindow(last);
 		} else {  // looks like it's our first launch
 			alertText = B_TRANSLATE(
 				"Welcome to CapitalBe!\n\n"
@@ -205,225 +215,59 @@ App::ReadyToRun()
 }
 
 
-void
-App::_InstallMimeType()
-{
-	// install mime type of documents
-	BMimeType mime(kLedgerMimeType);
-	if (mime.InitCheck() < B_OK)
-		return;
-
-	mime.Delete();
-
-	status_t ret = mime.Install();
-	if (ret < B_OK) {
-		fprintf(stderr, "Could not install mime type: %s.\n", strerror(ret));
-		return;
-	}
-
-	// set preferred app
-	if (mime.SetPreferredApp(kApplicationSignature) < B_OK)
-		fprintf(stderr, "Could not set preferred app!\n");
-
-	// set descriptions
-	if (mime.SetShortDescription(
-			B_TRANSLATE_COMMENT("CapitalBe ledger", "MIME type short description"))
-		< B_OK)
-		fprintf(stderr, "Could not set short description of mime type!\n");
-	if (mime.SetLongDescription(
-			B_TRANSLATE_COMMENT("CapitalBe ledger containing accounts, transactions etc.",
-				"MIME type long description"))
-		!= B_OK)
-		fprintf(stderr, "Could not set long description of mime type!\n");
-
-	// set document icons
-	BResources* resources = AppResources();
-	// does not need to be freed (belongs to BApplication base)
-	if (resources == NULL) {
-		fprintf(stderr, "Could not find app resources.\n");
-		return;
-	}
-
-	size_t size;
-	const void* iconData;
-
-	iconData = resources->LoadResource('VICN', kLedgerMimeType, &size);
-	if (iconData && mime.SetIcon((uint8*)iconData, size) < B_OK)
-		fprintf(stderr, "Could not set vector icon of mime type.\n");
-}
-
-
 bool
-App::_IsFileLocked(BPath path)
+App::_IsFileLocked(const std::filesystem::path& path)
 {
-	BNode node(path.Path());
-	if (node.InitCheck() != B_OK)
-		return false;
-
-	bool state = false;
-	node.ReadAttr("filelock", B_BOOL_TYPE, 0, &state, sizeof(bool));
-
-	return state;
+	return IsLedgerLocked(path);
 }
 
 
 void
-App::_ShowAlert(BString text)
+App::_ShowAlert(const std::string& text)
 {
-	BAlert* alert = new BAlert(B_TRANSLATE_SYSTEM_NAME("CapitalBe"), text, B_TRANSLATE("Cancel"),
-		B_TRANSLATE("Open ledger"), B_TRANSLATE("Create new ledger"), B_WIDTH_AS_USUAL,
-		B_OFFSET_SPACING, B_INFO_ALERT);
-	alert->SetShortcut(0, B_ESCAPE);
-
-	entry_ref ref;
-	be_roster->FindApp(kApplicationSignature, &ref);
-
-	BFile file(&ref, B_READ_ONLY);
-	BAppFileInfo appMime(&file);
-
-	BBitmap* icon = new BBitmap(BRect(0.0, 0.0, 63.0, 63.0), B_RGBA32);
-	appMime.GetIcon(icon, (icon_size)64);
-	alert->SetIcon(icon);
-
-	switch (alert->Go()) {
-		case 0:
-		{
-			PostMessage(B_QUIT_REQUESTED);
-		} break;
-
-		case 1:
-		{
-			fOpenPanel->Window()->SetTitle(B_TRANSLATE("CapitalBe: Open ledger"));
-			fOpenPanel->Show();
-		} break;
-
-		case 2:
-		{
-			fNewPanel->Window()->SetTitle(B_TRANSLATE("CapitalBe: Create new ledger"));
-			fNewPanel->Show();
-		} break;
-	}
+	auto alert = std::make_unique<BAlert>(B_TRANSLATE("CapitalBe"), text, B_TRANSLATE("Cancel"),
+		B_TRANSLATE("Open ledger"), B_TRANSLATE("Create new ledger"), BButtonWidth::AsUsual,
+		BButtonSpacing::Offset, BAlertType::Info);
+	alert->SetShortcut(0, keys::kEscape);
+	(void)BAlert::Go(std::move(alert),
+		std::make_unique<BInvoker>(std::make_unique<BMessage>(M_WELCOME_ANSWER), BMessenger(this)));
 }
 
 
 void
-App::_ShowMainWindow(BPath path)
+App::_ShowMainWindow(const std::filesystem::path& path, bool lockChecked)
 {
-	if (fMainWindow != NULL) {
-		BMessenger messengerMain(fMainWindow);
-		if (messengerMain.IsValid() && messengerMain.LockTarget())
-			fMainWindow->Quit();
-		fMainWindow = NULL;
-	}
-
-	if (_IsFileLocked(path)) {
-		BString text(B_TRANSLATE(
+	if (!lockChecked && _IsFileLocked(path)) {
+		std::string text(B_TRANSLATE(
 			"The ledger '%filename%' appears to be already open.\n"
 			"Entering data into the same ledger in parallel will probably lead to data loss.\n"));
-		text.ReplaceFirst("%filename%", path.Leaf());
-		BAlert* alert = new BAlert(B_TRANSLATE_SYSTEM_NAME("CapitalBe"), text,
-			B_TRANSLATE("Cancel"), B_TRANSLATE("Open ledger"), NULL, B_WIDTH_AS_USUAL,
-			B_OFFSET_SPACING, B_WARNING_ALERT);
-		alert->SetShortcut(0, B_ESCAPE);
-
-		if (alert->Go() == 0) {
-			PostMessage(B_QUIT_REQUESTED);
-			return;
-		}
+		ReplaceAll(text, "%filename%", path.filename().string());
+		auto alert = std::make_unique<BAlert>(B_TRANSLATE("CapitalBe"), text,
+			B_TRANSLATE("Cancel"), B_TRANSLATE("Open ledger"), std::string_view(),
+			BButtonWidth::AsUsual, BButtonSpacing::Offset, BAlertType::Warning);
+		alert->SetShortcut(0, keys::kEscape);
+		fPendingFile = path;
+		(void)BAlert::Go(std::move(alert),
+			std::make_unique<BInvoker>(std::make_unique<BMessage>(M_LOCKED_ANSWER), BMessenger(this)));
+		return;
 	}
 
-	BRect winFrame;
-	if (gPreferences.FindRect("mainframe", &winFrame) != B_OK)
-		winFrame.Set(100, 100, 720, 660);
+	if (fMainWindow.IsValid()) {
+		// Haiku locked the old window and quit it; NewGUI's windows are told
+		// through their messenger. Waiting for the reply keeps the order of
+		// the original: the old window has closed its ledger before the new
+		// one opens it. (Not kQuitRequested: the window would ask the
+		// application to quit as well.)
+		BMessage reply;
+		(void)fMainWindow.SendMessage(BMessage(M_CLOSE_LEDGER), &reply);
+		fMainWindow = BMessenger();
+	}
 
-	fMainWindow = new MainWindow(winFrame, path);
-	fMainWindow->MoveOnScreen();
-	fMainWindow->Show();
+	gfx::Rect winFrame = gPreferences.GetRect("mainframe", gfx::Rect{100, 100, 721, 661});
+
+	auto window = std::make_unique<MainWindow>(winFrame, path);
+	window->MoveOnScreen();
+	window->Show();
+	if (auto messenger = BLooper::Run(std::move(window)); messenger.has_value())
+		fMainWindow = *messenger;
 }
-
-
-int
-main()
-{
-	App* app = new App;
-	app->Run();
-	delete app;
-
-	return 0;
-}
-
-#else
-
-// Test code
-
-#include <Entry.h>
-#include "CBLocale.h"
-#include "Fixed.h"
-#include "Import.h"
-#include "Transaction.h"
-
-
-void
-StartFile()
-{
-	BEntry entry("/boot/develop/projects/CapitalBe/cbsql/testdb");
-	if (entry.Exists())
-		entry.Remove();
-	gDatabase.CreateFile("/boot/develop/projects/CapitalBe/cbsql/testdb");
-
-	/*	gDatabase.AddAccount("Test Account 1",ACCOUNT_BANK);
-		gDatabase.AddAccount("Test Account 2",ACCOUNT_BANK);
-
-		Locale ld;
-		ld.SetCurrencySymbol("£");
-		ld.SetCurrencySymbolPrefix(false);
-		gDatabase.SetAccountLocale(1,ld);
-
-		gDatabase.AddBudgetEntry("Misc",Fixed(0L));
-		gDatabase.AddBudgetEntry("Auto_Fuel",Fixed(75));
-		gDatabase.AddBudgetEntry("Misc",Fixed(150));
-		gDatabase.AddBudgetEntry("RemoveMe",Fixed(15.50));
-		gDatabase.RemoveBudgetEntry("RemoveMe");
-
-		gDatabase.RemoveAccount(1);
-		gDatabase.AddAccount("Test Account 2",ACCOUNT_BANK);
-
-		uint32 id = gDatabase.NextTransactionID();
-		gDatabase.AddTransaction(0,id,real_time_clock(),TransactionType("DEP"),"Paychecks",
-							Fixed(1000),"Salary",NULL);
-
-		id = gDatabase.NextTransactionID();
-		Fixed f;
-		f.SetPremultiplied(5097);
-		gDatabase.AddTransaction(0,id,real_time_clock(),TransactionType("ATM"),"Stuff-Mart",
-							f,"Misc",NULL);
-		f.SetPremultiplied(1234);
-		gDatabase.AddTransaction(0,id,real_time_clock(),TransactionType("ATM"),"Stuff-Mart",
-							f,"Clothing",NULL);
-		f.SetPremultiplied(4321);
-		gDatabase.AddTransaction(0,id,real_time_clock(),TransactionType("ATM"),"Stuff-Mart",
-							f,"Computer",NULL);
-
-		id = gDatabase.NextTransactionID();
-		f.SetPremultiplied(1934);
-		gDatabase.AddTransaction(0,id,real_time_clock(),TransactionType("ATM"),"Gas",
-							f,"Auto_Fuel",NULL);
-		gDatabase.RemoveTransaction(1);
-
-
-		entry.SetTo("/darkstar/Quicken Data/QIF/import.qif");
-		entry_ref ref;
-		entry.GetRef(&ref);
-		ImportQIF(ref);
-	*/
-}
-
-
-int
-main()
-{
-	//	gDatabase.OpenFile("/boot/develop/projects/CapitalBe/cbsql/testdb");
-
-	StartFile();
-}
-#endif	// end disabled test code

@@ -8,22 +8,24 @@
 #ifndef CATEGORYBUTTON_H
 #define CATEGORYBUTTON_H
 
-#include <Button.h>
-#include <PopUpMenu.h>
-#include <SupportDefs.h>
+#include <ngui/Button.h>
+#include <ngui/Messenger.h>
+#include <ngui/PopUpMenu.h>
 
 #include "CategoryBox.h"
 
 
-class CategoryButton : public BButton {
+class CategoryButton : public ngui::BButton {
 public:
 	CategoryButton(CategoryBox* box);
 
-	void AttachedToWindow();
-	virtual void MessageReceived(BMessage* message);
+	void AttachedToWindow() override;
+	virtual void MessageReceived(ngui::BMessage* message) override;
+	// NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
+	virtual void Draw(ngui::DrawContext& context) override;
 
 private:
-	BBitmap* _DrawIcon();
+	void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
 	void _ShowPopUpMenu();
 
 	CategoryBox* fCategoryBox;
@@ -31,13 +33,13 @@ private:
 };
 
 
-class CategoryPopUp : public BPopUpMenu {
+class CategoryPopUp : public ngui::BPopUpMenu {
 public:
-	CategoryPopUp(const char* name, BMessenger target);
+	CategoryPopUp(const char* name, ngui::BMessenger target);
 	virtual ~CategoryPopUp();
 
 private:
-	BMessenger fTarget;
+	ngui::BMessenger fTarget;
 };
 
 #endif	// CATEGORYBUTTON_H

@@ -8,35 +8,38 @@
 #ifndef SCHEDULEDTRANS_ITEM_H
 #define SCHEDULEDTRANS_ITEM_H
 
-#include <ListItem.h>
+#include <ngui/ControlLook.h>
+#include <ngui/ListItem.h>
 #include <time.h>
+#include <string>
 #include "ScheduledTransData.h"
 
 class Account;
 
 // void InitTransactionItemLayout(BView *owner);
 
-class ScheduledTransItem : public BListItem {
+class ScheduledTransItem : public ngui::BListItem {
 public:
 	ScheduledTransItem(const ScheduledTransData& data);
 
-	void DrawItem(BView* owner, BRect frame, bool complete = false);
-	void Update(BView* owner, const BFont* finfo);
+	void DrawItem(ngui::BView* owner, ngui::DrawContext& context, ngui::gfx::Rect frame,
+		const ngui::gfx::Color& textColor, bool complete = false) override;
+	void Update(ngui::BView* owner, const ngui::TextSystem& text, const ngui::BFont* finfo) override;
 
 	uint32 GetID() const { return fID; }
-	const char* GetDate() const { return fDate.String(); }
-	const char* GetPayee() const { return fPayee.String(); }
+	const char* GetDate() const { return fDate.c_str(); }
+	const char* GetPayee() const { return fPayee.c_str(); }
 	void SetData(const TransactionData& trans);
 
 private:
 	Account* fAccount;
-	BString fType;
-	BString fPayee;
-	BString fAmount;
-	BString fCategory;
-	BString fMemo;
-	BString fDate;
-	BString fCount;
+	std::string fType;
+	std::string fPayee;
+	std::string fAmount;
+	std::string fCategory;
+	std::string fMemo;
+	std::string fDate;
+	std::string fCount;
 	uint32 fID;
 };
 

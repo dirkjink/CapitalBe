@@ -1,0 +1,1129 @@
+# Norwegian translation of CapitalBe.
+# Converted from locales/nb.catkeys by tools/catkeys2po.py.
+# Distributed under the terms of the MIT license.
+msgid ""
+msgstr ""
+"Project-Id-Version: CapitalBe\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgctxt "Account"
+msgid "Account settings"
+msgstr "Kontoinnstillinger"
+
+msgctxt "Account"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "Account"
+msgid "Closed"
+msgstr "Avsluttet"
+
+msgctxt "Account"
+msgid "Name:"
+msgstr "Navn:"
+
+msgctxt "Account"
+msgid "New account"
+msgstr "Ny konto"
+
+msgctxt "Account"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "Account"
+msgid "Opening balance:"
+msgstr "Åpningssaldo:"
+
+msgctxt "Account"
+msgid "Opening date:"
+msgstr "Åpningsdato:"
+
+msgctxt "Account"
+msgid "Use a negative opening balance."
+msgstr "Bruk en negativ åpningssaldo."
+
+msgctxt "Account"
+msgid "Use system currency format"
+msgstr "Bruk systemets valutaformat"
+
+msgctxt "App"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "App"
+msgid ""
+"CapitalBe couldn't find the last open ledger at '%filename%'.\n"
+msgstr ""
+"CapitalBe kunne ikke finne den siste åpne hovedboken på '%filename%'.\n"
+
+msgctxt "App"
+msgid "CapitalBe is a simple application to keep track of your personal finances."
+msgstr "CapitalBe er en enkel applikasjon for å holde rede på din personlige økonomi."
+
+#. MIME type short description
+msgctxt "App"
+msgid "CapitalBe ledger"
+msgstr "CapitalBe hovedbok"
+
+#. MIME type long description
+msgctxt "App"
+msgid "CapitalBe ledger containing accounts, transactions etc."
+msgstr "CapitalBe hovedbok som inneholder kontoer, transaksjoner osv."
+
+msgctxt "App"
+msgid "CapitalBe: Create new ledger"
+msgstr "CapitalBe: Opprett ny hovedbok"
+
+msgctxt "App"
+msgid "CapitalBe: Open ledger"
+msgstr "CapitalBe: Åpne hovedbok"
+
+msgctxt "App"
+msgid "Create new ledger"
+msgstr "Opprett ny hovedbok"
+
+msgctxt "App"
+msgid "Distributed under the terms of the MIT License."
+msgstr "Distribuert under vilkårene i MIT -lisensen."
+
+msgctxt "App"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "App"
+msgid "Open ledger"
+msgstr "Åpne hovedbok"
+
+msgctxt "App"
+msgid ""
+"The file '%filename%' appears not to be a CapitalBe ledger.\n"
+"Or it doesn't have the 'CapitalBe ledger' filetype.\n"
+msgstr ""
+"Filen '%filename%' ser ikke ut til å være en hovedbok.\n"
+"Eller den har ikke filtypen 'CapitalBe hovedbok'.\n"
+
+msgctxt "App"
+msgid ""
+"The ledger '%filename%' appears to be already open.\n"
+"Entering data into the same ledger in parallel will probably lead to data loss.\n"
+msgstr ""
+"Hovedboken '%filename%' ser ut til å være åpen allerede.\n"
+"Å legge inn data i den samme hovedboken vil sannsynligvis føre til tap av data."
+
+msgctxt "App"
+msgid ""
+"Welcome to CapitalBe!\n"
+"\n"
+"There appears to be no 'ledger' where all your accounts and transactions are saved. You can open an existing ledger, or create a new ledger.\n"
+msgstr ""
+"Velkommen til CapitalBe!\n"
+"\n"
+"Det ser ikke ut til at det finnes en 'hovedbok' der alle kontoene og transaksjonene dine lagres. Du kan åpne en eksisterende hovedbok, eller opprette en ny.\n"
+
+msgctxt "BudgetWindow"
+msgid "12 month statistics"
+msgstr "12-måneders statistikk"
+
+msgctxt "BudgetWindow"
+msgid "Annually"
+msgstr "Årlig"
+
+msgctxt "BudgetWindow"
+msgid "Average"
+msgstr "Gjennomsnitt"
+
+msgctxt "BudgetWindow"
+msgid "Budget"
+msgstr "Budsjett"
+
+msgctxt "BudgetWindow"
+msgid "Budget category:"
+msgstr "Budsjettkategori:"
+
+msgctxt "BudgetWindow"
+msgid "Budget category: %category%"
+msgstr "Budsjettkategori: %category%"
+
+msgctxt "BudgetWindow"
+msgid "Frequency"
+msgstr "Frekvens"
+
+msgctxt "BudgetWindow"
+msgid "Highest"
+msgstr "Høyeste"
+
+msgctxt "BudgetWindow"
+msgid "Lowest"
+msgstr "Laveste"
+
+msgctxt "BudgetWindow"
+msgid "Monthly"
+msgstr "Månedlig"
+
+msgctxt "BudgetWindow"
+msgid "Quarterly"
+msgstr "Kvartalsvis"
+
+msgctxt "BudgetWindow"
+msgid "Recalculate all"
+msgstr "Beregn alle på nytt"
+
+msgctxt "BudgetWindow"
+msgid "Set all to zero"
+msgstr "Nullstill alle"
+
+msgctxt "BudgetWindow"
+msgid "Summary"
+msgstr "Sammendrag"
+
+msgctxt "BudgetWindow"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "BudgetWindow"
+msgid "Transfer"
+msgstr "Overføring"
+
+msgctxt "BudgetWindow"
+msgid "Unknown"
+msgstr "Ukjent"
+
+msgctxt "BudgetWindow"
+msgid "Weekly"
+msgstr "Ukentlig"
+
+msgctxt "CategoryButton"
+msgid "Edit categories…"
+msgstr "Rediger kategorier…"
+
+msgctxt "CategoryWindow"
+msgid "Add category"
+msgstr "Legg til kategori"
+
+msgctxt "CategoryWindow"
+msgid "Add…"
+msgstr "Legg til…"
+
+msgctxt "CategoryWindow"
+msgid "Can't use this category name"
+msgstr "Kan ikke bruke dette kategorinavnet"
+
+msgctxt "CategoryWindow"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "CategoryWindow"
+msgid ""
+"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', and 'Uncategorized' for managing accounts, so you can't use them as category names.\n"
+"\n"
+"Please choose a different name for your new category."
+msgstr ""
+"CapitalBe bruker ordene 'inntekt', 'utgift', 'åpningsbalanse\", 'delt', 'overføring' og 'ukategorisert' for å administrere kontoer, så du kan ikke kan bruke dem som kategorinavn.\n"
+"\n"
+"Velg et annet navn for den nye kategorien."
+
+msgctxt "CategoryWindow"
+msgid "Categories"
+msgstr "Kategorier"
+
+msgctxt "CategoryWindow"
+msgid "Category is missing"
+msgstr "Kategori mangler"
+
+msgctxt "CategoryWindow"
+msgid ""
+"Do you really want to add this transaction without a category?\n"
+"\n"
+"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"
+msgstr ""
+"Vil du virkelig legge til denne transaksjonen uten kategori?\n"
+"\n"
+"Selv da må du velge en transaksjonstype, 'inntekt' eller 'utgift'.\n"
+
+msgctxt "CategoryWindow"
+msgid "Edit category"
+msgstr "Rediger kategori"
+
+msgctxt "CategoryWindow"
+msgid "Edit…"
+msgstr "Rediger…"
+
+msgctxt "CategoryWindow"
+msgid "Expenses category"
+msgstr "Forbrukskategori"
+
+msgctxt "CategoryWindow"
+msgid "Income category"
+msgstr "Inntektskategori"
+
+msgctxt "CategoryWindow"
+msgid "Name:"
+msgstr "Navn:"
+
+msgctxt "CategoryWindow"
+msgid "New category"
+msgstr "Ny kategori"
+
+msgctxt "CategoryWindow"
+msgid "New name:"
+msgstr "Nytt navn:"
+
+msgctxt "CategoryWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "CategoryWindow"
+msgid "Please choose a new category for all transactions currently in the '%%CATEGORY_NAME%%' category."
+msgstr "Velg en ny kategori for alle transaksjoner som for øyeblikket er i kategorien '%%CATEGORY_NAME%%'."
+
+msgctxt "CategoryWindow"
+msgid "Remove category"
+msgstr "Fjern kategori"
+
+msgctxt "CategoryWindow"
+msgid "Remove…"
+msgstr "Fjern…"
+
+msgctxt "CategoryWindow"
+msgid ""
+"You created the new category '%categoryname%'.\n"
+"\n"
+"Please select a transaction type for it, 'income' or 'expenses'."
+msgstr ""
+"Du laget kategorien '%categoryname%'.\n"
+"\n"
+"Velg en type, 'inntekt' eller 'utgift'."
+
+msgctxt "CheckView"
+msgid "Enter"
+msgstr "Lagre"
+
+msgctxt "CommonTerms"
+msgid "Amount"
+msgstr "Beløp"
+
+msgctxt "CommonTerms"
+msgid "Category"
+msgstr "Kategori"
+
+msgctxt "CommonTerms"
+msgid "Date"
+msgstr "Dato"
+
+msgctxt "CommonTerms"
+msgid "Expenses"
+msgstr "Utgifter"
+
+msgctxt "CommonTerms"
+msgid "Income"
+msgstr "Inntekter"
+
+msgctxt "CommonTerms"
+msgid "Memo"
+msgstr "Notat"
+
+msgctxt "CommonTerms"
+msgid "Opening balance"
+msgstr "Åpningsbalanse"
+
+msgctxt "CommonTerms"
+msgid "Payee"
+msgstr "Betalingsmottaker"
+
+#. The noun 'split', as in 'a split-category'
+msgctxt "CommonTerms"
+msgid "Split"
+msgstr "Delt"
+
+msgctxt "CommonTerms"
+msgid "Transfer"
+msgstr "Overfør"
+
+msgctxt "CommonTerms"
+msgid "Uncategorized"
+msgstr "Ukategorisert"
+
+msgctxt "FilterView"
+msgid "All transactions"
+msgstr "Alle transaksjoner"
+
+msgctxt "FilterView"
+msgid "Clear"
+msgstr "Tøm"
+
+msgctxt "FilterView"
+msgid "Filter"
+msgstr "Filtrer"
+
+msgctxt "FilterView"
+msgid "Last month"
+msgstr "Forrige måned"
+
+msgctxt "FilterView"
+msgid "Last quarter"
+msgstr "Forrige kvartal"
+
+msgctxt "FilterView"
+msgid "Last year"
+msgstr "Forrige år"
+
+msgctxt "FilterView"
+msgid "Period:"
+msgstr "Periode:"
+
+msgctxt "FilterView"
+msgid "This month"
+msgstr "Denne måneden"
+
+msgctxt "FilterView"
+msgid "This quarter"
+msgstr "Dette kvartalet"
+
+msgctxt "FilterView"
+msgid "This year"
+msgstr "Dette året"
+
+msgctxt "Import"
+msgid "<No payee entered>"
+msgstr "<Ingen betalingsmottaker angitt>"
+
+msgctxt "Import"
+msgid "Bank account"
+msgstr "Bankkonto"
+
+msgctxt "Import"
+msgid "Cash account"
+msgstr "Kontantkonto"
+
+msgctxt "Import"
+msgid "Credit card account"
+msgstr "Kredittkortkonto"
+
+msgctxt "Locale"
+msgid "Agh! Bug!"
+msgstr "Æsj! Programfeil!"
+
+msgctxt "Locale"
+msgid ""
+"CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
+"Would you like to:\n"
+"\n"
+"1) Save the bug to a text file for uploading to\n"
+"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Just quit and do nothing\n"
+msgstr ""
+"Det har oppstått en feil med CapitalBe. Dette skal ikke skje, men det har det. \n"
+"Vil du:\n"
+"\n"
+"1) Lagre feilen for å laste den opp til\n"
+"CapitalBe sin liste over feil (https://github.com/HaikuArchives/CapitalBe/issues)\n"
+"\n"
+"2) Bare avslutte uten å gjøre noe mer\n"
+
+msgctxt "Locale"
+msgid "Quit"
+msgstr "Avslutt"
+
+msgctxt "Locale"
+msgid "Save bugreport"
+msgstr "Lagre feilmelding"
+
+msgctxt "MainWindow"
+msgid "<No accounts>"
+msgstr "<Ingen konti>"
+
+msgctxt "MainWindow"
+msgid "About CapitalBe"
+msgstr "Om CapitalBe"
+
+msgctxt "MainWindow"
+msgid "Account"
+msgstr "Konto"
+
+msgctxt "MainWindow"
+msgid "Account total"
+msgstr "Kontototal"
+
+msgctxt "MainWindow"
+msgid "Balance"
+msgstr "Saldo"
+
+msgctxt "MainWindow"
+msgid "Budget"
+msgstr "Budsjett"
+
+msgctxt "MainWindow"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "MainWindow"
+msgid "Categories…"
+msgstr "Kategorier…"
+
+msgctxt "MainWindow"
+msgid "Clear filter"
+msgstr "Tøm filter"
+
+msgctxt "MainWindow"
+msgid "Close"
+msgstr "Avslutt"
+
+msgctxt "MainWindow"
+msgid "Closed account"
+msgstr "Avsluttet konto"
+
+msgctxt "MainWindow"
+msgid "Could not export your financial data to the file '%%FILENAME%%'"
+msgstr "Kunne ikke eksportere dine økonomiske data til filen '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Could not import the data in the file '%%FILENAME%%'"
+msgstr "Kunne ikke importere data fra filen '%%FILENAME%%'"
+
+msgctxt "MainWindow"
+msgid "Delete"
+msgstr "Slett"
+
+msgctxt "MainWindow"
+msgid "Delete…"
+msgstr "Slett…"
+
+msgctxt "MainWindow"
+msgid "Edit…"
+msgstr "Rediger…"
+
+msgctxt "MainWindow"
+msgid "Enter a transfer…"
+msgstr "Overføring…"
+
+msgctxt "MainWindow"
+msgid "Export"
+msgstr "Eksporter"
+
+msgctxt "MainWindow"
+msgid "Export to QIF file…"
+msgstr "Eksporter til QIF-fil…"
+
+msgctxt "MainWindow"
+msgid "Go to filter"
+msgstr "Gå til filter"
+
+msgctxt "MainWindow"
+msgid "Help…"
+msgstr "Hjelp…"
+
+msgctxt "MainWindow"
+msgid "Import"
+msgstr "Importer"
+
+msgctxt "MainWindow"
+msgid "Import from QIF file…"
+msgstr "Importer QIF-fil…"
+
+msgctxt "MainWindow"
+msgid "Ledger"
+msgstr "Hovedbok"
+
+msgctxt "MainWindow"
+msgid "New ledger"
+msgstr "Ny hovedbok"
+
+msgctxt "MainWindow"
+msgid "New ledger…"
+msgstr "Ny hovedbok…"
+
+msgctxt "MainWindow"
+msgid "New…"
+msgstr "Ny…"
+
+msgctxt "MainWindow"
+msgid "Next"
+msgstr "Neste"
+
+msgctxt "MainWindow"
+msgid "Not enough accounts for a transfer"
+msgstr "Ikke nok konti for overføring"
+
+msgctxt "MainWindow"
+msgid "Once deleted, you will not be able to get back any data on this account."
+msgstr "Når du er slettet, vil du ikke kunne få tilbake data på denne kontoen."
+
+msgctxt "MainWindow"
+msgid "Oops!"
+msgstr "Oops!"
+
+msgctxt "MainWindow"
+msgid "Open ledger"
+msgstr "Åpne hovedbok"
+
+msgctxt "MainWindow"
+msgid "Opening balance"
+msgstr "Åpningsbalanse"
+
+msgctxt "MainWindow"
+msgid "Open…"
+msgstr "Åpne…"
+
+msgctxt "MainWindow"
+msgid "Previous"
+msgstr "Forrige"
+
+msgctxt "MainWindow"
+msgid "Quit"
+msgstr "Avslutt"
+
+msgctxt "MainWindow"
+msgid "Really delete account?"
+msgstr "Virkelig slette kontoen?"
+
+msgctxt "MainWindow"
+msgid "Reconcile…"
+msgstr "Bankavstemming…"
+
+msgctxt "MainWindow"
+msgid "Reopen"
+msgstr "Gjenåpne"
+
+msgctxt "MainWindow"
+msgid "Report a bug…"
+msgstr "Rapporter en feil…"
+
+msgctxt "MainWindow"
+msgid "Reports"
+msgstr "Rapporter"
+
+msgctxt "MainWindow"
+msgid "Schedule this transaction…"
+msgstr "Planlegg denne transaksjonen…"
+
+msgctxt "MainWindow"
+msgid "Scheduled transactions"
+msgstr "Planlagte transaksjoner"
+
+msgctxt "MainWindow"
+msgid "Scheduling error"
+msgstr "Planleggingsfeil"
+
+msgctxt "MainWindow"
+msgid "Settings…"
+msgstr "Innstillinger…"
+
+msgctxt "MainWindow"
+msgid "This account is closed, and the settings cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Denne kontoen er avsluttet, og innstillingene kan ikke redigeres. Vennligst åpne kontoen på nytt hvis du trenger å gjøre endringer."
+
+msgctxt "MainWindow"
+msgid "This happens when the kind of file is not supported, when the file's data is damaged, or when you feed it a recipe for quiche."
+msgstr "Dette skjer når filtypen ikke støttes, når filens data er skadet, eller når du mater den en oppskrift på quiche."
+
+msgctxt "MainWindow"
+msgid "This really shouldn't happen, so you probably should report a bug for this."
+msgstr "Dette burde egentlig ikke skje, så det hadde vært flott hvis du kan rapportere feilen."
+
+msgctxt "MainWindow"
+msgid "This transaction belongs to a closed account and cannot be edited. Please reopen the account if you need to make changes."
+msgstr "Denne transaksjonen tilhører en avsluttet konto og kan ikke redigeres. Vennligst åpne kontoen på nytt hvis du trenger å gjøre endringer."
+
+msgctxt "MainWindow"
+msgid "Tools"
+msgstr "Verktøy"
+
+msgctxt "MainWindow"
+msgid "Transaction"
+msgstr "Transaksjon"
+
+msgctxt "MainWindow"
+msgid "Transfer from '%%PAYEE%%'"
+msgstr "Overføring fra '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfer to '%%PAYEE%%'"
+msgstr "Overfør til '%%PAYEE%%'"
+
+msgctxt "MainWindow"
+msgid "Transfers generated by scheduling cannot be scheduled themselves."
+msgstr "Overføringer generert ved planlegging kan ikke planlegges."
+
+msgctxt "MainWindow"
+msgid "Use as filter"
+msgstr "Bruk som filter"
+
+msgctxt "MainWindow"
+msgid "Use as new transaction"
+msgstr "Bruk som ny transaksjon"
+
+msgctxt "MainWindow"
+msgid "You cannot schedule transactions on a closed account."
+msgstr "Du kan ikke planlegge transaksjoner på en avsluttet konto."
+
+msgctxt "MainWindow"
+msgid "You need to have an account created in order to reconcile it."
+msgstr "Du må ha en konto for å foreta en bankavstemming."
+
+msgctxt "MainWindow"
+msgid "You need to have at least 2 accounts to perform a transfer."
+msgstr "Du må ha minst 2 kontoer for å utføre en overføring."
+
+msgctxt "MainWindow"
+msgid "You need to select an account in order to reconcile it."
+msgstr "Du må velge en konto for å kunne foreta en bankavstemming."
+
+msgctxt "MainWindow"
+msgid "This account has %d scheduled transaction that will be removed."
+msgid_plural "This account has %d scheduled transactions that will be removed."
+msgstr[0] "Denne kontoen har %d planlagt transaksjon som vil bli fjernet."
+msgstr[1] "Denne kontoen har %d planlagte transaksjoner som vil bli fjernet."
+
+msgctxt "NetWorthReport"
+msgid "Total"
+msgstr "Total"
+
+msgctxt "NetWorthReport"
+msgid "Total worth"
+msgstr "Totalt verdt"
+
+msgctxt "PrefWindow"
+msgid "Appears before amount"
+msgstr "Vises før beløpet"
+
+msgctxt "PrefWindow"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "PrefWindow"
+msgid "Closed account:"
+msgstr "Avsluttet konto:"
+
+msgctxt "PrefWindow"
+msgid "Color for negative amounts"
+msgstr "Farge for negative beløp"
+
+msgctxt "PrefWindow"
+msgid "Currency format"
+msgstr "Valutaformat"
+
+msgctxt "PrefWindow"
+msgid "Decimals:"
+msgstr "Desimaler:"
+
+msgctxt "PrefWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "PrefWindow"
+msgid "Preview:"
+msgstr "Forhåndsvisning:"
+
+msgctxt "PrefWindow"
+msgid "Selected:"
+msgstr "Valgt:"
+
+msgctxt "PrefWindow"
+msgid "Settings"
+msgstr "Innstillinger"
+
+msgctxt "PrefWindow"
+msgid "Symbol:"
+msgstr "Symbol:"
+
+msgctxt "PrefWindow"
+msgid "Unselected:"
+msgstr "Ikke valgt:"
+
+msgctxt "ReconcileWindow"
+msgid "Account interest"
+msgstr "Kontointeresse"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charge"
+msgstr "Bankgebyr"
+
+msgctxt "ReconcileWindow"
+msgid "Bank charges"
+msgstr "Gebyrer"
+
+msgctxt "ReconcileWindow"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Bank charges'"
+msgstr "CapitalBe forsto ikke beløpet for bankkostnader"
+
+msgctxt "ReconcileWindow"
+msgid "CapitalBe didn't understand the amount for 'Interest earned'"
+msgstr "CapitalBe forsto ikke beløpet for opptjent rente"
+
+msgctxt "ReconcileWindow"
+msgid "Couldn't Quick balance"
+msgstr "Kunne ikke lage hurtig-balanse"
+
+msgctxt "ReconcileWindow"
+msgid "DEP"
+msgstr "DEP"
+
+msgctxt "ReconcileWindow"
+msgid "Date is missing"
+msgstr "Dato mangler"
+
+msgctxt "ReconcileWindow"
+msgid "Ending balance"
+msgstr "Utgående saldo"
+
+msgctxt "ReconcileWindow"
+msgid "Interest earned"
+msgstr "Opptjent rente"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance"
+msgstr "Hurtig-balanse"
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance failed. This doesn't mean that you did something wrong - it's just that 'Quick balance' works on simpler cases in balancing an account than this one. Sorry."
+msgstr "Hurtig-balanse mislyktes. Dette betyr ikke at du gjorde noe galt - det er bare at Hurtig-balanse fungerer på enklere saker i å avstemme en konto enn denne. Beklager."
+
+msgctxt "ReconcileWindow"
+msgid "Quick balance successful!"
+msgstr "Hurtig-balanse vellykket!"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile"
+msgstr "Godkjenn avstemming"
+
+msgctxt "ReconcileWindow"
+msgid "Reconcile:"
+msgstr "Bankavstemming:"
+
+msgctxt "ReconcileWindow"
+msgid "Reset"
+msgstr "Nullstill"
+
+msgctxt "ReconcileWindow"
+msgid "Starting balance"
+msgstr "Inngående saldo"
+
+msgctxt "ReconcileWindow"
+msgid "Success!"
+msgstr "Suksess!"
+
+msgctxt "ReconcileWindow"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Det kan være en skrivefeil eller feil type valutasymbol for denne kontoen."
+
+msgctxt "ReconcileWindow"
+msgid "Total charges:"
+msgstr "Sum utgifter:"
+
+msgctxt "ReconcileWindow"
+msgid "Total charges: %s"
+msgstr "Sum utgifter: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits:"
+msgstr "Sum innskudd:"
+
+msgctxt "ReconcileWindow"
+msgid "Total deposits: %s"
+msgstr "Sum innskudd: %s"
+
+msgctxt "ReconcileWindow"
+msgid "Unreconciled total: %s"
+msgstr "Uavstemt totalt: %s"
+
+msgctxt "ReconcileWindow"
+msgid "You need to enter the date for the statement to 'Quick balance'."
+msgstr "Du må oppgi datoen for kontoutskriften til Hurtig-balanse."
+
+msgctxt "RegisterView"
+msgid "Accounts"
+msgstr "Konti"
+
+msgctxt "RegisterView"
+msgid "Filter"
+msgstr "Filter"
+
+msgctxt "RegisterView"
+msgid "QuickTracker"
+msgstr "HurtigStatus"
+
+msgctxt "RegisterView"
+msgid "Transactions"
+msgstr "Transaksjoner"
+
+msgctxt "RegisterView"
+msgid "Transactions (filtered)"
+msgstr "Transaksjoner (filtrert)"
+
+msgctxt "ReportWindow"
+msgid "Accounts:"
+msgstr "Konti:"
+
+msgctxt "ReportWindow"
+msgid "Categories:"
+msgstr "Kategorier"
+
+msgctxt "ReportWindow"
+msgid "Ending date:"
+msgstr "Sluttdato:"
+
+msgctxt "ReportWindow"
+msgid "Month"
+msgstr "Måned"
+
+msgctxt "ReportWindow"
+msgid "None"
+msgstr "Ingen"
+
+msgctxt "ReportWindow"
+msgid "Quarter"
+msgstr "Kvartal"
+
+msgctxt "ReportWindow"
+msgid "Reports"
+msgstr "Raporter"
+
+msgctxt "ReportWindow"
+msgid "Reports:"
+msgstr "Raporter:"
+
+msgctxt "ReportWindow"
+msgid "Starting date:"
+msgstr "Startdato:"
+
+msgctxt "ReportWindow"
+msgid "Subtotal:"
+msgstr "Subtotal:"
+
+msgctxt "ReportWindow"
+msgid "Total worth"
+msgstr "Total verdi"
+
+msgctxt "ReportWindow"
+msgid "Transactions"
+msgstr "Transaksjoner"
+
+msgctxt "ReportWindow"
+msgid "Year"
+msgstr "År"
+
+msgctxt "ScheduleAddWindow"
+msgid "Annually"
+msgstr "Årlig"
+
+msgctxt "ScheduleAddWindow"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "ScheduleAddWindow"
+msgid "Frequency:"
+msgstr "Frekvens:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Indefinitely"
+msgstr "På ubestemt tid"
+
+msgctxt "ScheduleAddWindow"
+msgid "Monthly"
+msgstr "Månedlig"
+
+msgctxt "ScheduleAddWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "ScheduleAddWindow"
+msgid "Quarterly"
+msgstr "Kvartalsvis"
+
+msgctxt "ScheduleAddWindow"
+msgid "Repeat:"
+msgstr "Gjenta:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Schedule transaction"
+msgstr "Planlegg transaksjon"
+
+msgctxt "ScheduleAddWindow"
+msgid "Starting date:"
+msgstr "Startdato:"
+
+msgctxt "ScheduleAddWindow"
+msgid "Weekly"
+msgstr "Ukentlig"
+
+msgctxt "ScheduleAddWindow"
+msgid "times"
+msgstr "ganger"
+
+msgctxt "ScheduleListWindow"
+msgid "Annually"
+msgstr "Årlig"
+
+msgctxt "ScheduleListWindow"
+msgid "Frequency"
+msgstr "Frekvens"
+
+msgctxt "ScheduleListWindow"
+msgid "Memo"
+msgstr "Notat"
+
+msgctxt "ScheduleListWindow"
+msgid "Monthly"
+msgstr "Månedlig"
+
+msgctxt "ScheduleListWindow"
+msgid "Next payment"
+msgstr "Neste betaling"
+
+msgctxt "ScheduleListWindow"
+msgid "Quarterly"
+msgstr "Kvartalsvis"
+
+msgctxt "ScheduleListWindow"
+msgid "Remove"
+msgstr "Fjern"
+
+msgctxt "ScheduleListWindow"
+msgid "Repeats"
+msgstr "Gjentakelser"
+
+msgctxt "ScheduleListWindow"
+msgid "Scheduled transactions"
+msgstr "Planlagte transaksjoner"
+
+msgctxt "ScheduleListWindow"
+msgid "Unknown"
+msgstr "Ukjent"
+
+msgctxt "ScheduleListWindow"
+msgid "Unlimited"
+msgstr "Ubegrenset"
+
+msgctxt "ScheduleListWindow"
+msgid "Weekly"
+msgstr "Ukentlig"
+
+msgctxt "ScheduledTransItem"
+msgid "No memo"
+msgstr "Uten notat"
+
+msgctxt "SplitView"
+msgid "Add item"
+msgstr "Legg til element"
+
+msgctxt "SplitView"
+msgid "Enter"
+msgstr "Lagre"
+
+msgctxt "SplitView"
+msgid "Remove item"
+msgstr "Fjern element"
+
+msgctxt "SplitView"
+msgid "Show split"
+msgstr "Vis deling"
+
+msgctxt "SplitView"
+msgid "The split total must match the amount box"
+msgstr "Den delte totalen må samsvare med beløpsboksen."
+
+msgctxt "SplitView"
+msgid "Total:"
+msgstr "Total:"
+
+msgctxt "SplitView"
+msgid "When the split items are added together, they need to add up to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%"
+msgstr "Når de delte elementene blir lagt sammen, må de bli %%ENTERED_AMOUNT%% tilsammen. For øyeblikket blir det %%TOTAL_AMOUNT%%"
+
+msgctxt "System name"
+msgid "CapitalBe"
+msgstr "CapitalBe"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the amount"
+msgstr "CapitalBe forsto ikke beløpet"
+
+msgctxt "TextInput"
+msgid "CapitalBe didn't understand the date you entered"
+msgstr "CapitalBe forsto ikke datoen du skrev inn"
+
+msgctxt "TextInput"
+msgid "CapitalBe understands lots of different ways of entering dates. Apparently, this wasn't one of them. You'll need to change how you entered this date. Sorry."
+msgstr "CapitalBe forstår mange forskjellige måter å legge inn datoer på. Tilsynelatende var dette ikke en av dem. Du må endre hvordan du skrev inn denne datoen. Beklager."
+
+msgctxt "TextInput"
+msgid "Payee is missing"
+msgstr "Betalingsmottaker mangler"
+
+msgctxt "TextInput"
+msgid "There may be a typo or the wrong kind of currency symbol for this account."
+msgstr "Det kan være en skrivefeil eller feil type valutasymbol for denne kontoen."
+
+msgctxt "TextInput"
+msgid "You need to enter a payee."
+msgstr "Du må skrive inn en betalingsmottaker."
+
+msgctxt "TransactionEdit"
+msgid "Edit transaction"
+msgstr "Rediger transaksjon"
+
+msgctxt "TransactionEdit"
+msgid "No memo"
+msgstr "Uten notat"
+
+msgctxt "TransactionReport"
+msgid "No transactions"
+msgstr "Ingen transaksjoner"
+
+msgctxt "TransactionReport"
+msgid "Transactions"
+msgstr "Transaksjoner"
+
+#. Type of transaction, expenses or income
+msgctxt "TransactionReport"
+msgid "Type"
+msgstr "Type"
+
+msgctxt "TransferWindow"
+msgid "Add account transfer"
+msgstr "Legg til kontooverføring"
+
+msgctxt "TransferWindow"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "TransferWindow"
+msgid "Date:"
+msgstr "Dato:"
+
+msgctxt "TransferWindow"
+msgid "Edit transfer"
+msgstr "Rediger transaksjon"
+
+msgctxt "TransferWindow"
+msgid "From account:"
+msgstr "Fra konto:"
+
+msgctxt "TransferWindow"
+msgid "If you intend to transfer money, it will need to be an amount that is not zero."
+msgstr "Hvis du har tenkt å overføre penger, må det være et beløp som ikke er null."
+
+msgctxt "TransferWindow"
+msgid "Memo:"
+msgstr "Notat:"
+
+msgctxt "TransferWindow"
+msgid "Not transferring any money"
+msgstr "Overfører ikke penger"
+
+msgctxt "TransferWindow"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "TransferWindow"
+msgid "To account:"
+msgstr "Til konto:"

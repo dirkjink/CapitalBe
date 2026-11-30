@@ -10,15 +10,17 @@
 
 #include "TransactionData.h"
 
-#include <ListItem.h>
+#include <ngui/ControlLook.h>
+#include <ngui/StringItem.h>
 
 
-class ReconcileItem : public BStringItem {
+class ReconcileItem : public ngui::BStringItem {
 public:
 	ReconcileItem(const TransactionData& trans);
 	~ReconcileItem();
 
-	void DrawItem(BView* owner, BRect frame, bool complete = false);
+	void DrawItem(ngui::BView* owner, ngui::DrawContext& context, ngui::gfx::Rect frame,
+		const ngui::gfx::Color& textColor, bool complete = false) override;
 
 	TransactionData* GetTransaction() { return &fTransaction; }
 

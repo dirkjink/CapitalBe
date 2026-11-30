@@ -8,12 +8,12 @@
 #ifndef CHECKVIEW_H
 #define CHECKVIEW_H
 
-#include <Button.h>
-#include <MessageFilter.h>
-#include <Messenger.h>
-#include <StringView.h>
-#include <TextControl.h>
-#include <View.h>
+#include <ngui/Button.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/Messenger.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/View.h>
 
 #include <time.h>
 
@@ -38,20 +38,21 @@ class DateBox;
 class NavTextBox;
 class PayeeBox;
 
-class CheckView : public BView, public Observer {
+class CheckView : public ngui::BView, public Observer {
 public:
-	CheckView(const char* name, int32 flags);
+	CheckView(const char* name, ngui::BViewFlags flags);
 	~CheckView();
-	void AttachedToWindow();
-	void MessageReceived(BMessage* msg);
+	void AttachedToWindow() override;
+	void AllAttached() override;
+	void MessageReceived(ngui::BMessage* msg) override;
 	void ClearAllFields();
 	void SetFields(const char* date, const char* type, const char* payee, const char* amount,
 		const char* category, const char* memo);
 
-	void HandleNotify(const uint64& value, const BMessage* msg);
+	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
 	void MakeEmpty();
-	void MakeFocus(bool value = true);
-	void FrameResized(float width, float height);
+	void MakeFocus(bool value = true) override;
+	void FrameResized(float width, float height) override;
 	void SetFieldsEnabled(bool enabled);
 
 private:
@@ -63,7 +64,7 @@ private:
 	CategoryBox* fCategory;
 	NavTextBox* fMemo;
 
-	BButton *fEnter, *fTransfer;
+	ngui::BButton *fEnter, *fTransfer;
 };
 
 #endif	// CHECKVIEW_H

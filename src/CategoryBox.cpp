@@ -12,10 +12,25 @@
 #include "Database.h"
 #include "MsgDefs.h"
 
-#include <Catalog.h>
+#include <ngui/Alert.h>
+#include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/Invoker.h>
+#include <ngui/TextView.h>
+
+#include <string>
+
+using namespace ngui;
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CategoryWindow"
+
+// clang-format off
+enum {
+	// NewGUI port: the answer of the alert of _AskForType()
+	M_CATEGORY_TYPE_CHOSEN = 'catc'
+};
+// clang-format on
 
 
 CategoryBoxFilter::CategoryBoxFilter(CategoryBox* box)
@@ -24,22 +39,22 @@ CategoryBoxFilter::CategoryBoxFilter(CategoryBox* box)
 }
 
 
-filter_result
+BFilterResult
 CategoryBoxFilter::KeyFilter(const int32& key, const int32& mod)
 {
 	// Here is where all the *real* work for a date box is done.
-	if (key == B_TAB) {
-		if (mod & B_SHIFT_KEY)
-			SendMessage(new BMessage(M_PREVIOUS_FIELD));
+	if (key == keys::kTab) {
+		if (HasModifier(mod, BModifier::Shift))
+			SendMessage(BMessage(M_PREVIOUS_FIELD));
 		else
-			SendMessage(new BMessage(M_NEXT_FIELD));
-		return B_SKIP_MESSAGE;
+			SendMessage(BMessage(M_NEXT_FIELD));
+		return BFilterResult::Skip;
 	}
 
 #ifdef ENTER_NAVIGATION
-	if (key == B_ENTER) {
-		SendMessage(new BMessage(M_ENTER_NAVIGATION));
-		return B_SKIP_MESSAGE;
+	if (key == keys::kEnter) {
+		SendMessage(BMessage(M_ENTER_NAVIGATION));
+		return BFilterResult::Skip;
 	}
 #endif
 
@@ -47,75 +62,70 @@ CategoryBoxFilter::KeyFilter(const int32& key, const int32& mod)
 	//		return B_SKIP_MESSAGE;
 
 	if (key < 32
-		|| ((mod & B_COMMAND_KEY) && !(mod & B_SHIFT_KEY) && !(mod & B_OPTION_KEY)
-			&& !(mod & B_CONTROL_KEY)))
-		return B_DISPATCH_MESSAGE;
+		|| (HasModifier(mod, BModifier::Command) && !HasModifier(mod, BModifier::Shift)
+			&& !HasModifier(mod, BModifier::Option) && !HasModifier(mod, BModifier::Control)))
+		return BFilterResult::Dispatch;
 
 	Account* acc = gDatabase.CurrentAccount();
 	if (!acc)
-		return B_DISPATCH_MESSAGE;
+		return BFilterResult::Dispatch;
 
 	int32 start, end;
 	TextControl()->TextView()->GetSelection(&start, &end);
-	if (end == (int32)strlen(TextControl()->Text())) {
+	if (end == TextControl()->TextLength()) {
 		TextControl()->TextView()->Delete(start, end);
-		BString string = "";
-		GetCurrentMessage()->FindString("bytes", &string);
-		int32 charLength = string.Length();
+		std::string string(GetCurrentMessage()->GetString("bytes", ""));
+		int32 charLength = (int32)string.size();
 
-		string.Prepend(TextControl()->Text());
+		string.insert(0, TextControl()->Text());
 
-		BString autocomplete = acc->AutocompleteCategory(string.String());
-		if (autocomplete.CountChars() == 0 || IsInternalCategory(autocomplete.String()))
+		std::string autocomplete = acc->AutocompleteCategory(string.c_str());
+		if (CountChars(autocomplete) == 0 || IsInternalCategory(autocomplete.c_str()))
 			autocomplete = string;
 
 		BMessage automsg(M_CATEGORY_AUTOCOMPLETE);
-		automsg.AddInt32("start", strlen(TextControl()->Text()) + charLength);
-		automsg.AddString("string", autocomplete.String());
-		SendMessage(&automsg);
+		(void)automsg.AddInt32("start", TextControl()->TextLength() + charLength);
+		(void)automsg.AddString("string", autocomplete);
+		SendMessage(automsg);
 	}
 
-	return B_DISPATCH_MESSAGE;
+	return BFilterResult::Dispatch;
 }
 
 
-CategoryBox::CategoryBox(
-	const char* name, const char* label, const char* text, BMessage* msg, uint32 flags)
-	: AutoTextControl(name, label, text, msg, flags)
+CategoryBox::CategoryBox(const char* name, const char* label, const char* text,
+	std::unique_ptr<BMessage> msg, BViewFlags flags)
+	: AutoTextControl(name, label, text, std::move(msg), flags),
+	  fAsking(false)
 {
-	SetFilter(new CategoryBoxFilter(this));
+	SetFilter(std::make_unique<CategoryBoxFilter>(this));
 	SetCharacterLimit(32);
 }
 
 
 bool
-CategoryBox::Validate()
+CategoryBox::Validate(std::unique_ptr<BMessage> retry)
 {
-	BString category(Text());
+	std::string category(Text());
+
+	// NewGUI port: the user chose the type of this text in the alert
+	if (!fAnsweredCategory.empty() && category == fAnsweredCategory)
+		return true;
+	if (fAsking)
+		return false;
+	fRetryMessage = std::move(retry);
 
 	if (category == "") {
-		BAlert* alert = new BAlert(B_TRANSLATE("Category is missing"),
+		_AskForType(B_TRANSLATE("Category is missing"),
 			B_TRANSLATE(
 				"Do you really want to add this transaction without a category?\n\n"
 				"Even then, you need to select a transaction type, 'income' or 'expenses'.\n"),
-			B_TRANSLATE_CONTEXT("Income", "CommonTerms"),
-			B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"), B_TRANSLATE("Cancel"), B_WIDTH_AS_USUAL,
-			B_WARNING_ALERT);
-		int32 value = alert->Go();
-		if (value == 0) {
-			fType = "DEP";
-			SetText(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
-			return true;
-		}
-		if (value == 1) {
-			fType = "ATM";
-			SetText(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
-			return true;
-		} else
-			return false;
+			true);
+		// the answer arrives in MessageReceived()
+		return false;
 	}
 
-	if (IsInternalCategory(category.String())) {
+	if (IsInternalCategory(category.c_str())) {
 		ShowAlert(B_TRANSLATE("Can't use this category name"),
 			B_TRANSLATE(
 				"CapitalBe uses 'Income', 'Expenses', 'Opening balance', 'Split', 'Transfer', "
@@ -132,8 +142,42 @@ CategoryBox::Validate()
 }
 
 
+void
+CategoryBox::SetText(std::string_view text)
+{
+	fAnsweredCategory.clear();
+	AutoTextControl::SetText(text);
+}
+
+
+void
+CategoryBox::MessageReceived(BMessage* message)
+{
+	if (message->what != M_CATEGORY_TYPE_CHOSEN) {
+		AutoTextControl::MessageReceived(message);
+		return;
+	}
+
+	// the answer to _AskForType(): Income, Expenses or Cancel
+	fAsking = false;
+	int32 value = message->GetInt32("which", 2);
+	std::unique_ptr<BMessage> retry = std::move(fRetryMessage);
+	if (value != 0 && value != 1)
+		return;
+
+	if (message->GetBool("uncategorized", false))
+		SetText(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
+	fType = value == 0 ? "DEP" : "ATM";
+	fAnsweredCategory = std::string(Text());
+
+	BMessenger* messenger = GetFilter() != nullptr ? GetFilter()->GetMessenger() : nullptr;
+	if (retry != nullptr && messenger != nullptr)
+		(void)messenger->SendMessage(*retry);
+}
+
+
 bool
-CategoryBox::_SetTypeFromCategory(BString category)
+CategoryBox::_SetTypeFromCategory(std::string category)
 {
 	CppSQLite3Query query = gDatabase.DBQuery(
 		"SELECT * FROM categorylist ORDER BY name ASC", "CategoryView::CategoryView");
@@ -141,9 +185,9 @@ CategoryBox::_SetTypeFromCategory(BString category)
 	bool categoryExists = false;
 	while (!query.eof()) {
 		category_type type = (category_type)query.getIntField(1);
-		BString name = DeescapeIllegalCharacters(query.getStringField(0));
+		std::string name = DeescapeIllegalCharacters(query.getStringField(0));
 
-		if (name.ICompare(category) == 0) {
+		if (ICompare(name, category) == 0) {
 			type == EXPENSES ? fType = "ATM" : fType = "DEP";
 			categoryExists = true;
 			break;
@@ -153,7 +197,7 @@ CategoryBox::_SetTypeFromCategory(BString category)
 
 	bool success = true;
 	if (!categoryExists
-		&& category.ICompare(B_TRANSLATE_ALL(
+		&& ICompare(category, B_TRANSLATE_ALL(
 			   "Split", "CommonTerms", "The noun 'split', as in 'a split-category'"))
 			   != 0) {
 		success = _AddNewCategory(category);
@@ -164,25 +208,33 @@ CategoryBox::_SetTypeFromCategory(BString category)
 
 
 bool
-CategoryBox::_AddNewCategory(BString category)
+CategoryBox::_AddNewCategory(std::string category)
 {
-	BString text(
+	std::string text(
 		B_TRANSLATE("You created the new category '%categoryname%'.\n\n"
 					"Please select a transaction type for it, 'income' or 'expenses'."));
-	text.ReplaceFirst("%categoryname%", category);
+	ReplaceAll(text, "%categoryname%", category);
 
-	BAlert* alert = new BAlert(B_TRANSLATE("New category"), text,
-		B_TRANSLATE_CONTEXT("Income", "CommonTerms"),
-		B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"), B_TRANSLATE("Cancel"), B_WIDTH_AS_USUAL,
-		B_WARNING_ALERT);
-	int32 value = alert->Go();
-	if (value == 0) {
-		fType = "DEP";
-		return true;
-	}
-	if (value == 1) {
-		fType = "ATM";
-		return true;
-	}
+	_AskForType(B_TRANSLATE("New category"), text, false);
+	// the answer arrives in MessageReceived()
 	return false;
+}
+
+
+void
+CategoryBox::_AskForType(const char* title, const std::string& text, bool uncategorized)
+{
+	auto alert = std::make_unique<BAlert>(title, text,
+		B_TRANSLATE_CONTEXT("Income", "CommonTerms"),
+		B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"), B_TRANSLATE("Cancel"),
+		BButtonWidth::AsUsual, BAlertType::Warning);
+
+	auto answer = std::make_unique<BMessage>(M_CATEGORY_TYPE_CHOSEN);
+	(void)answer->AddBool("uncategorized", uncategorized);
+	if (BAlert::Go(std::move(alert),
+			std::make_unique<BInvoker>(std::move(answer), BMessenger(this)))
+			.has_value()) {
+		fAsking = true;
+	} else
+		fRetryMessage.reset();
 }

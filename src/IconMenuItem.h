@@ -9,41 +9,48 @@
 #define ICON_MENU_ITEM_H
 
 
-#include <MenuItem.h>
-#include <NodeInfo.h>
+#include "PortSupport.h"
 
-class BBitmap;
-class BNodeInfo;
+#include <ngui/Bitmap.h>
+#include <ngui/MenuItem.h>
 
-const bigtime_t kSynchMenuInvokeTimeout = 5000000;
-const color_space kDefaultIconDepth = B_RGBA32;
+#include <memory>
 
-class IconMenuItem : public BMenuItem {
+// NewGUI port: Haiku's icon_size, the size of an icon at the plain font of 12
+// pixels, which NewGUI lacks.
+constexpr int32 kMiniIconSize = 16;		// B_MINI_ICON
+constexpr int32 kLargeIconSize = 32;	// B_LARGE_ICON
+
+// Haiku's BControlLook::ComposeIconSize(): \a size scaled with the plain font,
+// in pixels.
+float ComposeIconSize(int32 size);
+
+// NewGUI port: the constructors from a BNodeInfo and from an archive are gone
+// (NewGUI has neither), so is the invoke timeout (Haiku's SetTimeout()).
+class IconMenuItem : public ngui::BMenuItem {
 public:
-	IconMenuItem(
-		const char* label, BMessage* message, BBitmap* icon, icon_size which = B_MINI_ICON);
-	IconMenuItem(
-		const char* label, BMessage* message, const char* iconType, icon_size which = B_MINI_ICON);
-	IconMenuItem(const char* label, BMessage* message, const BNodeInfo* nodeInfo, icon_size which);
-	IconMenuItem(BMenu*, BMessage*, const char* iconType, icon_size which = B_MINI_ICON);
-	IconMenuItem(BMenu*, BMessage*, BBitmap* icon, icon_size which = B_MINI_ICON);
-	IconMenuItem(BMessage* data);
+	IconMenuItem(const char* label, std::unique_ptr<ngui::BMessage> message,
+		const ngui::BBitmap* icon, int32 which = kMiniIconSize);
+	IconMenuItem(const char* label, std::unique_ptr<ngui::BMessage> message, const char* iconType,
+		int32 which = kMiniIconSize);
+	IconMenuItem(std::unique_ptr<ngui::BMenu>, std::unique_ptr<ngui::BMessage>,
+		const char* iconType, int32 which = kMiniIconSize);
+	IconMenuItem(std::unique_ptr<ngui::BMenu>, std::unique_ptr<ngui::BMessage>,
+		const ngui::BBitmap* icon, int32 which = kMiniIconSize);
 	virtual ~IconMenuItem();
 
-	static BArchivable* Instantiate(BMessage* data);
-	virtual status_t Archive(BMessage* data, bool deep = true) const;
-
-	virtual void GetContentSize(float* width, float* height);
-	virtual void DrawContent();
-	virtual void SetMarked(bool mark);
+	virtual void GetContentSize(float* width, float* height) override;
+	virtual void DrawContent(ngui::DrawContext& context) override;
+	virtual void SetMarked(bool mark) override;
 
 private:
-	virtual void _SetIcon(BBitmap* icon);
+	virtual void _SetIcon(const ngui::BBitmap* icon);
+	void _SetIconFromType(const char* iconType);
 
 private:
-	BBitmap* fDeviceIcon;
+	std::unique_ptr<ngui::BBitmap> fDeviceIcon;
 	float fHeightDelta;
-	icon_size fWhich;
+	int32 fWhich;
 
 	typedef BMenuItem _inherited;
 };

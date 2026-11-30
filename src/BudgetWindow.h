@@ -9,31 +9,28 @@
 #ifndef BUDGETWIN_H
 #define BUDGETWIN_H
 
-#include <Box.h>
-#include <Button.h>
-#include <ListItem.h>
-#include <ListView.h>
-#include <Menu.h>
-#include <MenuField.h>
-#include <MenuItem.h>
-#include <RadioButton.h>
-#include <ScrollView.h>
-#include <StringView.h>
-#include <TextControl.h>
-#include <Window.h>
+#include <ngui/Box.h>
+#include <ngui/Button.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/MenuBar.h>
+#include <ngui/RadioButton.h>
+#include <ngui/StringView.h>
+#include <ngui/Window.h>
 #include <time.h>
 
+#include <memory>
+#include <string>
+
 #include "Budget.h"
-#include "ColumnListView.h"
 #include "ReportGrid.h"
 
 class CurrencyBox;
 
-class BudgetWindow : public BWindow {
+class BudgetWindow : public ngui::BWindow {
 public:
-	BudgetWindow(const BRect& frame);
+	BudgetWindow(const ngui::gfx::Rect& frame);
 	~BudgetWindow();
-	void MessageReceived(BMessage* msg);
+	void MessageReceived(ngui::BMessage* msg) override;
 
 private:
 	void _BuildStatsAndEditor();
@@ -49,24 +46,32 @@ private:
 	void _HandleCategorySelection();
 	void _SetPeriod(const BudgetPeriod& period);
 
-	BMenuBar* fBar;
+	// NewGUI port: the views are made by the _Build methods and owned here
+	// until the constructor puts them into the layout
+	std::unique_ptr<ngui::BMenuBar> fBarOwner;
+	std::unique_ptr<ngui::BColumnListView> fCategoryListOwner, fBudgetSummaryOwner, fCatStatOwner;
+	std::unique_ptr<ngui::BBox> fCatBoxOwner;
+	std::unique_ptr<ngui::BView> fAmountLabelOwner, fAmountBoxOwner, fMonthlyOwner, fWeeklyOwner,
+		fQuarterlyOwner, fAnnuallyOwner;
 
-	BColumnListView* fCategoryList;
-	BRow *fIncomeRow, *fExpensesRow;
+	ngui::BMenuBar* fBar;
 
-	BColumnListView* fBudgetSummary;
-	BRow *fSummaryIncomeRow, *fSummaryExpensesRow, *fSummaryTotalRow;
+	ngui::BColumnListView* fCategoryList;
+	ngui::BRow *fIncomeRow, *fExpensesRow;
 
-	BBox* fCatBox;
+	ngui::BColumnListView* fBudgetSummary;
+	ngui::BRow *fSummaryIncomeRow, *fSummaryExpensesRow, *fSummaryTotalRow;
+
+	ngui::BBox* fCatBox;
 	CurrencyBox* fAmountBox;
-	BStringView* fAmountLabel;
-	BRadioButton *fMonthly, *fWeekly, *fQuarterly, *fAnnually;
+	ngui::BStringView* fAmountLabel;
+	ngui::BRadioButton *fMonthly, *fWeekly, *fQuarterly, *fAnnually;
 
-	BColumnListView* fCatStat;
-	BRow *fStatAverageRow, *fStatHighestRow, *fStatLowestRow;
+	ngui::BColumnListView* fCatStat;
+	ngui::BRow *fStatAverageRow, *fStatHighestRow, *fStatLowestRow;
 
 	ReportGrid fIncomeGrid, fExpensesGrid;
-	BString fDecimalSymbol;
+	std::string fDecimalSymbol;
 };
 
 #endif	// BUDGETWIN_H

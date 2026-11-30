@@ -11,11 +11,16 @@
  */
 #include "RegisterView.h"
 
-#include <Catalog.h>
-#include <Font.h>
-#include <LayoutBuilder.h>
-#include <ScrollView.h>
-#include <StringView.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/ScrollView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextView.h>
+#include <ngui/Window.h>
+
+#include <memory>
+#include <string>
 
 #include "Account.h"
 #include "AccountListView.h"
@@ -27,88 +32,99 @@
 #include "QuickTrackerItem.h"
 #include "TimeSupport.h"
 
+using namespace ngui;
+
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "RegisterView"
 
 
 RegisterView::RegisterView(const char* name, int32 select)
-	: BView(name, B_WILL_DRAW | B_FRAME_EVENTS),
+	: BView(name, BViewFlag::WillDraw | BViewFlag::FrameEvents),
+	  fTrackBox(NULL),
 	  fSelectedAcc(select)
 {
-	SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+	SetViewUIColor(BColorWhich::PanelBackground);
 
 	// Accounts
-	BStringView* accountLabel = new BStringView("accountlabel", B_TRANSLATE("Accounts"));
-	accountLabel->SetFont(be_bold_font);
-	accountLabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	auto accountLabel = std::make_unique<BStringView>("accountlabel", B_TRANSLATE("Accounts"));
+	accountLabel->SetFont(BFont::Bold());
+	accountLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
 	//	fAccountView = new DragListView(r,"accountview");
-	fAccountView = new AccountList();
-	fAccountView->SetSelectionMessage(new BMessage(M_SELECT_ACCOUNT));
-	fAccountView->SetInvocationMessage(new BMessage(M_SHOW_ACCOUNT_SETTINGS));
+	auto accountView = std::make_unique<AccountList>();
+	fAccountView = accountView.get();
+	fAccountView->SetSelectionMessage(std::make_unique<BMessage>(M_SELECT_ACCOUNT));
+	fAccountView->SetInvocationMessage(std::make_unique<BMessage>(M_SHOW_ACCOUNT_SETTINGS));
 
-	fAccountScroller = new BScrollView("accountscroll", fAccountView, 0, false, true);
+	auto accountScroller = std::make_unique<BScrollView>(
+		"accountscroll", std::move(accountView), BViewFlags(), false, true);
+	fAccountScroller = accountScroller.get();
 	fAccountScroller->SetViewColor(ViewColor());
 
 	// Checkview
-	fCheckView = new CheckView("checkview", B_WILL_DRAW);
+	auto checkView = std::make_unique<CheckView>("checkview", BViewFlag::WillDraw);
+	fCheckView = checkView.get();
 	gDatabase.AddObserver(fCheckView);
 
 	for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
 		Account* acc = gDatabase.AccountAt(i);
-		fAccountView->AddItem(new AccountListItem(acc));
+		fAccountView->AddItem(std::make_unique<AccountListItem>(acc));
 		acc->AddObserver(this);
 	}
 
 	// Transactions list
-	fTransactionlabel = new BStringView("transactionlabel", B_TRANSLATE("Transactions"));
-	fTransactionlabel->SetFont(be_bold_font);
-	fTransactionlabel->SetExplicitMaxSize(BSize(B_SIZE_UNLIMITED, B_SIZE_UNSET));
+	auto transactionLabel
+		= std::make_unique<BStringView>("transactionlabel", B_TRANSLATE("Transactions"));
+	fTransactionlabel = transactionLabel.get();
+	fTransactionlabel->SetFont(BFont::Bold());
+	fTransactionlabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
-	fTransactionView = new TransactionView();
+	auto transactionView = std::make_unique<TransactionView>();
+	fTransactionView = transactionView.get();
 	gDatabase.AddObserver(fTransactionView);
 	gDatabase.AddObserver(this);
 
 	// Filter
-	BBox* filterBox = new BBox("filterbox");
+	auto filterBox = std::make_unique<BBox>("filterbox");
 	filterBox->SetLabel(B_TRANSLATE("Filter"));
-	fFilterView = new FilterView("filterview", B_WILL_DRAW);
+	auto filterView = std::make_unique<FilterView>("filterview", BViewFlag::WillDraw);
+	fFilterView = filterView.get();
 
 	// QuickTracker
-	BBox* qtBox = new BBox("qtbox");
+	auto qtBox = std::make_unique<BBox>("qtbox");
 	qtBox->SetLabel(B_TRANSLATE("QuickTracker"));
-	QTNetWorthItem* qtItem = new QTNetWorthItem("networth");
+	auto qtItem = std::make_unique<QTNetWorthItem>("networth");
 
 	// clang-format off
-	BLayoutBuilder::Group<>(filterBox, B_VERTICAL, 0)
-		.SetInsets(B_USE_DEFAULT_SPACING, B_USE_BIG_SPACING,
-			B_USE_DEFAULT_SPACING, B_USE_DEFAULT_SPACING)
-		.Add(fFilterView)
+	BLayoutBuilder::Group<>(filterBox.get(), BOrientation::Vertical, 0)
+		.SetInsets(kUseDefaultSpacing, kUseBigSpacing,
+			kUseDefaultSpacing, kUseDefaultSpacing)
+		.Add(std::move(filterView))
 		.End();
 
-	BLayoutBuilder::Group<>(qtBox, B_VERTICAL, 0)
-		.SetInsets(B_USE_DEFAULT_SPACING, B_USE_BIG_SPACING,
-			B_USE_DEFAULT_SPACING, B_USE_DEFAULT_SPACING)
-		.Add(qtItem)
+	BLayoutBuilder::Group<>(qtBox.get(), BOrientation::Vertical, 0)
+		.SetInsets(kUseDefaultSpacing, kUseBigSpacing,
+			kUseDefaultSpacing, kUseDefaultSpacing)
+		.Add(std::move(qtItem))
 		.AddGlue(10)
 		.End();
 
-	BLayoutBuilder::Group<>(this, B_VERTICAL, 0)
-		.SetInsets(B_USE_DEFAULT_SPACING, 0, B_USE_DEFAULT_SPACING, B_USE_DEFAULT_SPACING)
-		.AddGroup(B_HORIZONTAL)
-			.AddGroup(B_VERTICAL, 0)
-				.Add(accountLabel)
-				.Add(fAccountScroller, 2)
-				.AddStrut(B_USE_DEFAULT_SPACING)
-				.Add(filterBox)
-				.AddStrut(B_USE_DEFAULT_SPACING)
-				.Add(qtBox)
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
+		.SetInsets(kUseDefaultSpacing, 0, kUseDefaultSpacing, kUseDefaultSpacing)
+		.AddGroup(BOrientation::Horizontal)
+			.AddGroup(BOrientation::Vertical, 0)
+				.Add(std::move(accountLabel))
+				.Add(std::move(accountScroller), 2)
+				.AddStrut(kUseDefaultSpacing)
+				.Add(std::move(filterBox))
+				.AddStrut(kUseDefaultSpacing)
+				.Add(std::move(qtBox))
 				.End()
-			.AddGroup(B_VERTICAL, 0)
-				.Add(fTransactionlabel)
-				.Add(fTransactionView)
-				.Add(fCheckView)
+			.AddGroup(BOrientation::Vertical, 0)
+				.Add(std::move(transactionLabel))
+				.Add(std::move(transactionView))
+				.Add(std::move(checkView))
 				.End()
 			.End()
 		.End();
@@ -131,7 +147,8 @@ void
 RegisterView::AttachedToWindow()
 {
 	fAccountView->SetTarget(this);
-	fFilterView->SetMessenger(new BMessenger(this));
+	fFilterView->SetMessenger(BMessenger(this));
+	SetNotifyTarget(this);
 
 	if (fSelectedAcc > fAccountView->CountItems() || fSelectedAcc < 0)
 		fSelectedAcc = 0;
@@ -145,6 +162,9 @@ RegisterView::AttachedToWindow()
 void
 RegisterView::MessageReceived(BMessage* msg)
 {
+	if (DispatchNotification(msg))
+		return;
+
 	switch (msg->what) {
 		case M_SELECT_ACCOUNT:
 		{
@@ -167,7 +187,7 @@ RegisterView::MessageReceived(BMessage* msg)
 		case M_SHOW_ACCOUNT_SETTINGS:
 		{
 			if (Window())
-				Window()->PostMessage(M_SHOW_ACCOUNT_SETTINGS);
+				(void)Window()->PostMessage(M_SHOW_ACCOUNT_SETTINGS);
 			break;
 		}
 		default:
@@ -182,29 +202,29 @@ RegisterView::MessageReceived(BMessage* msg)
 void
 RegisterView::HandleNotify(const uint64& value, const BMessage* msg)
 {
-	bool lockwin = false;
-	if (!Window()->IsLocked()) {
-		Window()->Lock();
-		lockwin = true;
-	}
-
 	if (value & WATCH_ACCOUNT) {
-		Account* acc;
-		if (msg->FindPointer("item", (void**)&acc) != B_OK) {
-			if (lockwin)
-				Window()->Unlock();
+		if (msg == NULL || !msg->HasPointer("item"))
 			return;
-		}
+		Account* acc = static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)));
+		if (acc == NULL)
+			return;
 
 		if (value & WATCH_CREATE) {
-			fAccountView->AddItem(new AccountListItem(acc));
+			fAccountView->AddItem(std::make_unique<AccountListItem>(acc));
 			if (fAccountView->CountItems() == 1)
 				fAccountView->Select(0);
 			acc->AddObserver(this);
 		} else if (value & WATCH_DELETE) {
-			AccountListItem* item
-				= (AccountListItem*)fAccountView->RemoveItem(gDatabase.IndexOf(acc));
-			delete item;
+			// NewGUI port: the account has left the database when the
+			// notification arrives, so its item is found by the account
+			// (Haiku: gDatabase.IndexOf(acc))
+			for (int32 i = 0; i < fAccountView->CountItems(); i++) {
+				AccountListItem* listitem = (AccountListItem*)fAccountView->ItemAt(i);
+				if (listitem && listitem->GetAccount() == acc) {
+					fAccountView->RemoveItem(i);
+					break;
+				}
+			}
 			fAccountView->Select(0);
 		} else if (value & WATCH_CHANGE) {
 			for (int32 i = 0; i < fAccountView->CountItems(); i++) {
@@ -226,8 +246,6 @@ RegisterView::HandleNotify(const uint64& value, const BMessage* msg)
 				fAccountView->InvalidateItem(i);
 		}
 	}
-	if (lockwin)
-		Window()->Unlock();
 }
 
 
@@ -244,14 +262,14 @@ RegisterView::SelectAccount(const int32& index)
 void
 RegisterView::SetCheckFields(TransactionData data)
 {
-	BString amount;
+	std::string amount;
 	gCurrentLocale.CurrencyToString(data.Amount().AbsoluteValue(), amount);
 
-	BString date;
+	std::string date;
 	gDefaultLocale.DateToString(GetCurrentDate(), date);
 
-	fCheckView->SetFields(
-		date, data.Type().Type(), data.Payee(), amount.String(), data.NameAt(0), data.MemoAt(0));
+	fCheckView->SetFields(date.c_str(), data.Type().Type(), data.Payee(), amount.c_str(),
+		data.NameAt(0), data.MemoAt(0));
 
 	BTextControl* dateBox = (BTextControl*)fCheckView->FindView("dateentry");
 	dateBox->TextView()->MakeFocus(true);

@@ -10,7 +10,7 @@
 #include "CBLocale.h"
 #include "Database.h"
 
-#include <File.h>
+#include <algorithm>
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -18,43 +18,48 @@
 
 Category::Category(const char* string, const Fixed& fixed, const char* memo)
 {
-	fList = new BObjectList<Category::CatItem>(20, true);
 	if (string)
-		fList->AddItem(new CatItem(string, fixed, memo));
+		fList.push_back(std::make_unique<CatItem>(string, fixed, memo));
 }
 
 
 Category::Category(const Category& from)
 {
-	fList = new BObjectList<Category::CatItem>(20, true);
-	for (int32 i = 0; i < from.fList->CountItems(); i++) {
-		CatItem* item = from.fList->ItemAt(i);
+	for (int32 i = 0; i < from.CountItems(); i++) {
+		CatItem* item = from._ItemAt(i);
 		if (item)
-			fList->AddItem(new CatItem(*item));
+			fList.push_back(std::make_unique<CatItem>(*item));
 	}
 }
 
 
-Category::~Category()
+Category::~Category() {}
+
+
+// BObjectList::ItemAt(): NULL outside the list.
+Category::CatItem*
+Category::_ItemAt(const int32& index) const
 {
-	delete fList;
+	if (index < 0 || index >= CountItems())
+		return NULL;
+	return fList[index].get();
 }
 
 
 void
 Category::SetNameAt(const int32& index, const char* string)
 {
-	CatItem* item = fList->ItemAt(index);
+	CatItem* item = _ItemAt(index);
 
 	if (item)
-		item->string = string;
+		item->string = string != NULL ? string : "";
 }
 
 
 void
 Category::SetAmountAt(const int32& index, const Fixed& fixed)
 {
-	CatItem* item = fList->ItemAt(index);
+	CatItem* item = _ItemAt(index);
 
 	if (item)
 		item->amount = fixed;
@@ -64,26 +69,26 @@ Category::SetAmountAt(const int32& index, const Fixed& fixed)
 void
 Category::SetMemoAt(const int32& index, const char* string)
 {
-	CatItem* item = fList->ItemAt(index);
+	CatItem* item = _ItemAt(index);
 
 	if (item)
-		item->memo = string;
+		item->memo = string != NULL ? string : "";
 }
 
 
 const char*
 Category::NameAt(const int32& index) const
 {
-	CatItem* item = fList->ItemAt(index);
+	CatItem* item = _ItemAt(index);
 
-	return item ? item->string.String() : NULL;
+	return item ? item->string.c_str() : NULL;
 }
 
 
 Fixed
 Category::AmountAt(const int32& index) const
 {
-	CatItem* item = fList->ItemAt(index);
+	CatItem* item = _ItemAt(index);
 
 	return item ? item->amount : Fixed(0);
 }
@@ -92,9 +97,9 @@ Category::AmountAt(const int32& index) const
 const char*
 Category::MemoAt(const int32& index) const
 {
-	CatItem* item = fList->ItemAt(index);
+	CatItem* item = _ItemAt(index);
 
-	return item ? item->memo.String() : NULL;
+	return item ? item->memo.c_str() : NULL;
 }
 
 
@@ -104,12 +109,12 @@ Category::AddItem(const char* name, const Fixed& amount, const char* memo)
 	if (!name)
 		return false;
 
-	CatItem* item = fList->ItemAt(0);
+	CatItem* item = _ItemAt(0);
 	if (item) {
-		if (item->string.CountChars() == 0)
-			fList->RemoveItemAt(0L);
+		if (CountChars(item->string) == 0)
+			fList.erase(fList.begin());
 	}
-	fList->AddItem(new CatItem(name, amount, memo));
+	fList.push_back(std::make_unique<CatItem>(name, amount, memo));
 
 	return true;
 }
@@ -119,8 +124,11 @@ bool
 Category::HasItem(const char* name)
 {
 	// Prevent duplicates
-	for (int32 i = 0; i < fList->CountItems(); i++) {
-		CatItem* data = fList->ItemAt(i);
+	if (!name)
+		return false;
+
+	for (int32 i = 0; i < CountItems(); i++) {
+		CatItem* data = _ItemAt(i);
 		if (data->string == name)
 			return true;
 	}
@@ -135,17 +143,14 @@ Category::RemoveItem(const char* name)
 		return false;
 
 	// Find item and remove
-	CatItem* item = NULL;
-	for (int32 i = 0; i < fList->CountItems(); i++) {
-		CatItem* data = fList->ItemAt(i);
+	for (int32 i = 0; i < CountItems(); i++) {
+		CatItem* data = _ItemAt(i);
 		if (data->string == name) {
-			item = data;
+			// owns item, so it does the delete
+			fList.erase(fList.begin() + i);
 			break;
 		}
 	}
-
-	// owns item, so it does the delete
-	fList->RemoveItem(item);
 	return true;
 }
 
@@ -153,59 +158,62 @@ Category::RemoveItem(const char* name)
 bool
 Category::RemoveItem(const int32& index)
 {
-	CatItem* item = fList->RemoveItemAt(index);
-	if (!item)
+	if (index < 0 || index >= CountItems())
 		return false;
 
-	delete item;
+	fList.erase(fList.begin() + index);
 	return true;
 }
 
 
 void
-Category::Flatten(BFile* file)
+Category::Flatten(std::string& out)
 {
-	BString str("\t\t<Category>\n");
+	std::string str("\t\t<Category>\n");
 
-	for (int32 i = 0; i < fList->CountItems(); i++) {
-		CatItem* data = fList->ItemAt(i);
-		BString temp(data->string.String());
+	for (int32 i = 0; i < CountItems(); i++) {
+		CatItem* data = _ItemAt(i);
+		std::string temp(data->string);
 		IllegalCharsToEntities(&temp);
-		str << "\t\t\t<CategoryEntry Name=\"" << temp << "\" Amount=\"" << data->amount.AsFixed()
-			<< "\" />\n";
+		str += "\t\t\t<CategoryEntry Name=\"" + temp + "\" Amount=\""
+			+ std::to_string(data->amount.AsFixed()) + "\" />\n";
 	}
 
-	str << "\t\t</Category>\n";
-	file->Write(str.String(), str.Length());
+	str += "\t\t</Category>\n";
+	out += str;
 }
 
 
 void
 Category::PrintToStream() const
 {
-	BString str("<CAT>  ");
+	std::string str("<CAT>  ");
 
-	for (int32 i = 0; i < fList->CountItems(); i++) {
-		CatItem* data = fList->ItemAt(i);
-		str << data->string.String() << "  " << data->amount.AsFixed();
-		if (i == fList->CountItems() - 1)
-			str << "  ";
+	for (int32 i = 0; i < CountItems(); i++) {
+		CatItem* data = _ItemAt(i);
+		str += data->string + "  " + std::to_string(data->amount.AsFixed());
+		if (i == CountItems() - 1)
+			str += "  ";
 		else
-			str << "|";
+			str += "|";
 	}
-	str << "</CAT>";
-	printf("%s", str.String());
+	str += "</CAT>";
+	printf("%s", str.c_str());
 }
 
 
 Category&
 Category::operator=(const Category& from)
 {
-	fList->MakeEmpty();
+	if (this == &from)
+		return *this;
+
+	fList.clear();
 
 	for (int32 i = 0; i < from.CountItems(); i++) {
-		CatItem* item = from.fList->ItemAt(i);
-		fList->AddItem(new CatItem(item->string.String(), item->amount, item->memo.String()));
+		CatItem* item = from._ItemAt(i);
+		fList.push_back(
+			std::make_unique<CatItem>(item->string.c_str(), item->amount, item->memo.c_str()));
 	}
 	return *this;
 }
@@ -214,14 +222,17 @@ Category::operator=(const Category& from)
 void
 Category::MakeEmpty()
 {
-	fList->MakeEmpty();
+	fList.clear();
 }
 
 
 void
 Category::Sort()
 {
-	fList->SortItems(CompareCatItem);
+	std::stable_sort(fList.begin(), fList.end(),
+		[](const std::unique_ptr<CatItem>& item1, const std::unique_ptr<CatItem>& item2) {
+			return CompareCatItem(item1.get(), item2.get()) < 0;
+		});
 }
 
 
@@ -240,5 +251,5 @@ Category::CompareCatItem(const CatItem* item1, const CatItem* item2)
 			return 0;
 	}
 
-	return item1->string.Compare(item2->string);
+	return item1->string.compare(item2->string);
 }

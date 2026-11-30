@@ -53,14 +53,14 @@ int sqlite3_decode_binary(const unsigned char* in, unsigned char* out);
 ////////////////////////////////////////////////////////////////////////////////
 
 CppSQLite3Exception::CppSQLite3Exception(
-	const int nErrCode, char* szErrMess, bool bDeleteMsg /*=true*/)
+	const int nErrCode, const char* szErrMess, bool bDeleteMsg /*=true*/)
 	: mnErrCode(nErrCode)
 {
 	mpszErrMess = sqlite3_mprintf(
 		"%s[%d]: %s", errorCodeAsString(nErrCode), nErrCode, szErrMess ? szErrMess : "");
 
 	if (bDeleteMsg && szErrMess)
-		sqlite3_free(szErrMess);
+		sqlite3_free(const_cast<char*>(szErrMess));
 }
 
 
@@ -992,10 +992,6 @@ CppSQLite3Statement::bindParameterIndex(const char* szParam)
 
 	int nParam = sqlite3_bind_parameter_index(mpVM, szParam);
 
-	int nn = sqlite3_bind_parameter_count(mpVM);
-	const char* sz1 = sqlite3_bind_parameter_name(mpVM, 1);
-	const char* sz2 = sqlite3_bind_parameter_name(mpVM, 2);
-
 	if (!nParam) {
 		char buf[128];
 		sprintf(buf, "Parameter '%s' is not valid for this statement", szParam);
@@ -1414,7 +1410,9 @@ CppSQLite3DB::IsAutoCommitOn()
 int
 sqlite3_encode_binary(const unsigned char* in, int n, unsigned char* out)
 {
-	int i, j, e, m;
+	int i, j, m;
+	// set for GCC (-Wmaybe-uninitialized): for n > 0 the loop below always sets it
+	int e = 0;
 	int cnt[256];
 	if (n <= 0) {
 		out[0] = 'x';
