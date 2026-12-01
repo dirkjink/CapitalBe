@@ -79,6 +79,42 @@ A finding is fixed in the code, and its input is committed to `tests/fuzz/corpus
 it stays as a regression input. `SetBugHandler()` (`CBLocale.h`) lets a target run without an
 application: what `ShowBug()` would report reaches the target instead of a file and an alert.
 
+## Releases
+
+A release is a tag `vMAJOR.MINOR.PATCH` (a pre-release `v3.0.0-rc.1` releases 3.0.0) on `newgui`
+whose version `CMakeLists.txt` and `vcpkg.json` state as well; publishing the GitHub release starts
+the Release workflow. It attaches:
+
+- `capitalbe-<version>.tar.gz`: the sources of the tag, NewGUI included (`git archive` leaves the
+  submodule out, so its archive is appended);
+- `capitalbe-<version>.spdx.json`: the SBOM of the shipped dependencies and NewGUI;
+- `capitalbe-<version>.intoto.jsonl`: the SLSA provenance of both, signed with Sigstore.
+
+The archive is reproducible: its bytes depend on the two commits only (no timestamps of the build;
+`SOURCE_DATE_EPOCH` is the tagged commit's time). Anyone can rebuild it and compare:
+
+```sh
+git clone --recurse-submodules --branch v3.0.0 https://github.com/dirkjink/CapitalBe.git
+cd CapitalBe
+git archive --format=tar --prefix=capitalbe-3.0.0/ HEAD > source.tar
+git -C external/NewGUI archive --format=tar --prefix=capitalbe-3.0.0/external/NewGUI/ HEAD > newgui.tar
+tar --concatenate --file=source.tar newgui.tar
+gzip -9n < source.tar | sha256sum
+```
+
+and check the release's assets against the provenance with
+[slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
+
+```sh
+slsa-verifier verify-artifact capitalbe-3.0.0.tar.gz \
+  --provenance-path capitalbe-3.0.0.intoto.jsonl \
+  --source-uri github.com/dirkjink/CapitalBe --source-tag v3.0.0
+```
+
+The program built from the sources is reproducible as well: the same sources and compiler give
+the same bytes, wherever the sources lie (`-ffile-prefix-map`, `-Wdate-time` in `CMakeLists.txt`).
+The job "Reproducible" of the Build workflow builds it twice at different paths and compares.
+
 ## Rules
 
 ### Includes and namespaces
@@ -288,3 +324,9 @@ Collected while porting; candidates for NewGUI pull requests.
 26. **The bundled fonts lack ≦ ≧ ＝** (U+2266, U+2267, U+FF1D), which FilterView's amount
     comparison shows; with `FontTextSystem::CreateBundled()` (the tests) they are missing glyphs,
     in the app the system's fonts fill in.
+27. **Reproducible builds as a subproject**: NewGUI's `-ffile-prefix-map` maps its own source
+   directory only. Added with `add_subdirectory()`, its build directory (generated sources of
+   icons and fonts) and the vcpkg headers lie below the application's tree, and their absolute
+   paths end up in NewGUI's objects; CapitalBe maps its whole source directory for all targets
+   (`CMakeLists.txt`). NewGUI's own reproducibility check builds inside its tree and does not see
+   it.

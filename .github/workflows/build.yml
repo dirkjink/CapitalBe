@@ -1,7 +1,8 @@
 # Configure, build and test the NewGUI port with warnings as errors (preset
 # "ci": Skia, SDL3 and the tests) on the oldest GCC and Clang that NewGUI
 # supports. The job "Build" summarizes them and is the status check to
-# require, together with the check of the tests' rationale blocks. It
+# require, together with the reproducibility check and the check of the
+# tests' rationale blocks. It
 # replaces the Haiku build (build.yaml), which ran the Makefile that this
 # branch no longer has. The dependency scan runs alongside, outside the
 # required check.
@@ -147,6 +148,50 @@ jobs:
           path: build/sbom/capitalbe.spdx.json
           if-no-files-found: error
 
+  # The application is built twice from copies of the source at different
+  # paths, made like the release's source archive; both builds must give the
+  # same bytes. This guards -ffile-prefix-map and -Wdate-time
+  # (CMakeLists.txt): a build that embeds its path or time fails here.
+  reproducible:
+    name: Reproducible
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      # Same compiler and cache as the job "Linux (gcc-13)"
+      CC: gcc-13
+      CXX: g++-13
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install the window system headers
+        run: .github/scripts/apt-install.sh libx11-dev libxext-dev libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgl-dev libgles-dev
+
+      - name: Set up vcpkg
+        uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: gcc-13
+
+      - name: Build twice at different paths and compare
+        run: |
+          for dir in "$RUNNER_TEMP/a/CapitalBe" "$RUNNER_TEMP/b/other/place/CapitalBe"; do
+            mkdir -p "$dir/external/NewGUI"
+            git archive HEAD | tar -x -C "$dir"
+            git -C external/NewGUI archive HEAD | tar -x -C "$dir/external/NewGUI"
+            (cd "$dir" && cmake --preset app && cmake --build --preset app)
+          done
+          sha256sum "$RUNNER_TEMP"/a/CapitalBe/build/app/CapitalBe \
+            "$RUNNER_TEMP"/b/other/place/CapitalBe/build/app/CapitalBe | tee hashes.txt
+          test "$(cut -d' ' -f1 hashes.txt | sort -u | wc -l)" -eq 1
+
+      # vcpkg's new packages for later runs, also when the step failed
+      - name: Keep the vcpkg packages
+        if: always()
+        uses: ./.github/actions/save-vcpkg
+
   # The rationale blocks of the tests feed the test-evidence page of the docs
   # site (docs/newgui-port.md, section "Tests"); a malformed one fails here,
   # before it can reach the page. Reads the sources only, no build needed.
@@ -166,14 +211,15 @@ jobs:
   build:
     name: Build
     if: always()
-    needs: [linux, test-rationale]
+    needs: [linux, reproducible, test-rationale]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Check results
         env:
           LINUX: ${{ needs.linux.result }}
+          REPRODUCIBLE: ${{ needs.reproducible.result }}
           RATIONALE: ${{ needs.test-rationale.result }}
         run: |
-          echo "linux: $LINUX, test rationale: $RATIONALE"
-          test "$LINUX" = success && test "$RATIONALE" = success
+          echo "linux: $LINUX, reproducible: $REPRODUCIBLE, test rationale: $RATIONALE"
+          test "$LINUX" = success && test "$REPRODUCIBLE" = success && test "$RATIONALE" = success
