@@ -1,0 +1,44 @@
+# Exceptions for the dependency scan (.github/scripts/osv-scan.py): only for
+# advisories that cannot be fixed yet and are provably not exploitable here,
+# each with its reason and an expiry date, so that it is assessed again.
+
+# expat comes into the SBOM as a dependency of the vcpkg ports skia and dbus
+# (dbus through SDL3's feature dbus). It does not ship: the CapitalBe program
+# contains no expat function at all (checked with nm, 2026-12-01). Of Skia
+# only what NewGUI calls is linked, and that is neither Skia's XML parser
+# (SkXMLParser) nor the parser of Android's font configuration, the only
+# callers of expat in Skia; SDL loads the system's libdbus at run time, so
+# vcpkg's libdbus is not linked either. CapitalBe itself parses no XML (it
+# only writes some). No version of expat fixes these yet (2.11.0 is the last
+# affected one for CVE-2026-137951 and CVE-2026-139881). The same advisories
+# are assessed for NewGUI in its osv-scanner.toml.
+
+[[IgnoredVulns]]
+id = "CVE-2026-124317"
+ignoreUntil = 2027-02-28
+reason = "Out-of-bounds read only with an application-registered unknown encoding (XML_SetUnknownEncodingHandler); the CapitalBe program contains no expat code and parses no XML. Assessed 2026-12-01."
+
+[[IgnoredVulns]]
+id = "CVE-2026-128241"
+ignoreUntil = 2027-02-28
+reason = "Affects the command-line tool xmlwf only, which is neither built into nor shipped with CapitalBe. Assessed 2026-12-01."
+
+[[IgnoredVulns]]
+id = "CVE-2026-134703"
+ignoreUntil = 2027-02-28
+reason = "Only XML_UNICODE builds parsing UTF-16 input; vcpkg builds expat with UTF-8 characters, and the CapitalBe program contains no expat code. Assessed 2026-12-01."
+
+[[IgnoredVulns]]
+id = "CVE-2026-137951"
+ignoreUntil = 2027-02-28
+reason = "Out-of-bounds read in storeSelfEntityValue while parsing entity declarations; the CapitalBe program contains no expat code (Skia's XML and Android font parsers are not linked, vcpkg's libdbus is not linked) and no expat release fixes it yet. Assessed 2026-12-01."
+
+[[IgnoredVulns]]
+id = "CVE-2026-137992"
+ignoreUntil = 2027-02-28
+reason = "Quadratic CPU time in defineAttribute/storeAtts for repeated ATTLIST declarations in a DTD; the CapitalBe program contains no expat code (Skia's XML and Android font parsers are not linked, vcpkg's libdbus is not linked) and no expat release fixes it yet. Assessed 2026-12-01."
+
+[[IgnoredVulns]]
+id = "CVE-2026-139881"
+ignoreUntil = 2027-02-28
+reason = "Predictable hash salt after a short read of /dev/urandom, which lets crafted XML flood the parser's hash tables; the CapitalBe program contains no expat code (Skia's XML and Android font parsers are not linked, vcpkg's libdbus is not linked) and no expat release fixes it yet. Assessed 2026-12-01."
