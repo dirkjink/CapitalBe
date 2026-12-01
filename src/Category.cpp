@@ -176,7 +176,7 @@ Category::Flatten(std::string& out)
 		std::string temp(data->string);
 		IllegalCharsToEntities(&temp);
 		str += "\t\t\t<CategoryEntry Name=\"" + temp + "\" Amount=\""
-			+ std::to_string(data->amount.AsFixed()) + "\" />\n";
+			   + std::to_string(data->amount.AsFixed()) + "\" />\n";
 	}
 
 	str += "\t\t</Category>\n";

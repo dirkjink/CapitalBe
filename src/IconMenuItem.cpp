@@ -123,8 +123,8 @@ IconMenuItem::DrawContent(DrawContext& context)
 		// Haiku: a disabled item's icon with the constant alpha 64
 		const float alpha = IsEnabled() ? 1.0f : 64 / 255.0f;
 		const gfx::Rect bounds = fDeviceIcon->Bounds();
-		context.canvas.DrawImage(fDeviceIcon->Image(), bounds,
-			gfx::Rect::FromSize(where, bounds.Size()), alpha);
+		context.canvas.DrawImage(
+			fDeviceIcon->Image(), bounds, gfx::Rect::FromSize(where, bounds.Size()), alpha);
 	}
 }
 
@@ -186,8 +186,8 @@ IconMenuItem::_SetIcon(const BBitmap* icon)
 	if (icon != NULL) {
 		const float size = ComposeIconSize(fWhich);
 		fDeviceIcon = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size}, icon->ColorSpace());
-		(void)fDeviceIcon->ImportBits(*icon, gfx::Point{0, 0}, gfx::Point{0, 0},
-			icon->Bounds().Size());
+		(void)fDeviceIcon->ImportBits(
+			*icon, gfx::Point{0, 0}, gfx::Point{0, 0}, icon->Bounds().Size());
 	} else {
 		fDeviceIcon.reset();
 	}

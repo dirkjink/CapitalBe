@@ -139,8 +139,8 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame, const TransactionDa
 	auto startLabel = std::make_unique<BStringView>("startlabel", B_TRANSLATE("Starting date:"));
 	startLabel->SetExplicitMinSize(
 		gfx::Size{plainFont.StringWidth(B_TRANSLATE("Starting date:")) + 10, kSizeUnset});
-	auto startDate
-		= std::make_unique<DateBox>("startdate", nullptr, "", std::make_unique<BMessage>(M_DATE_CHANGED));
+	auto startDate = std::make_unique<DateBox>(
+		"startdate", nullptr, "", std::make_unique<BMessage>(M_DATE_CHANGED));
 	fStartDate = startDate.get();
 	fStartDate->UseTabFiltering(false);
 	gDefaultLocale.DateToString(data.Date(), temp);
@@ -158,8 +158,8 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame, const TransactionDa
 		"limitedtimes", " ", std::make_unique<BMessage>(M_REPEAT_LIMITED));
 	fRepeatLimited = repeatLimited.get();
 
-	auto repeatCount
-		= std::make_unique<NumBox>("repeatcount", nullptr, "999", std::make_unique<BMessage>(M_COUNT_CHANGED));
+	auto repeatCount = std::make_unique<NumBox>(
+		"repeatcount", nullptr, "999", std::make_unique<BMessage>(M_COUNT_CHANGED));
 	fRepeatCount = repeatCount.get();
 	fRepeatCount->UseTabFiltering(false);
 	fRepeatCount->SetEnabled(false);
@@ -169,7 +169,7 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame, const TransactionDa
 	timesLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 	auto repeatLabel = std::make_unique<BStringView>("repeatlabel", B_TRANSLATE("Repeat:"));
 	repeatLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
-	auto dummy = std::make_unique<BStringView>("dummy", "");	// used to align "Repeat" label
+	auto dummy = std::make_unique<BStringView>("dummy", "");  // used to align "Repeat" label
 	dummy->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
 	auto okButton = std::make_unique<BButton>(

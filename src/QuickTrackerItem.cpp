@@ -180,8 +180,7 @@ QTNetWorthItem::_Calculate()
 }
 
 // Calculates the budget variance for one category
-QTBudgetCategoryItem::QTBudgetCategoryItem(
-	const char* category, const char* name, BViewFlags flags)
+QTBudgetCategoryItem::QTBudgetCategoryItem(const char* category, const char* name, BViewFlags flags)
 	: QuickTrackerItem(name, flags),
 	  fIgnore(false)
 {

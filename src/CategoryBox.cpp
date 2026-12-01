@@ -197,8 +197,8 @@ CategoryBox::_SetTypeFromCategory(std::string category)
 
 	bool success = true;
 	if (!categoryExists
-		&& ICompare(category, B_TRANSLATE_ALL(
-			   "Split", "CommonTerms", "The noun 'split', as in 'a split-category'"))
+		&& ICompare(category, B_TRANSLATE_ALL("Split", "CommonTerms",
+								  "The noun 'split', as in 'a split-category'"))
 			   != 0) {
 		success = _AddNewCategory(category);
 	}
@@ -224,15 +224,14 @@ CategoryBox::_AddNewCategory(std::string category)
 void
 CategoryBox::_AskForType(const char* title, const std::string& text, bool uncategorized)
 {
-	auto alert = std::make_unique<BAlert>(title, text,
-		B_TRANSLATE_CONTEXT("Income", "CommonTerms"),
+	auto alert = std::make_unique<BAlert>(title, text, B_TRANSLATE_CONTEXT("Income", "CommonTerms"),
 		B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"), B_TRANSLATE("Cancel"),
 		BButtonWidth::AsUsual, BAlertType::Warning);
 
 	auto answer = std::make_unique<BMessage>(M_CATEGORY_TYPE_CHOSEN);
 	(void)answer->AddBool("uncategorized", uncategorized);
-	if (BAlert::Go(std::move(alert),
-			std::make_unique<BInvoker>(std::move(answer), BMessenger(this)))
+	if (BAlert::Go(
+			std::move(alert), std::make_unique<BInvoker>(std::move(answer), BMessenger(this)))
 			.has_value()) {
 		fAsking = true;
 	} else

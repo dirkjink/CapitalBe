@@ -22,8 +22,8 @@
 #include <ngui/View.h>
 #include <ngui/gfx/Canvas.h>
 
-#include <array>
 #include <stdio.h>
+#include <array>
 #include <ctime>
 
 using namespace ngui;
@@ -52,13 +52,12 @@ struct HaikuRect {
 void
 StrokeLine(gfx::Canvas& canvas, gfx::Point start, gfx::Point end, const gfx::Color& color)
 {
-	const std::array<gfx::Line, 1> line
-		= {{{gfx::Point{start.x + 0.5f, start.y + 0.5f}, gfx::Point{end.x + 0.5f, end.y + 0.5f},
-			color}}};
+	const std::array<gfx::Line, 1> line = {{{gfx::Point{start.x + 0.5f, start.y + 0.5f},
+		gfx::Point{end.x + 0.5f, end.y + 0.5f}, color}}};
 	canvas.DrawLines(line, 1.0f, gfx::Paint::Cap::Square);
 }
 
-}	// namespace
+}  // namespace
 
 
 ScheduledTransItem::ScheduledTransItem(const ScheduledTransData& data)
@@ -108,7 +107,8 @@ ScheduledTransItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame
 	} else {
 		background = context.palette.Get(BColorWhich::ListBackground);
 		canvas.FillRect(frame, gfx::Paint{.color = background});
-		StrokeLine(canvas, gfx::Point{r.left, r.bottom}, gfx::Point{r.right, r.bottom}, borderColor);
+		StrokeLine(
+			canvas, gfx::Point{r.left, r.bottom}, gfx::Point{r.right, r.bottom}, borderColor);
 	}
 
 	// Draws \a text with its baseline at \a where, clipped to \a clip

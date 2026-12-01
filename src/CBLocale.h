@@ -69,8 +69,8 @@ status_t ParseShortDate(const char* text, time_t& date);
 
 // The alert only informs: it shows and returns at once (NewGUI's BAlert::Go()
 // is asynchronous).
-void ShowAlert(const char* header, const char* message,
-	ngui::BAlertType type = ngui::BAlertType::Info);
+void ShowAlert(
+	const char* header, const char* message, ngui::BAlertType type = ngui::BAlertType::Info);
 void ShowBug(const char* string);
 void GetVersionString(std::string& string);
 void CapitalizeEachWord(std::string& string);

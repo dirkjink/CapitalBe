@@ -41,7 +41,7 @@ MenusOpen(const BWindow* window)
 	return false;
 }
 
-} // namespace
+}  // namespace
 
 
 // NewGUI port: the scripting property "CharacterLimit" (only listed by
@@ -51,8 +51,8 @@ MenusOpen(const BWindow* window)
 
 AutoTextControl::AutoTextControl(const char* name, const char* label, const char* text,
 	std::unique_ptr<BMessage> msg, BViewFlags flags)
-	: BTextControl(name != NULL ? name : "", label != NULL ? label : "",
-		  text != NULL ? text : "", std::move(msg), flags),
+	: BTextControl(name != NULL ? name : "", label != NULL ? label : "", text != NULL ? text : "",
+		  std::move(msg), flags),
 	  fFilter(nullptr),
 	  fWindowFilter(nullptr),
 	  fCharLimit(0)

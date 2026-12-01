@@ -97,8 +97,10 @@ CalendarButton::Draw(DrawContext& context)
 	// Haiku's BRect(0, 0, fontHeight - 2, fontHeight), centered on the button
 	gfx::Rect bounds = Bounds();
 	gfx::Size size{fontHeight - 1, fontHeight + 1};
-	gfx::Rect rect = gfx::Rect::FromSize(gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
-		floorf(bounds.y0 + (bounds.Height() - size.h) / 2)}, size);
+	gfx::Rect rect
+		= gfx::Rect::FromSize(gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
+								  floorf(bounds.y0 + (bounds.Height() - size.h) / 2)},
+			size);
 	_DrawIcon(context, rect);
 }
 
@@ -120,8 +122,8 @@ CalendarButton::_DrawIcon(DrawContext& context, gfx::Rect rect)
 
 	BFont font(BFont::Plain());
 	font.SetSize(font.Size() * 0.7);
-	DrawContext dayContext{context.canvas, context.caps, context.palette, context.text,
-		context.scale, &font};
+	DrawContext dayContext{
+		context.canvas, context.caps, context.palette, context.text, context.scale, &font};
 
 	float dateWidth = font.StringWidth(fDay);
 	Look().DrawLabel(dayContext, fDay, background, {},

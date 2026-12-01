@@ -51,8 +51,8 @@ NumBoxFilter::KeyFilter(const int32& key, const int32& mod)
 }
 
 
-NumBox::NumBox(const char* name, const char* label, const char* text,
-	std::unique_ptr<BMessage> msg, BViewFlags flags)
+NumBox::NumBox(const char* name, const char* label, const char* text, std::unique_ptr<BMessage> msg,
+	BViewFlags flags)
 	: AutoTextControl(name, label, text, std::move(msg), flags),
 	  fFilterTab(true),
 	  fAllowNegatives(true)

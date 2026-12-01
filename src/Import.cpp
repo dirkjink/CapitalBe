@@ -486,7 +486,8 @@ DateToQIFDate(const time_t& date)
 	if (timestruct) {
 		if (timestruct->tm_year < 100) {
 			qifdate += std::to_string(timestruct->tm_mon + 1) + "/"
-				+ std::to_string(timestruct->tm_mday) + "/" + std::to_string(timestruct->tm_year);
+					   + std::to_string(timestruct->tm_mday) + "/"
+					   + std::to_string(timestruct->tm_year);
 		} else {
 			qifdate += std::to_string(timestruct->tm_mon + 1) + "/";
 

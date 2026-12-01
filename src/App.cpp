@@ -57,7 +57,8 @@ App::AboutRequested()
 	std::string text = "CapitalBe ";
 	text += CAPITALBE_VERSION;
 	text += "\n\n";
-	text += B_TRANSLATE("CapitalBe is a simple application to keep track of your personal finances.");
+	text += B_TRANSLATE(
+		"CapitalBe is a simple application to keep track of your personal finances.");
 	text += "\n\nCopyright 2009 DarkWyrm\n";
 	text += B_TRANSLATE("Distributed under the terms of the MIT License.");
 	text += "\nhttps://github.com/HaikuArchives/CapitalBe\n\n";
@@ -70,9 +71,9 @@ App::AboutRequested()
 			"Johan Wagenheim (Norwegian translation)\n"
 			"Tanausú Gómez, Pintaio and cafeina (Spanish translation)\n"
 			"Emir Sarı (Turkish translation)";
-	(void)BAlert::Go(std::make_unique<BAlert>(B_TRANSLATE("About CapitalBe"), text,
-		B_TRANSLATE("OK"), std::string_view(), std::string_view(), BButtonWidth::AsUsual,
-		BAlertType::Info));
+	(void)BAlert::Go(
+		std::make_unique<BAlert>(B_TRANSLATE("About CapitalBe"), text, B_TRANSLATE("OK"),
+			std::string_view(), std::string_view(), BButtonWidth::AsUsual, BAlertType::Info));
 }
 
 
@@ -115,7 +116,7 @@ App::MessageReceived(BMessage* msg)
 			if (directory.has_value() && name.has_value()) {
 				const std::filesystem::path path
 					= std::filesystem::path(std::u8string(directory->begin(), directory->end()))
-					/ std::filesystem::path(std::u8string(name->begin(), name->end()));
+					  / std::filesystem::path(std::u8string(name->begin(), name->end()));
 				std::error_code error;
 				if (std::filesystem::exists(path, error))
 					std::filesystem::remove(path, error);
@@ -242,13 +243,14 @@ App::_ShowMainWindow(const std::filesystem::path& path, bool lockChecked)
 			"The ledger '%filename%' appears to be already open.\n"
 			"Entering data into the same ledger in parallel will probably lead to data loss.\n"));
 		ReplaceAll(text, "%filename%", path.filename().string());
-		auto alert = std::make_unique<BAlert>(B_TRANSLATE("CapitalBe"), text,
-			B_TRANSLATE("Cancel"), B_TRANSLATE("Open ledger"), std::string_view(),
-			BButtonWidth::AsUsual, BButtonSpacing::Offset, BAlertType::Warning);
+		auto alert = std::make_unique<BAlert>(B_TRANSLATE("CapitalBe"), text, B_TRANSLATE("Cancel"),
+			B_TRANSLATE("Open ledger"), std::string_view(), BButtonWidth::AsUsual,
+			BButtonSpacing::Offset, BAlertType::Warning);
 		alert->SetShortcut(0, keys::kEscape);
 		fPendingFile = path;
-		(void)BAlert::Go(std::move(alert),
-			std::make_unique<BInvoker>(std::make_unique<BMessage>(M_LOCKED_ANSWER), BMessenger(this)));
+		(void)BAlert::Go(
+			std::move(alert), std::make_unique<BInvoker>(
+								  std::make_unique<BMessage>(M_LOCKED_ANSWER), BMessenger(this)));
 		return;
 	}
 

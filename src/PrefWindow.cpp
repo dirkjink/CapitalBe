@@ -35,8 +35,7 @@ using namespace ngui;
 
 PrefWindow::PrefWindow(const gfx::Rect& frame, BMessenger target)
 	: BWindow(frame, B_TRANSLATE("Settings"), BWindowLook::Floating, BWindowFeel::ModalApp,
-		  BWindowFlag::NotResizable | BWindowFlag::NotZoomable
-			  | BWindowFlag::AutoUpdateSizeLimits),
+		  BWindowFlag::NotResizable | BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
 	  fTarget(target)
 {
 	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
@@ -116,8 +115,7 @@ CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale, BViewFlags 
 	auto currencySymbolPrefix = std::make_unique<BCheckBox>("prefixcheck",
 		B_TRANSLATE("Appears before amount"), std::make_unique<BMessage>(M_NEW_CURRENCY_SYMBOL));
 	fCurrencySymbolPrefix = currencySymbolPrefix.get();
-	fCurrencySymbolPrefix->SetValue(
-		(fLocale.IsCurrencySymbolPrefix()) ? kControlOn : kControlOff);
+	fCurrencySymbolPrefix->SetValue((fLocale.IsCurrencySymbolPrefix()) ? kControlOn : kControlOff);
 
 	auto decimalSpinner = std::make_unique<BSpinner>(
 		"width", B_TRANSLATE("Decimals:"), std::make_unique<BMessage>(M_NEW_CURRENCY_SYMBOL));
@@ -221,9 +219,9 @@ NegativeNumberView::NegativeNumberView(const char* name, gfx::Color negColor)
 	negColorBox->SetLabel(B_TRANSLATE("Color for negative amounts"));
 
 	// Color picker
-	auto colorPicker = std::make_unique<BColorControl>(gfx::Point{0, 0},
-		BColorControlLayout::Cells32x8, 8.0, "colorpicker",
-		std::make_unique<BMessage>(M_UPDATE_COLOR));
+	auto colorPicker
+		= std::make_unique<BColorControl>(gfx::Point{0, 0}, BColorControlLayout::Cells32x8, 8.0,
+			"colorpicker", std::make_unique<BMessage>(M_UPDATE_COLOR));
 	fColorPicker = colorPicker.get();
 	fColorPicker->SetValue(negColor);
 

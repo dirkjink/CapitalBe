@@ -55,7 +55,7 @@ ReconcileItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 			frame, gfx::Paint{.color = context.palette.Get(BColorWhich::ControlHighlight)});
 	} else {
 		background = context.palette.Get(BColorWhich::ListBackground);
-		if (index % 2 == 1)  // darken odd row
+		if (index % 2 == 1)	 // darken odd row
 			background = TintColor(background, GetMutedTint(background, CB_ALT_ROW));
 
 		canvas.FillRect(frame, gfx::Paint{.color = background});

@@ -42,11 +42,11 @@ public:
 	CalendarView(ngui::gfx::Rect frame, const char* name,
 		ngui::BResizingMode resizeMask = ngui::kFollowLeftTop,
 		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::FrameEvents
-			| ngui::BViewFlag::Navigable | ngui::BViewFlag::PulseNeeded);
+								 | ngui::BViewFlag::Navigable | ngui::BViewFlag::PulseNeeded);
 
 	CalendarView(const char* name,
 		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::FrameEvents
-			| ngui::BViewFlag::Navigable | ngui::BViewFlag::PulseNeeded);
+								 | ngui::BViewFlag::Navigable | ngui::BViewFlag::PulseNeeded);
 
 	virtual ~CalendarView();
 
@@ -57,8 +57,7 @@ public:
 	virtual void Draw(ngui::DrawContext& context) override;
 
 	virtual void DrawDay(ngui::DrawContext& context, ngui::gfx::Rect frame, const char* text,
-		bool isSelected = false, bool isEnabled = true, bool focus = false,
-		bool highlight = false);
+		bool isSelected = false, bool isEnabled = true, bool focus = false, bool highlight = false);
 	virtual void DrawDayName(ngui::DrawContext& context, ngui::gfx::Rect frame, const char* text);
 	virtual void DrawWeekNumber(
 		ngui::DrawContext& context, ngui::gfx::Rect frame, const char* text);
@@ -162,11 +161,10 @@ private:
 	void _DrawDayHeader(ngui::DrawContext& context);
 	void _DrawWeekHeader(ngui::DrawContext& context);
 	void _DrawDay(ngui::DrawContext& context, int32 curRow, int32 curColumn, int32 row,
-		int32 column, int32 counter, ngui::gfx::Rect frame, const char* text,
-		bool focus = false, bool highlight = false);
-	void _DrawItem(ngui::DrawContext& context, ngui::gfx::Rect frame, const char* text,
-		bool isSelected = false, bool isEnabled = true, bool focus = false,
+		int32 column, int32 counter, ngui::gfx::Rect frame, const char* text, bool focus = false,
 		bool highlight = false);
+	void _DrawItem(ngui::DrawContext& context, ngui::gfx::Rect frame, const char* text,
+		bool isSelected = false, bool isEnabled = true, bool focus = false, bool highlight = false);
 
 	void _UpdateCurrentDate();
 

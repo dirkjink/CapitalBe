@@ -98,8 +98,8 @@ Locale::CurrencyToString(const Fixed& amount, std::string& string)
 		return B_OK;
 	} else {  // Using custom locale
 		num = fCurrencyDecimalPlace > 0
-			? numberFormatter.Format(amount.AsDouble())
-			: numberFormatter.Format(static_cast<int64>(amount.IntegerPart()));
+				  ? numberFormatter.Format(amount.AsDouble())
+				  : numberFormatter.Format(static_cast<int64>(amount.IntegerPart()));
 	}
 
 	// Check if the number already has a decimal separator
@@ -271,8 +271,7 @@ ReadMonetaryFormat()
 #endif
 	if (const struct lconv* conventions = std::localeconv(); conventions != nullptr) {
 		format.symbol = conventions->currency_symbol ? conventions->currency_symbol : "";
-		format.decimalPoint
-			= conventions->mon_decimal_point ? conventions->mon_decimal_point : "";
+		format.decimalPoint = conventions->mon_decimal_point ? conventions->mon_decimal_point : "";
 		format.thousandsSeparator
 			= conventions->mon_thousands_sep ? conventions->mon_thousands_sep : "";
 		format.positiveSign = conventions->positive_sign ? conventions->positive_sign : "";
@@ -524,8 +523,8 @@ ShowBug(const char* string)
 		"CapitalBe's issue tracker (https://github.com/HaikuArchives/CapitalBe/issues):\n\n");
 	message += path.string();
 
-	auto alert = std::make_unique<BAlert>(B_TRANSLATE("Agh! Bug!"), message,
-		B_TRANSLATE("Open issue tracker"), B_TRANSLATE("Quit"));
+	auto alert = std::make_unique<BAlert>(
+		B_TRANSLATE("Agh! Bug!"), message, B_TRANSLATE("Open issue tracker"), B_TRANSLATE("Quit"));
 	(void)BAlert::Go(std::move(alert), [](int32 which) {
 		// Open issue tracker in browser
 		if (which == 0)

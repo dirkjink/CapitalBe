@@ -59,8 +59,8 @@ FlatButton::Draw(DrawContext& context)
 	Look().DrawLabel(context, label, background, {}, gfx::Point{x, labelY}, &highColor);
 
 	if (IsFocus()) {
-		context.canvas.StrokeRect(updateRect,
-			gfx::Paint{.color = context.palette.Get(BColorWhich::KeyboardNavigation)});
+		context.canvas.StrokeRect(
+			updateRect, gfx::Paint{.color = context.palette.Get(BColorWhich::KeyboardNavigation)});
 	}
 }
 
@@ -70,8 +70,7 @@ FlatButton::Draw(DrawContext& context)
 
 CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
 	: BWindow(gfx::Rect{0.0, 0.0, 101.0, 131.0}, "", BWindowLook::Bordered,
-		  BWindowFeel::FloatingAll,
-		  BWindowFlag::AutoUpdateSizeLimits | BWindowFlag::NotZoomable),
+		  BWindowFeel::FloatingAll, BWindowFlag::AutoUpdateSizeLimits | BWindowFlag::NotZoomable),
 	  fYearLabel(NULL),
 	  fMonthLabel(NULL),
 	  fCalendarView(NULL),
@@ -99,15 +98,15 @@ CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 5.0)
 		.SetInsets(5.0, 5.0, 5.0, 5.0)
 		.AddGrid(5.0, 5.0)
-			.GetLayout(&gridLayout)
-			.Add(_SetupButton("-", kMonthDownMessage, height), 0, 0)
-			.Add(std::move(monthLabel), 1, 0)
-			.Add(_SetupButton("+", kMonthUpMessage, height), 2, 0)
-			.AddGlue(3, 0)
-			.Add(_SetupButton("-", kYearDownMessage, height), 4, 0)
-			.Add(std::move(yearLabel), 5, 0)
-			.Add(_SetupButton("+", kYearUpMessage, height), 6, 0)
-			.SetInsets(5.0, 0.0, 5.0, 0.0)
+		.GetLayout(&gridLayout)
+		.Add(_SetupButton("-", kMonthDownMessage, height), 0, 0)
+		.Add(std::move(monthLabel), 1, 0)
+		.Add(_SetupButton("+", kMonthUpMessage, height), 2, 0)
+		.AddGlue(3, 0)
+		.Add(_SetupButton("-", kYearDownMessage, height), 4, 0)
+		.Add(std::move(yearLabel), 5, 0)
+		.Add(_SetupButton("+", kYearUpMessage, height), 6, 0)
+		.SetInsets(5.0, 0.0, 5.0, 0.0)
 		.End()
 		.Add(std::move(calendarView));
 	gridLayout->SetMinColumnWidth(1, BFont::Plain().StringWidth("September"));

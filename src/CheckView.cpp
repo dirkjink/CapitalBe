@@ -330,9 +330,9 @@ CheckView::HandleNotify(const uint64& value, const BMessage* msg)
 		if (value & WATCH_ACCOUNT) {
 			MakeEmpty();
 
-			Account* account = msg != NULL
-				? static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)))
-				: NULL;
+			Account* account = msg != NULL ? static_cast<Account*>(
+												 const_cast<void*>(msg->GetPointer("item", NULL)))
+										   : NULL;
 			if (account && !account->HasObserver(this))
 				account->AddObserver(this);
 
