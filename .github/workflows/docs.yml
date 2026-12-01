@@ -65,6 +65,11 @@ jobs:
         with:
           cache-key: gcc-13
 
+      # Skia's OpenGL backend (vcpkg feature gl, which CapitalBe asks for)
+      # links against the system's EGL and OpenGL, also without SDL3.
+      - name: Install the OpenGL development files
+        run: .github/scripts/apt-install.sh libegl-dev libgl-dev libgles-dev
+
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
