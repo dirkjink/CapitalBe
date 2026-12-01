@@ -66,7 +66,6 @@ private:
 	ngui::BScrollView* fAccountScroller;
 	ngui::BStringView* fTransactionlabel;
 	TransactionView* fTransactionView;
-	ngui::BBox* fTrackBox;
 	int32 fSelectedAcc;
 };
 

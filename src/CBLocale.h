@@ -72,6 +72,11 @@ status_t ParseShortDate(const char* text, time_t& date);
 void ShowAlert(
 	const char* header, const char* message, ngui::BAlertType type = ngui::BAlertType::Info);
 void ShowBug(const char* string);
+// NewGUI port: for tests and fuzz targets, which run without an application:
+// \a handler receives what ShowBug() reports, instead of the report file and
+// the alert. nullptr restores ShowBug().
+using BugHandler = void (*)(const char* string);
+void SetBugHandler(BugHandler handler);
 void GetVersionString(std::string& string);
 void CapitalizeEachWord(std::string& string);
 const char* GetCurrencyOnlyMask();

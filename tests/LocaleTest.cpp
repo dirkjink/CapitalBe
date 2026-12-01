@@ -78,6 +78,41 @@ TEST(LocaleTest, WritesACustomCurrencySymbol)
 }
 
 
+// Amounts beyond what Fixed holds are refused instead of overflowing.
+TEST(LocaleTest, RefusesAmountsBeyondItsRange)
+{
+	// What is tested: StringToCurrency() with the symbol "$" for the largest amount Fixed holds
+	// (21474836.47, its cents in an int32), positive and negative, one cent more, a run of 25
+	// digits in the whole and in the fractional part, and the line of a QIF file the fuzz target
+	// found ("-10.71/!K4444444444444444444iosk", whose letters are ignored as before).
+	// Success criteria: the largest amounts read back exactly; one cent more and the long runs of
+	// digits give B_ERROR; the QIF line reads as -10.71.
+	// Why it matters: amounts come from typing and from imported files; a long run of digits
+	// overflowed the amount (undefined behaviour), and an amount beyond Fixed's range wrapped
+	// around to a different one without notice.
+	const std::string separator = ngui::BNumberFormat().DecimalSeparator();
+	Locale locale;
+	locale.SetCurrencySymbol("$");
+	locale.SetCurrencySymbolPrefix(true);
+	Fixed amount;
+
+	EXPECT_EQ(locale.StringToCurrency(("21474836" + separator + "47").c_str(), amount), B_OK);
+	EXPECT_EQ(amount, Fixed(2147483647L, true));
+	EXPECT_EQ(locale.StringToCurrency(("-21474836" + separator + "47").c_str(), amount), B_OK);
+	EXPECT_EQ(amount, Fixed(-2147483647L, true));
+
+	EXPECT_EQ(locale.StringToCurrency(("21474836" + separator + "48").c_str(), amount), B_ERROR);
+	EXPECT_EQ(locale.StringToCurrency(("-21474836" + separator + "48").c_str(), amount), B_ERROR);
+	EXPECT_EQ(locale.StringToCurrency("9999999999999999999999999", amount), B_ERROR);
+	EXPECT_EQ(locale.StringToCurrency(("1" + separator + "9999999999999999999999999").c_str(), amount),
+		B_ERROR);
+
+	EXPECT_EQ(
+		locale.StringToCurrency(("-10" + separator + "71/!K4444444444444444444iosk").c_str(), amount),
+		B_OK);
+	EXPECT_EQ(amount, Fixed(-1071L, true));
+}
+
 // A string written with a custom symbol reads back as the same amount, negative ones too.
 TEST(LocaleTest, RoundTripsACustomCurrency)
 {

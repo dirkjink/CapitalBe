@@ -41,7 +41,6 @@ using namespace ngui;
 
 RegisterView::RegisterView(const char* name, int32 select)
 	: BView(name, BViewFlag::WillDraw | BViewFlag::FrameEvents),
-	  fTrackBox(NULL),
 	  fSelectedAcc(select)
 {
 	SetViewUIColor(BColorWhich::PanelBackground);

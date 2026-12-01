@@ -19,8 +19,22 @@ option(CAPITALBE_BUILD_TESTS "Build the unit and UI tests (vcpkg feature tests)"
 option(CAPITALBE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
 option(CAPITALBE_COVERAGE "Instrument CapitalBe's code for coverage measurement (GCC and Clang)" OFF)
 
+option(CAPITALBE_FUZZING "Build the libFuzzer executables with sanitizers (Clang, tests)" OFF)
+
 if(CAPITALBE_COVERAGE AND MSVC)
     message(FATAL_ERROR "CAPITALBE_COVERAGE needs GCC or Clang (gcov)")
+endif()
+if(CAPITALBE_FUZZING)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+        message(FATAL_ERROR "CAPITALBE_FUZZING needs Clang (libFuzzer)")
+    endif()
+    if(NOT CAPITALBE_BUILD_TESTS)
+        message(FATAL_ERROR "CAPITALBE_FUZZING needs CAPITALBE_BUILD_TESTS (the targets live in tests/fuzz)")
+    endif()
+    # The sanitizers that turn memory errors and undefined behaviour into
+    # findings, for CapitalBe's code and the fuzz executables (as in NewGUI).
+    set(CAPITALBE_SANITIZERS -fsanitize=address,undefined -fno-sanitize-recover=undefined
+        -fno-omit-frame-pointer)
 endif()
 
 # NewGUI with Skia, its text subsystem and vector icons; SDL3 for windows.
@@ -94,6 +108,14 @@ foreach(target capitalbe_core CapitalBe)
             # capitalbe_core, the tests included.
             target_compile_options(${target} PRIVATE --coverage -fprofile-update=atomic)
             target_link_options(${target} PUBLIC --coverage)
+        endif()
+        if(CAPITALBE_FUZZING)
+            # Coverage feedback for libFuzzer in CapitalBe's code, not only in
+            # the fuzz executables, plus the sanitizers; the link options
+            # reach whatever links the static capitalbe_core.
+            target_compile_options(${target} PRIVATE -fsanitize=fuzzer-no-link
+                ${CAPITALBE_SANITIZERS})
+            target_link_options(${target} PUBLIC ${CAPITALBE_SANITIZERS})
         endif()
     endif()
 endforeach()

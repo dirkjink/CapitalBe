@@ -16,12 +16,14 @@
 #include <ngui/DateFormat.h>
 #include <ngui/NumberFormat.h>
 
+#include <charconv>
 #include <climits>
 #include <clocale>
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <memory>
+#include <optional>
 #include <vector>
 
 #include <ctype.h>
@@ -137,6 +139,32 @@ Locale::CurrencyToString(const Fixed& amount, std::string& string)
 }
 
 
+// NewGUI port: the largest amount StringToCurrency() accepts, in cents. Fixed
+// keeps the cents in an int32 (as on Haiku): 21,474,836.47 currency units.
+static constexpr long kMaxCurrencyCents = INT32_MAX;
+
+
+// NewGUI port: the leading integer of \a text as atol() reads it (spaces, a
+// sign, digits; the rest is ignored, no digits give 0), but nullopt when it
+// does not fit in a long, where atol()'s behaviour is undefined.
+static std::optional<long>
+LeadingInteger(const std::string& text)
+{
+	const char* begin = text.c_str();
+	const char* end = begin + text.size();
+	while (begin < end && isspace(static_cast<unsigned char>(*begin)))
+		begin++;
+	if (begin < end && *begin == '+')
+		begin++;
+	long value = 0;
+	const auto [stop, error] = std::from_chars(begin, end, value);
+	(void)stop;
+	if (error == std::errc::result_out_of_range)
+		return std::nullopt;
+	return error == std::errc() ? value : 0;
+}
+
+
 status_t
 Locale::StringToCurrency(const char* string, Fixed& amount)
 {
@@ -200,12 +228,25 @@ Locale::StringToCurrency(const char* string, Fixed& amount)
 			cents.insert(0, "-");
 	}
 
-	amount = atol(dollars.c_str());
-	long temp = atol(cents.c_str());
-	if (amount < 0)
-		temp = -temp;
+	// NewGUI port: atol() without a range check let a long run of digits (a
+	// QIF file, found by tests/fuzz/ImportQifFuzz.cpp) overflow the amount,
+	// and an amount beyond Fixed's range wrapped around unnoticed. The parts
+	// are checked first, so that their sum cannot overflow a long, then the
+	// sum against what Fixed holds.
+	const std::optional<long> whole = LeadingInteger(dollars);
+	const std::optional<long> fraction = LeadingInteger(cents);
+	if (!whole || !fraction || *whole > kMaxCurrencyCents || *whole < -kMaxCurrencyCents
+		|| *fraction > kMaxCurrencyCents || *fraction < -kMaxCurrencyCents)
+		return B_ERROR;
 
-	amount.AddPremultiplied(temp);
+	long temp = *fraction;
+	if (*whole < 0)
+		temp = -temp;
+	const long total = *whole * 100 + temp;
+	if (total > kMaxCurrencyCents || total < -kMaxCurrencyCents)
+		return B_ERROR;
+
+	amount.SetPremultiplied(total);
 	return B_OK;
 }
 
@@ -494,9 +535,24 @@ GetVersionString(std::string& string)
 // issue tracker" opens it in the browser (the original's "Save bugreport"
 // saved and then opened it), and either button quits the application, as in
 // the original.
+static BugHandler sBugHandler = nullptr;
+
+
+void
+SetBugHandler(BugHandler handler)
+{
+	sBugHandler = handler;
+}
+
+
 void
 ShowBug(const char* string)
 {
+	if (sBugHandler != nullptr) {
+		sBugHandler(string != NULL ? string : "");
+		return;
+	}
+
 	// Generate the report text
 	std::string report = "CapitalBe Bug Report\n\n";
 
