@@ -102,10 +102,14 @@ ReportWindow::_ComputeNetWorth()
 
 	// Now that we have all the data, we need to set up the rows and columns for the report grid
 
-	fGridView->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
-		fGridView->StringWidth(longestname) + 20, 10, 300, TruncationMode::End), 0);
-	fGridView->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE("Total"),
-		fGridView->StringWidth("$100,000,000.00"), 10, 300, TruncationMode::End), 1);
+	fGridView->AddColumn(
+		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
+			fGridView->StringWidth(longestname) + 20, 10, 300, TruncationMode::End),
+		0);
+	fGridView->AddColumn(
+		std::make_unique<BStringColumn>(B_TRANSLATE("Total"),
+			fGridView->StringWidth("$100,000,000.00"), 10, 300, TruncationMode::End),
+		1);
 
 	_AddRow();
 	BRow* titlerow = _AddRow();

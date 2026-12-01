@@ -21,7 +21,7 @@ namespace ngui {
 class BButton;
 class BMessage;
 class BStringView;
-}
+}  // namespace ngui
 
 class CalendarView;
 

@@ -161,9 +161,8 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
 	auto depLabel = std::make_unique<BStringView>("deplabel", temp);
 	fDepLabel = depLabel.get();
 	fDepLabel->SetAlignment(BHorizontalAlignment::Center);
-	fDepLabel->SetExplicitSize(
-		gfx::Size{plainFont.StringWidth(temp) + plainFont.StringWidth("100.00.000,00"),
-			kSizeUnset});
+	fDepLabel->SetExplicitSize(gfx::Size{
+		plainFont.StringWidth(temp) + plainFont.StringWidth("100.00.000,00"), kSizeUnset});
 
 	gCurrentLocale.CurrencyToString(fChargeTotal, total);
 	temp = B_TRANSLATE("Total charges:");
@@ -171,9 +170,8 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
 	auto chargeLabel = std::make_unique<BStringView>("chargelabel", temp);
 	fChargeLabel = chargeLabel.get();
 	fChargeLabel->SetAlignment(BHorizontalAlignment::Center);
-	fChargeLabel->SetExplicitSize(
-		gfx::Size{plainFont.StringWidth(temp) + plainFont.StringWidth("100.000.000,00"),
-			kSizeUnset});
+	fChargeLabel->SetExplicitSize(gfx::Size{
+		plainFont.StringWidth(temp) + plainFont.StringWidth("100.000.000,00"), kSizeUnset});
 
 	auto reconcile = std::make_unique<BButton>(
 		"reconcile", B_TRANSLATE("Reconcile"), std::make_unique<BMessage>(M_RECONCILE));
@@ -184,8 +182,8 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
 	auto reset = std::make_unique<BButton>(
 		"reset", B_TRANSLATE("Reset"), std::make_unique<BMessage>(M_RESET));
 	fReset = reset.get();
-	auto autoReconcile = std::make_unique<BButton>("autoreconcile", B_TRANSLATE("Quick balance"),
-		std::make_unique<BMessage>(M_AUTORECONCILE));
+	auto autoReconcile = std::make_unique<BButton>(
+		"autoreconcile", B_TRANSLATE("Quick balance"), std::make_unique<BMessage>(M_AUTORECONCILE));
 	fAutoReconcile = autoReconcile.get();
 
 	auto helpButton = std::make_unique<HelpButton>("reconcile.html", nullptr);
@@ -420,7 +418,8 @@ ReconcileWindow::MessageReceived(BMessage* msg)
 		case M_SET_BALANCES:
 		{
 			Fixed fixed, fixed2;
-			if (gCurrentLocale.StringToCurrency(std::string(fOpening->Text()).c_str(), fixed) != B_OK
+			if (gCurrentLocale.StringToCurrency(std::string(fOpening->Text()).c_str(), fixed)
+					!= B_OK
 				|| gCurrentLocale.StringToCurrency(std::string(fClosing->Text()).c_str(), fixed2)
 					   != B_OK)
 				break;
@@ -517,9 +516,10 @@ ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg)
 			// NewGUI port: the notification carries the transaction's ID (was
 			// a pointer to it in "item")
 			TransactionData data;
-			if (auto id = msg->FindInt32("id"); id.has_value()
-				&& gDatabase.GetTransaction(static_cast<uint32>(*id),
-					static_cast<uint32>(*accountid), data)) {
+			if (auto id = msg->FindInt32("id");
+				id.has_value()
+				&& gDatabase.GetTransaction(
+					static_cast<uint32>(*id), static_cast<uint32>(*accountid), data)) {
 				auto newitem = std::make_unique<ReconcileItem>(data);
 
 				if (data.Type().TypeCode() == TRANS_DEP)
@@ -638,8 +638,8 @@ ReconcileWindow::_AutoReconcile()
 		for (ReconcileItem* reconciled : list)
 			reconciled->SetReconciled(true);
 		_ApplyChargesAndInterest();
-		ShowAlert(B_TRANSLATE("Success!"), B_TRANSLATE("Quick balance successful!"),
-			BAlertType::Idea);
+		ShowAlert(
+			B_TRANSLATE("Success!"), B_TRANSLATE("Quick balance successful!"), BAlertType::Idea);
 		(void)PostMessage(kQuitRequested);
 		return true;
 	}

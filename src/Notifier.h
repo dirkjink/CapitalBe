@@ -45,16 +45,17 @@
 #define WATCH_ALL 0xFFFFFFFFFFFFFFFFLL
 
 // The message a notification travels in to an observer with a target.
-enum { M_OBSERVER_NOTIFY = 'obnt' };
+enum {
+	M_OBSERVER_NOTIFY = 'obnt'
+};
 
 void PrintNotification(const uint64& value, const ngui::BMessage* msg);
 
 class Observer {
 public:
 	Observer(const uint64& flags = WATCH_ALL)
-		:
-		fFlags(0),
-		fEnabled(true)
+		: fFlags(0),
+		  fEnabled(true)
 	{
 		AddWatch(flags);
 	}

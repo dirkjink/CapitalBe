@@ -18,14 +18,14 @@
 #include <string>
 #include <string_view>
 
-using ngui::int8;
 using ngui::int16;
 using ngui::int32;
 using ngui::int64;
-using ngui::uint8;
+using ngui::int8;
 using ngui::uint16;
 using ngui::uint32;
 using ngui::uint64;
+using ngui::uint8;
 
 // Haiku's status codes, as far as CapitalBe uses them.
 using status_t = int32;

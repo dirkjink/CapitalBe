@@ -71,7 +71,7 @@ LocalDate(time_t time)
 	localtime_r(&time, &local);
 #endif
 	return year{local.tm_year + 1900} / month{static_cast<unsigned>(local.tm_mon + 1)}
-		/ day{static_cast<unsigned>(local.tm_mday)};
+		   / day{static_cast<unsigned>(local.tm_mday)};
 }
 
 
@@ -85,8 +85,7 @@ CurrentDate()
 int32
 DaysInMonth(const year_month_day& date)
 {
-	return static_cast<int32>(
-		static_cast<unsigned>((date.year() / date.month() / last).day()));
+	return static_cast<int32>(static_cast<unsigned>((date.year() / date.month() / last).day()));
 }
 
 
@@ -131,7 +130,7 @@ year_month_day
 MakeDate(int32 year, int32 month, int32 day)
 {
 	return std::chrono::year{year} / std::chrono::month{static_cast<unsigned>(month)}
-		/ std::chrono::day{static_cast<unsigned>(day)};
+		   / std::chrono::day{static_cast<unsigned>(day)};
 }
 
 
@@ -171,14 +170,14 @@ FirstCharacter(const std::string& string)
 }
 
 
-} // namespace
+}  // namespace
 
 
 // #pragma mark -
 
 
-CalendarView::CalendarView(gfx::Rect frame, const char* name, BResizingMode resizeMask,
-	BViewFlags flags)
+CalendarView::CalendarView(
+	gfx::Rect frame, const char* name, BResizingMode resizeMask, BViewFlags flags)
 	: BView(frame, name != NULL ? name : "", resizeMask, flags),
 	  BInvoker(),
 	  fSelectionMessage(nullptr),
@@ -837,8 +836,7 @@ CalendarView::_SetToCurrentDay()
 
 
 void
-CalendarView::_GetYearMonthForSelection(
-	const Selection& selection, int32* year, int32* month) const
+CalendarView::_GetYearMonthForSelection(const Selection& selection, int32* year, int32* month) const
 {
 	year_month_day startOfMonth = fDate.year() / fDate.month() / 1;
 	const int32 firstDayOffset = (7 + DayOfWeek(startOfMonth) - fStartOfWeek) % 7;
@@ -981,7 +979,7 @@ CalendarView::_DrawDay(DrawContext& context, int32 currRow, int32 currColumn, in
 	if (currRow == row && currColumn == column) {
 		selected = true;  // draw current date selected
 		if (counter <= firstDayOffset || counter > firstDayOffset + daysMonth) {
-			enabled = false;  // days of month before or after
+			enabled = false;   // days of month before or after
 			selected = false;  // not selected but able to get focus
 		}
 	} else {
@@ -1016,8 +1014,8 @@ CalendarView::_DrawDays(DrawContext& context)
 			const char* day = fDayNumbers[row][column].c_str();
 			bool focus = isFocus && focusRow == row && focusColumn == column;
 			bool highlight = highlightRow == row && highlightColumn == column;
-			_DrawDay(context, currRow, currColumn, row, column, counter, tmp, day, focus,
-				highlight);
+			_DrawDay(
+				context, currRow, currColumn, row, column, counter, tmp, day, focus, highlight);
 
 			tmp.OffsetBy(tmp.Width(), 0.0);
 		}
@@ -1071,8 +1069,8 @@ CalendarView::_DrawWeekHeader(DrawContext& context)
 
 
 void
-CalendarView::_DrawItem(DrawContext& context, gfx::Rect frame, const char* text,
-	bool isSelected, bool isEnabled, bool focus, bool isHighlight)
+CalendarView::_DrawItem(DrawContext& context, gfx::Rect frame, const char* text, bool isSelected,
+	bool isEnabled, bool focus, bool isHighlight)
 {
 	const Palette& palette = context.palette;
 	gfx::Color textColor = palette.Get(BColorWhich::ListItemText);
@@ -1112,15 +1110,15 @@ CalendarView::_DrawItem(DrawContext& context, gfx::Rect frame, const char* text,
 		font.SetFace(BFontFace::Bold);
 	else
 		font.SetFace(BFontFace::Regular);
-	DrawContext textContext{context.canvas, context.caps, context.palette, context.text,
-		context.scale, &font};
+	DrawContext textContext{
+		context.canvas, context.caps, context.palette, context.text, context.scale, &font};
 
 	FontHeight fontHeight;
 	font.GetHeight(&fontHeight);
 	const float x = frame.x0 + (frame.Width() - font.StringWidth(text)) / 2.0f;
-	const float baseline
-		= frame.y0 + (frame.Height() - fontHeight.ascent - fontHeight.descent) / 2.0f
-		+ fontHeight.ascent;
+	const float baseline = frame.y0
+						   + (frame.Height() - fontHeight.ascent - fontHeight.descent) / 2.0f
+						   + fontHeight.ascent;
 	Look().DrawLabel(textContext, text, fillColor, {}, gfx::Point{x, baseline}, &textColor);
 }
 

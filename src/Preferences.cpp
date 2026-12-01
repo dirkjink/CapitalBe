@@ -58,7 +58,8 @@ SavePreferences()
 		prefsLock.Unlock();
 		return B_ERROR;
 	}
-	file.write(reinterpret_cast<const char*>(flat->data()), static_cast<std::streamsize>(flat->size()));
+	file.write(
+		reinterpret_cast<const char*>(flat->data()), static_cast<std::streamsize>(flat->size()));
 	const status_t status = file ? B_OK : B_ERROR;
 	prefsLock.Unlock();
 	return status;
@@ -123,7 +124,8 @@ bool
 IsDark(const gfx::Color& color)
 {
 	// Haiku's rgb_color::Brightness() on 8-bit components
-	const float brightness = (color.r * 255.0f * 41 + color.g * 255.0f * 187 + color.b * 255.0f * 28) / 256.0f;
+	const float brightness
+		= (color.r * 255.0f * 41 + color.g * 255.0f * 187 + color.b * 255.0f * 28) / 256.0f;
 	return brightness <= 127.0f;
 }
 

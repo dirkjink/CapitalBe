@@ -73,8 +73,8 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 	fAccountName->TextView()->SetExplicitMinSize(
 		gfx::Size{BFont::Plain().StringWidth("QuiteALongAccountName"), kSizeUnset});
 
-	auto openingDate
-		= std::make_unique<DateBox>("opendate", nullptr, "", std::make_unique<BMessage>(M_DATA_CHANGED));
+	auto openingDate = std::make_unique<DateBox>(
+		"opendate", nullptr, "", std::make_unique<BMessage>(M_DATA_CHANGED));
 	fOpeningDate = openingDate.get();
 	auto calendarButton = std::make_unique<CalendarButton>(fOpeningDate);
 
@@ -107,8 +107,9 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 		}
 	}
 
-	auto useDefault = std::make_unique<BCheckBox>("usedefault",
-		B_TRANSLATE("Use system currency format"), std::make_unique<BMessage>(M_TOGGLE_USE_DEFAULT));
+	auto useDefault
+		= std::make_unique<BCheckBox>("usedefault", B_TRANSLATE("Use system currency format"),
+			std::make_unique<BMessage>(M_TOGGLE_USE_DEFAULT));
 	fUseDefault = useDefault.get();
 	if (!fAccount || fAccount->IsUsingDefaultLocale())
 		fUseDefault->SetValue(kControlOn);
@@ -289,7 +290,7 @@ AccountSettingsWindow::_GetOpeningTransaction()
 	CppSQLite3Buffer sqlBuf;
 
 	category = std::string("%") + B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms") + "%";
-	sqlBuf.format("%Q", category.c_str());	 // Make sure the string is escaped
+	sqlBuf.format("%Q", category.c_str());	// Make sure the string is escaped
 
 	command = "SELECT * FROM account_" + std::to_string(fAccount->GetID()) + " WHERE"
 			  + " LOWER(category) LIKE LOWER(" + (const char*)sqlBuf + ")"

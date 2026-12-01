@@ -24,7 +24,8 @@ public:
 
 	void DrawItem(ngui::BView* owner, ngui::DrawContext& context, ngui::gfx::Rect frame,
 		const ngui::gfx::Color& textColor, bool complete = false) override;
-	void Update(ngui::BView* owner, const ngui::TextSystem& text, const ngui::BFont* finfo) override;
+	void Update(
+		ngui::BView* owner, const ngui::TextSystem& text, const ngui::BFont* finfo) override;
 
 	uint32 GetID() const { return fID; }
 	const char* GetDate() const { return fDate.c_str(); }

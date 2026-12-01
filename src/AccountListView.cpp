@@ -59,15 +59,15 @@ AccountListItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 	const gfx::Color& /*textColor*/, bool /*complete*/)
 {
 	// Draw item background
-	context.canvas.FillRect(frame,
-		gfx::Paint{.color = ui_color(IsSelected() ? BColorWhich::ListSelectedBackground
-												  : BColorWhich::ListBackground)});
+	context.canvas.FillRect(
+		frame, gfx::Paint{.color = ui_color(IsSelected() ? BColorWhich::ListSelectedBackground
+														 : BColorWhich::ListBackground)});
 
 	// Draw item border
 	if (IsSelected()) {
-		context.canvas.StrokeRect(frame,
-			gfx::Paint{.color = fAccount->IsClosed() ? FailureColor()
-													 : ui_color(BColorWhich::ControlMark)});
+		context.canvas.StrokeRect(
+			frame, gfx::Paint{.color = fAccount->IsClosed() ? FailureColor()
+															: ui_color(BColorWhich::ControlMark)});
 	}
 
 	// Draw account title
@@ -108,8 +108,8 @@ AccountListItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 	} else {
 		std::string text;
 		fAccount->GetLocale().CurrencyToString(fAccount->Balance(), text);
-		owner->Look().DrawLabel(context, text, base, {},
-			gfx::Point{frame.x0 + 5, top + (font.Size() * 2)}, &highColor);
+		owner->Look().DrawLabel(
+			context, text, base, {}, gfx::Point{frame.x0 + 5, top + (font.Size() * 2)}, &highColor);
 	}
 }
 
@@ -190,16 +190,15 @@ AccountList::_ShowPopUpMenu(gfx::Point position)
 	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Reconcile" B_UTF8_ELLIPSIS),
 		std::make_unique<BMessage>(M_SHOW_RECONCILE_WINDOW), 'R'));
 	menu->AddSeparatorItem();
-	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("New" B_UTF8_ELLIPSIS),
-		std::make_unique<BMessage>(M_SHOW_NEW_ACCOUNT), 'N'));
+	menu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("New" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(M_SHOW_NEW_ACCOUNT), 'N'));
 	menu->AddItem(std::make_unique<BMenuItem>(
 		B_TRANSLATE("Delete" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(M_DELETE_ACCOUNT)));
 
 	AccountListItem* item = dynamic_cast<AccountListItem*>(ItemAt(IndexOf(position)));
 	Account* acc = item->GetAccount();
 	std::string label = acc->IsClosed() ? B_TRANSLATE("Reopen") : B_TRANSLATE("Close");
-	menu->AddItem(
-		std::make_unique<BMenuItem>(label, std::make_unique<BMessage>(M_CLOSE_ACCOUNT)));
+	menu->AddItem(std::make_unique<BMenuItem>(label, std::make_unique<BMessage>(M_CLOSE_ACCOUNT)));
 	menu->AddSeparatorItem();
 	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
 		std::make_unique<BMessage>(M_SHOW_ACCOUNT_SETTINGS)));

@@ -95,7 +95,7 @@ Database::CloseAccount(Account* item)
 	LOCK;
 	std::string command;
 	command += "UPDATE accountlist SET status = 'Closed' WHERE accountid = "
-		+ std::to_string(item->GetID()) + ";";
+			   + std::to_string(item->GetID()) + ";";
 	DBCommand(command.c_str(), "Database::CloseAccount");
 
 	item->SetClosed(true);
@@ -136,7 +136,7 @@ Database::ReopenAccount(Account* item)
 	LOCK;
 	std::string command;
 	command += "UPDATE accountlist SET status = 'Open' WHERE accountid = "
-		+ std::to_string(item->GetID()) + ";";
+			   + std::to_string(item->GetID()) + ";";
 	DBCommand(command.c_str(), "Database::ReopenAccount");
 
 	item->SetClosed(false);
@@ -282,7 +282,7 @@ Database::OpenFile(const char* path)
 		Account* acc = AccountAt(i);
 		std::string command;
 		command += "SELECT transid FROM account_" + std::to_string(acc->GetID())
-			+ " ORDER BY date,transid;";
+				   + " ORDER BY date,transid;";
 		query = DBQuery(command.c_str(), "Database::OpenFile:set current transaction");
 
 		if (!query.eof())
@@ -639,14 +639,14 @@ Database::SetAccountLocale(const uint32& accountid, const Locale& data)
 	LOCK;
 	std::string command;
 	command += "SELECT accountid FROM accountlocale WHERE accountid = " + std::to_string(accountid)
-		+ ";";
+			   + ";";
 	CppSQLite3Query query = DBQuery(command.c_str(), "Database::SetAccountLocale:find accountid");
 
 	// Todo: remove table columns for date format
 	if (query.eof()) {
 		command += "INSERT INTO accountlocale VALUES(" + std::to_string(accountid) + ",'"
-			+ data.CurrencySymbol() + "'," + std::to_string(data.CurrencyDecimalPlace()) + ",'"
-			+ (data.IsCurrencySymbolPrefix() ? "true" : "false") + "');";
+				   + data.CurrencySymbol() + "'," + std::to_string(data.CurrencyDecimalPlace())
+				   + ",'" + (data.IsCurrencySymbolPrefix() ? "true" : "false") + "');";
 		DBCommand(command.c_str(), "Database::SetAccountLocale:insert into accountlocale");
 		UNLOCK;
 		return;
@@ -657,10 +657,10 @@ Database::SetAccountLocale(const uint32& accountid, const Locale& data)
 	// This already has the locale data in the table, so we'll just update it and return
 	command = "";
 	command += std::string("UPDATE accountlocale SET ") + "currencysymbol = '"
-		+ data.CurrencySymbol() + "', " + "currencydecimal = '"
-		+ std::to_string(data.CurrencyDecimalPlace()) + "', " + "currencyprefix = '"
-		+ (data.IsCurrencySymbolPrefix() ? "true" : "false") + "' "
-		+ "WHERE accountid = " + std::to_string(accountid) + ";";
+			   + data.CurrencySymbol() + "', " + "currencydecimal = '"
+			   + std::to_string(data.CurrencyDecimalPlace()) + "', " + "currencyprefix = '"
+			   + (data.IsCurrencySymbolPrefix() ? "true" : "false") + "' "
+			   + "WHERE accountid = " + std::to_string(accountid) + ";";
 	DBCommand(command.c_str(), "Database::SetAccountLocale:update all fields");
 	UNLOCK;
 }
@@ -824,8 +824,8 @@ Database::RemoveTransaction(const uint32& transid)
 	std::string command;
 	std::vector<uint32> idlist;
 
-	command += "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid)
-		+ ";";
+	command
+		+= "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid) + ";";
 	CppSQLite3Query query
 		= DBQuery(command.c_str(), "Database::RemoveTransaction:find transaction");
 
@@ -890,8 +890,8 @@ Database::HasTransaction(const uint32& transid)
 {
 	LOCK;
 	std::string command;
-	command += "SELECT transid FROM transactionlist WHERE transid = " + std::to_string(transid)
-		+ ";";
+	command
+		+= "SELECT transid FROM transactionlist WHERE transid = " + std::to_string(transid) + ";";
 	CppSQLite3Query query = DBQuery(command.c_str(), "Database::HasTransaction");
 
 	bool value = !query.eof();
@@ -910,8 +910,8 @@ Database::GetTransaction(const uint32& transid, const uint32& accountid, Transac
 
 	// Make sure the account exists. We might not have all tables from account_0 to account_N,
 	// if an account was deleted.
-	command += "SELECT accountid FROM accountlist WHERE accountid = " + std::to_string(accountid)
-		+ ";";
+	command
+		+= "SELECT accountid FROM accountlist WHERE accountid = " + std::to_string(accountid) + ";";
 	query = DBQuery(command.c_str(), "Database::GetTransaction: check for account table");
 	if (query.eof()) {
 		UNLOCK;
@@ -963,8 +963,8 @@ Database::GetTransaction(const uint32& transid, TransactionData& data)
 	std::string command;
 	CppSQLite3Query query;
 
-	command += "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid)
-		+ ";";
+	command
+		+= "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid) + ";";
 	query = DBQuery(command.c_str(), "Database::GetTransaction:get accountid");
 
 	uint32 accountid = query.getIntField(0);
@@ -981,8 +981,8 @@ Database::SetTransactionStatus(const uint32& transid, const uint8& status)
 	LOCK;
 
 	std::string command;
-	command += "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid)
-		+ ";";
+	command
+		+= "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid) + ";";
 	CppSQLite3Query query
 		= DBQuery(command.c_str(), "Database::SetTransactionStatus:get accountid");
 
@@ -1020,7 +1020,7 @@ Database::GetTransferCounterpart(const uint32& transid, TransactionData& data)
 
 	std::string command;
 	command += "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid)
-		+ " AND " + "accountid != " + std::to_string(data.GetAccount()->GetID()) + ";";
+			   + " AND " + "accountid != " + std::to_string(data.GetAccount()->GetID()) + ";";
 	CppSQLite3Query query
 		= DBQuery(command.c_str(), "Database::SetTransferCounterpart:get accountid");
 
@@ -1216,9 +1216,8 @@ uint32
 Database::CountScheduledTransactions(int accountid)
 {
 	std::string command;
-	command = Format(
-		"SELECT COUNT(*) FROM scheduledlist WHERE accountid = %i OR destination = %i;", accountid,
-		accountid);
+	command = Format("SELECT COUNT(*) FROM scheduledlist WHERE accountid = %i OR destination = %i;",
+		accountid, accountid);
 	CppSQLite3Query query
 		= gDatabase.DBQuery(command.c_str(), "Database::CountScheduledTransactions");
 
@@ -1517,7 +1516,7 @@ Database::DBCommand(const char* command, const char* functionname)
 	} catch (CppSQLite3Exception& e) {
 		std::string msg("Database Exception in ");
 		msg += std::string(functionname) + ".\n\n" + e.errorMessage()
-			+ "\n\nDatabase Exception Command: " + command + "\n";
+			   + "\n\nDatabase Exception Command: " + command + "\n";
 		printf("%s\n", msg.c_str());
 		ShowBug(msg.c_str());
 	}
@@ -1537,7 +1536,7 @@ Database::DBQuery(const char* query, const char* functionname)
 	} catch (CppSQLite3Exception& e) {
 		std::string msg("Database Exception in ");
 		msg += std::string(functionname) + ".\n\n" + e.errorMessage()
-			+ "\n\nDatabase Exception Query: " + query + "\n";
+			   + "\n\nDatabase Exception Query: " + query + "\n";
 		printf("%s\n", msg.c_str());
 		ShowBug(msg.c_str());
 	}
@@ -1662,8 +1661,7 @@ Database::_DeescapeDatabase()
 		while (!transactionQuery.eof()) {
 			category = DeescapeIllegalCharacters(transactionQuery.getStringField(1));
 
-			bufSQL.format("UPDATE transactionlist SET category = %Q WHERE timestamp = %" PRId64
-						  ";",
+			bufSQL.format("UPDATE transactionlist SET category = %Q WHERE timestamp = %" PRId64 ";",
 				category.c_str(), transactionQuery.getInt64Field(0));
 			DBCommand(bufSQL, "Database::DeescapeDatabase:transactionlist");
 			transactionQuery.nextRow();

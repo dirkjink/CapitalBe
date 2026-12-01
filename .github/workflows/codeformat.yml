@@ -1,34 +1,48 @@
+# Checks that the sources under src/ are formatted with clang-format 21
+# (.clang-format). On the Haiku branch this workflow formatted the sources
+# itself and committed the result; on this branch it only checks: the
+# workflow token is read-only, and changes reach the protected branch
+# newgui through reviewed pull requests, not through commits of a bot. To
+# format locally: clang-format-21 -i src/*.cpp src/*.h
+
 name: Format (clang-format)
 
 on:
-    push:
-        branches:
-            - 'master'
-    pull_request:
-        paths:
-            - '**.h'
-            - '**.cpp'
-            - '**.c'
+  push:
+    branches: [newgui]
+  pull_request:
+    paths:
+      - "**.h"
+      - "**.cpp"
+      - "**.c"
+      - ".clang-format"
+      - ".github/workflows/codeformat.yml"
+
+permissions:
+  contents: read
 
 jobs:
-    clang-format:
-        runs-on: ubuntu-24.04
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  ref: ${{ github.head_ref }}
+  clang-format:
+    name: clang-format
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
-            - name: Set up clang-format
-              run: |
-                  wget -O - https://apt.llvm.org/llvm-snapshot.gpg.key | sudo apt-key add -
-                  sudo add-apt-repository "deb http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main"
-                  sudo apt install clang-format-21
+      # clang-format 21 from LLVM's repository (Ubuntu 24.04 has older
+      # versions only), its key in a keyring of its own rather than with
+      # the deprecated apt-key
+      - name: Set up clang-format
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor | sudo tee /usr/share/keyrings/llvm.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" \
+            | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
+          .github/scripts/apt-install.sh clang-format-21
 
-            - name: Run clang-format
-              run: |
-                  which clang-format-21
-                  clang-format-21 -i src/*.cpp src/*.h
-
-            - uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7.2.1
-              with:
-                  commit_message: Apply clang-format changes
+      - name: Check the formatting
+        run: |
+          clang-format-21 --version
+          clang-format-21 --dry-run --Werror src/*.cpp src/*.h

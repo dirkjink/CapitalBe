@@ -150,8 +150,8 @@ ReportWindow::_ComputeBudget()
 			}
 		}
 		maxwidths[i + 1] = BFont::Plain().StringWidth(columntitle) + 20;
-		fGridView->AddColumn(std::make_unique<BStringColumn>(columntitle, maxwidths[i + 1], 10,
-								 300, TruncationMode::End),
+		fGridView->AddColumn(std::make_unique<BStringColumn>(
+								 columntitle, maxwidths[i + 1], 10, 300, TruncationMode::End),
 			i + 1);
 	}
 

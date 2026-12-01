@@ -66,8 +66,8 @@ enum {
 
 ReportWindow::ReportWindow(gfx::Rect frame)
 	// NewGUI port: B_ASYNCHRONOUS_CONTROLS is gone (NewGUI's controls always are)
-	: BWindow(frame, B_TRANSLATE("Reports"), BWindowLook::Document,
-		  BWindowFlag::AutoUpdateSizeLimits),
+	: BWindow(
+		  frame, B_TRANSLATE("Reports"), BWindowLook::Document, BWindowFlag::AutoUpdateSizeLimits),
 	  fGraphView(NULL),
 	  fGraphButton(NULL),
 	  fSubtotalMode(SUBTOTAL_NONE),
@@ -121,7 +121,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 	//	reportmenu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Budget"),
 	//		std::make_unique<BMessage>(M_REPORT_BUDGET)));
 	temp = std::string(B_TRANSLATE_CONTEXT("Income", "CommonTerms")) + " / "
-		+ B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
+		   + B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
 	reportmenu->AddItem(
 		std::make_unique<BMenuItem>(temp, std::make_unique<BMessage>(M_REPORT_CASH_FLOW)));
 	reportmenu->AddItem(std::make_unique<BMenuItem>(
@@ -172,8 +172,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 	subtotalmenu->SetRadioMode(true);
 	subtotalmenu->ItemAt(0)->SetMarked(true);
 
-	auto subtotalField
-		= std::make_unique<BMenuField>("subtotalfield", "", std::move(subtotalmenu));
+	auto subtotalField = std::make_unique<BMenuField>("subtotalfield", "", std::move(subtotalmenu));
 	fSubtotalField = subtotalField.get();
 	subtotalLayout->AddView(std::move(subtotalField));
 
@@ -182,10 +181,10 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 
 	// NewGUI port: with frame events, so that the list keeps its scroll bar
 	// right when the window is resized (Haiku: ReportWindow::FrameResized())
-	auto categoryList = std::make_unique<BListView>("reportcattlist",
-		BListViewType::MultipleSelection,
-		BViewFlag::WillDraw | BViewFlag::FullUpdateOnResize | BViewFlag::Navigable
-			| BViewFlag::FrameEvents);
+	auto categoryList
+		= std::make_unique<BListView>("reportcattlist", BListViewType::MultipleSelection,
+			BViewFlag::WillDraw | BViewFlag::FullUpdateOnResize | BViewFlag::Navigable
+				| BViewFlag::FrameEvents);
 	fCategoryList = categoryList.get();
 	auto categoryScroller = std::make_unique<BScrollView>(
 		"catscroller", std::move(categoryList), BViewFlags{}, false, true);

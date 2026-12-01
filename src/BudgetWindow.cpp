@@ -76,7 +76,7 @@ TruncateAtDecimal(std::string& string, const std::string& decimal)
 		string.resize(pos);
 }
 
-}	// namespace
+}  // namespace
 
 
 BudgetWindow::BudgetWindow(const gfx::Rect& frame)
@@ -764,8 +764,8 @@ BudgetWindow::_BuildStatsAndEditor()
 	float statwidth = plainFont.StringWidth(B_TRANSLATE("12 month statistics")) + 20;
 	float amountwidth = plainFont.StringWidth("000,000.00") + 20;
 
-	fCatStatOwner = std::make_unique<BColumnListView>("categorystats",
-		BViewFlag::WillDraw | BViewFlag::Navigable, BBorderStyle::Fancy, false);
+	fCatStatOwner = std::make_unique<BColumnListView>(
+		"categorystats", BViewFlag::WillDraw | BViewFlag::Navigable, BBorderStyle::Fancy, false);
 	fCatStat = fCatStatOwner.get();
 
 	FontHeight fh;
@@ -777,8 +777,9 @@ BudgetWindow::_BuildStatsAndEditor()
 	fCatStat->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE("12 month statistics"),
 							statwidth, 10, 300, TruncationMode::End),
 		0);
-	fCatStat->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
-							amountwidth, 10, 300, TruncationMode::End),
+	fCatStat->AddColumn(
+		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Amount", "CommonTerms"), amountwidth,
+			10, 300, TruncationMode::End),
 		1);
 	fCatStat->SetSortingEnabled(false);
 	fCatStat->SetColumnFlags(BColumnFlag::Resize);
@@ -880,10 +881,9 @@ BudgetWindow::_BuildBudgetSummary()
 		fSummaryExpensesRow->SetField(std::make_unique<BStringField>(""), i + 1);
 		fSummaryTotalRow->SetField(std::make_unique<BStringField>(""), i + 1);
 	}
-	fBudgetSummary->AddColumn(
-		std::make_unique<BStringColumn>(B_TRANSLATE("Total"),
-			fBudgetSummary->StringWidth(B_TRANSLATE("Total")) + 20, 10, 300, TruncationMode::End,
-			BHorizontalAlignment::Right),
+	fBudgetSummary->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE("Total"),
+								  fBudgetSummary->StringWidth(B_TRANSLATE("Total")) + 20, 10, 300,
+								  TruncationMode::End, BHorizontalAlignment::Right),
 		13);
 	fSummaryIncomeRow->SetField(std::make_unique<BStringField>(""), 13);
 	fSummaryExpensesRow->SetField(std::make_unique<BStringField>(""), 13);
@@ -913,10 +913,9 @@ BudgetWindow::_BuildCategoryList()
 			fCategoryList->StringWidth(B_TRANSLATE_CONTEXT("Amount", "CommonTerms")) + 20, 40, 300,
 			TruncationMode::End, BHorizontalAlignment::Right),
 		1);
-	fCategoryList->AddColumn(
-		std::make_unique<BStringColumn>(B_TRANSLATE("Frequency"),
-			fCategoryList->StringWidth(B_TRANSLATE("Frequency")) + 20, 40, 300,
-			TruncationMode::End, BHorizontalAlignment::Right),
+	fCategoryList->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE("Frequency"),
+								 fCategoryList->StringWidth(B_TRANSLATE("Frequency")) + 20, 40, 300,
+								 TruncationMode::End, BHorizontalAlignment::Right),
 		2);
 	fCategoryList->SetColumnFlags(BColumnFlag::Resize);
 

@@ -227,8 +227,10 @@ ReportWindow::_ComputeCashFlow()
 			}
 		}
 
-		fGridView->AddColumn(std::make_unique<BStringColumn>(columntitle,
-			fGridView->StringWidth("$1,000,000.00"), 10, 300, TruncationMode::End), i + 1);
+		fGridView->AddColumn(
+			std::make_unique<BStringColumn>(
+				columntitle, fGridView->StringWidth("$1,000,000.00"), 10, 300, TruncationMode::End),
+			i + 1);
 	}
 
 	_AddRow();

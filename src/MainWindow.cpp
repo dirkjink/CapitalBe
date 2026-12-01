@@ -23,10 +23,10 @@
 #include <ngui/Catalog.h>
 #include <ngui/Invoker.h>
 #include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
 #include <ngui/ListView.h>
 #include <ngui/Looper.h>
 #include <ngui/MenuBar.h>
-#include <ngui/LayoutUtils.h>
 #include <ngui/Messenger.h>
 
 #include <array>
@@ -111,7 +111,7 @@ LedgerKey(const char* setting, const std::filesystem::path& ledger)
 
 const int32 kMaxRecentLedgers = 9;
 
-}	// namespace
+}  // namespace
 
 
 bool
@@ -153,8 +153,7 @@ IsLedgerLocked(const std::filesystem::path& ledger)
 
 
 MainWindow::MainWindow(gfx::Rect frame, std::filesystem::path lastFile)
-	: BWindow(frame, std::string_view(), BWindowLook::Document,
-		  BWindowFlag::AutoUpdateSizeLimits),
+	: BWindow(frame, std::string_view(), BWindowLook::Document, BWindowFlag::AutoUpdateSizeLimits),
 	  fLastFile(lastFile),
 	  fFrameBeforeZoom(frame),
 	  fIsZoomed(false),
@@ -247,14 +246,14 @@ MainWindow::MainWindow(gfx::Rect frame, std::filesystem::path lastFile)
 	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Previous"),
 		std::make_unique<BMessage>(M_PREVIOUS_ACCOUNT), keys::kUpArrow,
 		BModifier::Command | BModifier::Shift));
-	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Next"),
-		std::make_unique<BMessage>(M_NEXT_ACCOUNT), keys::kDownArrow,
-		BModifier::Command | BModifier::Shift));
+	menu->AddItem(
+		std::make_unique<BMenuItem>(B_TRANSLATE("Next"), std::make_unique<BMessage>(M_NEXT_ACCOUNT),
+			keys::kDownArrow, BModifier::Command | BModifier::Shift));
 	bar->AddItem(std::make_unique<BMenuItem>(std::move(menu)));
 
 	menu = std::make_unique<BMenu>(B_TRANSLATE("Transaction"));
-	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Edit" B_UTF8_ELLIPSIS),
-		std::make_unique<BMessage>(M_EDIT_TRANSACTION), 'E'));
+	menu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("Edit" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(M_EDIT_TRANSACTION), 'E'));
 	menu->AddItem(std::make_unique<BMenuItem>(
 		B_TRANSLATE("Use as filter"), std::make_unique<BMessage>(M_USE_FOR_FILTER), 'U'));
 	menu->AddItem(std::make_unique<BMenuItem>(
@@ -265,8 +264,9 @@ MainWindow::MainWindow(gfx::Rect frame, std::filesystem::path lastFile)
 	menu->AddItem(std::make_unique<BMenuItem>(
 		B_TRANSLATE("Delete"), std::make_unique<BMessage>(M_DELETE_TRANSACTION)));
 	menu->AddSeparatorItem();
-	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Schedule this transaction" B_UTF8_ELLIPSIS),
-		std::make_unique<BMessage>(M_SCHEDULE_TRANSACTION)));
+	menu->AddItem(
+		std::make_unique<BMenuItem>(B_TRANSLATE("Schedule this transaction" B_UTF8_ELLIPSIS),
+			std::make_unique<BMessage>(M_SCHEDULE_TRANSACTION)));
 	menu->AddSeparatorItem();
 	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Previous"),
 		std::make_unique<BMessage>(M_PREVIOUS_TRANSACTION), keys::kUpArrow));
@@ -475,11 +475,12 @@ MainWindow::MessageReceived(BMessage* msg)
 			std::string text;
 			if (scheduledTransactions > 0) {
 				// Haiku: BStringFormat with an ICU plural pattern
-				text = Format(B_TRANSLATE_PLURAL(
-								  "This account has %d scheduled transaction that will be removed.",
-								  "This account has %d scheduled transactions that will be removed.",
-								  scheduledTransactions),
-					static_cast<int>(scheduledTransactions));
+				text
+					= Format(B_TRANSLATE_PLURAL(
+								 "This account has %d scheduled transaction that will be removed.",
+								 "This account has %d scheduled transactions that will be removed.",
+								 scheduledTransactions),
+						static_cast<int>(scheduledTransactions));
 				text += "\n\n";
 			}
 
@@ -562,7 +563,8 @@ MainWindow::MessageReceived(BMessage* msg)
 			const std::filesystem::path path = PathFromString(*found);
 
 			if (!gDatabase.ImportFile(path)) {
-				std::string errmsg(B_TRANSLATE("Could not import the data in the file '%%FILENAME%%'"));
+				std::string errmsg(
+					B_TRANSLATE("Could not import the data in the file '%%FILENAME%%'"));
 				ReplaceAll(errmsg, "%%FILENAME%%", PathString(path.filename()));
 				ShowAlert(errmsg.c_str(),
 					B_TRANSLATE("This happens when the kind of file is not "
@@ -788,7 +790,8 @@ MainWindow::MessageReceived(BMessage* msg)
 				break;
 			}
 
-			ShowCentered(std::make_unique<ReconcileWindow>(gfx::Rect{0, 0, 701, 551}, acc), Frame());
+			ShowCentered(
+				std::make_unique<ReconcileWindow>(gfx::Rect{0, 0, 701, 551}, acc), Frame());
 			break;
 		}
 		case M_SHOW_SCHEDULED_WINDOW:

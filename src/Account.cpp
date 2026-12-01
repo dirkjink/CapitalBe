@@ -98,9 +98,9 @@ Account::BalanceAtTransaction(const time_t& time, const char* payee)
 		return Fixed();
 
 	std::string command;
-	command = Format(
-		"SELECT date,payee,amount FROM account_%u WHERE date <= %lld ORDER BY date,payee;", fID,
-		static_cast<long long>(time));
+	command
+		= Format("SELECT date,payee,amount FROM account_%u WHERE date <= %lld ORDER BY date,payee;",
+			fID, static_cast<long long>(time));
 	CppSQLite3Query query = gDatabase.DBQuery(command.c_str(), "Account::BalanceAt");
 
 	int64 amount = 0;

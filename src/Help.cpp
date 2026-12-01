@@ -33,7 +33,8 @@ namespace {
 
 // NewGUI port: the help icon of CapitalBe's resources ("help-icon", HVIF),
 // redrawn as SVG: a blue ball with a white question mark.
-constexpr std::string_view kHelpIcon = R"svg(<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+constexpr std::string_view kHelpIcon
+	= R"svg(<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
 <defs>
 <radialGradient id="ball" cx="0.38" cy="0.3" r="0.75">
 <stop offset="0" stop-color="#8ec2ff"/>
@@ -106,12 +107,12 @@ FileUrl(const std::filesystem::path& path)
 	return url;
 }
 
-} // namespace
+}  // namespace
 
 
 static bool
-getLocalHelpFile(std::filesystem::path& ref, const char* helpfilename,
-	const std::string& language = "en")
+getLocalHelpFile(
+	std::filesystem::path& ref, const char* helpfilename, const std::string& language = "en")
 {
 	// NewGUI port: Haiku looked in its documentation directory
 	// (B_FIND_PATH_DOCUMENTATION_DIRECTORY, "packages/capitalbe/"); here the
@@ -128,7 +129,8 @@ getLocalHelpFile(std::filesystem::path& ref, const char* helpfilename,
 	}
 
 	// nothing beside the executable, try a local file
-	std::filesystem::path helpFile = std::filesystem::path("documentation") / language / helpfilename;
+	std::filesystem::path helpFile
+		= std::filesystem::path("documentation") / language / helpfilename;
 	ref = helpFile;
 
 	return std::filesystem::exists(helpFile, error);

@@ -137,7 +137,7 @@ TransactionData::PrintToStream()
 	str.insert(0, "<TRANS>");
 
 	str += std::string("  ") + fType.Type() + "  " + fPayee + "  "
-		+ Format("%g", (float)(fAmount.AsFloat())) + "  ";
+		   + Format("%g", (float)(fAmount.AsFloat())) + "  ";
 	printf("%s", str.c_str());
 
 	fCategory.PrintToStream();

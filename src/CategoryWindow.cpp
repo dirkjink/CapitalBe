@@ -63,8 +63,8 @@ enum {
 class CategoryItem : public BStringItem {
 public:
 	CategoryItem(const std::string& name);
-	void DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
-		const gfx::Color& textColor, bool complete = false) override;
+	void DrawItem(BView* owner, DrawContext& context, gfx::Rect frame, const gfx::Color& textColor,
+		bool complete = false) override;
 };
 
 class CategoryView : public BView {
@@ -141,7 +141,7 @@ ShowCentered(std::unique_ptr<BWindow> window, const gfx::Rect& frame)
 	(void)BLooper::Run(std::move(window));
 }
 
-}	// namespace
+}  // namespace
 
 
 CategoryView::CategoryView(const char* name, BViewFlags flags)
@@ -167,10 +167,10 @@ CategoryView::CategoryView(const char* name, BViewFlags flags)
 	fRemoveButton->SetEnabled(false);
 
 	// the category list
-	auto listView = std::make_unique<BOutlineListView>("categorylist",
-		BListViewType::SingleSelection,
-		BViewFlag::WillDraw | BViewFlag::FrameEvents | BViewFlag::Navigable
-			| BViewFlag::FullUpdateOnResize);
+	auto listView
+		= std::make_unique<BOutlineListView>("categorylist", BListViewType::SingleSelection,
+			BViewFlag::WillDraw | BViewFlag::FrameEvents | BViewFlag::Navigable
+				| BViewFlag::FullUpdateOnResize);
 	fListView = listView.get();
 	auto scrollView = std::make_unique<BScrollView>(
 		"scrollview", std::move(listView), BViewFlags{}, false, true);
@@ -233,7 +233,8 @@ CategoryView::MessageReceived(BMessage* msg)
 		}
 		case M_SHOW_ADD_WINDOW:
 		{
-			ShowCentered(std::make_unique<CategoryInputWindow>(BMessenger(this)), Window()->Frame());
+			ShowCentered(
+				std::make_unique<CategoryInputWindow>(BMessenger(this)), Window()->Frame());
 			break;
 		}
 		case M_SHOW_REMOVE_WINDOW:
@@ -555,10 +556,10 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
 	auto cancelButton = std::make_unique<BButton>(
 		"cancelbutton", B_TRANSLATE("Cancel"), std::make_unique<BMessage>(kQuitRequested));
 
-	auto listView = std::make_unique<BOutlineListView>("categorylist",
-		BListViewType::SingleSelection,
-		BViewFlag::WillDraw | BViewFlag::FrameEvents | BViewFlag::Navigable
-			| BViewFlag::FullUpdateOnResize);
+	auto listView
+		= std::make_unique<BOutlineListView>("categorylist", BListViewType::SingleSelection,
+			BViewFlag::WillDraw | BViewFlag::FrameEvents | BViewFlag::Navigable
+				| BViewFlag::FullUpdateOnResize);
 	fListView = listView.get();
 	auto scrollView = std::make_unique<BScrollView>(
 		"scrollview", std::move(listView), BViewFlags{}, false, true);
@@ -658,8 +659,7 @@ CategoryRemoveWindow::FrameResized(float /*w*/, float /*h*/)
 CategoryEditWindow::CategoryEditWindow(const char* oldname, BMessenger target)
 	: BWindow(gfx::Rect{}, B_TRANSLATE("Edit category"), BWindowLook::Floating,
 		  BWindowFeel::ModalApp,
-		  BWindowFlag::NotZoomable | BWindowFlag::NotResizable
-			  | BWindowFlag::AutoUpdateSizeLimits),
+		  BWindowFlag::NotZoomable | BWindowFlag::NotResizable | BWindowFlag::AutoUpdateSizeLimits),
 	  fOldName(oldname),
 	  fTarget(target)
 {

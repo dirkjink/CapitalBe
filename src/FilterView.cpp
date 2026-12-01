@@ -59,8 +59,8 @@ FilterView::FilterView(const char* name, BViewFlags flags)
 	fPeriodMenu->SetRadioMode(true);
 	fPeriodMenu->ItemAt(0)->SetMarked(true);
 
-	auto periodField
-		= std::make_unique<BMenuField>("periodfield", B_TRANSLATE("Period:"), std::move(periodMenu));
+	auto periodField = std::make_unique<BMenuField>(
+		"periodfield", B_TRANSLATE("Period:"), std::move(periodMenu));
 
 	float maxwidth = 0;
 	for (int32 i = 0; i < fPeriodMenu->CountItems(); i++) {

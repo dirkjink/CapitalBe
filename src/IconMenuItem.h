@@ -18,8 +18,8 @@
 
 // NewGUI port: Haiku's icon_size, the size of an icon at the plain font of 12
 // pixels, which NewGUI lacks.
-constexpr int32 kMiniIconSize = 16;		// B_MINI_ICON
-constexpr int32 kLargeIconSize = 32;	// B_LARGE_ICON
+constexpr int32 kMiniIconSize = 16;	  // B_MINI_ICON
+constexpr int32 kLargeIconSize = 32;  // B_LARGE_ICON
 
 // Haiku's BControlLook::ComposeIconSize(): \a size scaled with the plain font,
 // in pixels.

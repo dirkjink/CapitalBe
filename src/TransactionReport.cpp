@@ -76,15 +76,22 @@ ReportWindow::_ComputeTransactions()
 	//	int longestnamelength = 12;
 
 	fGridView->AddColumn(std::make_unique<BStringColumn>("",
-		fGridView->StringWidth(B_TRANSLATE("Transactions")) + 20, 10, 300,
-		TruncationMode::End, BHorizontalAlignment::Right), 0);
-	fGridView->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
-		fGridView->StringWidth("00-00-0000") + 15, 10, 300, TruncationMode::End), 1);
-	fGridView->AddColumn(std::make_unique<BStringColumn>(
-		B_TRANSLATE_COMMENT("Type", "Type of transaction, expenses or income"),
-		fGridView->StringWidth("LongTypeName") + 20, 10, 300, TruncationMode::End), 2);
-	fGridView->AddColumn(std::make_unique<BStringColumn>(
-		B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 75, 10, 300, TruncationMode::End), 3);
+							 fGridView->StringWidth(B_TRANSLATE("Transactions")) + 20, 10, 300,
+							 TruncationMode::End, BHorizontalAlignment::Right),
+		0);
+	fGridView->AddColumn(
+		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
+			fGridView->StringWidth("00-00-0000") + 15, 10, 300, TruncationMode::End),
+		1);
+	fGridView->AddColumn(
+		std::make_unique<BStringColumn>(
+			B_TRANSLATE_COMMENT("Type", "Type of transaction, expenses or income"),
+			fGridView->StringWidth("LongTypeName") + 20, 10, 300, TruncationMode::End),
+		2);
+	fGridView->AddColumn(
+		std::make_unique<BStringColumn>(
+			B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 75, 10, 300, TruncationMode::End),
+		3);
 
 	// The string we use for calculating width here should work well enough for general purposes
 	fGridView->AddColumn(
@@ -95,8 +102,9 @@ ReportWindow::_ComputeTransactions()
 		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
 			fGridView->StringWidth("LongCategoryName") + 20, 10, 300, TruncationMode::End),
 		5);
-	fGridView->AddColumn(std::make_unique<BStringColumn>(
-		B_TRANSLATE_CONTEXT("Memo", "CommonTerms"), 75, 10, 300, TruncationMode::End), 6);
+	fGridView->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Memo", "CommonTerms"),
+							 75, 10, 300, TruncationMode::End),
+		6);
 
 	_AddRow();
 	BRow* titlerow = _AddRow();

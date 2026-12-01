@@ -24,12 +24,12 @@ DrawBitmap(DrawContext& context, const BBitmap& bitmap)
 	context.canvas.DrawImage(bitmap.Image(), bitmap.Bounds(), bitmap.Bounds());
 }
 
-} // namespace
+}  // namespace
 
 
-StickyDrawButton::StickyDrawButton(gfx::Rect frame, const char* name,
-	std::unique_ptr<BBitmap> up, std::unique_ptr<BBitmap> down, std::unique_ptr<BMessage> msg,
-	const BResizingMode& resize, const BViewFlags& flags)
+StickyDrawButton::StickyDrawButton(gfx::Rect frame, const char* name, std::unique_ptr<BBitmap> up,
+	std::unique_ptr<BBitmap> down, std::unique_ptr<BMessage> msg, const BResizingMode& resize,
+	const BViewFlags& flags)
 	: BButton(frame, name != NULL ? name : "", "", std::move(msg), resize, flags),
 	  fUp(std::move(up)),
 	  fDown(std::move(down)),
@@ -66,8 +66,8 @@ StickyDrawButton::SetBitmaps(std::unique_ptr<BBitmap> up, std::unique_ptr<BBitma
 
 
 void
-StickyDrawButton::SetDisabled(std::unique_ptr<BBitmap> disabledup,
-	std::unique_ptr<BBitmap> disableddown)
+StickyDrawButton::SetDisabled(
+	std::unique_ptr<BBitmap> disabledup, std::unique_ptr<BBitmap> disableddown)
 {
 	fDisabledUp = std::move(disabledup);
 	fDisabledDown = std::move(disableddown);

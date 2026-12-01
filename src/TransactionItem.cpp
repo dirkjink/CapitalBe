@@ -106,15 +106,15 @@ TransactionItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 		context.canvas.FillRect(
 			frame, gfx::Paint{.color = ui_color(BColorWhich::ListSelectedBackground)});
 		context.canvas.StrokeRect(gfx::Rect{frame.x0, frame.y0, frame.x1, frame.y1 - 1},
-			gfx::Paint{.color = ui_color(fStatus == TRANS_RECONCILED
-											 ? BColorWhich::ToolTipBackground
-											 : BColorWhich::ControlHighlight)});
+			gfx::Paint{
+				.color = ui_color(fStatus == TRANS_RECONCILED ? BColorWhich::ToolTipBackground
+															  : BColorWhich::ControlHighlight)});
 	} else if (fStatus == TRANS_RECONCILED) {
 		gfx::Color menuBackground = ui_color(BColorWhich::MenuBackground);
-		context.canvas.FillRect(frame,
-			gfx::Paint{.color = TintColor(menuBackground, GetMutedTint(menuBackground, CB_MUTED_BG))});
-		StrokeLine(context, {r.left, r.bottom}, {r.right, r.bottom},
-			ui_color(BColorWhich::ControlText));
+		context.canvas.FillRect(frame, gfx::Paint{.color = TintColor(menuBackground,
+													  GetMutedTint(menuBackground, CB_MUTED_BG))});
+		StrokeLine(
+			context, {r.left, r.bottom}, {r.right, r.bottom}, ui_color(BColorWhich::ControlText));
 	} else {
 		gfx::Color background = ui_color(BColorWhich::ListBackground);
 		if (index % 2 == 1)	 // darken odd row
@@ -122,7 +122,8 @@ TransactionItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 
 		context.canvas.FillRect(frame, gfx::Paint{.color = background});
 	}
-	StrokeLine(context, {r.left, r.bottom}, {r.right, r.bottom}, ui_color(BColorWhich::ControlText));
+	StrokeLine(
+		context, {r.left, r.bottom}, {r.right, r.bottom}, ui_color(BColorWhich::ControlText));
 
 	float textTint = kNoTint;
 	gfx::Color textColor;
@@ -130,8 +131,7 @@ TransactionItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 		textColor = ui_color(BColorWhich::ListSelectedItemText);
 		if (fAccount->IsClosed()) {
 			// Gray out all transactions from closed accounts
-			textTint
-				= GetMutedTint(ui_color(BColorWhich::ListSelectedBackground), CB_MUTED_TEXT);
+			textTint = GetMutedTint(ui_color(BColorWhich::ListSelectedBackground), CB_MUTED_TEXT);
 		}
 	} else {
 		textColor = ui_color(BColorWhich::ListItemText);
@@ -227,8 +227,7 @@ TransactionItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 		DrawString(owner, context, fMemo, {xpos + 5, ypos - fontFactor}, highColor);
 	} else {  // Always mute "No memo"
 		if (IsSelected())
-			textTint
-				= GetMutedTint(ui_color(BColorWhich::ListSelectedBackground), CB_MUTED_TEXT);
+			textTint = GetMutedTint(ui_color(BColorWhich::ListSelectedBackground), CB_MUTED_TEXT);
 		else
 			textTint = GetMutedTint(ui_color(BColorWhich::ListBackground), CB_MUTED_TEXT);
 		DrawString(owner, context, B_TRANSLATE("No memo"), {xpos + 5, ypos - fontFactor},

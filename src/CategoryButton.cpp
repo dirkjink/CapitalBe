@@ -117,8 +117,10 @@ CategoryButton::Draw(DrawContext& context)
 	// Haiku's BRect(0, 0, fontHeight - 2, fontHeight), centered on the button
 	gfx::Rect bounds = Bounds();
 	gfx::Size size{fontHeight - 1, fontHeight + 1};
-	gfx::Rect rect = gfx::Rect::FromSize(gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
-		floorf(bounds.y0 + (bounds.Height() - size.h) / 2)}, size);
+	gfx::Rect rect
+		= gfx::Rect::FromSize(gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
+								  floorf(bounds.y0 + (bounds.Height() - size.h) / 2)},
+			size);
 	_DrawIcon(context, rect);
 }
 
@@ -135,22 +137,21 @@ CategoryButton::_DrawIcon(DrawContext& context, gfx::Rect rect)
 
 	canvas.FillRect(rect, gfx::Paint{.color = background});
 	canvas.StrokeRect(rect, gfx::Paint{.color = high, .strokeWidth = 1.0});
-	const gfx::Point triangle[] = {
-		{rect.x0, rect.y1}, {rect.x1, rect.y0}, {rect.x0, rect.y0}};
+	const gfx::Point triangle[] = {{rect.x0, rect.y1}, {rect.x1, rect.y0}, {rect.x0, rect.y0}};
 	canvas.FillConvexPolygon(triangle, gfx::Paint{.color = high});
 
 	const float bar = std::max(1.0f, roundf(rect.Width() / 10));
 	const float arm = roundf(rect.Width() / 6);
 
 	// the minus in the lower right half
-	const gfx::Point minus{roundf(rect.x0 + rect.Width() * 0.72f),
-		roundf(rect.y0 + rect.Height() * 0.72f)};
+	const gfx::Point minus{
+		roundf(rect.x0 + rect.Width() * 0.72f), roundf(rect.y0 + rect.Height() * 0.72f)};
 	canvas.FillRect(gfx::Rect{minus.x - arm, minus.y - bar / 2, minus.x + arm, minus.y + bar / 2},
 		gfx::Paint{.color = high});
 
 	// the plus in the upper left half
-	const gfx::Point plus{roundf(rect.x0 + rect.Width() * 0.3f),
-		roundf(rect.y0 + rect.Height() * 0.3f)};
+	const gfx::Point plus{
+		roundf(rect.x0 + rect.Width() * 0.3f), roundf(rect.y0 + rect.Height() * 0.3f)};
 	canvas.FillRect(gfx::Rect{plus.x - arm, plus.y - bar / 2, plus.x + arm, plus.y + bar / 2},
 		gfx::Paint{.color = background});
 	canvas.FillRect(gfx::Rect{plus.x - bar / 2, plus.y - arm, plus.x + bar / 2, plus.y + arm},

@@ -43,8 +43,8 @@ protected:
 
 class QTBudgetCategoryItem : public QuickTrackerItem {
 public:
-	QTBudgetCategoryItem(const char* category, const char* name,
-		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
+	QTBudgetCategoryItem(
+		const char* category, const char* name, ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
 	~QTBudgetCategoryItem();
 
 	void AttachedToWindow() override;

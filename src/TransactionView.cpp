@@ -540,12 +540,12 @@ TransactionList::_ShowPopUpMenu(gfx::Point position)
 
 	auto menu = std::make_unique<TransactionContext>("PopUpMenu", BMessenger(this));
 
-	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Edit" B_UTF8_ELLIPSIS),
-		std::make_unique<BMessage>(M_EDIT_TRANSACTION), 'E'));
+	menu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("Edit" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(M_EDIT_TRANSACTION), 'E'));
 	menu->AddItem(std::make_unique<BMenuItem>(
 		B_TRANSLATE("Use as filter"), std::make_unique<BMessage>(M_USE_FOR_FILTER), 'U'));
-	menu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Use as new transaction"),
-		std::make_unique<BMessage>(M_USE_TRANSACTION), 'N'));
+	menu->AddItem(std::make_unique<BMenuItem>(
+		B_TRANSLATE("Use as new transaction"), std::make_unique<BMessage>(M_USE_TRANSACTION), 'N'));
 	menu->AddItem(
 		std::make_unique<BMenuItem>(B_TRANSLATE("Schedule this transaction" B_UTF8_ELLIPSIS),
 			std::make_unique<BMessage>(M_SCHEDULE_TRANSACTION)));
@@ -711,7 +711,7 @@ TransactionView::_GenerateQueryCommand(int32 accountID, BMessage* message)
 				compSymbol = moreless == 1 ? "=" : ">=";
 
 			command += "ABS(amount) " + compSymbol + " ABS("
-				+ std::to_string(convertedAmount.AsFixed()) + ")";
+					   + std::to_string(convertedAmount.AsFixed()) + ")";
 			hasConditions = true;
 		}
 
@@ -724,7 +724,7 @@ TransactionView::_GenerateQueryCommand(int32 accountID, BMessage* message)
 			command += (!hasConditions ? " WHERE " : " AND ");
 
 			command += "date > " + std::to_string(periodStart) + " AND date < "
-				+ std::to_string(periodEnd);
+					   + std::to_string(periodEnd);
 			hasConditions = true;
 		}
 

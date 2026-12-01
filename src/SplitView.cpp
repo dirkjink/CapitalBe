@@ -313,9 +313,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans, const BView
 }
 // clang-format on
 
-SplitView::~SplitView()
-{
-}
+SplitView::~SplitView() {}
 
 
 void

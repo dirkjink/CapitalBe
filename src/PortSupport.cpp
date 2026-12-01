@@ -7,7 +7,9 @@
 #include <chrono>
 #include <cstdlib>
 #if defined(_WIN32)
+// windows.h first: shellapi.h needs its types
 #include <windows.h>
+
 #include <shellapi.h>
 #else
 #include <spawn.h>

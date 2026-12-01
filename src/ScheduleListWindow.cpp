@@ -54,14 +54,16 @@ ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
 
 	// the transaction list
 	// NewGUI port: no SetEditMode() (NewGUI's list has no edit mode)
-	auto listView = std::make_unique<BColumnListView>("listview", BViewFlags{}, BBorderStyle::Fancy);
+	auto listView
+		= std::make_unique<BColumnListView>("listview", BViewFlags{}, BBorderStyle::Fancy);
 	fListView = listView.get();
 	fListView->SetSelectionMessage(std::make_unique<BMessage>(M_SELECTION));
 	fListView->SetSortingEnabled(false);
 
 	const TruncationMode truncate = TruncationMode::Middle;
-	fListView->AddColumn(std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"),
-							 100, 25, 300, truncate, BHorizontalAlignment::Left),
+	fListView->AddColumn(
+		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 100, 25, 300,
+			truncate, BHorizontalAlignment::Left),
 		0);
 
 	float amountwidth = StringWidth("$000,000.00");
@@ -299,15 +301,14 @@ ScheduleListView::_ShowPopUpMenu(gfx::Point position)
 	menu->SetTargetForItems(this);
 	// NewGUI port: Go() is asynchronous; the menu sends M_CLOSE_CONTEXT when
 	// it is destroyed after it closed (Haiku: SetAsyncAutoDestruct())
-	if (BPopUpMenu::Go(std::move(menu), fListView->ConvertToScreen(position),
-			{.autoInvoke = true}))
+	if (BPopUpMenu::Go(std::move(menu), fListView->ConvertToScreen(position), {.autoInvoke = true}))
 		fShowingPopUpMenu = true;
 }
 
 
 ScheduleListWindow::ScheduleListWindow(const gfx::Rect& frame)
-	: BWindow(frame, B_TRANSLATE("Scheduled transactions"), BWindowLook::Document,
-		  BWindowFeel::Normal)
+	: BWindow(
+		  frame, B_TRANSLATE("Scheduled transactions"), BWindowLook::Document, BWindowFeel::Normal)
 {
 	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
 	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
