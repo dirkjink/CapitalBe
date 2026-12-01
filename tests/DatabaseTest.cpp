@@ -61,6 +61,11 @@ protected:
 // Creating a file writes an SQLite database with no accounts.
 TEST_F(DatabaseTest, CreatesAnEmptyFile)
 {
+	// What is tested: Database::CreateFile() on a new path in a temporary directory.
+	// Success criteria: the file exists, there are no accounts, no current account, and
+	// AccountAt(0) is nullptr.
+	// Why it matters: a new ledger is an SQLite file that starts empty; it is where every new user
+	// starts.
 	EXPECT_TRUE(std::filesystem::exists(fPath));
 	EXPECT_EQ(gDatabase.CountAccounts(), 0);
 	EXPECT_EQ(gDatabase.CurrentAccount(), nullptr);
@@ -71,6 +76,13 @@ TEST_F(DatabaseTest, CreatesAnEmptyFile)
 // An added account gets an ID, is found by name and ID and becomes the current one.
 TEST_F(DatabaseTest, AddsAccounts)
 {
+	// What is tested: two added accounts (bank "Checking", cash "Wallet"), their lookups, switching
+	// the current account, renaming and closing.
+	// Success criteria: there are 2 accounts with different IDs; the first is current; the lookups
+	// by name, ID and index find the right one; SetCurrentAccount() returns index 1 and switches;
+	// the rename gives "Purse" and CloseAccount() marks the account closed.
+	// Why it matters: the account list and the register work through these calls; a lookup that
+	// found the wrong account would show or change another account's money.
 	Account* checking = gDatabase.AddAccount("Checking", ACCOUNT_BANK);
 	Account* cash = gDatabase.AddAccount("Wallet", ACCOUNT_CASH);
 	ASSERT_NE(checking, nullptr);
@@ -96,6 +108,13 @@ TEST_F(DatabaseTest, AddsAccounts)
 // A transaction reads back with its date, payee, amount, category and memo.
 TEST_F(DatabaseTest, AddsAndReadsTransactions)
 {
+	// What is tested: an ATM expense of -12.34 to "Grocer" in "Groceries" with a memo, added and
+	// read back by its ID.
+	// Success criteria: the ID and the category exist; date, payee, type, amount, category and memo
+	// read back unchanged; the account has 1 transaction and the balance -12.34; payee and category
+	// autocomplete from a prefix, an unknown prefix gives "".
+	// Why it matters: storing a transaction in SQLite without loss is the core of the ledger, and
+	// the register's autocompletion is fed from the stored data.
 	Account* account = gDatabase.AddAccount("Checking", ACCOUNT_BANK);
 	ASSERT_NE(account, nullptr);
 
@@ -128,6 +147,12 @@ TEST_F(DatabaseTest, AddsAndReadsTransactions)
 // A transaction split over categories keeps every part; removing it removes all.
 TEST_F(DatabaseTest, SplitsAndRemovesTransactions)
 {
+	// What is tested: a transaction split over Food -10.00 and Garden -5.00, marked reconciled and
+	// then removed.
+	// Success criteria: it reads back with 2 categories and the total -15.00; after
+	// RemoveTransaction() it is gone and the account has no transactions.
+	// Why it matters: a split's total must be the sum of its parts, and removing it must remove
+	// every part, so no orphaned line changes the balance.
 	Account* account = gDatabase.AddAccount("Checking", ACCOUNT_BANK);
 	ASSERT_NE(account, nullptr);
 
@@ -151,6 +176,11 @@ TEST_F(DatabaseTest, SplitsAndRemovesTransactions)
 // A removed account leaves the list, but its object stays valid for late notifications.
 TEST_F(DatabaseTest, KeepsRemovedAccountsAlive)
 {
+	// What is tested: removing the first of two accounts, which has one transaction.
+	// Success criteria: one account is left and becomes current; the removed one is no longer found
+	// by ID or index, its object still has its name and ID, and removing it again by ID fails.
+	// Why it matters: windows can still get notifications about a removed account; a freed object
+	// would crash the app (AddressSanitizer reports a use after free).
 	Account* first = gDatabase.AddAccount("First", ACCOUNT_BANK);
 	Account* second = gDatabase.AddAccount("Second", ACCOUNT_BANK);
 	ASSERT_NE(first, nullptr);
@@ -176,6 +206,13 @@ TEST_F(DatabaseTest, KeepsRemovedAccountsAlive)
 // Categories can be added, renamed, switched between income and expense, and removed.
 TEST_F(DatabaseTest, ManagesCategories)
 {
+	// What is tested: the income category Salary and the expense category Rent, renamed, switched
+	// to income and removed, and IsInternalCategory().
+	// Success criteria: the types are as added; Rent is renamed to Housing, a rename onto the
+	// existing Salary is refused; Housing becomes income and is gone after removal; "Split" is
+	// internal, "Salary" is not.
+	// Why it matters: categories classify every transaction for budgets and reports; a rename onto
+	// an existing name would merge two categories, and built-in names are reserved.
 	gDatabase.AddCategory("Salary", false);
 	gDatabase.AddCategory("Rent", true);
 	EXPECT_TRUE(gDatabase.HasCategory("Salary"));
@@ -201,6 +238,13 @@ TEST_F(DatabaseTest, ManagesCategories)
 // A budget entry is stored once per category, updated in place, read back and removed.
 TEST_F(DatabaseTest, StoresBudgetEntries)
 {
+	// What is tested: budget entries for Rent (monthly 500, then quarterly 1500) and for a category
+	// that does not exist.
+	// Success criteria: the unknown category gets no entry; the second Rent entry replaces the
+	// first (still 1 entry) and reads back as 1500, quarterly, expense; after removal there is
+	// none.
+	// Why it matters: the budget holds one entry per category; a second entry would count the same
+	// budget twice.
 	gDatabase.AddCategory("Rent", true);
 	EXPECT_FALSE(gDatabase.HasBudgetEntry("Rent"));
 
@@ -228,6 +272,12 @@ TEST_F(DatabaseTest, StoresBudgetEntries)
 // A file written by one database opens again with its accounts.
 TEST_F(DatabaseTest, ReopensAFile)
 {
+	// What is tested: a ledger with the account Savings and a deposit of 250.00, closed and opened
+	// again, and opening a file that does not exist.
+	// Success criteria: OpenFile() returns B_OK, there is one account named Savings with the
+	// balance 250.00; opening the missing file fails.
+	// Why it matters: the user's data must survive closing CapitalBe, and a missing file must be
+	// reported rather than opened.
 	Account* account = gDatabase.AddAccount("Savings", ACCOUNT_BANK);
 	ASSERT_NE(account, nullptr);
 	TransactionData data = MakeExpense(account, "Bank", 25000, "Interest");
@@ -247,6 +297,12 @@ TEST_F(DatabaseTest, ReopensAFile)
 // The escaping of the old storage format reverses.
 TEST(DatabaseEscapeTest, EscapesAndDeescapes)
 {
+	// What is tested: EscapeIllegalCharacters() and DeescapeIllegalCharacters() on a text with a
+	// single quote, double quotes, &, ; and %, and AccountTypeToString(ACCOUNT_CREDIT).
+	// Success criteria: the escaped text has no single quote, deescaping gives the original back,
+	// and the credit type is "Credit".
+	// Why it matters: older CapitalBe files store text in this escaped form and are deescaped on
+	// opening; the reverse must be exact, or payees and memos come out garbled.
 	const char* text = "Tom's \"select\" & drop; 100%";
 	const std::string escaped = EscapeIllegalCharacters(text);
 	EXPECT_EQ(escaped.find('\''), std::string::npos);
@@ -261,6 +317,12 @@ TEST(DatabaseEscapeTest, EscapesAndDeescapes)
 // the error code and its name only.
 TEST(DatabaseReportTest, ReportsTheErrorCodeButNoData)
 {
+	// What is tested: ReportableError() for a failing INSERT in an in-memory SQLite database whose
+	// values look like ledger data ("Grocer", Lottery, 1234).
+	// Success criteria: SQLite's own message contains "Lottery", while ReportableError() gives only
+	// "SQLITE_ERROR[1]".
+	// Why it matters: bug reports are meant for a public issue tracker; they must carry the error
+	// code but no payee, amount or memo from the user's ledger.
 	CppSQLite3DB db;
 	db.open(":memory:");
 	std::string message;
