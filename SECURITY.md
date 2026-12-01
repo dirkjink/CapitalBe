@@ -1,0 +1,30 @@
+# Sicherheitsrichtlinie
+
+## Unterstützte Versionen
+
+Die Portierung von CapitalBe auf NewGUI (Branch `newgui`) hat noch keine Freigabe. Sicherheitskorrekturen fließen in `newgui` ein. Ab der ersten Freigabe erhält nur die jeweils neueste Version Korrekturen. Die Haiku-Version betreut das Original-Repository [HaikuArchives/CapitalBe](https://github.com/HaikuArchives/CapitalBe).
+
+## Eine Schwachstelle melden
+
+Schwachstellen bitte **nicht** als öffentliches Issue melden, sondern vertraulich über
+[GitHub Security Advisories](https://github.com/dirkjink/CapitalBe/security/advisories/new).
+
+Hilfreich sind:
+
+- eine Beschreibung der Schwachstelle und ihrer Auswirkung
+- die betroffene Version bzw. der Commit
+- Schritte zur Reproduktion oder ein Proof of Concept, falls vorhanden; bitte mit erfundenen statt echten Kontodaten
+
+Eine Eingangsbestätigung kommt innerhalb weniger Tage. Bitte vor einer Veröffentlichung angemessen Zeit für eine Korrektur lassen.
+
+## Hinweise zum Umfang
+
+CapitalBe verwaltet persönliche Finanzdaten und liest Dateien, die nicht von ihm selbst stammen müssen: **Kontodateien** (SQLite-Datenbanken) und **QIF-Dateien** beim Import. Ausdrücklich willkommen sind Meldungen über Speicherfehler (Überläufe, Use-after-free, undefiniertes Verhalten) beim Einlesen solcher Dateien und über Wege, auf denen Kontodaten unbeabsichtigt nach außen gelangen.
+
+Die Oberfläche stellt [NewGUI](https://github.com/dirkjink/NewGUI) bereit. Schwachstellen dort bitte bei NewGUI melden.
+
+Bereits umgesetzte Maßnahmen:
+
+- **Der Code wird statisch analysiert.** Der Workflow CodeQL untersucht CapitalBes eigenen Code (C++) und die Workflow-Definitionen bei jeder Änderung und wöchentlich. Die Ergebnisse stehen unter Security → Code scanning.
+- **Abhängigkeiten werden laufend geprüft.** Der Build-Workflow erzeugt eine SBOM (SPDX 2.3) der ausgelieferten vcpkg-Abhängigkeiten und von NewGUI und schlägt fehl, wenn eine davon von einer in [OSV](https://osv.dev/) bekannten Schwachstelle betroffen ist, bei jeder Änderung und wöchentlich. Die SBOM liegt jedem Lauf als Artefakt bei. Ausnahmen stehen mit Begründung und Ablaufdatum in `osv-scanner.toml`. Dependabot schlägt Aktualisierungen der vcpkg-Baseline, von NewGUI und der per SHA gepinnten Actions vor.
+- **Die Aufstellung des Repositorys wird öffentlich bewertet** (OpenSSF Scorecard, Workflow `scorecard.yml`). Sie ist ein Hinweis auf die Aufstellung, keine Note: Einige Prüfungen setzen ein Projekt mit mehreren Maintainern und Pflicht-Reviews voraus und fallen bei einem einzelnen Maintainer zwangsläufig niedrig aus.
