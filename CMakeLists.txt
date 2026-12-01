@@ -38,10 +38,10 @@ if(CAPITALBE_FUZZING)
 endif()
 
 # Reproducible builds: no absolute source paths in the objects (__FILE__,
-# debug information), for every target, NewGUI's included. NewGUI maps its
-# own source directory away, but as a subproject its build directory and the
-# vcpkg headers lie below ours, not below its source directory; the build
-# directories lie below the source directory, so they are covered here. Left
+# debug information), for every target; the build directories lie below the
+# source directory, so they are covered here. NewGUI maps its own
+# directories as well, its build directory and vcpkg's headers included
+# (since NewGUI #248, found here: as a subproject they lie below ours). Left
 # out for coverage: it also rewrites the paths in the coverage notes, and
 # gcovr could no longer find the sources (as in NewGUI).
 if(NOT MSVC AND NOT CAPITALBE_COVERAGE)
@@ -53,9 +53,10 @@ set(NGUI_WITH_SKIA ON CACHE BOOL "" FORCE)
 set(NGUI_WITH_TEXT ON CACHE BOOL "" FORCE)
 set(NGUI_WITH_SVG ON CACHE BOOL "" FORCE)
 set(NGUI_WITH_SDL3 ${CAPITALBE_WITH_SDL3} CACHE BOOL "" FORCE)
-# NewGUI builds its test kit only together with its own tests; they are left
-# out of the default build (EXCLUDE_FROM_ALL) and of ctest (label filter).
-set(NGUI_BUILD_TESTS ${CAPITALBE_BUILD_TESTS} CACHE BOOL "" FORCE)
+# NewGUI's test kit for CapitalBe's tests, without NewGUI's own test suite
+# (NGUI_BUILD_TESTKIT, since NewGUI #233).
+set(NGUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+set(NGUI_BUILD_TESTKIT ${CAPITALBE_BUILD_TESTS} CACHE BOOL "" FORCE)
 add_subdirectory(external/NewGUI EXCLUDE_FROM_ALL SYSTEM)
 
 find_package(unofficial-sqlite3 CONFIG REQUIRED)
