@@ -1,6 +1,6 @@
-# Attaches verifiable artifacts to every GitHub release: the source archive
-# and the SBOM, built from the release tag, plus SLSA build provenance signed
-# via Sigstore. The provenance (*.intoto.jsonl) lets anyone verify that an
+# Attaches verifiable artifacts to every GitHub release: the source archive,
+# the Linux program and the SBOM, built from the release tag, plus SLSA build
+# provenance signed via Sigstore. The provenance (*.intoto.jsonl) lets anyone verify that an
 # asset was built by this repository's workflow from this tag
 # (slsa-verifier), and is what the OpenSSF Scorecard Signed-Releases check
 # looks for.
@@ -8,7 +8,9 @@
 # The source archive holds NewGUI as well (external/NewGUI, which git
 # archive leaves out), so it builds on its own. It is reproducible: the same
 # tag gives the same bytes with the commands in docs/newgui-port.md, section
-# "Releases", so the provenance verifies every copy, not only this one.
+# "Releases", so the provenance verifies every copy, not only this one. The
+# Linux program is reproducible with the same compiler and vcpkg packages
+# (job "Reproducible" of build.yml).
 #
 # Taken from NewGUI's release.yml.
 
@@ -119,6 +121,26 @@ jobs:
           .github/scripts/apt-install.sh libx11-dev libxext-dev libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgl-dev libgles-dev
           "$VCPKG_ROOT/vcpkg" install --triplet x64-linux --x-feature=sdl3 --x-install-root=build/sbom/vcpkg_installed
           python3 .github/scripts/vcpkg-sbom.py build/sbom/vcpkg_installed/x64-linux dist/capitalbe-"$VERSION".spdx.json
+
+      # The program for Linux x86-64: the preset "app", the build the CI tests
+      # and checks for reproducibility (RelWithDebInfo; Release would be a
+      # build nobody tested, and GCC 13 warns at -O3 in NewGUI's SDL3
+      # platform), its debug information stripped; packed with what it loads
+      # from beside itself and the license texts of what is linked into it
+      # (package-linux.sh, twice and compared). Built on Ubuntu 24.04, it
+      # needs glibc 2.38 and the libstdc++ of GCC 13 or newer, and libEGL and
+      # libGLESv2 (libglvnd); the newest glibc version it asks for is printed.
+      - name: Build the Linux program
+        env:
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          cmake --preset app
+          cmake --build --preset app
+          .github/scripts/package-linux.sh build/app "$VERSION" dist
+          .github/scripts/package-linux.sh build/app "$VERSION" "$RUNNER_TEMP/check"
+          cmp dist/capitalbe-"$VERSION"-linux-x86_64.tar.gz \
+            "$RUNNER_TEMP"/check/capitalbe-"$VERSION"-linux-x86_64.tar.gz
+          objdump -T build/app/CapitalBe | grep -oE 'GLIBC_[0-9.]+' | sort -V -u | tail -1
 
       # vcpkg's new packages for later runs, also when the step failed
       - name: Keep the vcpkg packages
