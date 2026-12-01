@@ -160,8 +160,9 @@ Database::CreateFile(const char* path)
 	try {
 		fDB.open(path);
 	} catch (...) {
+		// the file's name only: its path holds the user's name
 		std::string error = "Couldn't create database file '";
-		error += std::string(path) + "'.";
+		error += std::filesystem::path(path).filename().string() + "'.";
 		ShowBug(error.c_str());
 		UNLOCK;
 		return;
@@ -1450,6 +1451,15 @@ static const char* sReplacementWords[]
 
 
 std::string
+ReportableError(CppSQLite3Exception& exception)
+{
+	const int code = exception.errorCode();
+	return std::string(CppSQLite3Exception::errorCodeAsString(code)) + "[" + std::to_string(code)
+		   + "]";
+}
+
+
+std::string
 EscapeIllegalCharacters(const char* instr)
 {
 	// Because the £ symbol isn't allowed in a category but is a valid database character,
@@ -1514,10 +1524,12 @@ Database::DBCommand(const char* command, const char* functionname)
 	try {
 		fDB.execDML(command);
 	} catch (CppSQLite3Exception& e) {
-		std::string msg("Database Exception in ");
-		msg += std::string(functionname) + ".\n\n" + e.errorMessage()
-			   + "\n\nDatabase Exception Command: " + command + "\n";
-		printf("%s\n", msg.c_str());
+		// NewGUI port: the message and the command only on the terminal, see
+		// ReportableError()
+		printf("Database Exception in %s.\n\n%s\n\nDatabase Exception Command: %s\n\n",
+			functionname, e.errorMessage(), command);
+		const std::string msg = std::string("Database Exception in ") + functionname + ": "
+								+ ReportableError(e) + "\n";
 		ShowBug(msg.c_str());
 	}
 }
@@ -1534,10 +1546,12 @@ Database::DBQuery(const char* query, const char* functionname)
 	try {
 		return fDB.execQuery(query);
 	} catch (CppSQLite3Exception& e) {
-		std::string msg("Database Exception in ");
-		msg += std::string(functionname) + ".\n\n" + e.errorMessage()
-			   + "\n\nDatabase Exception Query: " + query + "\n";
-		printf("%s\n", msg.c_str());
+		// NewGUI port: the message and the query only on the terminal, see
+		// ReportableError()
+		printf("Database Exception in %s.\n\n%s\n\nDatabase Exception Query: %s\n\n", functionname,
+			e.errorMessage(), query);
+		const std::string msg = std::string("Database Exception in ") + functionname + ": "
+								+ ReportableError(e) + "\n";
 		ShowBug(msg.c_str());
 	}
 	// this will never be reached - just to shut up the compiler
