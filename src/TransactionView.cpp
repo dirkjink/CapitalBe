@@ -40,8 +40,7 @@ static constexpr int32 kSecondaryMouseButton = 2;
 
 
 TransactionView::TransactionView()
-	: BView("transactionview", BViewFlag::WillDraw | BViewFlag::FrameEvents),
-	  fCurrent(NULL)
+	: BView("transactionview", BViewFlag::WillDraw | BViewFlag::FrameEvents)
 {
 	InitTransactionItemLayout(this);
 

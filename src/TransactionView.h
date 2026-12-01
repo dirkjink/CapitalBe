@@ -87,8 +87,6 @@ private:
 	// NewGUI port: the list owns its items; the original's second, owning
 	// list of them (fItemList) is gone
 	TransactionList* fListView;
-	Transaction* fCurrent;
-	ngui::BStringView *fCategoryLabel, *fMemoLabel;
 	ngui::BScrollView* fScrollView;
 };
 
