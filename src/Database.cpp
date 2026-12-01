@@ -774,7 +774,8 @@ Database::AddTransaction(const uint32& accountid, const uint32& id, const time_t
 bool
 Database::AddTransaction(TransactionData& data, const bool& newid)
 {
-	if (!data.IsValid())
+	// NewGUI port: not without an account, which the statements below need
+	if (!data.IsValid() || data.GetAccount() == NULL)
 		return false;
 
 	LOCK;
@@ -1169,9 +1170,17 @@ Database::GetScheduledTransaction(const uint32& transid, ScheduledTransData& dat
 		return false;
 	}
 
+	// NewGUI port: a scheduled transaction of an account that does not exist
+	// (a ledger changed elsewhere) was read through a null pointer
+	Account* account = AccountByID(query.getIntField(0));
+	if (account == NULL) {
+		UNLOCK;
+		return false;
+	}
+
 	data.MakeEmpty();
-	data.SetAccount(AccountByID(query.getIntField(0)));
-	Locale loc = LocaleForAccount(data.GetAccount()->GetID());
+	data.SetAccount(account);
+	Locale loc = LocaleForAccount(account->GetID());
 
 	data.SetID(transid);
 	data.SetDate(query.getInt64Field(1));
@@ -1179,11 +1188,16 @@ Database::GetScheduledTransaction(const uint32& transid, ScheduledTransData& dat
 	data.SetType(query.getStringField(6));
 	data.SetNextDueDate(query.getInt64Field(7));
 	data.SetCount(query.getIntField(8));
-	data.SetInterval((TransactionInterval)query.getIntField(9));
+	// NewGUI port: an interval the enum does not know is SCHEDULED_UNKNOWN
+	// (IsValid() is false), not a value outside the enum
+	const int interval = query.getIntField(9);
+	data.SetInterval(interval >= SCHEDULED_MONTHLY && interval < SCHEDULED_UNKNOWN
+						 ? static_cast<TransactionInterval>(interval)
+						 : SCHEDULED_UNKNOWN);
 	data.SetDestination(query.getInt64Field(10));
 	while (!query.eof()) {
 		Fixed f;
-		f.SetPremultiplied(atol(query.getStringField(3)));
+		f.SetPremultiplied(query.getInt64Field(3));
 
 		data.AddCategory(query.getStringField(4), f, true);
 
@@ -1621,7 +1635,11 @@ Database::_ApplyMigrations()
 status_t
 Database::_CreateDBBackup(int32 version)
 {
-	std::filesystem::path sourcePath = gSettingsPath / "MyAccountData";
+	// NewGUI port: the file being opened, not the default ledger in the
+	// settings (gSettingsPath / "MyAccountData"), as the original copied:
+	// a ledger opened from elsewhere was migrated without a backup of its
+	// own, and without a default ledger its migration failed
+	std::filesystem::path sourcePath = fPath;
 	std::filesystem::path destinationPath = sourcePath;
 	destinationPath += "_backup_" + std::to_string(version);
 

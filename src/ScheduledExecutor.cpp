@@ -67,8 +67,16 @@ HandleScheduledTransactions()
 
 		if (!gDatabase.GetScheduledTransaction(idlist[i], sdata))
 			continue;
+		// NewGUI port: found by tests/fuzz/OpenLedgerFuzz.cpp in ledgers changed
+		// elsewhere. An unknown interval never moved the due date on, and the
+		// loop below booked without end; a transfer to an account that does
+		// not exist was booked without an account and crashed.
+		if (!sdata.IsValid())
+			continue;
 		int32 destAccount = -1;
 		destAccount = sdata.GetDestination();
+		if (destAccount >= 0 && gDatabase.AccountByID(destAccount) == NULL)
+			continue;
 
 		time_t saved_date = sdata.Date();
 		bool updated = false;
@@ -90,7 +98,11 @@ HandleScheduledTransactions()
 				gDatabase.AddTransaction(ddata);
 			}
 
+			// NewGUI port: a due date that does not move on would book without end
+			const time_t previous = sdata.GetNextDueDate();
 			sdata.CalculateNextDueDate();
+			if (sdata.GetNextDueDate() <= previous)
+				break;
 		}
 
 		if (updated) {
