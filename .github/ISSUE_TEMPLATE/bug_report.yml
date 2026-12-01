@@ -1,0 +1,35 @@
+name: Fehlerbericht
+description: Einen Fehler in CapitalBe melden
+labels: [bug]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: Was ist passiert?
+      description: >
+        Was hast du beobachtet, und was hättest du stattdessen erwartet?
+        Screenshots oder Ausgaben im Terminal helfen.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduktion
+      description: >
+        Die Schritte bis zum Fehler. Bitte keine echten Kontodaten anhängen;
+        eine kleine Beispieldatei mit erfundenen Buchungen genügt.
+    validations:
+      required: false
+  - type: input
+    id: version
+    attributes:
+      label: CapitalBe-Version oder Commit
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Umgebung
+      description: "Betriebssystem, Desktop (z. B. GNOME unter Wayland oder X11), Sprache und Region der Oberfläche."
+    validations:
+      required: false
