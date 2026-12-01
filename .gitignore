@@ -5,3 +5,9 @@ objects*/
 
 # NewGUI port: CMake build trees
 /build/
+
+# Docs site: generated pages and output (.github/scripts/, mkdocs build)
+/docs/project/
+/docs/tests/
+/site/
+__pycache__/

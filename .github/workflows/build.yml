@@ -1,9 +1,10 @@
 # Configure, build and test the NewGUI port with warnings as errors (preset
 # "ci": Skia, SDL3 and the tests) on the oldest GCC and Clang that NewGUI
 # supports. The job "Build" summarizes them and is the status check to
-# require. It replaces the Haiku build (build.yaml), which ran the Makefile
-# that this branch no longer has. The dependency scan runs alongside,
-# outside the required check.
+# require, together with the check of the tests' rationale blocks. It
+# replaces the Haiku build (build.yaml), which ran the Makefile that this
+# branch no longer has. The dependency scan runs alongside, outside the
+# required check.
 #
 # Taken from NewGUI's build workflow, as are the actions under
 # .github/actions and the scripts under .github/scripts.
@@ -146,16 +147,33 @@ jobs:
           path: build/sbom/capitalbe.spdx.json
           if-no-files-found: error
 
+  # The rationale blocks of the tests feed the test-evidence page of the docs
+  # site (docs/newgui-port.md, section "Tests"); a malformed one fails here,
+  # before it can reach the page. Reads the sources only, no build needed.
+  test-rationale:
+    name: Test rationale
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Check the rationale blocks
+        run: python3 .github/scripts/generate-test-catalog.py --check
+
   build:
     name: Build
     if: always()
-    needs: [linux]
+    needs: [linux, test-rationale]
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Check results
         env:
           LINUX: ${{ needs.linux.result }}
+          RATIONALE: ${{ needs.test-rationale.result }}
         run: |
-          echo "linux: $LINUX"
-          test "$LINUX" = success
+          echo "linux: $LINUX, test rationale: $RATIONALE"
+          test "$LINUX" = success && test "$RATIONALE" = success

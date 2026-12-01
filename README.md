@@ -1,6 +1,16 @@
 # CapitalBe
 
-Personal finance manager for Haiku!
+[![Build](https://github.com/dirkjink/CapitalBe/actions/workflows/build.yml/badge.svg?branch=newgui)](https://github.com/dirkjink/CapitalBe/actions/workflows/build.yml?query=branch%3Anewgui)
+[![Coverage](https://dirkjink.github.io/CapitalBe/coverage/badge.svg)](https://dirkjink.github.io/CapitalBe/coverage/)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/dirkjink/CapitalBe/badge)](https://scorecard.dev/viewer/?uri=github.com/dirkjink/CapitalBe)
+
+Personal finance manager, written for Haiku and, on this branch (`newgui`), ported to
+[NewGUI](https://github.com/dirkjink/NewGUI), a cross-platform toolkit modelled on Haiku's
+Interface Kit: CapitalBe runs on Linux, Windows and macOS as well. The Haiku version lives on in
+[HaikuArchives/CapitalBe](https://github.com/HaikuArchives/CapitalBe).
+
+Documentation of the port, the test evidence and the coverage report:
+[dirkjink.github.io/CapitalBe](https://dirkjink.github.io/CapitalBe/).
 
 ![screenshot](artwork/Screenshot.png)
 
@@ -18,11 +28,20 @@ For more details, see the [User documentation](http://htmlpreview.github.io/?htt
 
 ## How to build
 
-To build CapitalBe you need to have the sqlite development package installed:
+CMake 3.27 or newer, Ninja, a C++23 compiler (GCC 13, Clang 19 or newer) and
+[vcpkg](https://github.com/microsoft/vcpkg), which brings SQLite, Skia, SDL3 and the other
+dependencies:
 
-```pkgman install devel:libsqlite3```
+```sh
+git clone --recurse-submodules https://github.com/dirkjink/CapitalBe.git
+cd CapitalBe
+export VCPKG_ROOT=~/vcpkg
+cmake --preset app && cmake --build --preset app     # the application, build/app/CapitalBe
+cmake --workflow --preset ci                          # with the tests, warnings as errors
+```
 
-Then it's a simple ```make``` followed by ```make bindcatalogs``` to include translations.
-
-For the Help to work, the contents of the "documentation" folder needs to be copied to, for example, ```/boot/home/config/non-packaged/documentation/packages/capitalbe```.
+Under Linux, SDL3 and Skia need the window system's development headers (`libx11-dev libxext-dev
+libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgl-dev libgles-dev`). The build
+copies the translations and the help (the `documentation` folder) next to the executable. More in
+[docs/newgui-port.md](docs/newgui-port.md).
 
