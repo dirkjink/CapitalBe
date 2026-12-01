@@ -455,7 +455,7 @@ ExportQIF(const std::filesystem::path& path)
 			time_t date = query.getInt64Field(2);
 			text += "D" + DateToQIFDate(date) + "\n";
 
-			int32 amount = query.getInt64Field(5);
+			int64 amount = query.getInt64Field(5);
 			Fixed fixed(amount, true);
 			std::string temp;
 			gDefaultLocale.CurrencyToString(fixed, temp);

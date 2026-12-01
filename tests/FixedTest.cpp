@@ -6,6 +6,9 @@
 
 #include <gtest/gtest.h>
 
+#include <cmath>
+#include <cstdint>
+
 
 // Fixed keeps two decimal places in an integer.
 TEST(FixedTest, KeepsTwoDecimalPlaces)
@@ -35,4 +38,46 @@ TEST(FixedTest, AddsAndSubtracts)
 	a -= b;
 	EXPECT_EQ(a.AsFixed(), 1050);
 	EXPECT_TRUE(Fixed(-1).IsNegative());
+}
+
+
+// Amounts beyond Haiku's int32 cents are exact, and every operation stops at the limits.
+TEST(FixedTest, KeepsLargeAmountsAndSaturates)
+{
+	// What is tested: Fixed with 20 million and its double, the sum of two balances beyond the
+	// former int32 limit, and values at and beyond Fixed::kMaxCents from SetPremultiplied(),
+	// AddPremultiplied(), the double constructor (1e300, NaN), += of a Fixed, a division by zero
+	// and SubtractPremultiplied().
+	// Success criteria: 20,000,000.00 + 20,000,000.00 is 40,000,000.00 exactly; INT64_MAX and
+	// 1e300 become kMaxCents, its negatives -kMaxCents; adding to kMaxCents stays there; NaN
+	// is 0; a division by zero gives kMaxCents for a positive value; SubtractPremultiplied(5)
+	// takes 5 cents off.
+	// Why it matters: Fixed is CapitalBe's money type; with int32 cents, sums beyond
+	// 21,474,836.47 overflowed (undefined behaviour, wrong balances), and amounts from ledgers
+	// and imports reached it unchecked.
+	Fixed big(static_cast<int64>(20000000));
+	EXPECT_EQ((big + big).AsFixed(), 4000000000LL);
+	Fixed sum = big;
+	sum += big;
+	EXPECT_EQ(sum.AsLong(), 40000000);
+
+	Fixed value;
+	value.SetPremultiplied(INT64_MAX);
+	EXPECT_EQ(value.AsFixed(), Fixed::kMaxCents);
+	value.AddPremultiplied(INT64_MAX);
+	EXPECT_EQ(value.AsFixed(), Fixed::kMaxCents);
+	value += Fixed(1e300);
+	EXPECT_EQ(value.AsFixed(), Fixed::kMaxCents);
+	value.SetPremultiplied(INT64_MIN);
+	EXPECT_EQ(value.AsFixed(), -Fixed::kMaxCents);
+	EXPECT_EQ(Fixed(-1e300).AsFixed(), -Fixed::kMaxCents);
+	EXPECT_EQ(Fixed(std::nan("")).AsFixed(), 0);
+
+	Fixed divided(static_cast<int64>(5));
+	divided /= 0.0;
+	EXPECT_EQ(divided.AsFixed(), Fixed::kMaxCents);
+
+	Fixed less(static_cast<int64>(100), true);
+	less.SubtractPremultiplied(5);
+	EXPECT_EQ(less.AsFixed(), 95);
 }

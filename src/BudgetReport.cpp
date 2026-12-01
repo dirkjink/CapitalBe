@@ -260,7 +260,7 @@ ReportWindow::_ComputeBudget()
 			transamount.SetPremultiplied(query.getInt64Field(1));
 		}
 
-		printf("Actual vs Budget for %s: (%ld,%ld)\n", stringitem->Text().c_str(),
+		printf("Actual vs Budget for %s: (%" PRId64 ",%" PRId64 ")\n", stringitem->Text().c_str(),
 			transtotal.AsLong(), budamount.AsLong());
 		// NewGUI port: BString's << of a float wrote two decimals
 		std::string string;

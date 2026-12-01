@@ -308,13 +308,13 @@ AccountSettingsWindow::_GetOpeningTransaction()
 		found = true;
 		currentid = query.getIntField(1);
 		fOpeningTransaction.SetID(currentid);
-		fOpeningTransaction.SetDate(atol(query.getStringField(2)));
+		fOpeningTransaction.SetDate(query.getInt64Field(2));
 		fOpeningTransaction.SetType(query.getStringField(3));
 		fOpeningTransaction.SetPayee(query.getStringField(4));
 		fOpeningTransaction.SetAccount(fAccount);
 
 		Fixed f;
-		f.SetPremultiplied(atol(query.getStringField(5)));
+		f.SetPremultiplied(query.getInt64Field(5));
 		fOpeningTransaction.AddCategory(query.getStringField(6), f, true);
 
 		if (!query.fieldIsNull(7))

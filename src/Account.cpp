@@ -103,23 +103,23 @@ Account::BalanceAtTransaction(const time_t& time, const char* payee)
 			fID, static_cast<long long>(time));
 	CppSQLite3Query query = gDatabase.DBQuery(command.c_str(), "Account::BalanceAt");
 
-	int64 amount = 0;
+	// NewGUI port: summed as a Fixed, which saturates; the int64 sum of the
+	// amounts of a ledger changed elsewhere overflowed (tests/fuzz/
+	// OpenLedgerFuzz.cpp)
+	Fixed f;
 	time_t date = 0;
 
 	while (!query.eof()) {
 		date = query.getInt64Field(0);
 		if (date < time) {
-			amount += query.getInt64Field(2);
+			f.AddPremultiplied(query.getInt64Field(2));
 		} else {
 			if (strcmp(query.getStringField(1), payee) < 1)
-				amount += query.getInt64Field(2);
+				f.AddPremultiplied(query.getInt64Field(2));
 		}
 		query.nextRow();
 	}
 
-
-	Fixed f;
-	f.SetPremultiplied(amount);
 	return f;
 }
 
@@ -216,13 +216,13 @@ Account::DoForEachTransaction(void (*func)(const TransactionData&, void*), void*
 		currentid = query.getIntField(1);
 		newid = query.getIntField(1);
 		data.SetID(currentid);
-		data.SetDate(atol(query.getStringField(2)));
+		data.SetDate(query.getInt64Field(2));
 		data.SetType(query.getStringField(3));
 		data.SetPayee(query.getStringField(4));
 		data.SetAccount(this);
 
 		Fixed f;
-		f.SetPremultiplied(atol(query.getStringField(5)));
+		f.SetPremultiplied(query.getInt64Field(5));
 		data.AddCategory(query.getStringField(6), f, true);
 
 		if (!query.fieldIsNull(7))
@@ -250,13 +250,13 @@ Account::DoForEachTransaction(void (*func)(const TransactionData&, void*), void*
 				currentid = newid;
 				newid = query.getIntField(1);
 				data.SetID(currentid);
-				data.SetDate(atol(query.getStringField(2)));
+				data.SetDate(query.getInt64Field(2));
 				data.SetType(query.getStringField(3));
 				data.SetPayee(query.getStringField(4));
 				data.SetAccount(this);
 			}
 
-			f.SetPremultiplied(atol(query.getStringField(5)));
+			f.SetPremultiplied(query.getInt64Field(5));
 			data.AddCategory(query.getStringField(6), f, true);
 
 			if (!query.fieldIsNull(7))

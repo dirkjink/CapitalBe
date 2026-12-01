@@ -123,13 +123,13 @@ TransactionView::SetAccount(Account* acc, BMessage* msg)
 		currentid = query.getIntField(1);
 		newid = query.getIntField(1);
 		data.SetID(currentid);
-		data.SetDate(atol(query.getStringField(2)));
+		data.SetDate(query.getInt64Field(2));
 		data.SetType(query.getStringField(3));
 		data.SetPayee(query.getStringField(4));
 		data.SetAccount(acc);
 
 		Fixed f;
-		f.SetPremultiplied(atol(query.getStringField(5)));
+		f.SetPremultiplied(query.getInt64Field(5));
 		data.AddCategory(query.getStringField(6), f, true);
 
 		if (!query.fieldIsNull(7))
@@ -158,13 +158,13 @@ TransactionView::SetAccount(Account* acc, BMessage* msg)
 				currentid = newid;
 				newid = query.getIntField(1);
 				data.SetID(currentid);
-				data.SetDate(atol(query.getStringField(2)));
+				data.SetDate(query.getInt64Field(2));
 				data.SetType(query.getStringField(3));
 				data.SetPayee(query.getStringField(4));
 				data.SetAccount(acc);
 			}
 
-			f.SetPremultiplied(atol(query.getStringField(5)));
+			f.SetPremultiplied(query.getInt64Field(5));
 			data.AddCategory(query.getStringField(6), f, true);
 
 			if (!query.fieldIsNull(7))

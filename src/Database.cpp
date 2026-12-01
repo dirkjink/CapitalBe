@@ -541,7 +541,7 @@ Database::AddBudgetEntry(const BudgetEntry& entry)
 	query.finalize();
 
 	if (value >= 0) {
-		bufSQL.format("UPDATE budgetlist SET amount = %li WHERE entryid = %i;",
+		bufSQL.format("UPDATE budgetlist SET amount = %" PRId64 " WHERE entryid = %i;",
 			entry.amount.AsFixed(), value);
 		DBCommand(bufSQL, "Database::AddBudgetEntry:update budgetlist amount");
 
@@ -554,8 +554,8 @@ Database::AddBudgetEntry(const BudgetEntry& entry)
 	// We got this far, so we just add the entry to the list
 	value = _GetLastKey("budgetlist", "entryid");
 	value++;
-	bufSQL.format("INSERT INTO budgetlist VALUES(%i, %Q, %li, %i, %i);", value, category.c_str(),
-		entry.amount.AsFixed(), (int)entry.period, (entry.isexpense ? 1 : 0));
+	bufSQL.format("INSERT INTO budgetlist VALUES(%i, %Q, %" PRId64 ", %i, %i);", value,
+		category.c_str(), entry.amount.AsFixed(), (int)entry.period, (entry.isexpense ? 1 : 0));
 	DBCommand(bufSQL, "Database::AddBudgetEntry:insert into budgetlist");
 	UNLOCK;
 }
@@ -732,8 +732,8 @@ Database::AddTransaction(const uint32& accountid, const uint32& id, const time_t
 	else
 		_status += "open";
 
-	bufSQL.format("INSERT INTO account_%i VALUES(%" PRId64 ", %i, %" PRId64
-				  ", %Q, %Q, %li, %Q, %Q, %Q);",
+	bufSQL.format("INSERT INTO account_%i VALUES(%" PRId64 ", %i, %" PRId64 ", %Q, %Q, %" PRId64
+				  ", %Q, %Q, %Q);",
 		accountid, timestamp, id, static_cast<int64>(date), type.Type(), payee, amount.AsFixed(),
 		category, memo, _status.c_str());
 
@@ -932,13 +932,13 @@ Database::GetTransaction(const uint32& transid, const uint32& accountid, Transac
 
 	data.MakeEmpty();
 	data.SetAccount(AccountByID(accountid));
-	data.SetDate(atol(query.getStringField(0)));
+	data.SetDate(query.getInt64Field(0));
 	data.SetPayee(query.getStringField(1));
 	data.SetType(query.getStringField(5));
 	data.SetID(transid);
 	while (!query.eof()) {
 		Fixed f;
-		f.SetPremultiplied(atol(query.getStringField(2)));
+		f.SetPremultiplied(query.getInt64Field(2));
 
 		data.AddCategory(query.getStringField(3), f, true);
 
@@ -1245,7 +1245,7 @@ Database::_InsertSchedTransaction(const uint32& id, const uint32& accountid,
 	CppSQLite3Buffer bufSQL;
 	std::string _memo = memo != NULL ? memo : "";
 	bufSQL.format("INSERT INTO scheduledlist VALUES(%" PRId64 ", %u, %u, %" PRId64
-				  ", %Q, %Q, %ld, %Q, %Q, %u, %d, %" PRId64 ", %i);",
+				  ", %Q, %Q, %" PRId64 ", %Q, %Q, %u, %d, %" PRId64 ", %i);",
 		timestamp, accountid, id, static_cast<int64>(startdate), type.Type(), payee,
 		amount.AsFixed(), category, _memo.c_str(), static_cast<uint32>(interval), count,
 		static_cast<int64>(nextdate), destination);
