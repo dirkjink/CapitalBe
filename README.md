@@ -6,7 +6,8 @@
 
 Personal finance manager, written for Haiku and, on this branch (`newgui`), ported to
 [NewGUI](https://github.com/dirkjink/NewGUI), a cross-platform toolkit modelled on Haiku's
-Interface Kit: CapitalBe runs on Linux, Windows and macOS as well. The Haiku version lives on in
+Interface Kit for Linux, Windows and macOS. The port is built and tested on Linux so far. The
+Haiku version lives on in
 [HaikuArchives/CapitalBe](https://github.com/HaikuArchives/CapitalBe).
 
 Documentation of the port, the test evidence and the coverage report:

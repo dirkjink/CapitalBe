@@ -1,7 +1,7 @@
 {
   "$schema": "https://raw.githubusercontent.com/microsoft/vcpkg-tool/main/docs/vcpkg.schema.json",
   "name": "capitalbe",
-  "version-semver": "2.3.2",
+  "version-semver": "3.0.0",
   "description": "Personal finance manager, on the NewGUI toolkit",
   "homepage": "https://github.com/dirkjink/CapitalBe",
   "license": "MIT",
