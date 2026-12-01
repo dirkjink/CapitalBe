@@ -8,6 +8,7 @@
 #include "TransactionData.h"
 
 #include <gtest/gtest.h>
+#include <sqlite3.h>
 
 #include <filesystem>
 #include <string>
@@ -293,6 +294,77 @@ TEST_F(DatabaseTest, ReopensAFile)
 	EXPECT_NE(gDatabase.OpenFile((fDirectory / "missing").string().c_str()), B_OK);
 }
 
+
+// A ledger of the old format is backed up beside itself before it is migrated.
+TEST_F(DatabaseTest, BacksUpTheOpenedLedgerBeforeMigrating)
+{
+	// What is tested: a ledger with an account, turned into the format before the first
+	// migration (no table db_version, the old columns of accountlocale, no destination of
+	// scheduled transactions), opened with OpenFile() while the settings directory has no
+	// default ledger.
+	// Success criteria: OpenFile() returns B_OK without a bug report; the backup
+	// "<ledger>_backup_0" lies beside the opened file; the account is still there.
+	// Why it matters: the migration changes the user's file in place; the original backed up
+	// the default ledger of the settings instead, so a ledger opened from elsewhere was migrated
+	// without a backup, and without a default ledger it could not be opened at all.
+	//
+	// Given
+	ASSERT_NE(gDatabase.AddAccount("Checking", ACCOUNT_BANK), nullptr);
+	gDatabase.CloseFile();
+	sqlite3* db = nullptr;
+	ASSERT_EQ(sqlite3_open(fPath.string().c_str(), &db), SQLITE_OK);
+	for (const char* statement : {"DROP TABLE db_version;",
+			 "ALTER TABLE accountlocale ADD COLUMN dateformat;",
+			 "ALTER TABLE accountlocale ADD COLUMN dateseparator;",
+			 "ALTER TABLE accountlocale ADD COLUMN currencyseparator;",
+			 "ALTER TABLE scheduledlist DROP COLUMN destination;"})
+		EXPECT_EQ(sqlite3_exec(db, statement, nullptr, nullptr, nullptr), SQLITE_OK) << statement;
+	sqlite3_close(db);
+	static bool sBugReported;
+	sBugReported = false;
+	SetBugHandler([](const char*) { sBugReported = true; });
+
+	// When
+	const status_t status = gDatabase.OpenFile(fPath.string().c_str());
+	SetBugHandler(nullptr);
+
+	// Then
+	EXPECT_EQ(status, B_OK);
+	EXPECT_FALSE(sBugReported);
+	std::filesystem::path backup = fPath;
+	backup += "_backup_0";
+	EXPECT_TRUE(std::filesystem::is_regular_file(backup));
+	EXPECT_EQ(gDatabase.CountAccounts(), 1);
+}
+
+// A query that fails is reported and then reads as an empty result.
+TEST_F(DatabaseTest, AFailedQueryIsReportedAndEmpty)
+{
+	// What is tested: DBQuery() for a table that does not exist, then what callers do with its
+	// result: eof(), nextRow(), an integer, a string and a null check of a field.
+	// Success criteria: ShowBug() is reached once; the result is at its end, nextRow() keeps it
+	// there, the fields read as NULL (0, "") and nothing throws.
+	// Why it matters: after a database error the callers carry on with the result; reading it
+	// threw an exception nothing caught, which ended the application at once, before the bug
+	// report could be shown (a ledger whose amounts overflowed SUM() did so on opening).
+	static int sBugs;
+	sBugs = 0;
+	SetBugHandler([](const char*) { sBugs++; });
+
+	CppSQLite3Query query = gDatabase.DBQuery("SELECT amount FROM nowhere;", "test");
+	SetBugHandler(nullptr);
+
+	EXPECT_EQ(sBugs, 1);
+	EXPECT_NO_THROW({
+		EXPECT_TRUE(query.eof());
+		query.nextRow();
+		EXPECT_TRUE(query.eof());
+		EXPECT_EQ(query.getInt64Field(0), 0);
+		EXPECT_STREQ(query.getStringField(0), "");
+		EXPECT_TRUE(query.fieldIsNull(0));
+		query.finalize();
+	});
+}
 
 // The escaping of the old storage format reverses.
 TEST(DatabaseEscapeTest, EscapesAndDeescapes)

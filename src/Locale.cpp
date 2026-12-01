@@ -139,9 +139,9 @@ Locale::CurrencyToString(const Fixed& amount, std::string& string)
 }
 
 
-// NewGUI port: the largest amount StringToCurrency() accepts, in cents. Fixed
-// keeps the cents in an int32 (as on Haiku): 21,474,836.47 currency units.
-static constexpr long kMaxCurrencyCents = INT32_MAX;
+// NewGUI port: the largest amount StringToCurrency() accepts, in cents:
+// Fixed's range (ninety trillion currency units).
+static constexpr long kMaxCurrencyCents = Fixed::kMaxCents;
 
 
 // NewGUI port: the leading integer of \a text as atol() reads it (spaces, a
@@ -229,8 +229,8 @@ Locale::StringToCurrency(const char* string, Fixed& amount)
 	}
 
 	// NewGUI port: atol() without a range check let a long run of digits (a
-	// QIF file, found by tests/fuzz/ImportQifFuzz.cpp) overflow the amount,
-	// and an amount beyond Fixed's range wrapped around unnoticed. The parts
+	// QIF file, found by tests/fuzz/ImportQifFuzz.cpp) overflow the amount;
+	// an amount beyond Fixed's range is refused, not saturated. The parts
 	// are checked first, so that their sum cannot overflow a long, then the
 	// sum against what Fixed holds.
 	const std::optional<long> whole = LeadingInteger(dollars);

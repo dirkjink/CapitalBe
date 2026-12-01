@@ -541,7 +541,7 @@ Database::AddBudgetEntry(const BudgetEntry& entry)
 	query.finalize();
 
 	if (value >= 0) {
-		bufSQL.format("UPDATE budgetlist SET amount = %li WHERE entryid = %i;",
+		bufSQL.format("UPDATE budgetlist SET amount = %" PRId64 " WHERE entryid = %i;",
 			entry.amount.AsFixed(), value);
 		DBCommand(bufSQL, "Database::AddBudgetEntry:update budgetlist amount");
 
@@ -554,8 +554,8 @@ Database::AddBudgetEntry(const BudgetEntry& entry)
 	// We got this far, so we just add the entry to the list
 	value = _GetLastKey("budgetlist", "entryid");
 	value++;
-	bufSQL.format("INSERT INTO budgetlist VALUES(%i, %Q, %li, %i, %i);", value, category.c_str(),
-		entry.amount.AsFixed(), (int)entry.period, (entry.isexpense ? 1 : 0));
+	bufSQL.format("INSERT INTO budgetlist VALUES(%i, %Q, %" PRId64 ", %i, %i);", value,
+		category.c_str(), entry.amount.AsFixed(), (int)entry.period, (entry.isexpense ? 1 : 0));
 	DBCommand(bufSQL, "Database::AddBudgetEntry:insert into budgetlist");
 	UNLOCK;
 }
@@ -732,8 +732,8 @@ Database::AddTransaction(const uint32& accountid, const uint32& id, const time_t
 	else
 		_status += "open";
 
-	bufSQL.format("INSERT INTO account_%i VALUES(%" PRId64 ", %i, %" PRId64
-				  ", %Q, %Q, %li, %Q, %Q, %Q);",
+	bufSQL.format("INSERT INTO account_%i VALUES(%" PRId64 ", %i, %" PRId64 ", %Q, %Q, %" PRId64
+				  ", %Q, %Q, %Q);",
 		accountid, timestamp, id, static_cast<int64>(date), type.Type(), payee, amount.AsFixed(),
 		category, memo, _status.c_str());
 
@@ -774,7 +774,8 @@ Database::AddTransaction(const uint32& accountid, const uint32& id, const time_t
 bool
 Database::AddTransaction(TransactionData& data, const bool& newid)
 {
-	if (!data.IsValid())
+	// NewGUI port: not without an account, which the statements below need
+	if (!data.IsValid() || data.GetAccount() == NULL)
 		return false;
 
 	LOCK;
@@ -932,13 +933,13 @@ Database::GetTransaction(const uint32& transid, const uint32& accountid, Transac
 
 	data.MakeEmpty();
 	data.SetAccount(AccountByID(accountid));
-	data.SetDate(atol(query.getStringField(0)));
+	data.SetDate(query.getInt64Field(0));
 	data.SetPayee(query.getStringField(1));
 	data.SetType(query.getStringField(5));
 	data.SetID(transid);
 	while (!query.eof()) {
 		Fixed f;
-		f.SetPremultiplied(atol(query.getStringField(2)));
+		f.SetPremultiplied(query.getInt64Field(2));
 
 		data.AddCategory(query.getStringField(3), f, true);
 
@@ -1169,9 +1170,17 @@ Database::GetScheduledTransaction(const uint32& transid, ScheduledTransData& dat
 		return false;
 	}
 
+	// NewGUI port: a scheduled transaction of an account that does not exist
+	// (a ledger changed elsewhere) was read through a null pointer
+	Account* account = AccountByID(query.getIntField(0));
+	if (account == NULL) {
+		UNLOCK;
+		return false;
+	}
+
 	data.MakeEmpty();
-	data.SetAccount(AccountByID(query.getIntField(0)));
-	Locale loc = LocaleForAccount(data.GetAccount()->GetID());
+	data.SetAccount(account);
+	Locale loc = LocaleForAccount(account->GetID());
 
 	data.SetID(transid);
 	data.SetDate(query.getInt64Field(1));
@@ -1179,11 +1188,16 @@ Database::GetScheduledTransaction(const uint32& transid, ScheduledTransData& dat
 	data.SetType(query.getStringField(6));
 	data.SetNextDueDate(query.getInt64Field(7));
 	data.SetCount(query.getIntField(8));
-	data.SetInterval((TransactionInterval)query.getIntField(9));
+	// NewGUI port: an interval the enum does not know is SCHEDULED_UNKNOWN
+	// (IsValid() is false), not a value outside the enum
+	const int interval = query.getIntField(9);
+	data.SetInterval(interval >= SCHEDULED_MONTHLY && interval < SCHEDULED_UNKNOWN
+						 ? static_cast<TransactionInterval>(interval)
+						 : SCHEDULED_UNKNOWN);
 	data.SetDestination(query.getInt64Field(10));
 	while (!query.eof()) {
 		Fixed f;
-		f.SetPremultiplied(atol(query.getStringField(3)));
+		f.SetPremultiplied(query.getInt64Field(3));
 
 		data.AddCategory(query.getStringField(4), f, true);
 
@@ -1245,7 +1259,7 @@ Database::_InsertSchedTransaction(const uint32& id, const uint32& accountid,
 	CppSQLite3Buffer bufSQL;
 	std::string _memo = memo != NULL ? memo : "";
 	bufSQL.format("INSERT INTO scheduledlist VALUES(%" PRId64 ", %u, %u, %" PRId64
-				  ", %Q, %Q, %ld, %Q, %Q, %u, %d, %" PRId64 ", %i);",
+				  ", %Q, %Q, %" PRId64 ", %Q, %Q, %u, %d, %" PRId64 ", %i);",
 		timestamp, accountid, id, static_cast<int64>(startdate), type.Type(), payee,
 		amount.AsFixed(), category, _memo.c_str(), static_cast<uint32>(interval), count,
 		static_cast<int64>(nextdate), destination);
@@ -1621,7 +1635,11 @@ Database::_ApplyMigrations()
 status_t
 Database::_CreateDBBackup(int32 version)
 {
-	std::filesystem::path sourcePath = gSettingsPath / "MyAccountData";
+	// NewGUI port: the file being opened, not the default ledger in the
+	// settings (gSettingsPath / "MyAccountData"), as the original copied:
+	// a ledger opened from elsewhere was migrated without a backup of its
+	// own, and without a default ledger its migration failed
+	std::filesystem::path sourcePath = fPath;
 	std::filesystem::path destinationPath = sourcePath;
 	destinationPath += "_backup_" + std::to_string(version);
 

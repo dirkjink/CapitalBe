@@ -548,6 +548,9 @@ CppSQLite3Query::fieldDeclType(int nCol)
 int
 CppSQLite3Query::fieldDataType(int nCol)
 {
+	// NewGUI port: an empty query (see eof()) has only NULL fields
+	if (mpVM == 0)
+		return SQLITE_NULL;
 	checkVM();
 
 	if (nCol < 0 || nCol > mnCols - 1) {
@@ -562,7 +565,12 @@ CppSQLite3Query::fieldDataType(int nCol)
 bool
 CppSQLite3Query::eof()
 {
-	checkVM();
+	// NewGUI port: an empty query, which Database::DBQuery() returns after a
+	// database error (reported through ShowBug()), is an empty result: the
+	// callers' loops end instead of throwing, which nothing caught and which
+	// ended the application (found by tests/fuzz/OpenLedgerFuzz.cpp)
+	if (mpVM == 0)
+		return true;
 	return mbEof;
 }
 
@@ -570,6 +578,9 @@ CppSQLite3Query::eof()
 void
 CppSQLite3Query::nextRow()
 {
+	// NewGUI port: no rows in an empty query, see eof()
+	if (mpVM == 0)
+		return;
 	checkVM();
 
 	int nRet = sqlite3_step(mpVM);
