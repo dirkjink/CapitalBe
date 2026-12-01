@@ -9,7 +9,7 @@ if(POLICY CMP0156)
 endif()
 
 project(CapitalBe
-    VERSION 2.3.2
+    VERSION 3.0.0
     DESCRIPTION "Personal finance manager"
     HOMEPAGE_URL "https://github.com/dirkjink/CapitalBe"
     LANGUAGES CXX)

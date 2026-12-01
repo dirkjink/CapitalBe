@@ -1,3 +1,26 @@
+v3.0.0-rc
+
+Release candidate of the port to NewGUI (branch newgui), a cross-platform
+toolkit for Linux, Windows and macOS; this release is built and tested on
+Linux. The Haiku version continues in HaikuArchives/CapitalBe.
+
+* Ported from Haiku's Interface Kit to the NewGUI toolkit, built with CMake
+  and vcpkg; the ledger format stays the same.
+* Amounts are 64-bit: balances and sums beyond 21,474,836.47 no longer
+  overflow, and amounts beyond the supported range are refused.
+* Bugfix: bug reports no longer contain the transactions, payees or the
+  path of the ledger.
+* Bugfix: opening a ledger with a scheduled transaction of a missing
+  account or with an unknown interval crashed or hung at startup.
+* Bugfix: a database error ended the program at once instead of reporting
+  it.
+* Bugfix: migrating a ledger of the old format backed up the default
+  ledger instead of the opened one, and failed without a default ledger.
+* Bugfix: a long run of digits in an amount of a QIF file overflowed it.
+* Verifiable releases: reproducible source archive, SBOM and SLSA
+  provenance.
+
+
 v2.3.2
 
 * Added weekly scheduling.

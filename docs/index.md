@@ -1,6 +1,6 @@
 # CapitalBe
 
-Eine Haushaltsbuch- und Finanzverwaltung, ursprünglich für [Haiku](https://www.haiku-os.org/) geschrieben ([HaikuArchives/CapitalBe](https://github.com/HaikuArchives/CapitalBe)). Diese Site gehört zur Portierung auf [NewGUI](https://github.com/dirkjink/NewGUI), ein plattformübergreifendes UI-Toolkit nach dem Vorbild des Interface Kit von Haiku: CapitalBe läuft damit auch unter Linux, Windows und macOS.
+Eine Haushaltsbuch- und Finanzverwaltung, ursprünglich für [Haiku](https://www.haiku-os.org/) geschrieben ([HaikuArchives/CapitalBe](https://github.com/HaikuArchives/CapitalBe)). Diese Site gehört zur Portierung auf [NewGUI](https://github.com/dirkjink/NewGUI), ein plattformübergreifendes UI-Toolkit für Linux, Windows und macOS nach dem Vorbild des Interface Kit von Haiku. Gebaut und getestet wird die Portierung bisher unter Linux.
 
 **Status:** Die Anwendung ist vollständig portiert, es gibt aber noch keine Freigabe.
 
