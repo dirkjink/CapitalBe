@@ -56,6 +56,18 @@
         "CAPITALBE_COVERAGE": "ON",
         "CAPITALBE_WARNINGS_AS_ERRORS": "ON"
       }
+    },
+    {
+      "name": "fuzz",
+      "displayName": "Fuzz (libFuzzer, ASan, UBSan; requires CC=clang CXX=clang++)",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "VCPKG_MANIFEST_FEATURES": "tests",
+        "CAPITALBE_BUILD_TESTS": "ON",
+        "CAPITALBE_FUZZING": "ON",
+        "CAPITALBE_WARNINGS_AS_ERRORS": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -74,6 +86,10 @@
     {
       "name": "docs",
       "configurePreset": "docs"
+    },
+    {
+      "name": "fuzz",
+      "configurePreset": "fuzz"
     }
   ],
   "testPresets": [

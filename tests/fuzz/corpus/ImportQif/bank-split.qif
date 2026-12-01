@@ -1,0 +1,27 @@
+!Type:Bank
+D1/23/2004
+T-45.00
+PGrocer
+MWeekly shopping
+LFood
+N101
+^
+D2/ 5' 5
+T1,250.00
+PEmployer
+LSalary
+^
+D3/01/2005
+T-120.00
+PHardware store
+SGarden
+EPlants
+$-80.00
+SHome
+$-40.00
+^
+C
+D3/15/2005
+T-10.00
+PKiosk
+^

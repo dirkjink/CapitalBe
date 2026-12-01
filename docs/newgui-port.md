@@ -57,6 +57,28 @@ written. The site's test-evidence page shows them next to the result of each tes
 (`.github/scripts/generate-test-catalog.py`); `generate-test-catalog.py --check` checks their
 shape without a test run, the Build workflow runs it on every pull request.
 
+## Fuzzing
+
+Code that reads data from outside (QIF imports, ledger files) gets a libFuzzer target in
+`tests/fuzz/<Name>Fuzz.cpp`, defined with `CAPITALBE_FUZZ_TARGET(Name)` (`tests/fuzz/FuzzTarget.h`).
+Its body opens with a rationale block like a test and checks the code's invariants with
+`CAPITALBE_FUZZ_CHECK`; the sanitizers add memory errors and undefined behaviour. The targets run
+in two ways:
+
+- **Regression mode**, in every test run: `FuzzRegressionTest.<Name>` runs the empty input and
+  every file of `tests/fuzz/corpus/<Name>/`.
+- **Fuzzing**, nightly in the Fuzz workflow and locally with Clang:
+
+  ```sh
+  CC=clang CXX=clang++ cmake --preset fuzz
+  cmake --build --preset fuzz --target capitalbe_fuzz_ImportQif
+  build/fuzz/tests/capitalbe_fuzz_ImportQif -max_total_time=60 work/ tests/fuzz/corpus/ImportQif
+  ```
+
+A finding is fixed in the code, and its input is committed to `tests/fuzz/corpus/<Name>/`, where
+it stays as a regression input. `SetBugHandler()` (`CBLocale.h`) lets a target run without an
+application: what `ShowBug()` would report reaches the target instead of a file and an alert.
+
 ## Rules
 
 ### Includes and namespaces

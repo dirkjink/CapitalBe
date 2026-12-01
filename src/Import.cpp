@@ -53,10 +53,10 @@ bool debuggerflag = false;
 	All I know is that they exist when Business Lists are exported from Q2004.
 */
 
-// NewGUI port: TextFile's ReadLine() and IsEOF() for a std::ifstream. As
+// NewGUI port: TextFile's ReadLine() and IsEOF() for a std::istream. As
 // with TextFile, the end of the file is reached once a line was read past it.
 static std::string
-ReadLine(std::ifstream& file)
+ReadLine(std::istream& file)
 {
 	std::string line;
 	std::getline(file, line);
@@ -65,7 +65,7 @@ ReadLine(std::ifstream& file)
 
 
 static bool
-IsEOF(std::ifstream& file)
+IsEOF(std::istream& file)
 {
 	return !file.good();
 }
@@ -80,9 +80,9 @@ ReplaceFirst(std::string& string, const char* from, const char* to)
 }
 
 
-std::string ReadCategories(std::vector<std::unique_ptr<Category>>& list, std::ifstream& file);
-std::string ReadTransactions(Account* account, std::ifstream& file);
-std::string ReadAccounts(std::vector<Account*>& list, std::ifstream& file);
+std::string ReadCategories(std::vector<std::unique_ptr<Category>>& list, std::istream& file);
+std::string ReadTransactions(Account* account, std::istream& file);
+std::string ReadAccounts(std::vector<Account*>& list, std::istream& file);
 
 std::string DateToQIFDate(const time_t& date);
 time_t QIFDateToDate(const std::string& date);
@@ -93,7 +93,15 @@ bool
 ImportQIF(const std::filesystem::path& path)
 {
 	std::ifstream file(path, std::ios::binary);
+	return ImportQIF(file);
+}
 
+
+// NewGUI port: from a stream, so that the fuzz target (tests/fuzz/
+// ImportQifFuzz.cpp) can feed it without a file
+bool
+ImportQIF(std::istream& file)
+{
 	STRACE(("Importing QIF file\n"));
 	std::vector<std::unique_ptr<Category>> catlist;
 	std::vector<Account*> accountlist;
@@ -167,7 +175,7 @@ ImportQIF(const std::filesystem::path& path)
 
 
 std::string
-ReadCategories([[maybe_unused]] std::vector<std::unique_ptr<Category>>& list, std::ifstream& file)
+ReadCategories([[maybe_unused]] std::vector<std::unique_ptr<Category>>& list, std::istream& file)
 {
 	STRACE(("Importing category list\n"));
 	std::string catdata = ReadLine(file);
@@ -218,7 +226,7 @@ ReadCategories([[maybe_unused]] std::vector<std::unique_ptr<Category>>& list, st
 
 
 std::string
-ReadAccounts(std::vector<Account*>& list, std::ifstream& file)
+ReadAccounts(std::vector<Account*>& list, std::istream& file)
 {
 	STRACE(("Importing accounts\n"));
 	std::string accdata = ReadLine(file);
@@ -254,7 +262,7 @@ ReadAccounts(std::vector<Account*>& list, std::ifstream& file)
 
 
 std::string
-ReadTransactions(Account* account, std::ifstream& file)
+ReadTransactions(Account* account, std::istream& file)
 {
 	gDatabase.SetNotify(false);
 	gDatabase.DBCommand("BEGIN EXCLUSIVE", "Import:Turn off autocommit");

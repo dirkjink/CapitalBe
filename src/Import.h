@@ -9,8 +9,10 @@
 #define IMPORT_H
 
 #include <filesystem>
+#include <istream>
 
 bool ImportQIF(const std::filesystem::path& path);
+bool ImportQIF(std::istream& file);
 bool ExportQIF(const std::filesystem::path& path);
 
 #endif	// IMPORT_H
