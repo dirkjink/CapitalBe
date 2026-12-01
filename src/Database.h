@@ -155,6 +155,13 @@ private:
 std::string EscapeIllegalCharacters(const char* string);
 std::string DeescapeIllegalCharacters(const char* string);
 
+// NewGUI port: what a bug report (ShowBug()) may say about a failed database
+// call: SQLite's error code and its fixed name, e.g. "SQLITE_CONSTRAINT[19]".
+// Not the error message, which may quote the statement, nor the statement:
+// both can hold payees, amounts and memos, and the report is meant to be
+// uploaded to a public issue tracker.
+std::string ReportableError(CppSQLite3Exception& exception);
+
 extern Locale gDefaultLocale;
 extern Locale gCurrentLocale;
 extern Database gDatabase;

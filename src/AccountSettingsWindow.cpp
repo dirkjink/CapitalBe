@@ -241,7 +241,11 @@ AccountSettingsWindow::MessageReceived(BMessage* msg)
 
 					gDatabase.AddTransaction(fOpeningTransaction);
 				} catch (CppSQLite3Exception& e) {
-					ShowBug(e.errorMessage());
+					// NewGUI port: not the message, which may quote the
+					// opening transaction (see ReportableError())
+					const std::string msg = "Database Exception in AccountSettingsWindow: "
+											+ ReportableError(e) + "\n";
+					ShowBug(msg.c_str());
 				}
 			}
 

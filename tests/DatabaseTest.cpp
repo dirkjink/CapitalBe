@@ -253,3 +253,25 @@ TEST(DatabaseEscapeTest, EscapesAndDeescapes)
 	EXPECT_EQ(DeescapeIllegalCharacters(escaped.c_str()), text);
 	EXPECT_EQ(AccountTypeToString(ACCOUNT_CREDIT), "Credit");
 }
+
+
+// What a bug report says about a failed statement: SQLite's message quotes
+// the statement ('near "Lottery": syntax error'), so it may carry a payee,
+// an amount or a memo. The report, meant for a public issue tracker, gets
+// the error code and its name only.
+TEST(DatabaseReportTest, ReportsTheErrorCodeButNoData)
+{
+	CppSQLite3DB db;
+	db.open(":memory:");
+	std::string message;
+	std::string reported;
+	try {
+		db.execDML("INSERT INTO account_1 VALUES('Grocer' Lottery 1234);");
+	} catch (CppSQLite3Exception& e) {
+		message = e.errorMessage();
+		reported = ReportableError(e);
+	}
+
+	EXPECT_NE(message.find("Lottery"), std::string::npos);
+	EXPECT_EQ(reported, "SQLITE_ERROR[1]");
+}
