@@ -1,0 +1,3 @@
+# Fuzz inputs are bytes, not text: no line-ending conversion, whatever
+# core.autocrlf says (a CRLF input would otherwise be committed with LF).
+tests/fuzz/corpus/** -text
