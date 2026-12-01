@@ -42,3 +42,14 @@ reason = "Quadratic CPU time in defineAttribute/storeAtts for repeated ATTLIST d
 id = "CVE-2026-139881"
 ignoreUntil = 2027-02-28
 reason = "Predictable hash salt after a short read of /dev/urandom, which lets crafted XML flood the parser's hash tables; the CapitalBe program contains no expat code (Skia's XML and Android font parsers are not linked, vcpkg's libdbus is not linked) and no expat release fixes it yet. Assessed 2026-12-01."
+
+# SQLite (port sqlite3, default feature json1 only) is linked into the
+# program as a library. vcpkg builds its command-line shell only with the
+# feature "tool", which CapitalBe does not use, and the program contains no
+# function of the recover extension (sqlite3_recover_*; checked with nm,
+# 2026-12-01).
+
+[[IgnoredVulns]]
+id = "CVE-2026-119586"
+ignoreUntil = 2027-02-28
+reason = "Command injection through the .recover command of SQLite's command-line shell (sqlite3), whose output a victim pipes into the shell; CapitalBe links the library only, neither the shell (vcpkg feature tool) nor the recover extension ships. Assessed 2026-12-01."

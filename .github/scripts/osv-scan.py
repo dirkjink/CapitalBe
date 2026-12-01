@@ -9,8 +9,10 @@ and tag or commit. osv-scanner itself does not resolve vcpkg's purls
 (pkg:vcpkg/... is reported as invalid) and finds nothing for pkg:github, so
 this script queries the OSV API directly with the upstream sources from the
 SBOM: every package whose downloadLocation is git+https://<host>/<repo>@<ref>.
-Sources without such a location (plain tarballs) cannot be matched and are
-listed as a notice.
+Release tarballs with a known git counterpart (TARBALL_SOURCES: SQLite's
+amalgamation, whose version is in its file name) are looked up by that
+repository and tag. Other sources without a git location cannot be matched
+and are listed as a notice.
 
 No API key needed. If an advisory is ever unfixable and provably not
 exploitable here, record it in osv-scanner.toml with the reason and an
@@ -24,7 +26,8 @@ ignoreUntil date rather than removing this gate:
 Usage: python3 .github/scripts/osv-scan.py <sbom.spdx.json> [osv-scanner.toml]
 
 Taken from NewGUI's script of the same name; it skips the package the SBOM
-describes (the project itself) instead of NewGUI's by name.
+describes (the project itself) instead of NewGUI's by name, and it knows the
+tarballs in TARBALL_SOURCES.
 """
 
 import json
@@ -38,6 +41,37 @@ from pathlib import Path
 OSV_BATCH = "https://api.osv.dev/v1/querybatch"
 GIT_LOCATION_RE = re.compile(r"^git\+(https://[^@]+?)(?:\.git)?@(.+)$")
 COMMIT_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def sqlite_tag(m: re.Match) -> str:
+    """SQLite's file version (3540100: 3, 54, 01, 00) as its git tag."""
+    return f"version-{int(m.group(1))}.{int(m.group(2))}.{int(m.group(3))}"
+
+
+# Tarballs without a git location whose release maps onto a tag of a git
+# repository that OSV knows: (downloadLocation pattern, repository, tag of
+# the match). SQLite publishes its sources only as tarballs; OSV records its
+# advisories against the official mirror github.com/sqlite/sqlite (checked:
+# version-3.39.1 gives CVE-2022-35737, fixed in 3.39.2).
+TARBALL_SOURCES = [
+    (
+        re.compile(
+            r"^https://(?:www\.)?sqlite\.org/\d{4}/"
+            r"sqlite-(?:autoconf|amalgamation)-(\d)(\d\d)(\d\d)00\.(?:tar\.gz|zip)$"
+        ),
+        "https://github.com/sqlite/sqlite",
+        sqlite_tag,
+    ),
+]
+
+
+def tarball_source(location: str):
+    """The repository and tag of a known release tarball, or None."""
+    for pattern, repo, tag in TARBALL_SOURCES:
+        m = pattern.match(location)
+        if m is not None:
+            return repo, tag(m)
+    return None
 
 
 def load_ignored(path: Path) -> dict:
@@ -74,9 +108,13 @@ def main() -> None:
             continue
         m = GIT_LOCATION_RE.match(location)
         if m is None:
-            unmatched.append(f"{package['name']} ({location})")
-            continue
-        repo, ref = m.group(1), m.group(2)
+            known = tarball_source(location)
+            if known is None:
+                unmatched.append(f"{package['name']} ({location})")
+                continue
+            repo, ref = known
+        else:
+            repo, ref = m.group(1), m.group(2)
         # The vcpkg registry itself (the port's recipe) is not a dependency.
         if repo.lower() == "https://github.com/microsoft/vcpkg":
             continue
