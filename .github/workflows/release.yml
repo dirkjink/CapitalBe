@@ -73,6 +73,19 @@ jobs:
           submodules: true
           persist-credentials: false
 
+      # The packaging script of the workflow's own commit: for a published
+      # release the tag's, for a backfill through workflow_dispatch that of
+      # the branch it runs on, so that a release made before the script
+      # existed gets the asset too. It packs the tag's build; outside git's
+      # index, it does not reach the source archive (git archive).
+      - name: Check out the release tooling
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: tooling
+          sparse-checkout: .github/scripts
+          persist-credentials: false
+
       # The tag names the version; CMakeLists.txt and vcpkg.json must state
       # the same (a pre-release tag v1.2.0-rc.1 releases 1.2.0).
       - name: Check the version in the sources
@@ -136,8 +149,8 @@ jobs:
         run: |
           cmake --preset app
           cmake --build --preset app
-          .github/scripts/package-linux.sh build/app "$VERSION" dist
-          .github/scripts/package-linux.sh build/app "$VERSION" "$RUNNER_TEMP/check"
+          tooling/.github/scripts/package-linux.sh build/app "$VERSION" dist
+          tooling/.github/scripts/package-linux.sh build/app "$VERSION" "$RUNNER_TEMP/check"
           cmp dist/capitalbe-"$VERSION"-linux-x86_64.tar.gz \
             "$RUNNER_TEMP"/check/capitalbe-"$VERSION"-linux-x86_64.tar.gz
           objdump -T build/app/CapitalBe | grep -oE 'GLIBC_[0-9.]+' | sort -V -u | tail -1
