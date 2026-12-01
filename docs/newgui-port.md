@@ -276,9 +276,8 @@ valid: the Database keeps removed accounts alive until it is destroyed.
 
 Collected while porting; candidates for NewGUI pull requests.
 
-1. **Test kit without NewGUI's tests**: `ngui_testkit` is built only with `NGUI_BUILD_TESTS`,
-   which also registers all of NewGUI's tests in an application's build tree. An option
-   `NGUI_BUILD_TESTKIT` would let applications use it alone.
+1. ~~**Test kit without NewGUI's tests**~~ — closed in NewGUI #233: `NGUI_BUILD_TESTKIT` builds
+   the test kit alone; CapitalBe uses it and no longer registers NewGUI's tests.
 2. **No install/export rules**: applications must add NewGUI as a subdirectory (and copy its
    vcpkg dependencies and overlay ports into their own manifest).
 3. **`BNumberFormat::FormatMonetary()`** (currency with the locale's symbol and position) is
@@ -324,9 +323,8 @@ Collected while porting; candidates for NewGUI pull requests.
 26. **The bundled fonts lack ≦ ≧ ＝** (U+2266, U+2267, U+FF1D), which FilterView's amount
     comparison shows; with `FontTextSystem::CreateBundled()` (the tests) they are missing glyphs,
     in the app the system's fonts fill in.
-27. **Reproducible builds as a subproject**: NewGUI's `-ffile-prefix-map` maps its own source
-   directory only. Added with `add_subdirectory()`, its build directory (generated sources of
-   icons and fonts) and the vcpkg headers lie below the application's tree, and their absolute
-   paths end up in NewGUI's objects; CapitalBe maps its whole source directory for all targets
-   (`CMakeLists.txt`). NewGUI's own reproducibility check builds inside its tree and does not see
-   it.
+27. ~~**Reproducible builds as a subproject**~~ — closed in NewGUI #248: with debug information,
+   the objects recorded NewGUI's build directory (the compilation directory, generated sources)
+   and vcpkg's headers, which lie outside NewGUI's sources when an application adds it with
+   `add_subdirectory()`. NewGUI maps them now, and its reproducibility check builds with debug
+   information beside the sources.
