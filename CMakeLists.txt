@@ -37,6 +37,17 @@ if(CAPITALBE_FUZZING)
         -fno-omit-frame-pointer)
 endif()
 
+# Reproducible builds: no absolute source paths in the objects (__FILE__,
+# debug information), for every target, NewGUI's included. NewGUI maps its
+# own source directory away, but as a subproject its build directory and the
+# vcpkg headers lie below ours, not below its source directory; the build
+# directories lie below the source directory, so they are covered here. Left
+# out for coverage: it also rewrites the paths in the coverage notes, and
+# gcovr could no longer find the sources (as in NewGUI).
+if(NOT MSVC AND NOT CAPITALBE_COVERAGE)
+    add_compile_options("-ffile-prefix-map=${PROJECT_SOURCE_DIR}/=")
+endif()
+
 # NewGUI with Skia, its text subsystem and vector icons; SDL3 for windows.
 set(NGUI_WITH_SKIA ON CACHE BOOL "" FORCE)
 set(NGUI_WITH_TEXT ON CACHE BOOL "" FORCE)
@@ -110,14 +121,6 @@ foreach(target capitalbe_core CapitalBe)
             # capitalbe_core, the tests included.
             target_compile_options(${target} PRIVATE --coverage -fprofile-update=atomic)
             target_link_options(${target} PUBLIC --coverage)
-        else()
-            # Reproducible builds: no absolute source paths in the objects
-            # (__FILE__, debug information); the build directories lie
-            # below the source directory, so they are covered as well. Left
-            # out for coverage: it also rewrites the paths in the coverage
-            # notes, and gcovr could no longer find the sources (as in
-            # NewGUI).
-            target_compile_options(${target} PRIVATE "-ffile-prefix-map=${PROJECT_SOURCE_DIR}/=")
         endif()
         if(CAPITALBE_FUZZING)
             # Coverage feedback for libFuzzer in CapitalBe's code, not only in
