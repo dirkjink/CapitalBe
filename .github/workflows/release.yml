@@ -21,7 +21,11 @@ on:
     types: [published]
   # Backfill or retry for an existing release: rebuilds from its tag and
   # replaces the release assets (--clobber). Since the assets are
-  # reproducible, the checksums stay the same.
+  # reproducible, the checksums stay the same. The provenance is not
+  # replaced: it names the branch the run started from instead of the tag,
+  # so the published one (verified with --source-tag) must stay. It is kept
+  # as the run's artifact capitalbe-<version>-backfill.intoto.jsonl, to be
+  # attached by hand (docs/newgui-port.md, section "Releases").
   workflow_dispatch:
     inputs:
       tag:
@@ -172,8 +176,8 @@ jobs:
         id: hash
         run: |
           cd dist
-          sha256sum *
-          echo "hashes=$(sha256sum * | base64 -w0)" >> "$GITHUB_OUTPUT"
+          sha256sum -- *
+          echo "hashes=$(sha256sum -- * | base64 -w0)" >> "$GITHUB_OUTPUT"
 
   provenance:
     name: Provenance
@@ -191,6 +195,10 @@ jobs:
     uses: slsa-framework/slsa-github-generator/.github/workflows/generator_generic_slsa3.yml@v2.1.0
     with:
       base64-subjects: ${{ needs.build.outputs.hashes }}
-      provenance-name: capitalbe-${{ needs.build.outputs.version }}.intoto.jsonl
-      upload-assets: true
+      # A backfill (workflow_dispatch) neither overwrites the release's
+      # provenance nor uploads its own: the generator's upload, which edits
+      # the existing release, was refused with HTTP 403 for the v3.0.0
+      # backfill (run 46727325366), with the same permissions as a release.
+      provenance-name: capitalbe-${{ needs.build.outputs.version }}${{ github.event_name != 'release' && '-backfill' || '' }}.intoto.jsonl
+      upload-assets: ${{ github.event_name == 'release' }}
       upload-tag-name: ${{ needs.build.outputs.tag }}

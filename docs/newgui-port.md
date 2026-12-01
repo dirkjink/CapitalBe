@@ -122,6 +122,33 @@ The program built from the sources is reproducible as well: the same sources and
 the same bytes, wherever the sources lie (`-ffile-prefix-map`, `-Wdate-time` in `CMakeLists.txt`).
 The job "Reproducible" of the Build workflow builds it twice at different paths and compares.
 
+### Backfilling a release
+
+An asset added to the workflow after a release was made can be added to that release by starting
+the Release workflow by hand on `newgui` with the release's tag:
+
+```sh
+gh workflow run release.yml --ref newgui -f tag=v3.0.0
+```
+
+It builds from the tag with the packaging scripts of `newgui` and replaces the assets with
+`--clobber`; the source archive and the SBOM come out byte-identical, so their published
+provenance stays valid. The run's own provenance names the branch `newgui` as its source, not the
+tag. The workflow therefore does not attach it, and it does not replace the published one: it is
+the run's artifact `capitalbe-<version>-backfill.intoto.jsonl`. Attach it under the name of the
+new asset and verify with `--source-branch newgui`:
+
+```sh
+gh run download <run-id> -n capitalbe-3.0.0-backfill.intoto.jsonl
+mv capitalbe-3.0.0-backfill.intoto.jsonl capitalbe-3.0.0-linux-x86_64.intoto.jsonl
+slsa-verifier verify-artifact capitalbe-3.0.0-linux-x86_64.tar.gz \
+  --provenance-path capitalbe-3.0.0-linux-x86_64.intoto.jsonl \
+  --source-uri github.com/dirkjink/CapitalBe --source-branch newgui
+gh release upload v3.0.0 capitalbe-3.0.0-linux-x86_64.intoto.jsonl
+```
+
+v3.0.0 got its Linux program this way (run 46727325366); its release notes say so.
+
 ## Rules
 
 ### Includes and namespaces
