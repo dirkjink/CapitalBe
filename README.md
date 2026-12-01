@@ -27,6 +27,14 @@ Documentation of the port, the test evidence and the coverage report:
 
 For more details, see the [User documentation](http://htmlpreview.github.io/?https://github.com/HaikuArchives/CapitalBe/master/documentation/en/start.html).
 
+## Download
+
+Each [release](https://github.com/dirkjink/CapitalBe/releases) has the program for Linux x86-64
+(`capitalbe-<version>-linux-x86_64.tar.gz`): unpack it and start `CapitalBe`. It needs glibc 2.38
+and the libstdc++ of GCC 13 or newer (Ubuntu 24.04, Debian 13, Fedora 39 or later), libEGL and
+libGLESv2, and an X11 or Wayland session. Its SLSA provenance and the reproducible sources are
+attached as well, see [docs/newgui-port.md](docs/newgui-port.md#releases).
+
 ## How to build
 
 CMake 3.27 or newer, Ninja, a C++23 compiler (GCC 13, Clang 19 or newer) and

@@ -87,8 +87,15 @@ the Release workflow. It attaches:
 
 - `capitalbe-<version>.tar.gz`: the sources of the tag, NewGUI included (`git archive` leaves the
   submodule out, so its archive is appended);
+- `capitalbe-<version>-linux-x86_64.tar.gz`: the program for Linux, the build of the preset `app`
+  the CI tests and checks for reproducibility, its debug information stripped, with the
+  translations, the help and Haiku's icons beside it, the README, the changelog and, under
+  `licenses/`, the license texts of CapitalBe, NewGUI with its fonts and icons and the vcpkg
+  libraries linked into it (`.github/scripts/package-linux.sh`). Built on Ubuntu 24.04, it needs
+  glibc 2.38 and the libstdc++ of GCC 13 or newer (Ubuntu 24.04, Debian 13, Fedora 39 or later),
+  libEGL and libGLESv2 (libglvnd) and an X11 or Wayland session;
 - `capitalbe-<version>.spdx.json`: the SBOM of the shipped dependencies and NewGUI;
-- `capitalbe-<version>.intoto.jsonl`: the SLSA provenance of both, signed with Sigstore.
+- `capitalbe-<version>.intoto.jsonl`: the SLSA provenance of all three, signed with Sigstore.
 
 The archive is reproducible: its bytes depend on the two commits only (no timestamps of the build;
 `SOURCE_DATE_EPOCH` is the tagged commit's time). Anyone can rebuild it and compare:
@@ -328,3 +335,8 @@ Collected while porting; candidates for NewGUI pull requests.
    and vcpkg's headers, which lie outside NewGUI's sources when an application adds it with
    `add_subdirectory()`. NewGUI maps them now, and its reproducibility check builds with debug
    information beside the sources.
+28. **A Release build of the SDL3 platform warns with GCC 13**: at `-O3`, `SdlPlatform.cpp`
+   (`SdlWindow::ReadShownFrame()`, destroying the `std::vector` of a `ShownFrame` inside a
+   `std::expected`) gets `-Wfree-nonheap-object` from `new_allocator.h`, most likely a false
+   positive of GCC. NewGUI's CI builds the SDL3 platform in RelWithDebInfo only and does not see it;
+   CapitalBe ships its RelWithDebInfo build, stripped, and is not affected.
