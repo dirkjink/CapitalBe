@@ -55,6 +55,12 @@ RoundTrip(Locale& locale, const Fixed& amount)
 // A custom symbol is put behind or in front of the number, which has the account's decimals.
 TEST(LocaleTest, WritesACustomCurrencySymbol)
 {
+	// What is tested: CurrencyToString() with a custom symbol, "$" in front with the default two
+	// decimals, then "EUR" behind with no decimals.
+	// Success criteria: 5 is written as "$5", the locale's decimal separator and "00"; 12.99 as
+	// "12EUR".
+	// Why it matters: the user can set the currency symbol, its position and the number of
+	// decimals; every amount in the register and the reports is written this way.
 	const std::string separator = ngui::BNumberFormat().DecimalSeparator();
 
 	Locale locale;
@@ -75,6 +81,11 @@ TEST(LocaleTest, WritesACustomCurrencySymbol)
 // A string written with a custom symbol reads back as the same amount, negative ones too.
 TEST(LocaleTest, RoundTripsACustomCurrency)
 {
+	// What is tested: CurrencyToString() and back with StringToCurrency(), with the symbol "€"
+	// behind and then in front, for 1234.56, -12.34, 0.50 and 98765.43.
+	// Success criteria: both calls return B_OK and every string reads back as the same amount.
+	// Why it matters: amounts are written as text for display and read back from text when typed;
+	// a round trip that lost a cent or the sign would change the ledger.
 	Locale locale;
 	locale.SetCurrencySymbol("€");
 	locale.SetCurrencySymbolPrefix(false);
@@ -91,6 +102,12 @@ TEST(LocaleTest, RoundTripsACustomCurrency)
 // (whole amounts: some currencies, the yen, have no decimal places).
 TEST(LocaleTest, RoundTripsTheLocaleCurrency)
 {
+	// What is tested: the same round trip without a custom symbol, in the user's locale, for 1234
+	// and -7 (whole amounts, as some currencies such as the yen have no decimals), and
+	// FormatMonetary(5.0).
+	// Success criteria: both amounts read back unchanged, and FormatMonetary()'s text contains a 5.
+	// Why it matters: without a custom symbol CapitalBe writes money as the user's locale does;
+	// that text must parse back to the same amount in any locale.
 	Locale locale;
 	EXPECT_EQ(RoundTrip(locale, Fixed(1234)), Fixed(1234));
 	EXPECT_EQ(RoundTrip(locale, Fixed(-7)), Fixed(-7));
@@ -101,6 +118,11 @@ TEST(LocaleTest, RoundTripsTheLocaleCurrency)
 // The short date of the user's locale parses back to the same day.
 TEST(LocaleTest, ParsesTheShortDate)
 {
+	// What is tested: ParseShortDate() on the short date of the user's locale for 2026-03-05,
+	// 2033-11-22 and 2024-12-31.
+	// Success criteria: each parses with B_OK to the same year, month and day, at hour 0.
+	// Why it matters: dates are typed and shown in the locale's short format; a mixed-up day and
+	// month order would put transactions on the wrong date.
 	const ngui::BDateFormat format;
 	for (const time_t date :
 		{MakeDate(2026, 3, 5), MakeDate(2033, 11, 22), MakeDate(2024, 12, 31)}) {
@@ -119,6 +141,10 @@ TEST(LocaleTest, ParsesTheShortDate)
 // A year of two digits is one of this century.
 TEST(LocaleTest, ParsesTwoDigitYears)
 {
+	// What is tested: ParseShortDate() on the locale's short date of 2033-11-22 with the year
+	// shortened to "33".
+	// Success criteria: it returns B_OK and gives 2033-11-22.
+	// Why it matters: users type short years; "33" must mean 2033, not 1933.
 	std::string text
 		= ngui::BDateFormat().Format(MakeDate(2033, 11, 22), ngui::BDateFormatStyle::Short);
 	if (const auto at = text.find("2033"); at != std::string::npos)
@@ -132,6 +158,12 @@ TEST(LocaleTest, ParsesTwoDigitYears)
 // Text that is no date is refused; StringToDate() then takes today.
 TEST(LocaleTest, RefusesWhatIsNoDate)
 {
+	// What is tested: ParseShortDate() on "tomorrow", "31/31/31" and nullptr, and
+	// Locale::StringToDate() on "not a date".
+	// Success criteria: ParseShortDate() fails for all three; StringToDate() returns B_OK with a
+	// date within 5 seconds of now.
+	// Why it matters: a typo in a date field must not become a nonsense date; the date fields and
+	// the transaction data rely on the fallback to today.
 	time_t parsed = 0;
 	EXPECT_NE(ParseShortDate("tomorrow", parsed), B_OK);
 	EXPECT_NE(ParseShortDate("31/31/31", parsed), B_OK);
@@ -147,6 +179,12 @@ TEST(LocaleTest, RefusesWhatIsNoDate)
 // The helpers for strings do what BString did for them.
 TEST(LocaleTest, CapitalizesWordsAndEscapesXml)
 {
+	// What is tested: the string helpers that replace BString in the port, CapitalizeEachWord() on
+	// "hello wIDE world", IllegalCharsToEntities() on a"b'c, and GetVersionString().
+	// Success criteria: the results are "Hello Wide World" and "a&quot;b&apos;c", and the version
+	// is not empty.
+	// Why it matters: IllegalCharsToEntities() keeps the XML that Category writes well-formed, and
+	// the version goes into every bug report.
 	std::string words = "hello wIDE world";
 	CapitalizeEachWord(words);
 	EXPECT_EQ(words, "Hello Wide World");

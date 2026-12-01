@@ -22,12 +22,40 @@ cmake --preset app && cmake --build --preset app                         # with 
 Under Linux, Skia and SDL3 need `libgl1-mesa-dev libegl-dev libx11-dev libxext-dev
 libwayland-dev wayland-protocols libxkbcommon-dev`.
 
+The preset `docs` builds with coverage instrumentation and writes the test results as JUnit
+(`build/docs/test-results.xml`); the Docs workflow turns them into the site's test-evidence page
+and the coverage report.
+
 A single file can be checked without the full build:
 
 ```sh
 g++ -std=c++23 -Wall -Wextra -Wno-multichar -fsyntax-only -Iexternal/NewGUI/include -Isrc \
     -Ibuild/dev/vcpkg_installed/x64-linux/include src/Foo.cpp
 ```
+
+## Tests
+
+GoogleTest under `tests/`, labelled `capitalbe` (the test presets select the label, as NewGUI
+registers its own tests in the same build tree). UI tests drive the application headless with
+NewGUI's test kit (`tests/AppSmokeTest.cpp`).
+
+Every test opens with a **rationale block**: three labels, in this order, each followed by its
+answer, then a bare `//` line before the first Given/When/Then line, if there is one:
+
+```cpp
+TEST(FixedTest, KeepsTwoDecimalPlaces)
+{
+	// What is tested: ...
+	// Success criteria: ...
+	// Why it matters: ...
+	//
+	// Given
+```
+
+The answers say what the test checks and why that matters for CapitalBe, not how the test is
+written. The site's test-evidence page shows them next to the result of each test
+(`.github/scripts/generate-test-catalog.py`); `generate-test-catalog.py --check` checks their
+shape without a test run, the Build workflow runs it on every pull request.
 
 ## Rules
 

@@ -44,6 +44,18 @@
         "CAPITALBE_WITH_SDL3": "ON",
         "CAPITALBE_WARNINGS_AS_ERRORS": "ON"
       }
+    },
+    {
+      "name": "docs",
+      "displayName": "Docs: coverage, test results as JUnit",
+      "inherits": "base",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "VCPKG_MANIFEST_FEATURES": "tests",
+        "CAPITALBE_BUILD_TESTS": "ON",
+        "CAPITALBE_COVERAGE": "ON",
+        "CAPITALBE_WARNINGS_AS_ERRORS": "ON"
+      }
     }
   ],
   "buildPresets": [
@@ -58,6 +70,10 @@
     {
       "name": "ci",
       "configurePreset": "ci"
+    },
+    {
+      "name": "docs",
+      "configurePreset": "docs"
     }
   ],
   "testPresets": [
@@ -84,6 +100,19 @@
           "label": "capitalbe"
         }
       }
+    },
+    {
+      "name": "docs",
+      "configurePreset": "docs",
+      "output": {
+        "outputOnFailure": true,
+        "outputJUnitFile": "test-results.xml"
+      },
+      "filter": {
+        "include": {
+          "label": "capitalbe"
+        }
+      }
     }
   ],
   "workflowPresets": [
@@ -101,6 +130,23 @@
         {
           "type": "test",
           "name": "ci"
+        }
+      ]
+    },
+    {
+      "name": "docs",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "docs"
+        },
+        {
+          "type": "build",
+          "name": "docs"
+        },
+        {
+          "type": "test",
+          "name": "docs"
         }
       ]
     }

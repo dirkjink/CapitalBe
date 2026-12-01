@@ -37,3 +37,10 @@ updates:
       codeql-action:
         patterns:
           - github/codeql-action*
+  # The hash-pinned Python dependencies of the docs site (MkDocs Material,
+  # gcovr). Pinning keeps a compromised release out, Dependabot keeps the
+  # pins from going stale.
+  - package-ecosystem: pip
+    directory: /.github
+    schedule:
+      interval: weekly

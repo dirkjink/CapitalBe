@@ -17,6 +17,11 @@ project(CapitalBe
 option(CAPITALBE_WITH_SDL3 "Real windows through NewGUI's SDL3 platform (vcpkg feature sdl3)" OFF)
 option(CAPITALBE_BUILD_TESTS "Build the unit and UI tests (vcpkg feature tests)" OFF)
 option(CAPITALBE_WARNINGS_AS_ERRORS "Treat compiler warnings as errors" OFF)
+option(CAPITALBE_COVERAGE "Instrument CapitalBe's code for coverage measurement (GCC and Clang)" OFF)
+
+if(CAPITALBE_COVERAGE AND MSVC)
+    message(FATAL_ERROR "CAPITALBE_COVERAGE needs GCC or Clang (gcov)")
+endif()
 
 # NewGUI with Skia, its text subsystem and vector icons; SDL3 for windows.
 set(NGUI_WITH_SKIA ON CACHE BOOL "" FORCE)
@@ -78,6 +83,17 @@ foreach(target capitalbe_core CapitalBe)
         target_compile_options(${target} PRIVATE -Wall -Wextra -Wno-multichar)
         if(CAPITALBE_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
+        endif()
+        if(CAPITALBE_COVERAGE)
+            # Instrumented build for the coverage report (gcov/gcovr), never
+            # shipped; CapitalBe's code only, not NewGUI's (it has its own
+            # report). -fprofile-update=atomic: windows and loopers run on
+            # threads of their own; without atomic updates the counters race
+            # and gcov reports negative hits, which gcovr rejects (as in
+            # NewGUI). The link option reaches whatever links the static
+            # capitalbe_core, the tests included.
+            target_compile_options(${target} PRIVATE --coverage -fprofile-update=atomic)
+            target_link_options(${target} PUBLIC --coverage)
         endif()
     endif()
 endforeach()
