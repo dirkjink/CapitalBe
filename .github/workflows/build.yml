@@ -2,13 +2,15 @@
 # "ci": Skia, SDL3 and the tests) on the oldest GCC and Clang that NewGUI
 # supports. The job "Build" summarizes them and is the status check to
 # require. It replaces the Haiku build (build.yaml), which ran the Makefile
-# that this branch no longer has.
+# that this branch no longer has. The dependency scan runs alongside,
+# outside the required check.
 #
 # Taken from NewGUI's build workflow, as are the actions under
-# .github/actions and .github/scripts/apt-install.sh.
+# .github/actions and the scripts under .github/scripts.
 #
 # All actions are pinned to commit SHAs, not mutable tags: a moved tag would
-# otherwise run foreign code with this workflow's token.
+# otherwise run foreign code with this workflow's token. Dependabot keeps the
+# pins current.
 
 name: Build
 
@@ -16,6 +18,11 @@ on:
   push:
     branches: [newgui]
   pull_request:
+  # Weekly, so a newly published advisory surfaces even when nothing was
+  # committed - a scan that only runs on changes cannot see the world
+  # changing around unchanged code.
+  schedule:
+    - cron: "29 4 * * 1"
   workflow_dispatch:
 
 permissions:
@@ -80,6 +87,64 @@ jobs:
 
       - name: Test
         run: ctest --preset ci
+
+  # Published advisories in the dependencies that ship. Deliberately not
+  # part of the required check "Build": a newly published advisory must be
+  # visible at once, but it must not block unrelated pull requests. vcpkg
+  # installs the manifest without the "tests" feature, so the SBOM holds
+  # exactly the shipped ports; NewGUI is added with its submodule commit.
+  dependency-scan:
+    name: Dependency vulnerability scan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      # Same compiler and cache as the job "Linux (gcc-13)", so that Skia is
+      # built once.
+      CC: gcc-13
+      CXX: g++-13
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Set up vcpkg
+        uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: gcc-13
+
+      - name: Install the window system headers
+        run: .github/scripts/apt-install.sh libx11-dev libxext-dev libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgl-dev libgles-dev
+
+      # Everything that ships: the default dependencies and SDL3, without
+      # the test-only "tests" feature.
+      - name: Install the shipped dependencies
+        run: '"$VCPKG_ROOT/vcpkg" install --triplet x64-linux --x-feature=sdl3 --x-install-root=build/sbom/vcpkg_installed'
+
+      # vcpkg's new packages for later runs, also when the step failed
+      - name: Keep the vcpkg packages
+        if: always()
+        uses: ./.github/actions/save-vcpkg
+
+      - name: Generate the SPDX SBOM of the shipped dependencies
+        run: python3 .github/scripts/vcpkg-sbom.py build/sbom/vcpkg_installed/x64-linux build/sbom/capitalbe.spdx.json
+
+      # Fails the job when a dependency is affected by a known advisory.
+      # Exceptions go into osv-scanner.toml with reason and expiry date, see
+      # the script.
+      - name: Scan the SBOM against the OSV database
+        run: python3 .github/scripts/osv-scan.py build/sbom/capitalbe.spdx.json
+
+      # Kept regardless of the scan result, so a red run leaves behind the
+      # exact dependency set it judged.
+      - name: Upload SBOM
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-spdx
+          path: build/sbom/capitalbe.spdx.json
+          if-no-files-found: error
 
   build:
     name: Build
