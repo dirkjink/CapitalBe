@@ -93,8 +93,10 @@ foreach(target capitalbe_core CapitalBe)
             target_compile_options(${target} PRIVATE /WX)
         endif()
     else()
-        # Haiku's four-character message constants ('abcd') are everywhere
-        target_compile_options(${target} PRIVATE -Wall -Wextra -Wno-multichar)
+        # Haiku's four-character message constants ('abcd') are everywhere.
+        # -Wdate-time: __DATE__ and __TIME__ would make the build differ from
+        # one day to the next (reproducible builds, as in NewGUI).
+        target_compile_options(${target} PRIVATE -Wall -Wextra -Wno-multichar -Wdate-time)
         if(CAPITALBE_WARNINGS_AS_ERRORS)
             target_compile_options(${target} PRIVATE -Werror)
         endif()
@@ -108,6 +110,14 @@ foreach(target capitalbe_core CapitalBe)
             # capitalbe_core, the tests included.
             target_compile_options(${target} PRIVATE --coverage -fprofile-update=atomic)
             target_link_options(${target} PUBLIC --coverage)
+        else()
+            # Reproducible builds: no absolute source paths in the objects
+            # (__FILE__, debug information); the build directories lie
+            # below the source directory, so they are covered as well. Left
+            # out for coverage: it also rewrites the paths in the coverage
+            # notes, and gcovr could no longer find the sources (as in
+            # NewGUI).
+            target_compile_options(${target} PRIVATE "-ffile-prefix-map=${PROJECT_SOURCE_DIR}/=")
         endif()
         if(CAPITALBE_FUZZING)
             # Coverage feedback for libFuzzer in CapitalBe's code, not only in
