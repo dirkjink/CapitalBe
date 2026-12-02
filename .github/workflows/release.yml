@@ -141,12 +141,12 @@ jobs:
 
       # The program for Linux x86-64: the preset "app", the build the CI tests
       # and checks for reproducibility (RelWithDebInfo; Release would be a
-      # build nobody tested, and GCC 13 warns at -O3 in NewGUI's SDL3
-      # platform), its debug information stripped; packed with what it loads
-      # from beside itself and the license texts of what is linked into it
-      # (package-linux.sh, twice and compared). Built on Ubuntu 24.04, it
-      # needs glibc 2.38 and the libstdc++ of GCC 13 or newer, and libEGL and
-      # libGLESv2 (libglvnd); the newest glibc version it asks for is printed.
+      # build nobody tested), its debug information stripped; packed with
+      # what it loads from beside itself and the license texts of what is
+      # linked into it (package-linux.sh, twice and compared). Built on
+      # Ubuntu 24.04, it needs glibc 2.38 and the libstdc++ of GCC 13 or
+      # newer, and libEGL and libGLESv2 (libglvnd); the newest glibc version
+      # it asks for is printed.
       - name: Build the Linux program
         env:
           VERSION: ${{ steps.meta.outputs.version }}
