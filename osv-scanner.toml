@@ -43,6 +43,16 @@ id = "CVE-2026-139881"
 ignoreUntil = 2027-02-28
 reason = "Predictable hash salt after a short read of /dev/urandom, which lets crafted XML flood the parser's hash tables; the CapitalBe program contains no expat code (Skia's XML and Android font parsers are not linked, vcpkg's libdbus is not linked) and no expat release fixes it yet. Assessed 2026-12-01."
 
+[[IgnoredVulns]]
+id = "CVE-2026-141595"
+ignoreUntil = 2027-02-28
+reason = "Quadratic CPU time in storeAtts for many valueless (#IMPLIED) default attributes of one element in an internal DTD; the CapitalBe program contains no expat code (checked with nm on the build with NewGUI 540a0b4, 2026-12-02) and no expat release fixes it yet (2.11.0 is the last affected). Assessed 2026-12-02."
+
+[[IgnoredVulns]]
+id = "CVE-2026-141596"
+ignoreUntil = 2027-02-28
+reason = "NULL pointer dereference in doContent when a handler suspends the parser inside a CDATA section of an internal general entity; the CapitalBe program contains no expat code and suspends no parser (checked with nm on the build with NewGUI 540a0b4, 2026-12-02), and no expat release fixes it yet (2.11.0 is the last affected). Assessed 2026-12-02."
+
 # SQLite (port sqlite3, default feature json1 only) is linked into the
 # program as a library. vcpkg builds its command-line shell only with the
 # feature "tool", which CapitalBe does not use, and the program contains no
