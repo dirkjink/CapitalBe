@@ -50,11 +50,14 @@ concurrency:
 jobs:
   # Whether a pull request changes more than documentation. The jobs that
   # build, test or scan the code run only if it does; formatting, spelling,
-  # the build check and the docs site (docs.yml) run always. Documentation
-  # are the Markdown files, mkdocs.yml and the issue forms; the program's
-  # help (capitalbe/data/documentation) is HTML and counts as code, as the
-  # build copies it. A push to newgui, the weekly run and a manual one
-  # always run every job.
+  # the rationale check, the build check and the docs site (docs.yml) run
+  # always. Documentation are the Markdown files, mkdocs.yml and the issue
+  # forms, and the files that only those always-running checks read: the
+  # docs workflow with its scripts and Python requirements, and codespell's
+  # configuration and requirements. The program's help
+  # (capitalbe/data/documentation) is HTML and counts as code, as the build
+  # copies it. A push to newgui, the weekly run and a manual one always run
+  # every job.
   changes:
     name: Changes
     runs-on: ubuntu-24.04
@@ -87,6 +90,12 @@ jobs:
               while IFS= read -r file; do
                 case "$file" in
                   *.md | mkdocs.yml | .github/ISSUE_TEMPLATE/*) ;;
+                  .github/workflows/docs.yml | .github/docs-requirements.txt | \
+                    .github/mkdocs-requirements.txt) ;;
+                  .github/scripts/generate-doc-pages.py | \
+                    .github/scripts/generate-coverage-badge.py | \
+                    .github/scripts/generate-test-catalog.py) ;;
+                  .codespellrc | .github/requirements.txt) ;;
                   *) code=true ;;
                 esac
               done <<<"$files"
@@ -380,11 +389,11 @@ jobs:
 
   # The rationale blocks of the tests feed the test-evidence page of the docs
   # site (CONVENTION.md, section 9); a missing or malformed one fails here,
-  # before it can reach the page. Reads the sources only, no build needed.
+  # before it can reach the page. Reads the sources only, no build needed,
+  # so it runs for every change: the job "Changes" counts its script,
+  # generate-test-catalog.py, as documentation.
   test-rationale:
     name: Test rationale
-    needs: changes
-    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -399,7 +408,8 @@ jobs:
   # The required status check for "newgui": succeeds only if every job above
   # succeeded (a skipped or canceled one fails it too). For a pull request
   # that changes only documentation, the jobs that "changes" leaves out count
-  # as passed when skipped; the formatting and spelling check must still pass.
+  # as passed when skipped; the formatting and spelling check and the
+  # rationale check must still pass.
   build:
     name: Build
     if: always()
@@ -423,4 +433,5 @@ jobs:
           jq -e --arg code "$CODE" 'to_entries
             | all(.[]; .value.result == "success"
                 or ($code == "false" and .value.result == "skipped"
-                    and .key != "changes" and .key != "style"))' <<<"$NEEDS" >/dev/null
+                    and .key != "changes" and .key != "style"
+                    and .key != "test-rationale"))' <<<"$NEEDS" >/dev/null
