@@ -1,34 +1,34 @@
-# Sicherheitsrichtlinie
+# Security policy
 
-## Unterstützte Versionen
+## Supported versions
 
-Die Portierung von CapitalBe auf NewGUI (Branch `newgui`) hat noch keine Freigabe. Sicherheitskorrekturen fließen in `newgui` ein. Ab der ersten Freigabe erhält nur die jeweils neueste Version Korrekturen. Die Haiku-Version betreut das Original-Repository [HaikuArchives/CapitalBe](https://github.com/HaikuArchives/CapitalBe).
+The port of CapitalBe to NewGUI (branch `newgui`) has no release yet. Security fixes go into `newgui`. From the first release on, only the latest release receives fixes. The Haiku version is maintained by the original repository [HaikuArchives/CapitalBe](https://github.com/HaikuArchives/CapitalBe).
 
-## Eine Schwachstelle melden
+## Reporting a vulnerability
 
-Schwachstellen bitte **nicht** als öffentliches Issue melden, sondern vertraulich über
+Please do **not** report vulnerabilities as public issues. Report them privately through
 [GitHub Security Advisories](https://github.com/dirkjink/CapitalBe/security/advisories/new).
 
-Hilfreich sind:
+Helpful details:
 
-- eine Beschreibung der Schwachstelle und ihrer Auswirkung
-- die betroffene Version bzw. der Commit
-- Schritte zur Reproduktion oder ein Proof of Concept, falls vorhanden; bitte mit erfundenen statt echten Kontodaten
+- a description of the vulnerability and its impact
+- the affected version or commit
+- steps to reproduce, or a proof of concept if there is one; please with made-up rather than real account data
 
-Eine Eingangsbestätigung kommt innerhalb weniger Tage. Bitte vor einer Veröffentlichung angemessen Zeit für eine Korrektur lassen.
+You will get an acknowledgment within a few days. Please allow reasonable time for a fix before you disclose the vulnerability.
 
-## Hinweise zum Umfang
+## Scope
 
-CapitalBe verwaltet persönliche Finanzdaten und liest Dateien, die nicht von ihm selbst stammen müssen: **Kontodateien** (SQLite-Datenbanken) und **QIF-Dateien** beim Import. Ausdrücklich willkommen sind Meldungen über Speicherfehler (Überläufe, Use-after-free, undefiniertes Verhalten) beim Einlesen solcher Dateien und über Wege, auf denen Kontodaten unbeabsichtigt nach außen gelangen.
+CapitalBe manages personal financial data and reads files that need not come from CapitalBe itself: **account files** (SQLite databases) and **QIF files** on import. Reports are explicitly welcome about memory errors (overflows, use-after-free, undefined behavior) while reading such files, and about ways in which account data leaks out unintentionally.
 
-Die Oberfläche stellt [NewGUI](https://github.com/dirkjink/NewGUI) bereit. Schwachstellen dort bitte bei NewGUI melden.
+The user interface is provided by [NewGUI](https://github.com/dirkjink/NewGUI). Please report vulnerabilities in NewGUI to the NewGUI project.
 
-Bereits umgesetzte Maßnahmen:
+## Measures in place
 
-- **Der Code wird statisch analysiert.** Der Workflow CodeQL untersucht CapitalBes eigenen Code (C++) und die Workflow-Definitionen bei jeder Änderung und wöchentlich. Die Ergebnisse stehen unter Security → Code scanning.
-- **Abhängigkeiten werden laufend geprüft.** Der Build-Workflow erzeugt eine SBOM (SPDX 2.3) der ausgelieferten vcpkg-Abhängigkeiten und von NewGUI und schlägt fehl, wenn eine davon von einer in [OSV](https://osv.dev/) bekannten Schwachstelle betroffen ist, bei jeder Änderung und wöchentlich. Die SBOM liegt jedem Lauf als Artefakt bei. Ausnahmen stehen mit Begründung und Ablaufdatum in `osv-scanner.toml`. Dependabot schlägt Aktualisierungen der vcpkg-Baseline, von NewGUI und der per SHA gepinnten Actions vor.
-- **Was von außen kommt, wird gefuzzt.** Zwei libFuzzer-Ziele prüfen die beiden Eingaben von außen: `capitalbe/capitalbe/Import.fuzz.cpp` füttert den QIF-Import mit beliebigen Bytes, `capitalbe/capitalbe/Database.fuzz.cpp` öffnet Kontodateien mit feindlichem Inhalt (eine gültige SQLite-Datei, deren Werte, Tabellen und Versionsnummer eine Fuzz-Eingabe verändert hat) und liest sie wie die Anwendung. Der Workflow Fuzz untersucht beide jede Nacht mit AddressSanitizer und UndefinedBehaviorSanitizer, jeder Testlauf spielt die eingecheckten Eingaben erneut ab.
-- **Der Build ist reproduzierbar.** Gleiche Quellen und gleicher Compiler ergeben ein byte-identisches Programm, egal wo die Quellen liegen. Der Build-Workflow prüft das bei jeder Änderung.
-- **Sanitizer und clang-tidy laufen mit.** Der Build-Workflow führt die Tests bei jeder Änderung auch unter AddressSanitizer und UndefinedBehaviorSanitizer aus (Preset `asan`) und prüft jede übersetzte Datei mit clang-tidy (Preset `tidy`); Compiler-Warnungen sind dort Fehler.
-- **Release-Assets tragen eine SLSA-Provenance.** Der Release-Workflow baut Quellarchiv (mit NewGUI), das Linux-Programm und SBOM aus dem Release-Tag, hängt sie an das GitHub-Release und ergänzt eine mit Sigstore signierte SLSA-Provenance (`*.intoto.jsonl`), prüfbar mit [slsa-verifier](https://github.com/slsa-framework/slsa-verifier). Das Quellarchiv ist reproduzierbar, die Provenance gilt also für jede nachgebaute Kopie (`docs/RELEASE.md`).
-- **Die Aufstellung des Repositorys wird öffentlich bewertet** (OpenSSF Scorecard, Workflow `scorecard.yml`). Sie ist ein Hinweis auf die Aufstellung, keine Note: Einige Prüfungen setzen ein Projekt mit mehreren Maintainern und Pflicht-Reviews voraus und fallen bei einem einzelnen Maintainer zwangsläufig niedrig aus.
+- **The code is analyzed statically.** The CodeQL workflow analyzes CapitalBe's own code (C++) and the workflow definitions on every change and weekly. Results are listed under Security → Code scanning.
+- **Dependencies are checked continuously.** The Build workflow generates an SBOM (SPDX 2.3) of the shipped vcpkg dependencies and of NewGUI, and fails when one of them is affected by an advisory known to [OSV](https://osv.dev/), on every change and weekly. The SBOM is attached to every run as an artifact. Exceptions are listed with a reason and an expiry date in `osv-scanner.toml`. Dependabot proposes updates of the vcpkg baseline, of NewGUI and of the SHA-pinned actions.
+- **What comes from outside is fuzzed.** Two libFuzzer targets cover the two inputs from outside: `capitalbe/capitalbe/Import.fuzz.cpp` feeds arbitrary bytes to the QIF import, `capitalbe/capitalbe/Database.fuzz.cpp` opens account files with hostile content (a valid SQLite file whose values, tables and version number a fuzz input has changed) and reads them as the application does. The Fuzz workflow explores both every night with AddressSanitizer and UndefinedBehaviorSanitizer; every test run replays the checked-in inputs.
+- **The build is reproducible.** The same sources with the same compiler give a byte-identical program, wherever the sources are checked out. The Build workflow checks this on every change.
+- **Sanitizers and clang-tidy run along.** On every change the Build workflow also runs the tests under AddressSanitizer and UndefinedBehaviorSanitizer (preset `asan`) and checks every compiled file with clang-tidy (preset `tidy`); compiler warnings are errors there.
+- **Release assets carry SLSA provenance.** The Release workflow builds the source archive (with NewGUI), the Linux program and the SBOM from the release tag, attaches them to the GitHub release and adds an SLSA provenance signed via Sigstore (`*.intoto.jsonl`), verifiable with [slsa-verifier](https://github.com/slsa-framework/slsa-verifier). The source archive is reproducible, so the provenance holds for every rebuilt copy (`docs/RELEASE.md`).
+- **The repository setup is assessed publicly** (OpenSSF Scorecard, workflow `scorecard.yml`). It is an indicator of the setup, not a grade: some checks assume several maintainers and required reviews and score low for a single maintainer.
