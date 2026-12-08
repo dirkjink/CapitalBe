@@ -1,0 +1,102 @@
+/*
+	AutoTextControl.h: A BTextControl which notifies on each keypress
+	Written by DarkWyrm <darkwyrm@earthlink.net>, Copyright 2007
+	Released under the MIT license.
+*/
+#pragma once
+
+#include <capitalbe/port_support.hpp>
+
+#include <ngui/MessageFilter.h>
+#include <ngui/Messenger.h>
+#include <ngui/TextControl.h>
+
+#include <memory>
+
+class AutoTextControlFilter;
+
+// NewGUI port: whether the modifiers \a mod of a key message include \a key
+// (Haiku: mod & B_SHIFT_KEY).
+inline bool
+HasModifier(int32 mod, ngui::BModifier key)
+{
+	return ngui::BModifierFlags::FromRaw(static_cast<uint32>(mod)).Has(key);
+}
+
+/*
+	The AutoTextControl provides realtime updates to any changes made to it.
+	It also provides the ability to limit the text to a certain number of
+	characters.
+
+	If, for some reason, you want to disable the updates-per-keypress, pass
+	a regular BMessageFilter to the SetFilter method.
+
+	NewGUI port: the control owns its filter. While the control is in a window,
+	a common filter of the window hands the window's key-down messages to it
+	(NewGUI's key events go to the window, which gives them to its focus view).
+*/
+
+class AutoTextControl : public ngui::BTextControl {
+public:
+	AutoTextControl(const char* name, const char* label, const char* text,
+		std::unique_ptr<ngui::BMessage> msg,
+		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::Navigable);
+
+	virtual ~AutoTextControl();
+
+	virtual void AttachedToWindow() override;
+	virtual void DetachedFromWindow() override;
+
+	void SetFilter(std::unique_ptr<AutoTextControlFilter> filter);
+
+	AutoTextControlFilter* GetFilter() { return fFilter.get(); }
+
+	void SetCharacterLimit(const uint32& limit);
+	uint32 GetCharacterLimit(const uint32& limit);
+
+private:
+	friend class AutoTextControlFilter;
+
+	void _InstallFilter();
+	void _RemoveFilter();
+
+	std::unique_ptr<AutoTextControlFilter> fFilter;
+	// the window's common filter that hands key-down messages to fFilter
+	ngui::BMessageFilter* fWindowFilter;
+	uint32 fCharLimit;
+};
+
+/*
+	This class does all of the heavy lifting for AutoTextControl's realtime
+	updates.
+
+	You can further customize input and updates by subclassing the
+	KeyFilter hook function. When doing so, the current key message can
+	be accessed by way of GetCurrentMessage(). However, it will return NULL
+	when called from any other method.
+
+	NewGUI port: \a key of KeyFilter() is the first byte of the message's
+	"bytes" (Haiku's "raw_char"; keys::kTab, keys::kUpArrow ... for the keys
+	that type no text), \a mod its "modifiers" (ngui::BModifier bits).
+*/
+class AutoTextControlFilter : public ngui::BMessageFilter {
+public:
+	AutoTextControlFilter(AutoTextControl* checkview);
+	~AutoTextControlFilter();
+	virtual ngui::BFilterResult Filter(ngui::BMessage* msg, ngui::BHandler** target) override;
+	virtual ngui::BFilterResult KeyFilter(const int32& key, const int32& mod);
+
+	AutoTextControl* TextControl() const { return fBox; }
+
+	ngui::BMessage* GetCurrentMessage() { return fCurrentMessage; }
+
+	void SendMessage(const ngui::BMessage& msg);
+	void SetMessenger(std::unique_ptr<ngui::BMessenger> msgr);
+	ngui::BMessenger* GetMessenger();
+
+private:
+	AutoTextControl* fBox;
+	ngui::BMessage* fCurrentMessage;
+	std::unique_ptr<ngui::BMessenger> fMessenger;
+};
+

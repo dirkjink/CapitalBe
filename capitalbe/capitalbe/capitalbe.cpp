@@ -25,7 +25,7 @@
 #include <string>
 #include <string_view>
 
-#include <capitalbe/App.hpp>
+#include <capitalbe/app.hpp>
 
 using namespace ngui;
 
