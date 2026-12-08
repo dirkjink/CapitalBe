@@ -1,14 +1,19 @@
 # CapitalBe on NewGUI — porting guide
 
 This branch (`newgui`) ports CapitalBe from Haiku's API to
-[NewGUI](https://github.com/dirkjink/NewGUI), a cross-platform C++23 toolkit modelled on
+[NewGUI](https://github.com/dirkjink/NewGUI), a cross-platform C++23 toolkit modeled on
 Haiku's Interface Kit (Skia for drawing, SDL3 for windows). The port is also a probe of
 NewGUI's API: whatever CapitalBe needs and NewGUI lacks is collected in
 [Gaps found in NewGUI](#gaps-found-in-newgui).
 
-The files keep their names, classes and structure, so `git diff master -- src/Foo.cpp`
-shows exactly what the port changed, and merges from master conflict exactly where ported
-code changed upstream. The Haiku build (Makefile, rdef) is not kept on this branch.
+The files keep their names, classes and structure, so
+`git diff master -- src/Foo.cpp capitalbe/capitalbe/Foo.cpp` shows exactly what the port changed,
+and merges from master conflict exactly where ported code changed upstream (git follows the
+files into the layout of the template cmake-canonical: `src/Foo.cpp` became
+`capitalbe/capitalbe/Foo.cpp`, `src/Foo.h` became `capitalbe/capitalbe/Foo.hpp`). The Haiku build
+(Makefile, rdef) is not kept on this branch. The layout, the presets and the checks are described
+in [project-structure.md](project-structure.md), the rules for the code in
+[CONVENTION.md](https://github.com/dirkjink/CapitalBe/blob/newgui/CONVENTION.md).
 
 ## Building
 
@@ -18,6 +23,9 @@ export VCPKG_ROOT=~/vcpkg
 cmake --preset dev && cmake --build --preset dev && ctest --preset dev   # headless, with tests
 cmake --preset app && cmake --build --preset app                         # with SDL3 windows
 ```
+
+The program is `build/<preset>/capitalbe/CapitalBe`, with the translations, the help and Haiku's
+icons beside it.
 
 Under Linux, Skia and SDL3 need `libgl1-mesa-dev libegl-dev libx11-dev libxext-dev
 libwayland-dev wayland-protocols libxkbcommon-dev`.
@@ -29,15 +37,15 @@ and the coverage report.
 A single file can be checked without the full build:
 
 ```sh
-g++ -std=c++23 -Wall -Wextra -Wno-multichar -fsyntax-only -Iexternal/NewGUI/include -Isrc \
-    -Ibuild/dev/vcpkg_installed/x64-linux/include src/Foo.cpp
+g++ -std=c++23 -Wall -Wextra -Wno-multichar -fsyntax-only -Iexternal/NewGUI/include -Icapitalbe \
+    -Ibuild/dev/vcpkg_installed/x64-linux/include capitalbe/capitalbe/Foo.cpp
 ```
 
 ## Tests
 
-GoogleTest under `tests/`, labelled `capitalbe` (the test presets select the label, as NewGUI
-registers its own tests in the same build tree). UI tests drive the application headless with
-NewGUI's test kit (`tests/AppSmokeTest.cpp`).
+GoogleTest, one executable per unit test `capitalbe/capitalbe/<Name>.test.cpp` next to the code
+(`capitalbe_add_unit_test()` in `capitalbe/CMakeLists.txt`). UI tests drive the application
+headless with NewGUI's test kit (`App.test.cpp`).
 
 Every test opens with a **rationale block**: three labels, in this order, each followed by its
 answer, then a bare `//` line before the first Given/When/Then line, if there is one:
@@ -59,95 +67,31 @@ shape without a test run, the Build workflow runs it on every pull request.
 
 ## Fuzzing
 
-Code that reads data from outside (QIF imports, ledger files) gets a libFuzzer target in
-`tests/fuzz/<Name>Fuzz.cpp`, defined with `CAPITALBE_FUZZ_TARGET(Name)` (`tests/fuzz/FuzzTarget.h`).
+Code that reads data from outside (QIF imports, ledger files) gets a libFuzzer target next to the
+code, `capitalbe/capitalbe/<File>.fuzz.cpp` (`capitalbe_add_fuzz_target()`), defined with
+`CAPITALBE_FUZZ_TARGET(Name)` (`capitalbe/fuzz/FuzzTarget.hpp`).
 Its body opens with a rationale block like a test and checks the code's invariants with
-`CAPITALBE_FUZZ_CHECK`; the sanitizers add memory errors and undefined behaviour. The targets run
+`CAPITALBE_FUZZ_CHECK`; the sanitizers add memory errors and undefined behavior. The targets run
 in two ways:
 
-- **Regression mode**, in every test run: `FuzzRegressionTest.<Name>` runs the empty input and
-  every file of `tests/fuzz/corpus/<Name>/`.
+- **Regression mode**, in every test run: the test `capitalbe.<File>.fuzz` runs the empty input
+  and every file of `capitalbe/fuzz/corpus/capitalbe.<File>.fuzz/`.
 - **Fuzzing**, nightly in the Fuzz workflow and locally with Clang:
 
   ```sh
   CC=clang CXX=clang++ cmake --preset fuzz
-  cmake --build --preset fuzz --target capitalbe_fuzz_ImportQif
-  build/fuzz/tests/capitalbe_fuzz_ImportQif -max_total_time=60 work/ tests/fuzz/corpus/ImportQif
+  cmake --build --preset fuzz --target capitalbe.Import.fuzz
+  build/fuzz/capitalbe/capitalbe.Import.fuzz -max_total_time=60 work/ \
+    capitalbe/fuzz/corpus/capitalbe.Import.fuzz
   ```
 
-A finding is fixed in the code, and its input is committed to `tests/fuzz/corpus/<Name>/`, where
-it stays as a regression input. `SetBugHandler()` (`CBLocale.h`) lets a target run without an
+A finding is fixed in the code, and its input is committed to the target's corpus, where it stays
+as a regression input. `SetBugHandler()` (`CBLocale.hpp`) lets a target run without an
 application: what `ShowBug()` would report reaches the target instead of a file and an alert.
 
 ## Releases
 
-A release is a tag `vMAJOR.MINOR.PATCH` (a pre-release `v3.0.0-rc.1` releases 3.0.0) on `newgui`
-whose version `CMakeLists.txt` and `vcpkg.json` state as well; publishing the GitHub release starts
-the Release workflow. It attaches:
-
-- `capitalbe-<version>.tar.gz`: the sources of the tag, NewGUI included (`git archive` leaves the
-  submodule out, so its archive is appended);
-- `capitalbe-<version>-linux-x86_64.tar.gz`: the program for Linux, the build of the preset `app`
-  the CI tests and checks for reproducibility, its debug information stripped, with the
-  translations, the help and Haiku's icons beside it, the README, the changelog and, under
-  `licenses/`, the license texts of CapitalBe, NewGUI with its fonts and icons and the vcpkg
-  libraries linked into it (`.github/scripts/package-linux.sh`). Built on Ubuntu 24.04, it needs
-  glibc 2.38 and the libstdc++ of GCC 13 or newer (Ubuntu 24.04, Debian 13, Fedora 39 or later),
-  libEGL and libGLESv2 (libglvnd) and an X11 or Wayland session;
-- `capitalbe-<version>.spdx.json`: the SBOM of the shipped dependencies and NewGUI;
-- `capitalbe-<version>.intoto.jsonl`: the SLSA provenance of all three, signed with Sigstore.
-
-The archive is reproducible: its bytes depend on the two commits only (no timestamps of the build;
-`SOURCE_DATE_EPOCH` is the tagged commit's time). Anyone can rebuild it and compare:
-
-```sh
-git clone --recurse-submodules --branch v3.0.0 https://github.com/dirkjink/CapitalBe.git
-cd CapitalBe
-git archive --format=tar --prefix=capitalbe-3.0.0/ HEAD > source.tar
-git -C external/NewGUI archive --format=tar --prefix=capitalbe-3.0.0/external/NewGUI/ HEAD > newgui.tar
-tar --concatenate --file=source.tar newgui.tar
-gzip -9n < source.tar | sha256sum
-```
-
-and check the release's assets against the provenance with
-[slsa-verifier](https://github.com/slsa-framework/slsa-verifier):
-
-```sh
-slsa-verifier verify-artifact capitalbe-3.0.0.tar.gz \
-  --provenance-path capitalbe-3.0.0.intoto.jsonl \
-  --source-uri github.com/dirkjink/CapitalBe --source-tag v3.0.0
-```
-
-The program built from the sources is reproducible as well: the same sources and compiler give
-the same bytes, wherever the sources lie (`-ffile-prefix-map`, `-Wdate-time` in `CMakeLists.txt`).
-The job "Reproducible" of the Build workflow builds it twice at different paths and compares.
-
-### Backfilling a release
-
-An asset added to the workflow after a release was made can be added to that release by starting
-the Release workflow by hand on `newgui` with the release's tag:
-
-```sh
-gh workflow run release.yml --ref newgui -f tag=v3.0.0
-```
-
-It builds from the tag with the packaging scripts of `newgui` and replaces the assets with
-`--clobber`; the source archive and the SBOM come out byte-identical, so their published
-provenance stays valid. The run's own provenance names the branch `newgui` as its source, not the
-tag. The workflow therefore does not attach it, and it does not replace the published one: it is
-the run's artifact `capitalbe-<version>-backfill.intoto.jsonl`. Attach it under the name of the
-new asset and verify with `--source-branch newgui`:
-
-```sh
-gh run download <run-id> -n capitalbe-3.0.0-backfill.intoto.jsonl
-mv capitalbe-3.0.0-backfill.intoto.jsonl capitalbe-3.0.0-linux-x86_64.intoto.jsonl
-slsa-verifier verify-artifact capitalbe-3.0.0-linux-x86_64.tar.gz \
-  --provenance-path capitalbe-3.0.0-linux-x86_64.intoto.jsonl \
-  --source-uri github.com/dirkjink/CapitalBe --source-branch newgui
-gh release upload v3.0.0 capitalbe-3.0.0-linux-x86_64.intoto.jsonl
-```
-
-v3.0.0 got its Linux program this way (run 46727325366); its release notes say so.
+How a release is made, what it contains and how to check it: [RELEASE.md](RELEASE.md).
 
 ## Rules
 
@@ -156,7 +100,8 @@ v3.0.0 got its Linux program this way (run 46727325366); its release notes say s
 - `#include <Foo.h>` of Haiku becomes `#include <ngui/Foo.h>`; NewGUI's classes keep their
   Haiku names in the namespace `ngui` (`ngui::BWindow`, `ngui::BMessage` …).
 - Headers spell `ngui::` out. `.cpp` files may say `using namespace ngui;` after the includes.
-- `"PortSupport.h"` brings `int32`, `uint32`, `status_t`, `bigtime_t`, `B_OK`, `B_ERROR`,
+- CapitalBe's own headers are included with the package prefix, `#include <capitalbe/Foo.hpp>`
+  (CONVENTION.md, section 3). `<capitalbe/PortSupport.hpp>` brings `int32`, `uint32`, `status_t`, `bigtime_t`, `B_OK`, `B_ERROR`,
   `B_BAD_VALUE` and string helpers. Keep these types in the ported code (small diffs).
 - **To find NewGUI's name for a Haiku constant, grep its Haiku name in
   `external/NewGUI/include/ngui`**: the headers document it, e.g.
@@ -169,13 +114,13 @@ v3.0.0 got its Linux program this way (run 46727325366); its release notes say s
 |---|---|
 | `BString` | `std::string`. `const char*` parameters may stay; getters return `const char*` via `c_str()` or `std::string`. |
 | `BString::SetToFormat()`, `<<` | `Format("%d", …)` (PortSupport) or `std::to_string` / `+=` |
-| `ReplaceAll`, `RemoveAll`, `RemoveFirst`, `ToLower`, `ICompare`, `CountChars`, `Trim` | free functions in `PortSupport.h` |
+| `ReplaceAll`, `RemoveAll`, `RemoveFirst`, `ToLower`, `ICompare`, `CountChars`, `Trim` | free functions in `PortSupport.hpp` |
 | `BObjectList<T>` (owning; `ObjectList.h` is removed) | `std::vector<std::unique_ptr<T>>` |
 | `BObjectList<T>(n, false)`, `BList` (non-owning) | `std::vector<T*>` |
 | `DStringList` (removed) | `std::vector<std::string>` |
 | `BPath`, `entry_ref`, `BEntry` | `std::filesystem::path` |
 | `BFile`, `TextFile` (removed) | `std::ifstream`/`std::ofstream` (binary), or `FILE*` |
-| `find_directory(B_USER_SETTINGS_DIRECTORY)` | `UserSettingsDirectory()` (Preferences.h) |
+| `find_directory(B_USER_SETTINGS_DIRECTORY)` | `UserSettingsDirectory()` (Preferences.hpp) |
 | `BDate`, `BDateTime`, `BTime` | `time_t` and `struct tm` (`localtime`/`mktime`), as TimeSupport does |
 | `real_time_clock()` | `time(NULL)`; `real_time_clock_usecs()` is in PortSupport |
 | `BLocker` | `ngui::BLocker` (or `std::mutex`) |
@@ -188,9 +133,9 @@ v3.0.0 got its Linux program this way (run 46727325366); its release notes say s
   `Height()`): `BRect(0, 0, 99, 19)` is `gfx::Rect{0, 0, 100, 20}`. Check every `+ 1`,
   `- 1`, `right--` … of the original.
 - `gfx::Color` has float components in [0, 1]; `gfx::Color::FromRgba8(r, g, b)`.
-- `ui_color(B_X_COLOR)` → `ui_color(BColorWhich::X)` (Preferences.h, from `Palette::Current()`);
+- `ui_color(B_X_COLOR)` → `ui_color(BColorWhich::X)` (Preferences.hpp, from `Palette::Current()`);
   `tint_color()` → `TintColor()`, `B_DARKEN_1_TINT` → `kDarken1Tint` (`<ngui/Palette.h>`);
-  `B_FAILURE_COLOR` → `FailureColor()` (Preferences.h); `rgb_color::IsDark()` → `IsDark()`.
+  `B_FAILURE_COLOR` → `FailureColor()` (Preferences.hpp); `rgb_color::IsDark()` → `IsDark()`.
 - `SetViewColor(B_TRANSPARENT_COLOR)` and other view-color tricks: drop or use `SetViewUIColor()`.
 
 ### Ownership (NewGUI's biggest difference)
@@ -241,7 +186,7 @@ v3.0.0 got its Linux program this way (run 46727325366); its release notes say s
 ### Alerts and pop-up menus are asynchronous
 
 `BAlert::Go()` and `BPopUpMenu::Go()` return at once (NewGUI decision "Go() is asynchronous").
-- An alert that only informs: `ShowAlert(title, text)` (CBLocale.h).
+- An alert that only informs: `ShowAlert(title, text)` (CBLocale.hpp).
 - An alert whose answer matters: give it a `BInvoker` with a message to the window
   (`std::make_unique<BInvoker>(std::make_unique<BMessage>(M_X), BMessenger(this))`);
   the index of the button arrives in the field `"which"`. Move the code after `Go()` into
@@ -249,7 +194,7 @@ v3.0.0 got its Linux program this way (run 46727325366); its release notes say s
 - `BPopUpMenu::Go(std::move(menu), screenPoint, {.autoInvoke = true})`: the items send their
   own messages.
 
-### Observers (Notifier.h)
+### Observers (Notifier.hpp)
 
 The original called `HandleNotify()` of views from the thread of whoever changed the data
 and locked their window from outside. NewGUI forbids that. An observer that lives in a
@@ -292,7 +237,7 @@ valid: the Database keeps removed accounts alive until it is destroyed.
   gettext files (`locales/po/*.po`, converted from the catkeys).
 - `BNumberFormat` (`Format()`, `Parse()`, `DecimalSeparator()`, `GroupingSeparator()`) and
   `BDateFormat::Format(time, style)` exist. Monetary formatting and date parsing do not:
-  see `FormatMonetary()` and `ParseShortDate()` in CBLocale.h.
+  see `FormatMonetary()` and `ParseShortDate()` in CBLocale.hpp.
 
 ### Things without a NewGUI equivalent
 
@@ -300,7 +245,7 @@ valid: the Database keeps removed accounts alive until it is destroyed.
 |---|---|
 | `BAboutWindow` | a `BAlert` with the text (NewGUI's decision: no app parts) |
 | `BScreen` | `CenterOnScreen()` of the window, or leave the frame as it is |
-| `BRoster::Launch()`, `BUrl::OpenWithPreferredApplication()` | `OpenUrl()` (PortSupport.h, `xdg-open`/`open`/`ShellExecute`) |
+| `BRoster::Launch()`, `BUrl::OpenWithPreferredApplication()` | `OpenUrl()` (PortSupport.hpp, `xdg-open`/`open`/`ShellExecute`) |
 | `BResources`, `BAppFileInfo`, `BTranslationUtils::GetBitmap()` from resources | SVG/PNG files from `data/` beside the executable, or `BIconUtils` |
 | `BCalendarView` (Haiku's private shared kit) | `CalendarView` in the app (port of Haiku's, MIT) |
 | `BRecentFilesList` | an own list in the settings |
@@ -332,7 +277,7 @@ Collected while porting; candidates for NewGUI pull requests.
 12. **`BDateFormat`** has no `GetMonthName()`, `GetDayName()`, `GetStartOfWeek()` (CalendarView
     reads them from `std::locale` and glibc).
 13. **`icon_size` / `B_MINI_ICON`** and `ComposeIconSize()` are missing (IconMenuItem defines its own).
-14. **`B_UTF8_ELLIPSIS`** is missing (PortSupport.h defines it).
+14. **`B_UTF8_ELLIPSIS`** is missing (PortSupport.hpp defines it).
 15. **The executable's path** is only available through a `BApplication`
     (`detail::ExecutablePath()` is internal).
 16. **`B_CLOSE_ON_ESCAPE`** and `mouse_mode()` are missing (CalendarMenuWindow closes when it

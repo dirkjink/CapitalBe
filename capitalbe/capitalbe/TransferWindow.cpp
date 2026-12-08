@@ -9,7 +9,7 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "TransferWindow.h"
+#include <capitalbe/TransferWindow.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Catalog.h>
@@ -25,14 +25,14 @@
 #include <memory>
 #include <string>
 
-#include "CBLocale.h"
-#include "CalendarButton.h"
-#include "CurrencyBox.h"
-#include "Database.h"
-#include "DateBox.h"
-#include "Fixed.h"
-#include "Help.h"
-#include "MsgDefs.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/CurrencyBox.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/Fixed.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/MsgDefs.hpp>
 
 using namespace ngui;
 

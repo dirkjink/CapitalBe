@@ -1,0 +1,15 @@
+[codespell]
+# US English in code, comments and the English documents (CONVENTION.md,
+# section 8). Skipped besides the template's directories: the German
+# documents (SECURITY.md, docs/index.md, the issue forms; codespell knows no
+# German), Haiku's data that CapitalBe takes over unchanged (the catalogs
+# under locales/ and their gettext files, the translations and the help
+# under capitalbe/data/, ToDO_Spanish), and the byte-exact inputs of the
+# fuzz corpus and testdata/.
+builtin = clear,rare,en-GB_to_en-US
+check-hidden = true
+skip = ./build,./site,./.git,./.cache,./third_party,./external,./docs/project,./docs/tests,./SECURITY.md,./docs/index.md,./.github/ISSUE_TEMPLATE,./locales,*.po,./capitalbe/data,./ToDO_Spanish,./capitalbe/fuzz/corpus,./testdata,./artwork
+# Not misspellings: intoto, the file suffix of in-toto attestations (SLSA
+# provenance); identifiers the dictionary splits or mistakes for words
+# (AccountAt(), tempdate) and Haiku's term "statics" of the naming rules.
+ignore-words-list = intoto,accountat,tempdate,statics

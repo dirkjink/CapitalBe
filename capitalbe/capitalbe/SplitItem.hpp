@@ -8,7 +8,7 @@
 #ifndef SPLIT_ITEM_H
 #define SPLIT_ITEM_H
 
-#include "Fixed.h"
+#include <capitalbe/Fixed.hpp>
 
 #include <ngui/StringItem.h>
 

@@ -16,7 +16,7 @@
  * the preferences and in a lock file beside the ledger; the recent ledgers
  * are an own submenu (no BRecentFilesList).
  */
-#include "MainWindow.h"
+#include <capitalbe/MainWindow.hpp>
 
 #include <ngui/Alert.h>
 #include <ngui/AppDefs.h>
@@ -35,23 +35,23 @@
 #include <fstream>
 #include <system_error>
 
-#include "AccountSettingsWindow.h"
-#include "BudgetWindow.h"
-#include "CBLocale.h"
-#include "CategoryWindow.h"
-#include "FilterView.h"
-#include "Help.h"
-#include "IconMenuItem.h"
-#include "PrefWindow.h"
-#include "Preferences.h"
-#include "ReconcileWindow.h"
-#include "RegisterView.h"
-#include "ReportWindow.h"
-#include "ScheduleAddWindow.h"
-#include "ScheduleListWindow.h"
-#include "ScheduledExecutor.h"
-#include "TransactionEditWindow.h"
-#include "TransferWindow.h"
+#include <capitalbe/AccountSettingsWindow.hpp>
+#include <capitalbe/BudgetWindow.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/CategoryWindow.hpp>
+#include <capitalbe/FilterView.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/IconMenuItem.hpp>
+#include <capitalbe/PrefWindow.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/ReconcileWindow.hpp>
+#include <capitalbe/RegisterView.hpp>
+#include <capitalbe/ReportWindow.hpp>
+#include <capitalbe/ScheduleAddWindow.hpp>
+#include <capitalbe/ScheduleListWindow.hpp>
+#include <capitalbe/ScheduledExecutor.hpp>
+#include <capitalbe/TransactionEditWindow.hpp>
+#include <capitalbe/TransferWindow.hpp>
 
 
 #undef B_TRANSLATION_CONTEXT

@@ -8,12 +8,12 @@
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
  */
-#include "Account.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "ReportGrid.h"
-#include "ReportWindow.h"
-#include "TimeSupport.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/ReportGrid.hpp>
+#include <capitalbe/ReportWindow.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ColumnListView.h>

@@ -9,8 +9,8 @@
 #ifndef TRANSACTION_H
 #define TRANSACTION_H
 
-#include "Category.h"
-#include "Fixed.h"
+#include <capitalbe/Category.hpp>
+#include <capitalbe/Fixed.hpp>
 
 #include <string>
 

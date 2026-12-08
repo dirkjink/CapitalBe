@@ -7,8 +7,8 @@
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
  */
-#include "Account.h"
-#include "Database.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Database.hpp>
 
 #include <ngui/Catalog.h>
 
@@ -104,8 +104,8 @@ Account::BalanceAtTransaction(const time_t& time, const char* payee)
 	CppSQLite3Query query = gDatabase.DBQuery(command.c_str(), "Account::BalanceAt");
 
 	// NewGUI port: summed as a Fixed, which saturates; the int64 sum of the
-	// amounts of a ledger changed elsewhere overflowed (tests/fuzz/
-	// OpenLedgerFuzz.cpp)
+	// amounts of a ledger changed elsewhere overflowed
+	// (Database.fuzz.cpp)
 	Fixed f;
 	time_t date = 0;
 

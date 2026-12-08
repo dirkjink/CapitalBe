@@ -7,7 +7,7 @@
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
  */
-#include "Budget.h"
+#include <capitalbe/Budget.hpp>
 
 #include <ngui/Catalog.h>
 

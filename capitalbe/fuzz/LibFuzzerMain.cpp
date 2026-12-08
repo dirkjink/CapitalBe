@@ -2,10 +2,13 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-// Entry point of a libFuzzer executable: one per fuzz target, built from the
-// target file and this file (CAPITALBE_FUZZING, Clang only). Taken from
-// NewGUI.
-#include "FuzzTarget.h"
+// libFuzzer's entry point LLVMFuzzerTestOneInput for one fuzz target, built
+// from the target file and this file (capitalbe_add_fuzz_target() in
+// ../CMakeLists.txt): with libFuzzer in the fuzz build (CAPITALBE_FUZZING,
+// Clang only), with regression_main.cpp in every test run. A broken
+// invariant aborts, which is a finding there and a failed test here. Taken
+// from NewGUI.
+#include "FuzzTarget.hpp"
 
 #include <cstddef>
 #include <cstdint>

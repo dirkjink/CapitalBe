@@ -5,7 +5,7 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "StickyDrawButton.h"
+#include <capitalbe/StickyDrawButton.hpp>
 
 #include <ngui/Control.h>
 #include <ngui/ControlLook.h>

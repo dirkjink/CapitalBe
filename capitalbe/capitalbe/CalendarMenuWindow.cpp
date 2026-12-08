@@ -3,8 +3,8 @@
  * Copyright 2008 Karsten Heimrich, host.haiku@gmx.de. All rights reserved.
  * Distributed under the terms of the MIT License.
  */
-#include "CalendarMenuWindow.h"
-#include "CalendarView.h"
+#include <capitalbe/CalendarMenuWindow.hpp>
+#include <capitalbe/CalendarView.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>

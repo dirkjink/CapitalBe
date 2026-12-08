@@ -21,10 +21,10 @@
 
 #include <memory>
 
-#include "CategoryButton.h"
-#include "Fixed.h"
-#include "Notifier.h"
-#include "TransactionData.h"
+#include <capitalbe/CategoryButton.hpp>
+#include <capitalbe/Fixed.hpp>
+#include <capitalbe/Notifier.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 // clang-format off
 enum {

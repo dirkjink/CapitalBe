@@ -5,8 +5,8 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "SplitItem.h"
-#include "Database.h"
+#include <capitalbe/SplitItem.hpp>
+#include <capitalbe/Database.hpp>
 
 using namespace ngui;
 

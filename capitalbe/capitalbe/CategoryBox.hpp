@@ -8,8 +8,8 @@
 #ifndef CATEGORYBOX_H
 #define CATEGORYBOX_H
 
-#include "AutoTextControl.h"
-#include "Database.h"
+#include <capitalbe/AutoTextControl.hpp>
+#include <capitalbe/Database.hpp>
 
 #include <memory>
 #include <string>

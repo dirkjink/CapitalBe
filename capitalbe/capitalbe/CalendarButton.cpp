@@ -5,9 +5,9 @@
  * Authors:
  *	humdinger (Joachim Seemer)
  */
-#include "CalendarButton.h"
-#include "CalendarMenuWindow.h"
-#include "Database.h"
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/CalendarMenuWindow.hpp>
+#include <capitalbe/Database.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/ControlLook.h>

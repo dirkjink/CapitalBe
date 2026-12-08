@@ -7,9 +7,9 @@
  *	bitigchi (Emir Sari)
  *	dospuntos (Johan Wagenheim)
  */
-#include "CBLocale.h"
-#include "Preferences.h"
-#include "TimeSupport.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 #include <ngui/Application.h>
 #include <ngui/Catalog.h>
@@ -229,7 +229,7 @@ Locale::StringToCurrency(const char* string, Fixed& amount)
 	}
 
 	// NewGUI port: atol() without a range check let a long run of digits (a
-	// QIF file, found by tests/fuzz/ImportQifFuzz.cpp) overflow the amount;
+	// QIF file, found by Import.fuzz.cpp) overflow the amount;
 	// an amount beyond Fixed's range is refused, not saturated. The parts
 	// are checked first, so that their sum cannot overflow a long, then the
 	// sum against what Fixed holds.

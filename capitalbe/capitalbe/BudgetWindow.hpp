@@ -21,8 +21,8 @@
 #include <memory>
 #include <string>
 
-#include "Budget.h"
-#include "ReportGrid.h"
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/ReportGrid.hpp>
 
 class CurrencyBox;
 

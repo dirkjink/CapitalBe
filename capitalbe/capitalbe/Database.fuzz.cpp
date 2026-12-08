@@ -8,15 +8,15 @@
 // elsewhere. What matters here is a valid file with hostile content, so the
 // input is SQL: each line is applied to a ledger CapitalBe wrote itself,
 // then the result is opened and read like the application does.
-#include "FuzzTarget.h"
+#include "FuzzTarget.hpp"
 
-#include "Account.h"
-#include "Budget.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "ScheduledExecutor.h"
-#include "ScheduledTransData.h"
-#include "TransactionData.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/ScheduledExecutor.hpp>
+#include <capitalbe/ScheduledTransData.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 #include <sqlite3.h>
 

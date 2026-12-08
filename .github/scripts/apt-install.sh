@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Copyright 2026, The NewGUI Authors. All rights reserved.
+# Copyright (c) 2026 dirkjink
 # Distributed under the terms of the MIT License.
 # SPDX-License-Identifier: MIT
 
 # Installs Debian packages on a GitHub runner, with time limits and retries:
 # an apt mirror that stalls must fail an attempt within minutes instead of
-# hanging the job until its timeout (as the nightly fuzz jobs did).
+# hanging the job until its timeout.
 
 set -euo pipefail
 

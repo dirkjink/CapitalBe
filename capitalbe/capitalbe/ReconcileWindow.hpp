@@ -22,9 +22,9 @@
 
 #include <memory>
 
-#include "Account.h"
-#include "Help.h"
-#include "Notifier.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/Notifier.hpp>
 
 class DateBox;
 class CurrencyBox;

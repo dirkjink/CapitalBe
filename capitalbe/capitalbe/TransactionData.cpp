@@ -5,10 +5,10 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "TransactionData.h"
-#include "Account.h"
-#include "CBLocale.h"
-#include "Database.h"
+#include <capitalbe/TransactionData.hpp>
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
 
 #include <stdio.h>
 #include <stdlib.h>

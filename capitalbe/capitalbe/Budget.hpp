@@ -8,7 +8,7 @@
 #ifndef BUDGET_H
 #define BUDGET_H
 
-#include "Fixed.h"
+#include <capitalbe/Fixed.hpp>
 
 #include <string>
 

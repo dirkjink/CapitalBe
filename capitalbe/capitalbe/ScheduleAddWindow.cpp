@@ -9,7 +9,7 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "ScheduleAddWindow.h"
+#include <capitalbe/ScheduleAddWindow.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Box.h>
@@ -29,14 +29,14 @@
 #include <memory>
 #include <string>
 
-#include "CBLocale.h"
-#include "CalendarButton.h"
-#include "Database.h"
-#include "DateBox.h"
-#include "Help.h"
-#include "NumBox.h"
-#include "ScheduledExecutor.h"
-#include "ScheduledTransData.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/NumBox.hpp>
+#include <capitalbe/ScheduledExecutor.hpp>
+#include <capitalbe/ScheduledTransData.hpp>
 
 using namespace ngui;
 

@@ -7,7 +7,7 @@
  *	dospuntos (Johan Wagenheim)
  *	humdinger (Joachim Seemer)
  */
-#include "ReconcileItem.h"
+#include <capitalbe/ReconcileItem.hpp>
 
 #include <ngui/Font.h>
 #include <ngui/ListView.h>
@@ -21,10 +21,10 @@
 #include <ctime>
 #include <string>
 
-#include "CBLocale.h"
-#include "Database.h"
-#include "Preferences.h"
-#include "TransactionData.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 using namespace ngui;
 

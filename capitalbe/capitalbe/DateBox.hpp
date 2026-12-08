@@ -8,7 +8,7 @@
 #ifndef DATEBOX_H
 #define DATEBOX_H
 
-#include "AutoTextControl.h"
+#include <capitalbe/AutoTextControl.hpp>
 
 #include <time.h>
 

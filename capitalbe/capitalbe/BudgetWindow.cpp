@@ -10,7 +10,7 @@
  *	raefaldhia
  *	waddlesplash (Augustin Cavalier)
  */
-#include "BudgetWindow.h"
+#include <capitalbe/BudgetWindow.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ColumnTypes.h>
@@ -27,14 +27,14 @@
 #include <memory>
 #include <string>
 
-#include "Account.h"
-#include "Budget.h"
-#include "CurrencyBox.h"
-#include "Database.h"
-#include "Help.h"
-#include "IconMenuItem.h"
-#include "MsgDefs.h"
-#include "TimeSupport.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/CurrencyBox.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/IconMenuItem.hpp>
+#include <capitalbe/MsgDefs.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 using namespace ngui;
 

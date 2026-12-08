@@ -5,7 +5,7 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "Fixed.h"
+#include <capitalbe/Fixed.hpp>
 
 #include <algorithm>
 #include <cmath>
@@ -13,7 +13,7 @@
 
 // NewGUI port: every value goes through these, so that a Fixed stays within
 // kMaxCents and no operation overflows (see Fixed.h). Found by the fuzz
-// targets (tests/fuzz/): amounts from QIF files and ledgers overflowed.
+// targets (*.fuzz.cpp): amounts from QIF files and ledgers overflowed.
 namespace {
 
 int64

@@ -23,9 +23,9 @@
 
 #include <stdlib.h>
 
-#include "FilterView.h"
-#include "MainWindow.h"
-#include "RegisterView.h"
+#include <capitalbe/FilterView.hpp>
+#include <capitalbe/MainWindow.hpp>
+#include <capitalbe/RegisterView.hpp>
 
 using namespace ngui;
 

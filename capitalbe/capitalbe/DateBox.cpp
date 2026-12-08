@@ -8,11 +8,11 @@
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
  */
-#include "DateBox.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "MsgDefs.h"
-#include "TimeSupport.h"
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/MsgDefs.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/InterfaceDefs.h>

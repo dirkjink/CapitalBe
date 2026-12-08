@@ -6,9 +6,9 @@
  *	darkwyrm (Jon Yoder)
  *	dospuntos (Johan Wagenheim)
  */
-#include "ScheduledTransData.h"
-#include "CBLocale.h"
-#include "TimeSupport.h"
+#include <capitalbe/ScheduledTransData.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 
 ScheduledTransData::ScheduledTransData()

@@ -8,11 +8,11 @@
  *	dospuntos (Johan Wagenheim)
  *	humdinger (Joachim Seemer)
  */
-#include "SplitViewFilter.h"
-#include "Account.h"
-#include "CategoryBox.h"
-#include "Database.h"
-#include "MsgDefs.h"
+#include <capitalbe/SplitViewFilter.hpp>
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CategoryBox.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/MsgDefs.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>

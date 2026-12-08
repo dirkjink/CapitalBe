@@ -5,7 +5,7 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "Notifier.h"
+#include <capitalbe/Notifier.hpp>
 
 #include <cstdio>
 #include <string>

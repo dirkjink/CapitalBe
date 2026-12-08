@@ -8,7 +8,7 @@
 #ifndef TYPES_H
 #define TYPES_H
 
-#include "Fixed.h"
+#include <capitalbe/Fixed.hpp>
 
 #include <memory>
 #include <string>

@@ -9,7 +9,7 @@
 #ifndef PAYEEBOX_H
 #define PAYEEBOX_H
 
-#include "AutoTextControl.h"
+#include <capitalbe/AutoTextControl.hpp>
 
 // clang-format off
 enum {

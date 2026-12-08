@@ -2,7 +2,7 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-#include "Fixed.h"
+#include <capitalbe/Fixed.hpp>
 
 #include <gtest/gtest.h>
 

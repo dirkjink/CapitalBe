@@ -25,9 +25,9 @@
 #include <ngui/Window.h>
 #include <ngui/gfx/Color.h>
 
-#include "AutoTextControl.h"
-#include "CBLocale.h"
-#include "Fixed.h"
+#include <capitalbe/AutoTextControl.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Fixed.hpp>
 
 class DatePrefView;
 class CurrencyPrefView;

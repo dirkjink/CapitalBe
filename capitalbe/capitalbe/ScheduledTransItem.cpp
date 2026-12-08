@@ -8,13 +8,13 @@
  *	dospuntos (Johan Wagenheim)
  *	humdinger (Joachim Seemer)
  */
-#include "ScheduledTransItem.h"
-#include "Account.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "Preferences.h"
-#include "TransactionData.h"
-#include "TransactionLayout.h"
+#include <capitalbe/ScheduledTransItem.hpp>
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/TransactionData.hpp>
+#include <capitalbe/TransactionLayout.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ListView.h>

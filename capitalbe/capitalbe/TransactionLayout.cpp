@@ -5,7 +5,7 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "TransactionLayout.h"
+#include <capitalbe/TransactionLayout.hpp>
 
 using namespace ngui;
 

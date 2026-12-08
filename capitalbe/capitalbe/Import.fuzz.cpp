@@ -2,14 +2,14 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-// Fuzz target of the QIF import (src/Import.cpp): QIF files come from banks
+// Fuzz target of the QIF import (Import.cpp): QIF files come from banks
 // and other programs, and the import writes what it reads into the ledger.
-#include "FuzzTarget.h"
+#include "FuzzTarget.hpp"
 
-#include "CBLocale.h"
-#include "Database.h"
-#include "Import.h"
-#include "TransactionData.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Import.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 #include <cstdint>
 #include <span>

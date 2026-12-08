@@ -6,7 +6,7 @@
 #ifndef AUTO_TEXT_CONTROL_H
 #define AUTO_TEXT_CONTROL_H
 
-#include "PortSupport.h"
+#include <capitalbe/PortSupport.hpp>
 
 #include <ngui/MessageFilter.h>
 #include <ngui/Messenger.h>

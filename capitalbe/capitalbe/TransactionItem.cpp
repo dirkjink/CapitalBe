@@ -8,14 +8,14 @@
  *	dospuntos (Johan Wagenheim)
  *	humdinger (Joachim Seemer)
  */
-#include "TransactionItem.h"
-#include "Account.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "Preferences.h"
-#include "TimeSupport.h"
-#include "TransactionData.h"
-#include "TransactionLayout.h"
+#include <capitalbe/TransactionItem.hpp>
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/TimeSupport.hpp>
+#include <capitalbe/TransactionData.hpp>
+#include <capitalbe/TransactionLayout.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ControlLook.h>

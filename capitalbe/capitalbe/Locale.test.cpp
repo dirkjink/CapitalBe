@@ -2,7 +2,7 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-#include "CBLocale.h"
+#include <capitalbe/CBLocale.hpp>
 
 #include <ngui/DateFormat.h>
 #include <ngui/NumberFormat.h>

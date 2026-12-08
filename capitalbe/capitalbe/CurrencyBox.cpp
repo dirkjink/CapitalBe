@@ -9,10 +9,10 @@
  *	dospuntos (Johan Wagenheim)
  *	raefaldhia
  */
-#include "CurrencyBox.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "MsgDefs.h"
+#include <capitalbe/CurrencyBox.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/MsgDefs.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/InterfaceDefs.h>

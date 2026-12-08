@@ -9,6 +9,12 @@ Eine Haushaltsbuch- und Finanzverwaltung, ursprünglich für [Haiku](https://www
 | Seite | Inhalt |
 |---|---|
 | [Portierung auf NewGUI](newgui-port.md) | Build, Test-Konvention, Regeln der Portierung und die dabei gefundenen Lücken in NewGUI |
+| [Konventionen](project/CONVENTION.md) | Regeln für den Code nach der Vorlage cmake-canonical, und wo CapitalBe abweicht |
+| [Projektstruktur auf einen Blick](project-structure.md) | Layout nach P1204R0, Presets, wo neuer Code hingehört |
+| [Werkzeuge](TOOLSET.md) | unterstützte und getestete Versionen von Compilern und Werkzeugen |
+| [Fremd- und externer Code](THIRD_PARTY.md) | NewGUI als Submodul: Inventar, Regeln, Rezepte |
+| [vcpkg](VCPKG.md) | Abhängigkeiten, SBOM und Schwachstellen-Scan |
+| [Releases](RELEASE.md) | wie ein Release entsteht, was es enthält und wie man es prüft |
 | [Sicherheitsrichtlinie](project/SECURITY.md) | wie man Schwachstellen meldet, was in den Umfang fällt, welche Maßnahmen es gibt |
 | [Test-Nachweis](tests/test-evidence.md) | jeder Test des letzten Laufs auf `newgui`, mit Begründung |
 | [Coverage-Bericht](https://dirkjink.github.io/CapitalBe/coverage/) | Zeilen- und Zweig-Coverage von CapitalBes eigenem Code (ohne NewGUI) |

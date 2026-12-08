@@ -5,9 +5,9 @@
  * Authors:
  *	humdinger (Joachim Seemer)
  */
-#include "Help.h"
-#include "IconMenuItem.h"
-#include "PortSupport.h"
+#include <capitalbe/Help.hpp>
+#include <capitalbe/IconMenuItem.hpp>
+#include <capitalbe/PortSupport.hpp>
 
 #include <ngui/IconUtils.h>
 #include <ngui/LayoutUtils.h>

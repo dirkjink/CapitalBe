@@ -2,7 +2,7 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-#include "Category.h"
+#include <capitalbe/Category.hpp>
 
 #include <gtest/gtest.h>
 

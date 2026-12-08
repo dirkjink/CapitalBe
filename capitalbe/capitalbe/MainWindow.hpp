@@ -11,8 +11,8 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include "Database.h"
-#include "Notifier.h"
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Notifier.hpp>
 
 #include <ngui/Application.h>
 #include <ngui/FilePanel.h>

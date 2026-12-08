@@ -9,7 +9,7 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "ScheduleListWindow.h"
+#include <capitalbe/ScheduleListWindow.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>
@@ -27,10 +27,10 @@
 #include <string>
 #include <vector>
 
-#include "Database.h"
-#include "Help.h"
-#include "ScheduledTransData.h"
-#include "ScheduledTransItem.h"
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/ScheduledTransData.hpp>
+#include <capitalbe/ScheduledTransItem.hpp>
 
 
 #undef B_TRANSLATION_CONTEXT

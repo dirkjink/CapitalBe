@@ -9,10 +9,10 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "PayeeBox.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "MsgDefs.h"
+#include <capitalbe/PayeeBox.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/MsgDefs.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/InterfaceDefs.h>

@@ -6,9 +6,9 @@
  *	darkwyrm (Jon Yoder)
  *	dospuntos (Johan Wagenheim)
  */
-#include "Database.h"
-#include "ScheduledTransData.h"
-#include "TimeSupport.h"
+#include <capitalbe/Database.hpp>
+#include <capitalbe/ScheduledTransData.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 #include <ngui/Catalog.h>
 
@@ -67,7 +67,7 @@ HandleScheduledTransactions()
 
 		if (!gDatabase.GetScheduledTransaction(idlist[i], sdata))
 			continue;
-		// NewGUI port: found by tests/fuzz/OpenLedgerFuzz.cpp in ledgers changed
+		// NewGUI port: found by Database.fuzz.cpp in ledgers changed
 		// elsewhere. An unknown interval never moved the due date on, and the
 		// loop below booked without end; a transfer to an account that does
 		// not exist was booked without an account and crashed.

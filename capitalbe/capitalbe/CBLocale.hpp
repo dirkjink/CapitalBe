@@ -8,8 +8,8 @@
 #ifndef CBLOCALE_H
 #define CBLOCALE_H
 
-#include "Fixed.h"
-#include "PortSupport.h"
+#include <capitalbe/Fixed.hpp>
+#include <capitalbe/PortSupport.hpp>
 
 #include <ngui/Alert.h>
 

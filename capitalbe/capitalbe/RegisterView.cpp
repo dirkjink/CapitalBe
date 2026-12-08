@@ -9,7 +9,7 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "RegisterView.h"
+#include <capitalbe/RegisterView.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/Font.h>
@@ -22,15 +22,15 @@
 #include <memory>
 #include <string>
 
-#include "Account.h"
-#include "AccountListView.h"
-#include "CheckView.h"
-#include "Database.h"
-#include "FilterView.h"
-#include "MainWindow.h"
-#include "Preferences.h"
-#include "QuickTrackerItem.h"
-#include "TimeSupport.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/AccountListView.hpp>
+#include <capitalbe/CheckView.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/FilterView.hpp>
+#include <capitalbe/MainWindow.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/QuickTrackerItem.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 using namespace ngui;
 

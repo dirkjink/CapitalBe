@@ -23,19 +23,19 @@
 
 #include <stdlib.h>
 
-#include "Account.h"
-#include "CalendarButton.h"
-#include "CategoryBox.h"
-#include "CategoryButton.h"
-#include "CheckView.h"
-#include "CurrencyBox.h"
-#include "Database.h"
-#include "DateBox.h"
-#include "MsgDefs.h"
-#include "NavTextBox.h"
-#include "PayeeBox.h"
-#include "TimeSupport.h"
-#include "TransactionData.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/CategoryBox.hpp>
+#include <capitalbe/CategoryButton.hpp>
+#include <capitalbe/CheckView.hpp>
+#include <capitalbe/CurrencyBox.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/MsgDefs.hpp>
+#include <capitalbe/NavTextBox.hpp>
+#include <capitalbe/PayeeBox.hpp>
+#include <capitalbe/TimeSupport.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 using namespace ngui;
 

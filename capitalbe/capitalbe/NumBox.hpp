@@ -9,7 +9,7 @@
 #ifndef NUMBOX_H
 #define NUMBOX_H
 
-#include "AutoTextControl.h"
+#include <capitalbe/AutoTextControl.hpp>
 
 class NumBox;
 

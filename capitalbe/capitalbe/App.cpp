@@ -24,8 +24,8 @@
 #include <cstdio>
 #include <system_error>
 
-#include "App.h"
-#include "Preferences.h"
+#include <capitalbe/App.hpp>
+#include <capitalbe/Preferences.hpp>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "App"

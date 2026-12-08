@@ -14,7 +14,7 @@
 #include <ngui/View.h>
 #include <ngui/Window.h>
 
-#include "TransactionData.h"
+#include <capitalbe/TransactionData.hpp>
 
 class DateBox;
 class NumBox;

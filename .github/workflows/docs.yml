@@ -1,14 +1,16 @@
-# Builds the docs site and publishes it to GitHub Pages: the project
-# documents, the test-evidence page and the coverage report with its badge.
-# Everything on the site is generated from the commit being deployed - the
-# site never shows numbers a human typed.
+# Builds the docs site with Zensical and publishes it to GitHub Pages: the
+# project documents, the test-evidence page and the coverage report with its
+# badge. Everything on the site that describes the code
+# is generated from the commit being deployed - the site never shows numbers
+# a human typed. MkDocs Material builds the same mkdocs.yml as a check until
+# its end of life (2027-05-05); its site is not published.
 #
 # Pull requests build the site without deploying it, so a change that breaks
-# the docs (a failing --strict build, a malformed rationale block) shows up
+# the docs (a failing --strict build, a test without a rationale) shows up
 # before the merge rather than as a stale site afterwards.
 #
-# Taken from NewGUI's docs.yml, without its API reference and benchmarks:
-# CapitalBe is an application, not a library.
+# Taken from the template cmake-canonical, without its API reference:
+# CapitalBe is a program, not a library.
 
 name: Docs
 
@@ -19,18 +21,19 @@ on:
       - docs/**
       - mkdocs.yml
       - "*.md"
-      # The test evidence and the coverage are generated from the sources
-      # and the tests.
-      - src/**
-      - tests/**
+      # The test evidence and the coverage are generated from the package,
+      # its tests and the build setup.
+      - capitalbe/**
       - external/NewGUI
       - CMakeLists.txt
       - CMakePresets.json
       - vcpkg.json
+      - vcpkg-configuration.json
       - .github/workflows/docs.yml
       - .github/scripts/**
       - .github/actions/**
       - .github/docs-requirements.txt
+      - .github/mkdocs-requirements.txt
   pull_request:
     paths: *paths
   workflow_dispatch:
@@ -77,11 +80,9 @@ jobs:
 
       # Installed from a fully resolved, hash-pinned requirements file: a
       # compromised or yanked release cannot silently enter the docs build.
-      # Regenerate after changing the doc toolchain with:
-      #   pip-compile --generate-hashes --strip-extras \
-      #     --output-file=.github/docs-requirements.txt <(printf 'mkdocs-material\ngcovr\n')
-      # Dependabot keeps the pins current (pip ecosystem, /.github).
-      - name: Install MkDocs Material and gcovr
+      # How to regenerate it: see the file's header. Dependabot keeps the pins
+      # current (pip ecosystem, /.github).
+      - name: Install Zensical and gcovr
         run: pip install --require-hashes -r .github/docs-requirements.txt
 
       # Instrumented build and test run with JUnit output. A red suite
@@ -95,12 +96,13 @@ jobs:
         if: always()
         uses: ./.github/actions/save-vcpkg
 
-      # CapitalBe's own code: not the tests, not NewGUI (it has its own
-      # report), not the generated files in the build directory.
+      # CapitalBe's own code: not the tests and fuzz targets, not NewGUI
+      # (it has its own report, and the preset leaves it uninstrumented).
       - name: Coverage report
         run: |
           mkdir -p build/docs/coverage
-          gcovr --root . --filter 'src/' \
+          gcovr --root . --filter 'capitalbe/capitalbe/' \
+            --exclude '.*\.test\.cpp$' --exclude '.*\.fuzz\.cpp$' \
             --gcov-executable gcov-13 \
             --html-details build/docs/coverage/index.html --html-title "CapitalBe – Coverage" \
             --json-summary build/docs/coverage-summary.json \
@@ -113,15 +115,29 @@ jobs:
       - name: Generate the project document pages
         run: python3 .github/scripts/generate-doc-pages.py
 
-      - name: Build site
-        run: mkdocs build --strict
+      # For the MkDocs check below, which builds the same pages.
+      - name: Keep the generated pages
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: generated-pages
+          path: |
+            docs/tests
+            docs/project
+          retention-days: 1
 
-      # --strict does not fail when a nav entry points at an excluded file -
-      # MkDocs only logs an INFO line and drops the page. The generated pages
-      # are asserted by path.
-      - name: Assert the generated pages made it into the site
+      # --strict fails on every warning, a link to a missing page included.
+      # --clean: no cache carried over; Zensical does not recommend caching
+      # on CI yet.
+      - name: Build site
         run: |
-          for page in tests/test-evidence project/SECURITY; do
+          zensical --version
+          zensical build --clean --strict
+
+      # A page left out of the build (a nav entry pointing at an excluded
+      # file) is not a warning. The pages are asserted by path.
+      - name: Assert the pages made it into the site
+        run: |
+          for page in newgui-port TOOLSET THIRD_PARTY VCPKG RELEASE project-structure project/CONVENTION project/SECURITY tests/test-evidence; do
             test -f "site/$page/index.html" || { echo "::error::missing page: $page"; exit 1; }
           done
 
@@ -135,6 +151,47 @@ jobs:
         with:
           path: site
 
+  # The same mkdocs.yml through MkDocs Material, so the configuration stays
+  # usable with both until MkDocs' end of life (2027-05-05). Then this job
+  # and .github/mkdocs-requirements.txt go. The generated pages come from
+  # the job above.
+  mkdocs:
+    name: Build site (MkDocs)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Get the generated pages
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: generated-pages
+          path: docs
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: Install MkDocs Material
+        run: pip install --require-hashes -r .github/mkdocs-requirements.txt
+
+      # NO_MKDOCS_2_WARNING: silences MkDocs Material's end-of-life notice,
+      # which this workflow already acts on (Zensical publishes the site).
+      - name: Build site
+        env:
+          NO_MKDOCS_2_WARNING: "1"
+        run: |
+          mkdocs --version
+          mkdocs build --strict
+          for page in newgui-port TOOLSET THIRD_PARTY VCPKG RELEASE project-structure project/CONVENTION project/SECURITY tests/test-evidence; do
+            test -f "site/$page/index.html" || { echo "::error::missing page: $page"; exit 1; }
+          done
+
   deploy:
     name: Deploy
     needs: build
@@ -144,7 +201,7 @@ jobs:
     permissions:
       pages: write
       id-token: write
-    # One deployment at a time, and a running one is never cancelled.
+    # One deployment at a time, and a running one is never canceled.
     concurrency:
       group: pages
       cancel-in-progress: false

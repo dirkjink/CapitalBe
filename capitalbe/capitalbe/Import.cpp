@@ -7,14 +7,14 @@
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
  */
-#include "Import.h"
-#include "Account.h"
-#include "Budget.h"
-#include "CBLocale.h"
-#include "Category.h"
-#include "Database.h"
-#include "Transaction.h"
-#include "TransactionData.h"
+#include <capitalbe/Import.hpp>
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Category.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Transaction.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 #include <ngui/Catalog.h>
 
@@ -97,8 +97,8 @@ ImportQIF(const std::filesystem::path& path)
 }
 
 
-// NewGUI port: from a stream, so that the fuzz target (tests/fuzz/
-// ImportQifFuzz.cpp) can feed it without a file
+// NewGUI port: from a stream, so that the fuzz target (Import.fuzz.cpp)
+// can feed it without a file
 bool
 ImportQIF(std::istream& file)
 {

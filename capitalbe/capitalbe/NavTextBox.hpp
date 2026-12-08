@@ -9,7 +9,7 @@
 #ifndef NAVTEXTBOX_H
 #define NAVTEXTBOX_H
 
-#include "AutoTextControl.h"
+#include <capitalbe/AutoTextControl.hpp>
 
 class NavTextBox;
 

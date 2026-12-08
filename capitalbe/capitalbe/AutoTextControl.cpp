@@ -7,7 +7,7 @@
  *	darkwyrm (Jon Yoder)
  *	humdinger (Joachim Seemer)
  */
-#include "AutoTextControl.h"
+#include <capitalbe/AutoTextControl.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/InterfaceDefs.h>

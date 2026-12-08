@@ -9,9 +9,9 @@
 #ifndef TRANSFERWINDOW_H
 #define TRANSFERWINDOW_H
 
-#include "Account.h"
-#include "AccountListView.h"
-#include "Fixed.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/AccountListView.hpp>
+#include <capitalbe/Fixed.hpp>
 
 #include <ngui/Button.h>
 #include <ngui/ListView.h>

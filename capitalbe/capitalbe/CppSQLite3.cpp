@@ -33,7 +33,7 @@
 //						-sqlite3_prepare replaced with sqlite3_prepare_v2
 //						-Added Name based parameter binding to CppSQLite3Statement.
 ////////////////////////////////////////////////////////////////////////////////
-#include "CppSQLite3.h"
+#include <capitalbe/CppSQLite3.hpp>
 #include <cstdlib>
 
 
@@ -568,7 +568,7 @@ CppSQLite3Query::eof()
 	// NewGUI port: an empty query, which Database::DBQuery() returns after a
 	// database error (reported through ShowBug()), is an empty result: the
 	// callers' loops end instead of throwing, which nothing caught and which
-	// ended the application (found by tests/fuzz/OpenLedgerFuzz.cpp)
+	// ended the application (found by Database.fuzz.cpp)
 	if (mpVM == 0)
 		return true;
 	return mbEof;

@@ -8,7 +8,7 @@
 #ifndef RECONCILE_ITEM_H
 #define RECONCILE_ITEM_H
 
-#include "TransactionData.h"
+#include <capitalbe/TransactionData.hpp>
 
 #include <ngui/ControlLook.h>
 #include <ngui/StringItem.h>

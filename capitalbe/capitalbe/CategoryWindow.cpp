@@ -9,7 +9,7 @@
  *	dospuntos (Johan Wagenheim)
  *	raefaldhia
  */
-#include "CategoryWindow.h"
+#include <capitalbe/CategoryWindow.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>
@@ -37,9 +37,9 @@
 #include <memory>
 #include <string>
 
-#include "AutoTextControl.h"
-#include "Database.h"
-#include "Help.h"
+#include <capitalbe/AutoTextControl.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Help.hpp>
 
 
 #undef B_TRANSLATION_CONTEXT

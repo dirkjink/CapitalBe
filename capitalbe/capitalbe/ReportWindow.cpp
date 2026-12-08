@@ -10,7 +10,7 @@
  *	raefaldhia (Raefaldhi Amartya Junior)
  *	waddlesplash (Augustin Cavalier)
  */
-#include "ReportWindow.h"
+#include <capitalbe/ReportWindow.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ColumnTypes.h>
@@ -23,16 +23,16 @@
 #include <ngui/TextView.h>
 #include <ngui/View.h>
 
-#include "CBLocale.h"
-#include "CalendarButton.h"
-#include "Database.h"
-#include "DateBox.h"
-#include "Help.h"
-#include "MsgDefs.h"
-#include "Preferences.h"
-#include "ReportGrid.h"
-#include "StickyDrawButton.h"
-#include "TimeSupport.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/MsgDefs.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/ReportGrid.hpp>
+#include <capitalbe/StickyDrawButton.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 using namespace ngui;
 

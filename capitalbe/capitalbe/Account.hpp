@@ -9,10 +9,10 @@
 #ifndef ACCOUNT_H
 #define ACCOUNT_H
 
-#include "CBLocale.h"
-#include "Notifier.h"
-#include "Transaction.h"
-#include "TransactionData.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Notifier.hpp>
+#include <capitalbe/Transaction.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 #include <string>
 

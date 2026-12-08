@@ -8,11 +8,11 @@
  *	dospuntos (Johan Wagenheim)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "QuickTrackerItem.h"
-#include "Account.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "Fixed.h"
+#include <capitalbe/QuickTrackerItem.hpp>
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Fixed.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/Window.h>

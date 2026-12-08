@@ -6,9 +6,9 @@
  *	darkwyrm (Jon Yoder)
  *	dospuntos (Johan Wagenheim)
  */
-#include "Category.h"
-#include "CBLocale.h"
-#include "Database.h"
+#include <capitalbe/Category.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
 
 #include <algorithm>
 

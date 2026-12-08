@@ -7,8 +7,8 @@
  *	dospuntos (Johan Wagenheim)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "NumBox.h"
-#include "MsgDefs.h"
+#include <capitalbe/NumBox.hpp>
+#include <capitalbe/MsgDefs.hpp>
 
 #include <ngui/InterfaceDefs.h>
 #include <ngui/TextView.h>

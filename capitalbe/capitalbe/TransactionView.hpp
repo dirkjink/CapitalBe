@@ -20,9 +20,9 @@
 
 #include <string>
 
-#include "Account.h"
-#include "Notifier.h"
-#include "TransactionData.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Notifier.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 #define M_TRANSACTION_SELECTED 'trsl'
 #define M_TRANSACTION_INVOKED 'trin'

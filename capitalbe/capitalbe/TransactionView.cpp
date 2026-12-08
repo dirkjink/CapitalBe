@@ -9,7 +9,7 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "TransactionView.h"
+#include <capitalbe/TransactionView.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/LayoutBuilder.h>
@@ -26,11 +26,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "Database.h"
-#include "MainWindow.h"
-#include "RegisterView.h"
-#include "TransactionItem.h"
-#include "TransactionLayout.h"
+#include <capitalbe/Database.hpp>
+#include <capitalbe/MainWindow.hpp>
+#include <capitalbe/RegisterView.hpp>
+#include <capitalbe/TransactionItem.hpp>
+#include <capitalbe/TransactionLayout.hpp>
 
 using namespace ngui;
 

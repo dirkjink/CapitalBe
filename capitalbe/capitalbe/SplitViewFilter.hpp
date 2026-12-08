@@ -12,7 +12,7 @@
 
 #include <string>
 
-#include "SplitView.h"
+#include <capitalbe/SplitView.hpp>
 
 // NewGUI port: a common filter of the window, which owns it while the view is
 // in the window. NewGUI's key messages go to the window, which gives them to

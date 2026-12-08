@@ -9,8 +9,8 @@
 #ifndef REPORTWINDOW_H
 #define REPORTWINDOW_H
 
-#include "Account.h"
-#include "Notifier.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Notifier.hpp>
 
 #include <ngui/ColumnListView.h>
 #include <ngui/Font.h>

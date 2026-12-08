@@ -9,7 +9,7 @@
 #ifndef FILTERVIEW_H
 #define FILTERVIEW_H
 
-#include "NumBox.h"
+#include <capitalbe/NumBox.hpp>
 
 #include <ngui/Button.h>
 #include <ngui/Menu.h>

@@ -9,7 +9,7 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "TransactionEditWindow.h"
+#include <capitalbe/TransactionEditWindow.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Catalog.h>
@@ -19,7 +19,7 @@
 #include <memory>
 #include <string_view>
 
-#include "AutoTextControl.h"
+#include <capitalbe/AutoTextControl.hpp>
 
 using namespace ngui;
 

@@ -2,10 +2,10 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-#include "Account.h"
-#include "Budget.h"
-#include "Database.h"
-#include "TransactionData.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 #include <gtest/gtest.h>
 #include <sqlite3.h>

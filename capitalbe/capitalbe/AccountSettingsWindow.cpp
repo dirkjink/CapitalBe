@@ -11,7 +11,7 @@
  *	raefaldhia
  *	waddlesplash (Augustin Cavalier)
  */
-#include "AccountSettingsWindow.h"
+#include <capitalbe/AccountSettingsWindow.hpp>
 #include <ngui/AppDefs.h>
 #include <ngui/Catalog.h>
 #include <ngui/Font.h>
@@ -25,14 +25,14 @@
 #include <memory>
 #include <string>
 
-#include "AutoTextControl.h"
-#include "CBLocale.h"
-#include "CalendarButton.h"
-#include "Database.h"
-#include "Help.h"
-#include "MsgDefs.h"
-#include "PrefWindow.h"
-#include "Preferences.h"
+#include <capitalbe/AutoTextControl.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/MsgDefs.hpp>
+#include <capitalbe/PrefWindow.hpp>
+#include <capitalbe/Preferences.hpp>
 
 using namespace ngui;
 

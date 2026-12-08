@@ -9,7 +9,7 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "SplitView.h"
+#include <capitalbe/SplitView.hpp>
 #include <ngui/AppDefs.h>
 #include <ngui/Box.h>
 #include <ngui/Catalog.h>
@@ -24,20 +24,20 @@
 
 #include <string>
 
-#include "Account.h"
-#include "CalendarButton.h"
-#include "CategoryBox.h"
-#include "CheckView.h"
-#include "CurrencyBox.h"
-#include "Database.h"
-#include "DateBox.h"
-#include "Help.h"
-#include "MsgDefs.h"
-#include "NavTextBox.h"
-#include "PayeeBox.h"
-#include "Preferences.h"
-#include "SplitItem.h"
-#include "SplitViewFilter.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/CategoryBox.hpp>
+#include <capitalbe/CheckView.hpp>
+#include <capitalbe/CurrencyBox.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/Help.hpp>
+#include <capitalbe/MsgDefs.hpp>
+#include <capitalbe/NavTextBox.hpp>
+#include <capitalbe/PayeeBox.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/SplitItem.hpp>
+#include <capitalbe/SplitViewFilter.hpp>
 
 using namespace ngui;
 

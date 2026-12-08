@@ -9,7 +9,7 @@
 #ifndef SCHEDULED_TRANS_DATA_H
 #define SCHEDULED_TRANS_DATA_H
 
-#include "TransactionData.h"
+#include <capitalbe/TransactionData.hpp>
 
 class ScheduledTransData : public TransactionData {
 public:

@@ -19,10 +19,10 @@
 
 #include <time.h>
 
-#include "Account.h"
-#include "CBLocale.h"
-#include "CppSQLite3.h"
-#include "Notifier.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/CppSQLite3.hpp>
+#include <capitalbe/Notifier.hpp>
 
 class Fixed;
 class BudgetEntry;

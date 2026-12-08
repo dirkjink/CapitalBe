@@ -8,7 +8,7 @@
  *	dospuntos (Johan Wagenheim)
  */
 
-#include "IconMenuItem.h"
+#include <capitalbe/IconMenuItem.hpp>
 
 #include <ngui/ControlLook.h>
 #include <ngui/Font.h>

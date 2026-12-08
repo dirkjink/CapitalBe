@@ -17,9 +17,9 @@
 #include <ngui/StringView.h>
 #include <ngui/View.h>
 
-#include "AccountListView.h"
-#include "Notifier.h"
-#include "TransactionView.h"
+#include <capitalbe/AccountListView.hpp>
+#include <capitalbe/Notifier.hpp>
+#include <capitalbe/TransactionView.hpp>
 
 class CheckView;
 class FilterView;

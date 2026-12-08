@@ -10,7 +10,7 @@
 #ifndef PREFERENCES_H_
 #define PREFERENCES_H_
 
-#include "PortSupport.h"
+#include <capitalbe/PortSupport.hpp>
 
 #include <ngui/Locker.h>
 #include <ngui/Message.h>

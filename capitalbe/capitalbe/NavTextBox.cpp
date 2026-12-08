@@ -7,8 +7,8 @@
  *	dospuntos (Johan Wagenheim)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "NavTextBox.h"
-#include "MsgDefs.h"
+#include <capitalbe/NavTextBox.hpp>
+#include <capitalbe/MsgDefs.hpp>
 
 #include <ngui/InterfaceDefs.h>
 

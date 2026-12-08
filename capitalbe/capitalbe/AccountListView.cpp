@@ -5,7 +5,7 @@
  * Authors:
  *	humdinger (Joachim Seemer)
  */
-#include "AccountListView.h"
+#include <capitalbe/AccountListView.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ControlLook.h>
@@ -21,12 +21,12 @@
 #include <memory>
 #include <string>
 
-#include "Account.h"
-#include "CBLocale.h"
-#include "MainWindow.h"
-#include "Preferences.h"
-#include "RegisterView.h"
-#include "TransactionLayout.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/MainWindow.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/RegisterView.hpp>
+#include <capitalbe/TransactionLayout.hpp>
 
 using namespace ngui;
 

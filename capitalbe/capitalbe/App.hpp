@@ -18,7 +18,7 @@
 #include <span>
 #include <string>
 
-#include "MainWindow.h"
+#include <capitalbe/MainWindow.hpp>
 
 #define M_QUIT_NOW 'qnow'
 

@@ -10,9 +10,9 @@
 #ifndef TRANSACTIONDATA_H
 #define TRANSACTIONDATA_H
 
-#include "Category.h"
-#include "Fixed.h"
-#include "Transaction.h"
+#include <capitalbe/Category.hpp>
+#include <capitalbe/Fixed.hpp>
+#include <capitalbe/Transaction.hpp>
 
 #include <cstdio>
 #include <string>

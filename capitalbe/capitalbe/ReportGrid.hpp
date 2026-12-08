@@ -8,8 +8,8 @@
 #ifndef GRID_H
 #define GRID_H
 
-#include "Fixed.h"
-#include "PortSupport.h"
+#include <capitalbe/Fixed.hpp>
+#include <capitalbe/PortSupport.hpp>
 
 #include <memory>
 #include <string>

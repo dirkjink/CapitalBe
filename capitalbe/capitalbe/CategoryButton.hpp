@@ -12,7 +12,7 @@
 #include <ngui/Messenger.h>
 #include <ngui/PopUpMenu.h>
 
-#include "CategoryBox.h"
+#include <capitalbe/CategoryBox.hpp>
 
 
 class CategoryButton : public ngui::BButton {

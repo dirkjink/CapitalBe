@@ -8,18 +8,18 @@
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
  */
-#include "Database.h"
+#include <capitalbe/Database.hpp>
 
 #include <ngui/Catalog.h>
 
-#include "Account.h"
-#include "Budget.h"
-#include "Fixed.h"
-#include "Import.h"
-#include "Preferences.h"
-#include "ScheduledTransData.h"
-#include "TimeSupport.h"
-#include "TransactionData.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/Fixed.hpp>
+#include <capitalbe/Import.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/ScheduledTransData.hpp>
+#include <capitalbe/TimeSupport.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 #include <stdio.h>
 #include <stdlib.h>

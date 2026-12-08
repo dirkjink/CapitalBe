@@ -5,7 +5,7 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "ReportGrid.h"
+#include <capitalbe/ReportGrid.hpp>
 
 #include <algorithm>
 #include <cinttypes>

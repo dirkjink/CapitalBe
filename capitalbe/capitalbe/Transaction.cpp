@@ -6,10 +6,10 @@
  *	darkwyrm (Jon Yoder)
  *	humdinger (Joachim Seemer)
  */
-#include "Transaction.h"
-#include "Account.h"
-#include "CBLocale.h"
-#include "Database.h"
+#include <capitalbe/Transaction.hpp>
+#include <capitalbe/Account.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
 
 #include <stdio.h>
 #include <stdlib.h>

@@ -5,8 +5,8 @@
  * Authors:
  *	darkwyrm (Jon Yoder)
  */
-#include "TimeSupport.h"
-#include "CBLocale.h"
+#include <capitalbe/TimeSupport.hpp>
+#include <capitalbe/CBLocale.hpp>
 
 
 time_t

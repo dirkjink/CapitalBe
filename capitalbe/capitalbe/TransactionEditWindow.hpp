@@ -9,7 +9,7 @@
 #ifndef TRANSEDITWIN_H
 #define TRANSEDITWIN_H
 
-#include "SplitView.h"
+#include <capitalbe/SplitView.hpp>
 
 #include <ngui/Message.h>
 #include <ngui/Window.h>

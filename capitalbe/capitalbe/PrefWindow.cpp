@@ -9,8 +9,8 @@
  *	humdinger (Joachim Seemer)
  *	raefaldhia (Raefaldhi Amartya Junior)
  */
-#include "PrefWindow.h"
-#include "Preferences.h"
+#include <capitalbe/PrefWindow.hpp>
+#include <capitalbe/Preferences.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Box.h>
@@ -23,8 +23,8 @@
 #include <memory>
 #include <string>
 
-#include "Database.h"
-#include "Help.h"
+#include <capitalbe/Database.hpp>
+#include <capitalbe/Help.hpp>
 
 using namespace ngui;
 

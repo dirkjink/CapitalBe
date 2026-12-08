@@ -7,7 +7,7 @@
  *	dospuntos (Johan Wagenheim)
  *	humdinger (Joachim Seemer)
  */
-#include "Preferences.h"
+#include <capitalbe/Preferences.hpp>
 
 #include <cstdlib>
 #include <fstream>

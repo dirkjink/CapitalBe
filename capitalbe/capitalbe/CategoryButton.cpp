@@ -5,10 +5,10 @@
  * Authors:
  *	humdinger (Joachim Seemer)
  */
-#include "CategoryButton.h"
-#include "CategoryWindow.h"
-#include "Database.h"
-#include "SplitView.h"
+#include <capitalbe/CategoryButton.hpp>
+#include <capitalbe/CategoryWindow.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/SplitView.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ControlLook.h>

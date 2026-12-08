@@ -9,8 +9,8 @@
 #ifndef QTITEM_H
 #define QTITEM_H
 
-#include "Budget.h"
-#include "Notifier.h"
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/Notifier.hpp>
 
 #include <ngui/TextView.h>
 

@@ -8,12 +8,12 @@
  *	dospuntos (Johan Wagenheim)
  *	waddlesplash (Augustin Cavalier)
  */
-#include "Account.h"
-#include "Budget.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "ReportWindow.h"
-#include "TimeSupport.h"
+#include <capitalbe/Account.hpp>
+#include <capitalbe/Budget.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/ReportWindow.hpp>
+#include <capitalbe/TimeSupport.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ColumnListView.h>

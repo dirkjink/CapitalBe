@@ -27,17 +27,17 @@
 #include <string>
 #include <vector>
 
-#include "CBLocale.h"
-#include "CalendarButton.h"
-#include "CurrencyBox.h"
-#include "Database.h"
-#include "DateBox.h"
-#include "MsgDefs.h"
-#include "Preferences.h"
-#include "ReconcileItem.h"
-#include "ReconcileWindow.h"
-#include "TimeSupport.h"
-#include "Transaction.h"
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/CalendarButton.hpp>
+#include <capitalbe/CurrencyBox.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/MsgDefs.hpp>
+#include <capitalbe/Preferences.hpp>
+#include <capitalbe/ReconcileItem.hpp>
+#include <capitalbe/ReconcileWindow.hpp>
+#include <capitalbe/TimeSupport.hpp>
+#include <capitalbe/Transaction.hpp>
 
 
 #undef B_TRANSLATION_CONTEXT

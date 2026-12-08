@@ -8,7 +8,7 @@
 #ifndef CURRENCYBOX_H
 #define CURRENCYBOX_H
 
-#include "NavTextBox.h"
+#include <capitalbe/NavTextBox.hpp>
 
 class CurrencyBox;
 

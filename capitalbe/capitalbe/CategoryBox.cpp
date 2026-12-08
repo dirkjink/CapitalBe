@@ -7,10 +7,10 @@
  *	humdinger (Joachim Seemer)
  *	dospuntos (Johan Wagenheim)
  */
-#include "CategoryBox.h"
-#include "CBLocale.h"
-#include "Database.h"
-#include "MsgDefs.h"
+#include <capitalbe/CategoryBox.hpp>
+#include <capitalbe/CBLocale.hpp>
+#include <capitalbe/Database.hpp>
+#include <capitalbe/MsgDefs.hpp>
 
 #include <ngui/Alert.h>
 #include <ngui/Catalog.h>

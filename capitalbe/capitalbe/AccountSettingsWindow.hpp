@@ -14,10 +14,10 @@
 #include <ngui/View.h>
 #include <ngui/Window.h>
 
-#include "CurrencyBox.h"
-#include "DateBox.h"
-#include "Fixed.h"
-#include "TransactionData.h"
+#include <capitalbe/CurrencyBox.hpp>
+#include <capitalbe/DateBox.hpp>
+#include <capitalbe/Fixed.hpp>
+#include <capitalbe/TransactionData.hpp>
 
 class AutoTextControl;
 class CurrencyPrefView;

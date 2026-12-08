@@ -2,8 +2,8 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-#include "App.h"
-#include "Database.h"
+#include <capitalbe/App.hpp>
+#include <capitalbe/Database.hpp>
 
 #include <ngui/Bitmap.h>
 #include <ngui/Button.h>
