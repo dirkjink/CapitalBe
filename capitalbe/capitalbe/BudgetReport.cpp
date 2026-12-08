@@ -111,7 +111,7 @@ ReportWindow::_ComputeBudget()
 	// Add all the columns that we'll need for the report
 
 	// The rest of the array will be initialized in the column-adding loop
-	std::vector<float> maxwidths(static_cast<size_t>(count + 1));
+	std::vector<float> maxwidths(static_cast<size_t>(count) + 1);
 	maxwidths[0] = BFont::Plain().StringWidth("Category") + 20;
 	fGridView->AddColumn(
 		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
@@ -149,10 +149,10 @@ ReportWindow::_ComputeBudget()
 				break;
 			}
 		}
-		maxwidths[static_cast<size_t>(i + 1)] = BFont::Plain().StringWidth(columntitle) + 20;
+		maxwidths[static_cast<size_t>(i) + 1] = BFont::Plain().StringWidth(columntitle) + 20;
 		fGridView->AddColumn(
 			std::make_unique<BStringColumn>(
-				columntitle, maxwidths[static_cast<size_t>(i + 1)], 10, 300, TruncationMode::End),
+				columntitle, maxwidths[static_cast<size_t>(i) + 1], 10, 300, TruncationMode::End),
 			i + 1);
 	}
 
@@ -227,7 +227,7 @@ ReportWindow::_ComputeBudget()
 	// This loop places values for a row into corresponding places in each grid
 	for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
 		time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
-		time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index + 1)];
+		time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index) + 1];
 
 		Fixed budamount = budgetentry.amount;
 		map_status mapstatus = MapBudgetToSubtotal(

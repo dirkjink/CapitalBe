@@ -111,7 +111,7 @@ ReportWindow::_ComputeCashFlow()
 
 		for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
 			time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
-			time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index + 1)];
+			time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index) + 1];
 
 			accountcount = 0;
 			command = expcommand = "";
