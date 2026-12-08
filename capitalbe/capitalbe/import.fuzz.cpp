@@ -4,15 +4,16 @@
  */
 // Fuzz target of the QIF import (Import.cpp): QIF files come from banks
 // and other programs, and the import writes what it reads into the ledger.
-#include "fuzz_target.hpp"
-
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/import.hpp>
 #include <capitalbe/transaction_data.hpp>
 
+#include <cstddef>
 #include <cstdint>
-#include <span>
+#include <cstdio>
+#include <cstdlib>
+#include <source_location>
 #include <sstream>
 #include <string>
 #include <string_view>
@@ -48,9 +49,23 @@ int CountAccountHeaders(std::string_view text) {
   return count;
 }
 
+// Aborts on a broken invariant: a finding in the fuzz build, a failed test
+// in the regression run.
+void Check(bool invariant,
+           std::source_location where = std::source_location::current()) {
+  if (!invariant) {
+    std::fprintf(stderr, "%s:%u: fuzz invariant failed\n", where.file_name(),
+                 static_cast<unsigned>(where.line()));
+    std::abort();
+  }
+}
+
 }  // namespace
 
-CAPITALBE_FUZZ_TARGET(ImportQif) {
+// libFuzzer's entry point; the name is fixed by libFuzzer.
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
+                                      std::size_t size) {
   // What is tested: the QIF import (ImportQIF()) with arbitrary bytes, into
   //   a new, empty ledger in memory.
   // Success criteria: the import makes no database call fail (ShowBug()
@@ -66,13 +81,12 @@ CAPITALBE_FUZZ_TARGET(ImportQif) {
   sBugReported = false;
   gDatabase.CreateFile(":memory:");
 
-  const std::string text(reinterpret_cast<const char*>(data.data()),
-                         data.size());
+  const std::string text(reinterpret_cast<const char*>(data), size);
   std::istringstream stream(text);
   (void)ImportQIF(stream);
-  CAPITALBE_FUZZ_CHECK(!sBugReported);
+  Check(!sBugReported);
 
-  CAPITALBE_FUZZ_CHECK(gDatabase.CountAccounts() <= CountAccountHeaders(text));
+  Check(gDatabase.CountAccounts() <= CountAccountHeaders(text));
 
   const uint32 next = gDatabase.NextTransactionID();
   for (uint32 id = 0; id < next; id++) {
@@ -80,9 +94,10 @@ CAPITALBE_FUZZ_TARGET(ImportQif) {
       continue;
     }
     TransactionData transaction;
-    CAPITALBE_FUZZ_CHECK(gDatabase.GetTransaction(id, transaction));
+    Check(gDatabase.GetTransaction(id, transaction));
   }
 
   gDatabase.CloseFile();
   SetBugHandler(nullptr);
+  return 0;
 }

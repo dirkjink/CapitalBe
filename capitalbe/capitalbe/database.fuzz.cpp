@@ -8,8 +8,6 @@
 // elsewhere. What matters here is a valid file with hostile content, so the
 // input is SQL: each line is applied to a ledger CapitalBe wrote itself,
 // then the result is opened and read like the application does.
-#include "fuzz_target.hpp"
-
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
 #include <capitalbe/cb_locale.hpp>
@@ -21,10 +19,13 @@
 #include <sqlite3.h>
 
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
+#include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <filesystem>
-#include <span>
+#include <source_location>
 #include <string>
 #include <string_view>
 #include <system_error>
@@ -239,9 +240,23 @@ void ReadLedger() {
   scheduled.finalize();
 }
 
+// Aborts on a broken invariant: a finding in the fuzz build, a failed test
+// in the regression run.
+void Check(bool invariant,
+           std::source_location where = std::source_location::current()) {
+  if (!invariant) {
+    std::fprintf(stderr, "%s:%u: fuzz invariant failed\n", where.file_name(),
+                 static_cast<unsigned>(where.line()));
+    std::abort();
+  }
+}
+
 }  // namespace
 
-CAPITALBE_FUZZ_TARGET(OpenLedger) {
+// libFuzzer's entry point; the name is fixed by libFuzzer.
+// NOLINTNEXTLINE(readability-identifier-naming)
+extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
+                                      std::size_t size) {
   // What is tested: opening a ledger (Database::OpenFile()) that a line-by-line
   //   SQL input changed after CapitalBe wrote it (accounts of three types, a
   //   split, a closed account, a budget entry, a scheduled transaction), then
@@ -262,10 +277,9 @@ CAPITALBE_FUZZ_TARGET(OpenLedger) {
   ClearWorkDirectory(source);
   std::error_code error;
   std::filesystem::copy_file(source, ledger, error);
-  CAPITALBE_FUZZ_CHECK(!error);
+  Check(!error);
 
-  Prepare(ledger, std::string_view(reinterpret_cast<const char*>(data.data()),
-                                   data.size()));
+  Prepare(ledger, std::string_view(reinterpret_cast<const char*>(data), size));
 
   sBugReported = false;
   if (gDatabase.OpenFile(ledger.string().c_str()) == B_OK) {
@@ -273,10 +287,11 @@ CAPITALBE_FUZZ_TARGET(OpenLedger) {
     gDatabase.DBCommand("PRAGMA synchronous = OFF;", "fuzz");
     ReadLedger();
   }
-  if (data.empty()) {
-    CAPITALBE_FUZZ_CHECK(!sBugReported);
+  if (size == 0) {
+    Check(!sBugReported);
   }
 
   gDatabase.CloseFile();
   SetBugHandler(nullptr);
+  return 0;
 }
