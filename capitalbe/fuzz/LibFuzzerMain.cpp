@@ -21,7 +21,7 @@ namespace {
 
 capitalbe::test::FuzzFunction sTarget = nullptr;
 
-}	// namespace
+}  // namespace
 
 
 namespace capitalbe::test {
@@ -43,7 +43,7 @@ FuzzCheckFailed(const char* expression, const char* file, int line)
 	std::abort();
 }
 
-}	// namespace capitalbe::test
+}  // namespace capitalbe::test
 
 
 extern "C" int

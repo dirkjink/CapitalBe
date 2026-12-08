@@ -49,7 +49,7 @@ RoundTrip(Locale& locale, const Fixed& amount)
 	return parsed;
 }
 
-}	// namespace
+}  // namespace
 
 
 // A custom symbol is put behind or in front of the number, which has the account's decimals.
@@ -98,17 +98,21 @@ TEST(LocaleTest, RefusesAmountsBeyondItsRange)
 
 	EXPECT_EQ(locale.StringToCurrency(("90000000000000" + separator + "00").c_str(), amount), B_OK);
 	EXPECT_EQ(amount.AsFixed(), Fixed::kMaxCents);
-	EXPECT_EQ(locale.StringToCurrency(("-90000000000000" + separator + "00").c_str(), amount), B_OK);
+	EXPECT_EQ(
+		locale.StringToCurrency(("-90000000000000" + separator + "00").c_str(), amount), B_OK);
 	EXPECT_EQ(amount.AsFixed(), -Fixed::kMaxCents);
 
-	EXPECT_EQ(locale.StringToCurrency(("90000000000000" + separator + "01").c_str(), amount), B_ERROR);
-	EXPECT_EQ(locale.StringToCurrency(("-90000000000000" + separator + "01").c_str(), amount), B_ERROR);
+	EXPECT_EQ(
+		locale.StringToCurrency(("90000000000000" + separator + "01").c_str(), amount), B_ERROR);
+	EXPECT_EQ(
+		locale.StringToCurrency(("-90000000000000" + separator + "01").c_str(), amount), B_ERROR);
 	EXPECT_EQ(locale.StringToCurrency("9999999999999999999999999", amount), B_ERROR);
-	EXPECT_EQ(locale.StringToCurrency(("1" + separator + "9999999999999999999999999").c_str(), amount),
+	EXPECT_EQ(
+		locale.StringToCurrency(("1" + separator + "9999999999999999999999999").c_str(), amount),
 		B_ERROR);
 
-	EXPECT_EQ(
-		locale.StringToCurrency(("-10" + separator + "71/!K4444444444444444444iosk").c_str(), amount),
+	EXPECT_EQ(locale.StringToCurrency(
+				  ("-10" + separator + "71/!K4444444444444444444iosk").c_str(), amount),
 		B_OK);
 	EXPECT_EQ(amount, Fixed(-1071L, true));
 }

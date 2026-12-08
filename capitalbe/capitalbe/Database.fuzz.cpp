@@ -48,7 +48,7 @@ struct WorkDirectoryHolder {
 	{
 		const auto stamp = std::chrono::steady_clock::now().time_since_epoch().count();
 		path = std::filesystem::temp_directory_path()
-			/ ("capitalbe-fuzz-ledger-" + std::to_string(stamp));
+			   / ("capitalbe-fuzz-ledger-" + std::to_string(stamp));
 		std::filesystem::create_directories(path);
 	}
 
@@ -84,8 +84,7 @@ ClearWorkDirectory(const std::filesystem::path& keep)
 
 
 TransactionData
-MakeTransaction(Account* account, const char* payee, long cents, const char* category,
-	time_t date)
+MakeTransaction(Account* account, const char* payee, long cents, const char* category, time_t date)
 {
 	TransactionData data;
 	data.SetAccount(account);
@@ -112,7 +111,8 @@ TemplateLedger()
 
 		TransactionData groceries = MakeTransaction(checking, "Grocer", -1234, "Food", 1700000000);
 		gDatabase.AddTransaction(groceries);
-		TransactionData salary = MakeTransaction(checking, "Employer", 250000, "Salary", 1700100000);
+		TransactionData salary
+			= MakeTransaction(checking, "Employer", 250000, "Salary", 1700100000);
 		gDatabase.AddTransaction(salary);
 		TransactionData split = MakeTransaction(card, "Store", -1000, "Garden", 1700200000);
 		split.AddCategory("Home", Fixed(-500L, true), true);
@@ -125,7 +125,7 @@ TemplateLedger()
 
 		TransactionData rent = MakeTransaction(checking, "Landlord", -80000, "Rent", 1700400000);
 		ScheduledTransData scheduled(rent, SCHEDULED_MONTHLY, 0);
-		scheduled.SetNextDueDate(4102444800);	// 2100-01-01: not due while fuzzing
+		scheduled.SetNextDueDate(4102444800);  // 2100-01-01: not due while fuzzing
 		gDatabase.AddScheduledTransaction(scheduled);
 		gDatabase.CloseFile();
 		return file;
@@ -137,8 +137,7 @@ TemplateLedger()
 // What the SQL of an input may do to the ledger: change its content, not
 // reach other files, not run for long and not allocate much.
 int
-Authorize(void*, int action, const char* argument1, const char* argument2, const char*,
-	const char*)
+Authorize(void*, int action, const char* argument1, const char* argument2, const char*, const char*)
 {
 	switch (action) {
 		case SQLITE_ATTACH:
@@ -256,7 +255,7 @@ ReadLedger()
 	scheduled.finalize();
 }
 
-}	// namespace
+}  // namespace
 
 
 CAPITALBE_FUZZ_TARGET(OpenLedger)

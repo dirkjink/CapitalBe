@@ -41,7 +41,7 @@ ExpectDate(time_t date, int year, int month, int day)
 	EXPECT_EQ(timestruct.tm_mday, day);
 }
 
-}	// namespace
+}  // namespace
 
 
 // Days step over the end of a month, in a leap year to the 29th of February.
@@ -105,7 +105,7 @@ TEST(TimeSupportTest, KnowsLeapYearsAndMonthLengths)
 	EXPECT_FALSE(IsLeapYear(1900));
 	EXPECT_TRUE(IsLeapYear(2024));
 	EXPECT_FALSE(IsLeapYear(2023));
-	EXPECT_TRUE(IsLeapYear(100));	// 2000
+	EXPECT_TRUE(IsLeapYear(100));  // 2000
 
 	EXPECT_EQ(DaysInMonth(1, 2024), 29);
 	EXPECT_EQ(DaysInMonth(1, 2023), 28);

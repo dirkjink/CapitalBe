@@ -20,3 +20,9 @@ MaxEmptyLinesToKeep: 2
 PackConstructorInitializers: Never
 BreakBeforeBinaryOperators: All
 
+# The header a file implements stays its first include (CONVENTION.md,
+# section 3), also with the package prefix <capitalbe/Foo.hpp>: clang-format
+# looks for it among the quoted includes only by default. Unit tests and
+# fuzz targets (Foo.test.cpp, Foo.fuzz.cpp) count as implementing Foo.hpp.
+MainIncludeChar: Any
+IncludeIsMainRegex: '(\.test|\.fuzz)?$'

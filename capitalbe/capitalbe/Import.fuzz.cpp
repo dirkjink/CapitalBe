@@ -40,8 +40,8 @@ CountAccountHeaders(std::string_view text)
 	std::size_t start = 0;
 	while (start <= text.size()) {
 		const std::size_t end = text.find('\n', start);
-		std::string line(
-			text.substr(start, end == std::string_view::npos ? std::string_view::npos : end - start));
+		std::string line(text.substr(
+			start, end == std::string_view::npos ? std::string_view::npos : end - start));
 		std::erase(line, '\r');
 		if (line.find("!Type:Bank") != std::string::npos
 			|| line.find("!Type:Cash") != std::string::npos
@@ -54,7 +54,7 @@ CountAccountHeaders(std::string_view text)
 	return count;
 }
 
-}	// namespace
+}  // namespace
 
 
 CAPITALBE_FUZZ_TARGET(ImportQif)

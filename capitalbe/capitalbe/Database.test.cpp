@@ -2,9 +2,9 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
+#include <capitalbe/Database.hpp>
 #include <capitalbe/Account.hpp>
 #include <capitalbe/Budget.hpp>
-#include <capitalbe/Database.hpp>
 #include <capitalbe/TransactionData.hpp>
 
 #include <gtest/gtest.h>
@@ -24,8 +24,8 @@ protected:
 	{
 		const testing::TestInfo* info = testing::UnitTest::GetInstance()->current_test_info();
 		fDirectory = std::filesystem::temp_directory_path()
-			/ (std::string("CapitalBe-") + info->name() + "-"
-				+ std::to_string(real_time_clock_usecs()));
+					 / (std::string("CapitalBe-") + info->name() + "-"
+						 + std::to_string(real_time_clock_usecs()));
 		std::filesystem::create_directories(fDirectory);
 		fPath = fDirectory / "MyAccountData";
 		gDatabase.CreateFile(fPath.string().c_str());
@@ -56,7 +56,7 @@ protected:
 	std::filesystem::path fPath;
 };
 
-}	// namespace
+}  // namespace
 
 
 // Creating a file writes an SQLite database with no accounts.
@@ -313,11 +313,11 @@ TEST_F(DatabaseTest, BacksUpTheOpenedLedgerBeforeMigrating)
 	gDatabase.CloseFile();
 	sqlite3* db = nullptr;
 	ASSERT_EQ(sqlite3_open(fPath.string().c_str(), &db), SQLITE_OK);
-	for (const char* statement : {"DROP TABLE db_version;",
-			 "ALTER TABLE accountlocale ADD COLUMN dateformat;",
-			 "ALTER TABLE accountlocale ADD COLUMN dateseparator;",
-			 "ALTER TABLE accountlocale ADD COLUMN currencyseparator;",
-			 "ALTER TABLE scheduledlist DROP COLUMN destination;"})
+	for (const char* statement :
+		{"DROP TABLE db_version;", "ALTER TABLE accountlocale ADD COLUMN dateformat;",
+			"ALTER TABLE accountlocale ADD COLUMN dateseparator;",
+			"ALTER TABLE accountlocale ADD COLUMN currencyseparator;",
+			"ALTER TABLE scheduledlist DROP COLUMN destination;"})
 		EXPECT_EQ(sqlite3_exec(db, statement, nullptr, nullptr, nullptr), SQLITE_OK) << statement;
 	sqlite3_close(db);
 	static bool sBugReported;

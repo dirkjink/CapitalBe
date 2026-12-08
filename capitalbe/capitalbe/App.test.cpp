@@ -33,7 +33,8 @@ protected:
 	void SetUp() override
 	{
 		fDirectory = std::filesystem::temp_directory_path()
-			/ ("capitalbe-smoke-" + std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
+					 / ("capitalbe-smoke-"
+						 + std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
 		std::filesystem::remove_all(fDirectory);
 		std::filesystem::create_directories(fDirectory);
 		::setenv("XDG_CONFIG_HOME", fDirectory.string().c_str(), 1);
@@ -68,12 +69,13 @@ SaveSnapshot(const WindowRef& window, const char* name)
 	auto png = EncodePng(*bitmap);
 	if (!png.has_value())
 		return;
-	std::ofstream file(std::filesystem::path(directory) / (std::string(name) + ".png"),
-		std::ios::binary);
-	file.write(reinterpret_cast<const char*>(png->data()), static_cast<std::streamsize>(png->size()));
+	std::ofstream file(
+		std::filesystem::path(directory) / (std::string(name) + ".png"), std::ios::binary);
+	file.write(
+		reinterpret_cast<const char*>(png->data()), static_cast<std::streamsize>(png->size()));
 }
 
-}	// namespace
+}  // namespace
 
 
 TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount)
@@ -112,8 +114,9 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount)
 
 	// Then
 	EXPECT_NE(gDatabase.AccountByName("Checking"), nullptr);
-	const auto count = main.Find<BListView>("AccountList").With<BListView>(
-		[](BListView& list) { return list.CountItems(); });
+	const auto count = main.Find<BListView>("AccountList").With<BListView>([](BListView& list) {
+		return list.CountItems();
+	});
 	EXPECT_EQ(count, 1);
 	SaveSnapshot(main, "main-window");
 }

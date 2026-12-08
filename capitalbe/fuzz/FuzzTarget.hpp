@@ -29,15 +29,15 @@ public:
 // build and a failed test in the regression run.
 void FuzzCheckFailed(const char* expression, const char* file, int line);
 
-}	// namespace capitalbe::test
+}  // namespace capitalbe::test
 
 
 // Defines the fuzz target \a Name; the function body follows the macro. The
 // target file is a <File>.fuzz.cpp next to the code under test.
-#define CAPITALBE_FUZZ_TARGET(Name)                                                   \
-	static void CapitalBeFuzz##Name(std::span<const std::uint8_t> data);              \
+#define CAPITALBE_FUZZ_TARGET(Name)                                                          \
+	static void CapitalBeFuzz##Name(std::span<const std::uint8_t> data);                     \
 	static const ::capitalbe::test::FuzzTargetRegistration kCapitalBeFuzzRegistration##Name( \
-		#Name, &CapitalBeFuzz##Name);                                                 \
+		#Name, &CapitalBeFuzz##Name);                                                        \
 	static void CapitalBeFuzz##Name(std::span<const std::uint8_t> data)
 
 // Checks an invariant inside a fuzz target.
