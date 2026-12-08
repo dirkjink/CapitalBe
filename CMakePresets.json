@@ -2,71 +2,139 @@
   "version": 6,
   "cmakeMinimumRequired": {
     "major": 3,
-    "minor": 27,
+    "minor": 28,
     "patch": 0
   },
   "configurePresets": [
     {
       "name": "base",
       "hidden": true,
+      "inherits": [
+        "vcpkg"
+      ],
       "generator": "Ninja",
       "binaryDir": "${sourceDir}/build/${presetName}",
+      "installDir": "${sourceDir}/build/${presetName}-install",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "ON",
+        "CMAKE_CXX_EXTENSIONS": "OFF",
+        "VCPKG_MANIFEST_FEATURES": "tests"
+      }
+    },
+    {
+      "name": "vcpkg",
+      "hidden": true,
+      "description": "vcpkg toolchain in manifest mode, inherited by base. Needs VCPKG_ROOT; see docs/VCPKG.md.",
       "toolchainFile": "$env{VCPKG_ROOT}/scripts/buildsystems/vcpkg.cmake"
     },
     {
-      "name": "dev",
-      "displayName": "Headless development build with tests (no SDL3)",
-      "inherits": "base",
+      "name": "flags",
+      "hidden": true,
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "VCPKG_MANIFEST_FEATURES": "tests",
-        "CAPITALBE_BUILD_TESTS": "ON"
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wconversion -Wdate-time -Wno-multichar"
+      }
+    },
+    {
+      "name": "dev",
+      "displayName": "Debug, headless (no SDL3), unit and fuzz-regression tests",
+      "inherits": [
+        "base",
+        "flags"
+      ],
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug"
       }
     },
     {
       "name": "app",
-      "displayName": "The application with SDL3 windows",
-      "inherits": "base",
+      "displayName": "RelWithDebInfo, the application with SDL3 windows, no tests, no absolute paths in the objects (what ships)",
+      "inherits": [
+        "base",
+        "flags"
+      ],
       "cacheVariables": {
         "CMAKE_BUILD_TYPE": "RelWithDebInfo",
         "VCPKG_MANIFEST_FEATURES": "sdl3",
-        "CAPITALBE_WITH_SDL3": "ON"
+        "CAPITALBE_WITH_SDL3": "ON",
+        "BUILD_TESTING": "OFF",
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wconversion -Wdate-time -Wno-multichar -ffile-prefix-map=${sourceDir}/="
       }
     },
     {
       "name": "ci",
-      "displayName": "Like dev, with SDL3 and warnings as errors",
-      "inherits": "base",
+      "displayName": "Release, with SDL3, warnings as errors, no absolute paths in the objects",
+      "inherits": [
+        "base",
+        "flags"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wconversion -Wdate-time -Wno-multichar -ffile-prefix-map=${sourceDir}/=",
+        "CMAKE_BUILD_TYPE": "Release",
         "VCPKG_MANIFEST_FEATURES": "tests;sdl3",
-        "CAPITALBE_BUILD_TESTS": "ON",
         "CAPITALBE_WITH_SDL3": "ON",
-        "CAPITALBE_WARNINGS_AS_ERRORS": "ON"
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON"
+      }
+    },
+    {
+      "name": "multi",
+      "displayName": "Ninja Multi-Config, headless (Debug + Release in one tree)",
+      "inherits": [
+        "base",
+        "flags"
+      ],
+      "generator": "Ninja Multi-Config",
+      "cacheVariables": {
+        "CMAKE_CONFIGURATION_TYPES": "Debug;Release"
+      }
+    },
+    {
+      "name": "tidy",
+      "displayName": "Debug, headless, clang-tidy on every compiled file",
+      "inherits": [
+        "dev"
+      ],
+      "cacheVariables": {
+        "CMAKE_CXX_CLANG_TIDY": "clang-tidy"
+      }
+    },
+    {
+      "name": "asan",
+      "displayName": "Debug, headless, AddressSanitizer + UndefinedBehaviorSanitizer",
+      "inherits": [
+        "dev"
+      ],
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wconversion -Wdate-time -Wno-multichar -fsanitize=address,undefined -fno-omit-frame-pointer -fno-sanitize-recover=undefined",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined"
       }
     },
     {
       "name": "docs",
-      "displayName": "Docs: coverage, test results as JUnit",
-      "inherits": "base",
+      "displayName": "Debug, headless, coverage, warnings as errors (docs site)",
+      "inherits": [
+        "dev"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "Debug",
-        "VCPKG_MANIFEST_FEATURES": "tests",
-        "CAPITALBE_BUILD_TESTS": "ON",
-        "CAPITALBE_COVERAGE": "ON",
-        "CAPITALBE_WARNINGS_AS_ERRORS": "ON"
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wconversion -Wdate-time -Wno-multichar --coverage -fprofile-update=atomic",
+        "CMAKE_EXE_LINKER_FLAGS": "--coverage",
+        "CMAKE_SHARED_LINKER_FLAGS": "--coverage",
+        "CMAKE_COMPILE_WARNING_AS_ERROR": "ON"
       }
     },
     {
       "name": "fuzz",
-      "displayName": "Fuzz (libFuzzer, ASan, UBSan; requires CC=clang CXX=clang++)",
-      "inherits": "base",
+      "displayName": "Clang only: fuzz targets as libFuzzer executables, ASan + UBSan",
+      "inherits": [
+        "dev"
+      ],
       "cacheVariables": {
-        "CMAKE_BUILD_TYPE": "RelWithDebInfo",
-        "VCPKG_MANIFEST_FEATURES": "tests",
-        "CAPITALBE_BUILD_TESTS": "ON",
-        "CAPITALBE_FUZZING": "ON",
-        "CAPITALBE_WARNINGS_AS_ERRORS": "ON"
+        "CMAKE_CXX_FLAGS": "-Wall -Wextra -Wpedantic -Wconversion -Wdate-time -Wno-multichar -fsanitize=address,undefined,fuzzer-no-link -fno-omit-frame-pointer -fno-sanitize-recover=undefined",
+        "CMAKE_EXE_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "CMAKE_SHARED_LINKER_FLAGS": "-fsanitize=address,undefined",
+        "VCPKG_MANIFEST_FEATURES": "",
+        "BUILD_TESTING": "OFF",
+        "CAPITALBE_FUZZING": "ON"
       }
     }
   ],
@@ -84,6 +152,24 @@
       "configurePreset": "ci"
     },
     {
+      "name": "multi-debug",
+      "configurePreset": "multi",
+      "configuration": "Debug"
+    },
+    {
+      "name": "multi-release",
+      "configurePreset": "multi",
+      "configuration": "Release"
+    },
+    {
+      "name": "tidy",
+      "configurePreset": "tidy"
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan"
+    },
+    {
       "name": "docs",
       "configurePreset": "docs"
     },
@@ -98,11 +184,6 @@
       "configurePreset": "dev",
       "output": {
         "outputOnFailure": true
-      },
-      "filter": {
-        "include": {
-          "label": "capitalbe"
-        }
       }
     },
     {
@@ -110,11 +191,29 @@
       "configurePreset": "ci",
       "output": {
         "outputOnFailure": true
-      },
-      "filter": {
-        "include": {
-          "label": "capitalbe"
-        }
+      }
+    },
+    {
+      "name": "multi-debug",
+      "configurePreset": "multi",
+      "configuration": "Debug",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "multi-release",
+      "configurePreset": "multi",
+      "configuration": "Release",
+      "output": {
+        "outputOnFailure": true
+      }
+    },
+    {
+      "name": "asan",
+      "configurePreset": "asan",
+      "output": {
+        "outputOnFailure": true
       }
     },
     {
@@ -123,11 +222,6 @@
       "output": {
         "outputOnFailure": true,
         "outputJUnitFile": "test-results.xml"
-      },
-      "filter": {
-        "include": {
-          "label": "capitalbe"
-        }
       }
     }
   ],
@@ -146,6 +240,31 @@
         {
           "type": "test",
           "name": "ci"
+        }
+      ]
+    },
+    {
+      "name": "multi",
+      "steps": [
+        {
+          "type": "configure",
+          "name": "multi"
+        },
+        {
+          "type": "build",
+          "name": "multi-debug"
+        },
+        {
+          "type": "build",
+          "name": "multi-release"
+        },
+        {
+          "type": "test",
+          "name": "multi-debug"
+        },
+        {
+          "type": "test",
+          "name": "multi-release"
         }
       ]
     },

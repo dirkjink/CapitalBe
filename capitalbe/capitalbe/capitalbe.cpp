@@ -1,0 +1,73 @@
+/*
+ * Copyright 2026. All rights reserved.
+ * Distributed under the terms of the MIT license.
+ *
+ * The start of CapitalBe on NewGUI: the drawing backend (Skia), the text
+ * system with the bundled and the system's fonts, the translations
+ * (locale/<language>/LC_MESSAGES/capitalbe.mo beside the executable), the
+ * vector icons and the platform (SDL3, or the one NGUI_PLATFORM names, such
+ * as headless for tests). Haiku did all of this in the system.
+ */
+#include <ngui/IconUtils.h>
+#include <ngui/LocaleRoster.h>
+#include <ngui/TextSystem.h>
+#include <ngui/gfx/BackendRegistry.h>
+#include <ngui/gfx/SkiaBackend.h>
+#include <ngui/svg/LunaSvgRenderer.h>
+#include <ngui/text/FontSource.h>
+#include <ngui/text/FontTextSystem.h>
+#ifdef CAPITALBE_WITH_SDL3
+#include <ngui/platform/SdlPlatform.h>
+#endif
+
+#include <cstdio>
+#include <filesystem>
+#include <string>
+#include <string_view>
+
+#include <capitalbe/App.hpp>
+
+using namespace ngui;
+
+
+int
+main(int argc, char** argv)
+{
+	gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
+
+	auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
+	if (!fonts.has_value()) {
+		std::fprintf(stderr, "%s\n", fonts.error().message.c_str());
+		return 1;
+	}
+	TextSystem::SetDefault(fonts->get());
+
+	(void)BLocaleRoster::Default()->LoadCatalog("capitalbe");
+
+	const svg::LunaSvgRenderer icons;
+	VectorIconRenderer::SetDefault(&icons);
+	if (argc > 0) {
+		const std::string executable(argv[0]);
+		const std::filesystem::path directory
+			= std::filesystem::path(std::u8string(executable.begin(), executable.end()))
+				  .parent_path();
+		BIconUtils::SetSystemIconDirectory(directory / "icons" / "haiku");
+	}
+
+#ifdef CAPITALBE_WITH_SDL3
+	(void)platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
+#endif
+
+	int result = 1;
+	{
+		App app(argc, argv);
+		if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
+			std::fprintf(stderr, "%s\n", used.error().message.c_str());
+		} else
+			result = app.Run();
+	}
+
+	VectorIconRenderer::SetDefault(nullptr);
+	TextSystem::SetDefault(nullptr);
+	return result;
+}

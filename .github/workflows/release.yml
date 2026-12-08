@@ -7,12 +7,12 @@
 #
 # The source archive holds NewGUI as well (external/NewGUI, which git
 # archive leaves out), so it builds on its own. It is reproducible: the same
-# tag gives the same bytes with the commands in docs/newgui-port.md, section
-# "Releases", so the provenance verifies every copy, not only this one. The
+# tag gives the same bytes with the command in docs/RELEASE.md, so the provenance verifies every copy, not only this one. The
 # Linux program is reproducible with the same compiler and vcpkg packages
 # (job "Reproducible" of build.yml).
 #
-# Taken from NewGUI's release.yml.
+# Taken from NewGUI's release.yml; the source archive as in the template
+# cmake-canonical (.github/scripts/source-archive.sh).
 
 name: Release
 
@@ -25,7 +25,7 @@ on:
   # replaced: it names the branch the run started from instead of the tag,
   # so the published one (verified with --source-tag) must stay. It is kept
   # as the run's artifact capitalbe-<version>-backfill.intoto.jsonl, to be
-  # attached by hand (docs/newgui-port.md, section "Releases").
+  # attached by hand (docs/RELEASE.md, *Backfilling a release*).
   workflow_dispatch:
     inputs:
       tag:
@@ -90,13 +90,16 @@ jobs:
           sparse-checkout: .github/scripts
           persist-credentials: false
 
-      # The tag names the version; CMakeLists.txt and vcpkg.json must state
-      # the same (a pre-release tag v1.2.0-rc.1 releases 1.2.0).
+      # The tag names the version; the workspace's project() call in the
+      # top-level CMakeLists.txt and vcpkg.json must state the same (a
+      # pre-release tag v1.2.0-rc.1 releases 1.2.0). The second pattern
+      # reads the tags from before the migration (v3.0.0-rc, v3.0.0), for a backfill.
       - name: Check the version in the sources
         env:
           BASE: ${{ steps.meta.outputs.base }}
         run: |
-          cmake_version=$(sed -n 's/^    VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt)
+          cmake_version=$(sed -n -e 's/^project([A-Za-z0-9_-]* VERSION \([0-9.]*\).*/\1/p' \
+            -e 's/^    VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt | head -n 1)
           vcpkg_version=$(jq -r '."version-semver"' vcpkg.json)
           echo "tag: $BASE, CMakeLists.txt: $cmake_version, vcpkg.json: $vcpkg_version"
           test "$cmake_version" = "$BASE" && test "$vcpkg_version" = "$BASE"
@@ -106,18 +109,17 @@ jobs:
         run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
 
       # Built twice and compared: the archive must be reproducible, or the
-      # provenance would vouch for bytes nobody else can rebuild.
+      # provenance would vouch for bytes nobody else can rebuild. The script
+      # adds the contents of NewGUI (external/NewGUI), which git archive
+      # leaves out (docs/THIRD_PARTY.md, *Source archive*). It comes from the
+      # release tooling: tags from before the migration (v3.0.0-rc, v3.0.0) lack it.
       - name: Build the source archive
         env:
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
           mkdir -p dist
           for out in dist/capitalbe-"$VERSION".tar.gz "$RUNNER_TEMP"/check.tar.gz; do
-            git archive --format=tar --prefix="capitalbe-$VERSION/" HEAD > "$RUNNER_TEMP/source.tar"
-            git -C external/NewGUI archive --format=tar \
-              --prefix="capitalbe-$VERSION/external/NewGUI/" HEAD > "$RUNNER_TEMP/newgui.tar"
-            tar --concatenate --file="$RUNNER_TEMP/source.tar" "$RUNNER_TEMP/newgui.tar"
-            gzip -9n < "$RUNNER_TEMP/source.tar" > "$out"
+            tooling/.github/scripts/source-archive.sh "capitalbe-$VERSION" "$out"
           done
           cmp dist/capitalbe-"$VERSION".tar.gz "$RUNNER_TEMP"/check.tar.gz
 
@@ -157,7 +159,7 @@ jobs:
           tooling/.github/scripts/package-linux.sh build/app "$VERSION" "$RUNNER_TEMP/check"
           cmp dist/capitalbe-"$VERSION"-linux-x86_64.tar.gz \
             "$RUNNER_TEMP"/check/capitalbe-"$VERSION"-linux-x86_64.tar.gz
-          objdump -T build/app/CapitalBe | grep -oE 'GLIBC_[0-9.]+' | sort -V -u | tail -1
+          objdump -T build/app/capitalbe/CapitalBe | grep -oE 'GLIBC_[0-9.]+' | sort -V -u | tail -1
 
       # vcpkg's new packages for later runs, also when the step failed
       - name: Keep the vcpkg packages

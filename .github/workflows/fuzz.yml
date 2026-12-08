@@ -1,12 +1,10 @@
-# Nightly time-boxed fuzzing of the fuzz targets (tests/fuzz/<Name>Fuzz.cpp,
-# docs/newgui-port.md, section "Fuzzing") with libFuzzer, AddressSanitizer
-# and UndefinedBehaviorSanitizer - on the project's own toolchain, no
-# OSS-Fuzz containers. In every regular test run the same targets run in
-# cheap regression mode (the empty input plus the checked-in corpus); here
-# they explore.
-#
-# Taken from NewGUI's fuzz.yml. CapitalBe links Skia into every target, so
-# there is one preset ("fuzz") and the OpenGL headers are always needed.
+# Nightly time-boxed fuzzing of the fuzz targets (*.fuzz.cpp next to the
+# code, CONVENTION.md, section 9) with libFuzzer, AddressSanitizer and
+# UndefinedBehaviorSanitizer - on the project's own toolchain, no OSS-Fuzz
+# containers. In every regular test run the same targets run in cheap
+# regression mode (the empty input plus the checked-in corpus); here they
+# explore. CapitalBe links Skia into every target, so the OpenGL headers are
+# always needed.
 
 name: Fuzz
 
@@ -37,17 +35,25 @@ jobs:
         with:
           persist-credentials: false
 
-      # The file name is the convention (tests/CMakeLists.txt finds the
-      # targets the same way), so there is no list to keep in sync.
+      # The file name is the convention, and the target name follows from the
+      # path as in <package>_add_fuzz_target(): <package>/<path>.fuzz.cpp ->
+      # target <path with "." for "/">.fuzz, so there is no list to keep in
+      # sync.
       - name: List the fuzz targets
         id: list
         run: |
-          targets=$(python3 -c 'import json, pathlib; print(json.dumps(sorted(p.name.removesuffix("Fuzz.cpp") for p in pathlib.Path("tests/fuzz").glob("*Fuzz.cpp"))))')
+          targets=$(git ls-files '*.fuzz.cpp' | python3 -c '
+          import json, sys
+          out = []
+          for line in sys.stdin.read().split():
+              package, _, rest = line.partition("/")
+              out.append({"package": package, "target": rest.removesuffix(".cpp").replace("/", ".")})
+          print(json.dumps(sorted(out, key=lambda t: t["target"])))')
           echo "targets: $targets"
           echo "targets=$targets" >> "$GITHUB_OUTPUT"
 
   fuzz:
-    name: Fuzz (${{ matrix.target }})
+    name: Fuzz (${{ matrix.fuzz.target }})
     needs: targets
     if: needs.targets.outputs.targets != '[]'
     runs-on: ubuntu-24.04
@@ -57,24 +63,27 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(needs.targets.outputs.targets) }}
+        fuzz: ${{ fromJSON(needs.targets.outputs.targets) }}
     env:
       CC: clang-20
       CXX: clang++-20
-      TARGET: ${{ matrix.target }}
+      PACKAGE: ${{ matrix.fuzz.package }}
+      TARGET: ${{ matrix.fuzz.target }}
       SECONDS_PER_TARGET: ${{ inputs.seconds || '600' }}
     steps:
+      # NewGUI is the submodule external/NewGUI; vcpkg-configuration.json
+      # takes its overlay ports from there.
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
           persist-credentials: false
 
-      # The newest Clang of the Ubuntu archive, with the runtimes of
-      # libFuzzer and the sanitizers; Skia's OpenGL backend needs the EGL
-      # and OpenGL headers.
+      # Clang 20 of the Ubuntu archive (docs/TOOLSET.md), with the runtimes of
+      # libFuzzer and the sanitizers, and clang-scan-deps for CMake's module
+      # scan; Skia's OpenGL backend needs the EGL and OpenGL headers.
       - name: Install the compiler and the OpenGL headers
-        run: .github/scripts/apt-install.sh clang-20 libclang-rt-20-dev libegl-dev libgl-dev libgles-dev
+        run: .github/scripts/apt-install.sh clang-20 clang-tools-20 libclang-rt-20-dev libegl-dev libgl-dev libgles-dev
 
       - name: Set up vcpkg
         uses: ./.github/actions/setup-vcpkg
@@ -84,7 +93,7 @@ jobs:
       - name: Build the fuzz target
         run: |
           cmake --preset fuzz
-          cmake --build --preset fuzz --target "capitalbe_fuzz_$TARGET"
+          cmake --build --preset fuzz --target "$TARGET"
 
       # vcpkg's new packages for later runs, also when the step failed
       - name: Keep the vcpkg packages
@@ -93,26 +102,28 @@ jobs:
 
       # The working corpus comes first: libFuzzer adds new inputs to the
       # first directory only, so the checked-in corpus stays untouched.
-      - name: Fuzz ${{ matrix.target }}
+      - name: Fuzz ${{ matrix.fuzz.target }}
         env:
           UBSAN_OPTIONS: print_stacktrace=1
         run: |
           mkdir -p fuzz-work/corpus fuzz-work/findings
           seeds=()
-          if [ -d "tests/fuzz/corpus/$TARGET" ]; then seeds+=("tests/fuzz/corpus/$TARGET"); fi
-          "build/fuzz/tests/capitalbe_fuzz_$TARGET" \
+          if [ -d "$PACKAGE/fuzz/corpus/$TARGET" ]; then seeds+=("$PACKAGE/fuzz/corpus/$TARGET"); fi
+          executable=$(find build/fuzz -name "$TARGET" -type f -perm -u+x | head -n 1)
+          test -n "$executable"
+          "$executable" \
             -max_total_time="$SECONDS_PER_TARGET" -timeout=25 -rss_limit_mb=2048 \
             -artifact_prefix=fuzz-work/findings/ \
             fuzz-work/corpus "${seeds[@]}"
 
       # A finding is the input that crashed or broke an invariant. Committed
-      # to tests/fuzz/corpus/<Name>/, it becomes a permanent regression
+      # to <package>/fuzz/corpus/<target>/, it becomes a permanent regression
       # input of the normal test run; then fix the code.
       - name: Upload finding (reproducing input)
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fuzz-finding-${{ matrix.target }}
+          name: fuzz-finding-${{ matrix.fuzz.target }}
           path: fuzz-work/findings/
           if-no-files-found: warn
 
@@ -121,7 +132,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: fuzz-corpus-${{ matrix.target }}
+          name: fuzz-corpus-${{ matrix.fuzz.target }}
           path: fuzz-work/corpus/
           retention-days: 7
           if-no-files-found: ignore

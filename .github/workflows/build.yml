@@ -1,14 +1,26 @@
-# Configure, build and test the NewGUI port with warnings as errors (preset
-# "ci": Skia, SDL3 and the tests) on the oldest GCC and Clang that NewGUI
-# supports. The job "Build" summarizes them and is the status check to
-# require, together with the reproducibility check and the check of the
-# tests' rationale blocks. It
-# replaces the Haiku build (build.yaml), which ran the Makefile that this
-# branch no longer has. The dependency scan runs alongside, outside the
-# required check.
+# Runs every check of README, *How to build*: the workflow preset "ci" (with
+# SDL3, warnings as errors) on every supported compiler (docs/TOOLSET.md),
+# the workflow preset "multi", the presets "asan" and "tidy", the formatting
+# check, codespell and the gitlink check. Further jobs check that the
+# program is reproducible and that every test carries a well-formed
+# rationale block. The dependency scan runs alongside, outside the required
+# check.
+# The job "Build" summarizes all of them and is the required status check
+# for "newgui". A pull request that changes only documentation skips the
+# jobs that build, test or scan the code (job "Changes"). Every job that
+# configures gets vcpkg at the registry baseline (.github/actions/setup-vcpkg,
+# docs/VCPKG.md) and NewGUI as the submodule external/NewGUI, from which
+# vcpkg-configuration.json takes the overlay ports.
 #
-# Taken from NewGUI's build workflow, as are the actions under
-# .github/actions and the scripts under .github/scripts.
+# Taken from the template cmake-canonical. Left out: the preset "shared" and
+# the job "Standalone against an installation". Both check library packages
+# (their exports, their installed headers and package configuration);
+# CapitalBe is a single program package, and NewGUI at the pinned commit
+# has no install rules to build against.
+#
+# Skia comes from the vcpkg port and is built from source on the first run
+# of a compiler (10 to 15 minutes), then restored from the binary cache. The
+# jobs share one cache per compiler: the ports do not depend on the preset.
 #
 # All actions are pinned to commit SHAs, not mutable tags: a moved tag would
 # otherwise run foreign code with this workflow's token. Dependabot keeps the
@@ -20,9 +32,10 @@ on:
   push:
     branches: [newgui]
   pull_request:
-  # Weekly, so a newly published advisory surfaces even when nothing was
-  # committed - a scan that only runs on changes cannot see the world
-  # changing around unchanged code.
+  # Weekly, so that a change outside the repository surfaces even when
+  # nothing was committed: a newly published advisory for a dependency, a
+  # new runner image, compiler or CMake release, or a vcpkg package that no
+  # longer builds from the binary cache.
   schedule:
     - cron: "29 4 * * 1"
   workflow_dispatch:
@@ -35,34 +48,87 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  # Skia comes from the vcpkg port and is built from source on the first run
-  # (10 to 15 minutes), then restored from the binary cache.
+  # Whether a pull request changes more than documentation. The jobs that
+  # build, test or scan the code run only if it does; formatting, spelling,
+  # the build check and the docs site (docs.yml) run always. Documentation
+  # are the Markdown files, mkdocs.yml and the issue forms; the program's
+  # help (capitalbe/data/documentation) is HTML and counts as code, as the
+  # build copies it. A push to newgui, the weekly run and a manual one
+  # always run every job.
+  changes:
+    name: Changes
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.classify.outputs.code }}
+    steps:
+      - name: Check out
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Classify the changed files
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          code=true
+          if [ "$EVENT" = pull_request ]; then
+            # A failing git diff ends the step (bash -e), and an empty list
+            # keeps code=true: when in doubt, every job runs.
+            files=$(git diff --name-only "$BASE...$HEAD")
+            printf '%s\n' "$files"
+            if [ -n "$files" ]; then
+              code=false
+              while IFS= read -r file; do
+                case "$file" in
+                  *.md | mkdocs.yml | .github/ISSUE_TEMPLATE/*) ;;
+                  *) code=true ;;
+                esac
+              done <<<"$files"
+            fi
+          fi
+          echo "code: $code"
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+
   linux:
     name: Linux (${{ matrix.compiler.name }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:
+        # The oldest and the newest GCC and Clang NewGUI supports (C++23).
         compiler:
           - { name: gcc-13, cc: gcc-13, cxx: g++-13 }
-          - { name: clang-19, cc: clang-19, cxx: clang++-19 }
+          - { name: gcc-14, cc: gcc-14, cxx: g++-14 }
+          - { name: clang-19, cc: clang-19, cxx: clang++-19, packages: clang-19 clang-tools-19 }
+          - { name: clang-20, cc: clang-20, cxx: clang++-20, packages: clang-20 clang-tools-20 }
     env:
       CC: ${{ matrix.compiler.cc }}
       CXX: ${{ matrix.compiler.cxx }}
+      PACKAGES: ${{ matrix.compiler.packages }}
     steps:
-      # NewGUI is the submodule external/NewGUI; vcpkg-configuration.json
-      # takes its overlay ports from there.
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           submodules: true
           persist-credentials: false
 
-      # The runner image ships Clang 16 to 18 only; 19 comes from the Ubuntu
-      # archive.
+      # The runner image ships Clang 16 to 18 only; 19 and 20 come from the
+      # Ubuntu archive. With C++20 and newer, CMake scans the sources for
+      # modules (CMP0155); with Clang that needs clang-scan-deps from
+      # clang-tools-<N>, which --no-install-recommends leaves out. GCC needs
+      # nothing extra.
       - name: Install the compiler
-        run: command -v "$CXX" || .github/scripts/apt-install.sh "$CC"
+        if: matrix.compiler.packages
+        run: command -v "$CXX" && command -v "clang-scan-deps-${CC#clang-}" || .github/scripts/apt-install.sh $PACKAGES
 
       # SDL3 builds its X11 and Wayland support against the system's
       # development headers (vcpkg port sdl3, features x11 and wayland);
@@ -75,28 +141,192 @@ jobs:
         with:
           cache-key: ${{ matrix.compiler.name }}
 
-      # vcpkg builds the packages while configuring; they are kept right
-      # then, also when the build or the tests fail afterwards.
-      - name: Configure
-        run: cmake --preset ci
+      - name: Configure, build and test
+        run: cmake --workflow --preset ci
 
+      # vcpkg's new packages for later runs, also when the step failed
       - name: Keep the vcpkg packages
         if: always()
         uses: ./.github/actions/save-vcpkg
 
-      - name: Build
-        run: cmake --build --preset ci
+  # The remaining presets of README, *How to build*, with the default
+  # compiler of docs/TOOLSET.md (GCC 13). "tidy" needs CMake 3.30 or newer
+  # (docs/TOOLSET.md); the runner image's CMake is printed first. These
+  # presets build headless (without SDL3); Skia's OpenGL backend still
+  # needs the EGL and OpenGL headers.
+  presets:
+    name: Preset ${{ matrix.preset }} (gcc-13)
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        preset: [multi, asan, tidy]
+    env:
+      CC: gcc-13
+      CXX: g++-13
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
 
-      - name: Test
-        run: ctest --preset ci
+      # clang-tidy 20 from the Ubuntu archive, as tested in docs/TOOLSET.md; the
+      # preset calls the unversioned name, which the image may not provide.
+      - name: Install clang-tidy
+        if: matrix.preset == 'tidy'
+        run: |
+          .github/scripts/apt-install.sh clang-tidy-20
+          clang-tidy-20 --version
 
-  # Published advisories in the dependencies that ship. Deliberately not
-  # part of the required check "Build": a newly published advisory must be
-  # visible at once, but it must not block unrelated pull requests. vcpkg
-  # installs the manifest without the "tests" feature, so the SBOM holds
-  # exactly the shipped ports; NewGUI is added with its submodule commit.
+      - name: Install the OpenGL headers
+        run: .github/scripts/apt-install.sh libegl-dev libgl-dev libgles-dev
+
+      - name: Set up vcpkg
+        uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: gcc-13
+
+      - name: Configure, build and test
+        env:
+          PRESET: ${{ matrix.preset }}
+        run: |
+          cmake --version
+          case "$PRESET" in
+            multi) cmake --workflow --preset multi ;;
+            tidy)
+              cmake --preset tidy -DCMAKE_CXX_CLANG_TIDY=clang-tidy-20
+              cmake --build --preset tidy ;;
+            *)
+              cmake --preset "$PRESET"
+              cmake --build --preset "$PRESET"
+              ctest --preset "$PRESET" ;;
+          esac
+
+      # vcpkg's new packages for later runs, also when the step failed
+      - name: Keep the vcpkg packages
+        if: always()
+        uses: ./.github/actions/save-vcpkg
+
+  # The program is built twice from copies of the source at different paths;
+  # both builds must give the same bytes. This guards the prefix map and
+  # -Wdate-time of the preset "app" (CONVENTION.md, section 2), the build
+  # that ships (release.yml): a build that embeds its path or time fails
+  # here. With debug information (RelWithDebInfo), which records the source
+  # and build paths, and with the preset's build directory below the
+  # sources, which the map covers. The copies come from the source archive
+  # of the release, NewGUI included (docs/RELEASE.md).
+  reproducible:
+    name: Reproducible (${{ matrix.compiler.name }})
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler:
+          - { name: gcc-13, cc: gcc-13, cxx: g++-13 }
+          - { name: clang-20, cc: clang-20, cxx: clang++-20, packages: clang-20 clang-tools-20 }
+    env:
+      CC: ${{ matrix.compiler.cc }}
+      CXX: ${{ matrix.compiler.cxx }}
+      PACKAGES: ${{ matrix.compiler.packages }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+
+      - name: Install the compiler
+        if: matrix.compiler.packages
+        run: command -v "$CXX" && command -v "clang-scan-deps-${CC#clang-}" || .github/scripts/apt-install.sh $PACKAGES
+
+      - name: Install the window system headers
+        run: .github/scripts/apt-install.sh libx11-dev libxext-dev libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgl-dev libgles-dev
+
+      - name: Set up vcpkg
+        uses: ./.github/actions/setup-vcpkg
+        with:
+          cache-key: ${{ matrix.compiler.name }}
+
+      - name: Build twice at different paths and compare
+        run: |
+          .github/scripts/source-archive.sh src "$RUNNER_TEMP/src.tar.gz"
+          for dir in "$RUNNER_TEMP/a" "$RUNNER_TEMP/b/other/place"; do
+            mkdir -p "$dir"
+            tar -xzf "$RUNNER_TEMP/src.tar.gz" -C "$dir"
+            (cd "$dir/src" && cmake --preset app && cmake --build --preset app)
+          done
+          sha256sum "$RUNNER_TEMP"/a/src/build/app/capitalbe/CapitalBe \
+            "$RUNNER_TEMP"/b/other/place/src/build/app/capitalbe/CapitalBe | tee hashes.txt
+          test "$(cut -d' ' -f1 hashes.txt | sort -u | wc -l)" -eq 1
+
+      # vcpkg's new packages for later runs, also when the step failed
+      - name: Keep the vcpkg packages
+        if: always()
+        uses: ./.github/actions/save-vcpkg
+
+  # Formatting (.clang-format), spelling (.codespellrc) and the gitlinks of
+  # the submodules (docs/THIRD_PARTY.md, rule 1). Reads the sources only, no
+  # build needed.
+  style:
+    name: Format, spelling and submodules
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # clang-format 21 from LLVM's repository: CapitalBe's .clang-format
+      # (Haiku's style) needs options that Ubuntu 24.04's versions lack. Its
+      # key goes into a keyring of its own rather than to the deprecated
+      # apt-key.
+      - name: Install clang-format
+        run: |
+          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor | sudo tee /usr/share/keyrings/llvm.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" \
+            | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
+          .github/scripts/apt-install.sh clang-format-21
+
+      - name: Check the formatting
+        run: |
+          clang-format-21 --version
+          git ls-files -z '*.hpp' '*.cpp' | xargs -0 clang-format-21 --dry-run --Werror
+
+      # In a virtual environment: the runner's Python is externally managed
+      # (PEP 668). Hash-pinned, see .github/requirements.txt.
+      - name: Install codespell
+        run: |
+          python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install --require-hashes -r .github/requirements.txt
+
+      - name: Check the spelling
+        run: |
+          "$RUNNER_TEMP/venv/bin/codespell" --version
+          "$RUNNER_TEMP/venv/bin/codespell"
+
+      # A repository committed into the work tree without .gitmodules entry
+      # is no submodule: clones leave it empty without an error.
+      - name: Check the gitlinks
+        run: .github/scripts/check-gitlinks.sh
+
+  # Published advisories in the dependencies that ship (docs/VCPKG.md, "SBOM
+  # and vulnerability scan"). Deliberately not part of the required check
+  # "Build": a newly published advisory must be visible at once, but it must
+  # not block unrelated pull requests. vcpkg installs the manifest with SDL3
+  # and without the "tests" feature, so the SBOM holds exactly the shipped
+  # ports; NewGUI is added with its submodule commit.
   dependency-scan:
     name: Dependency vulnerability scan
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -148,55 +378,13 @@ jobs:
           path: build/sbom/capitalbe.spdx.json
           if-no-files-found: error
 
-  # The application is built twice from copies of the source at different
-  # paths, made like the release's source archive; both builds must give the
-  # same bytes. This guards -ffile-prefix-map and -Wdate-time
-  # (CMakeLists.txt): a build that embeds its path or time fails here.
-  reproducible:
-    name: Reproducible
-    runs-on: ubuntu-24.04
-    timeout-minutes: 120
-    env:
-      # Same compiler and cache as the job "Linux (gcc-13)"
-      CC: gcc-13
-      CXX: g++-13
-    steps:
-      - name: Check out
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: true
-          persist-credentials: false
-
-      - name: Install the window system headers
-        run: .github/scripts/apt-install.sh libx11-dev libxext-dev libwayland-dev wayland-protocols libxkbcommon-dev libegl-dev libgl-dev libgles-dev
-
-      - name: Set up vcpkg
-        uses: ./.github/actions/setup-vcpkg
-        with:
-          cache-key: gcc-13
-
-      - name: Build twice at different paths and compare
-        run: |
-          for dir in "$RUNNER_TEMP/a/CapitalBe" "$RUNNER_TEMP/b/other/place/CapitalBe"; do
-            mkdir -p "$dir/external/NewGUI"
-            git archive HEAD | tar -x -C "$dir"
-            git -C external/NewGUI archive HEAD | tar -x -C "$dir/external/NewGUI"
-            (cd "$dir" && cmake --preset app && cmake --build --preset app)
-          done
-          sha256sum "$RUNNER_TEMP"/a/CapitalBe/build/app/CapitalBe \
-            "$RUNNER_TEMP"/b/other/place/CapitalBe/build/app/CapitalBe | tee hashes.txt
-          test "$(cut -d' ' -f1 hashes.txt | sort -u | wc -l)" -eq 1
-
-      # vcpkg's new packages for later runs, also when the step failed
-      - name: Keep the vcpkg packages
-        if: always()
-        uses: ./.github/actions/save-vcpkg
-
   # The rationale blocks of the tests feed the test-evidence page of the docs
-  # site (docs/newgui-port.md, section "Tests"); a malformed one fails here,
+  # site (CONVENTION.md, section 9); a missing or malformed one fails here,
   # before it can reach the page. Reads the sources only, no build needed.
   test-rationale:
     name: Test rationale
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
@@ -208,18 +396,31 @@ jobs:
       - name: Check the rationale blocks
         run: python3 .github/scripts/generate-test-catalog.py --check
 
+  # The required status check for "newgui": succeeds only if every job above
+  # succeeded (a skipped or canceled one fails it too). For a pull request
+  # that changes only documentation, the jobs that "changes" leaves out count
+  # as passed when skipped; the formatting and spelling check must still pass.
   build:
     name: Build
     if: always()
-    needs: [linux, reproducible, test-rationale]
+    needs:
+      - changes
+      - linux
+      - presets
+      - reproducible
+      - style
+      - test-rationale
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Check results
         env:
-          LINUX: ${{ needs.linux.result }}
-          REPRODUCIBLE: ${{ needs.reproducible.result }}
-          RATIONALE: ${{ needs.test-rationale.result }}
+          NEEDS: ${{ toJSON(needs) }}
+          CODE: ${{ needs.changes.outputs.code }}
         run: |
-          echo "linux: $LINUX, reproducible: $REPRODUCIBLE, test rationale: $RATIONALE"
-          test "$LINUX" = success && test "$REPRODUCIBLE" = success && test "$RATIONALE" = success
+          echo "code changed: ${CODE:-unknown}"
+          jq -r 'to_entries[] | "\(.key): \(.value.result)"' <<<"$NEEDS"
+          jq -e --arg code "$CODE" 'to_entries
+            | all(.[]; .value.result == "success"
+                or ($code == "false" and .value.result == "skipped"
+                    and .key != "changes" and .key != "style"))' <<<"$NEEDS" >/dev/null

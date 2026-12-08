@@ -3,7 +3,7 @@
 # deliberately does not grant, and because a CodeQL run takes minutes.
 #
 # Taken from NewGUI's codeql.yml. NewGUI is built before CodeQL starts
-# tracing: it is analysed in its own repository.
+# tracing: it is analyzed in its own repository.
 
 name: CodeQL
 
@@ -12,6 +12,12 @@ on:
     branches: [newgui]
   pull_request:
     branches: [newgui]
+    # Documentation only, as the job "Changes" of build.yml classifies it:
+    # nothing to analyze.
+    paths-ignore:
+      - "**.md"
+      - mkdocs.yml
+      - .github/ISSUE_TEMPLATE/**
   # Weekly: the query packs improve over time, so unchanged code is worth
   # re-analysing.
   schedule:
@@ -67,9 +73,9 @@ jobs:
 
       # Configured and NewGUI built before CodeQL starts tracing: vcpkg
       # builds or restores Skia, SDL3 and the others here, and neither their
-      # code nor NewGUI's is ours to analyse. The preset "app": the program
+      # code nor NewGUI's is ours to analyze. The preset "app": the program
       # without the tests, which do not ship.
-      - name: Configure and build NewGUI (not analysed)
+      - name: Configure and build NewGUI (not analyzed)
         if: matrix.build-mode == 'manual'
         run: |
           cmake --preset app

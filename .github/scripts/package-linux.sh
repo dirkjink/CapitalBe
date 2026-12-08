@@ -12,6 +12,11 @@
 # without name and time. The same build gives the same bytes.
 #
 # Usage: .github/scripts/package-linux.sh <build-dir> <version> <output-dir>
+#
+# <build-dir> is the preset's build directory (build/app); the program and
+# its data are in the package's directory below it (capitalbe/). A tag from
+# before the migration to the P1204R0 layout (v3.0.0-rc, v3.0.0) has them in the
+# build directory itself, which a backfill (release.yml) still finds.
 
 set -euo pipefail
 
@@ -26,9 +31,13 @@ trap 'rm -rf "$staging"' EXIT
 root="$staging/$name"
 mkdir -p "$root/licenses/vcpkg"
 
-cp "$build/CapitalBe" "$root/"
+program=$build/capitalbe
+if [ ! -x "$program/CapitalBe" ] && [ -x "$build/CapitalBe" ]; then
+	program=$build
+fi
+cp "$program/CapitalBe" "$root/"
 strip --strip-debug "$root/CapitalBe"
-cp -r "$build/locale" "$build/documentation" "$build/icons" "$root/"
+cp -r "$program/locale" "$program/documentation" "$program/icons" "$root/"
 cp README.md CHANGELOG "$root/"
 
 cp LICENSE "$root/licenses/CapitalBe.txt"
