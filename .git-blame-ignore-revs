@@ -1,0 +1,5 @@
+# Commits that only reformat, skipped by git blame (GitHub does so by
+# itself; locally: git config blame.ignoreRevsFile .git-blame-ignore-revs).
+
+# Format with clang-format 21 (no other change)
+5bc29c48a16308080f92e9fc2e0d097c7a65fa80
