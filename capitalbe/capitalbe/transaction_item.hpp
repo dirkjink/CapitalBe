@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -13,34 +13,34 @@
 
 #include <string>
 
-
 void InitTransactionItemLayout(ngui::BView* owner);
 
 class TransactionItem : public ngui::BListItem {
-public:
-	TransactionItem(const TransactionData& trans);
+ public:
+  TransactionItem(const TransactionData& trans);
 
-	void DrawItem(ngui::BView* owner, ngui::DrawContext& context, ngui::gfx::Rect frame,
-		const ngui::gfx::Color& textColor, bool complete = false) override;
-	void Update(ngui::BView* owner, const ngui::TextSystem& text, const ngui::BFont* font) override;
+  void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
+                ngui::gfx::Rect frame, const ngui::gfx::Color& textColor,
+                bool complete = false) override;
+  void Update(ngui::BView* owner, const ngui::TextSystem& text,
+              const ngui::BFont* font) override;
 
-	uint32 GetID() const { return fID; }
-	time_t GetDate() const { return fDate; }
-	const char* GetPayee() const { return fPayee.c_str(); }
+  uint32 GetID() const { return fID; }
+  time_t GetDate() const { return fDate; }
+  const char* GetPayee() const { return fPayee.c_str(); }
 
-	void SetData(const TransactionData& trans);
+  void SetData(const TransactionData& trans);
 
-private:
-	Account* fAccount;
-	std::string fCategory;
-	std::string fMemo;
-	std::string fPayee;
-	std::string fType;
-	Fixed fAmount;
+ private:
+  Account* fAccount;
+  std::string fCategory;
+  std::string fMemo;
+  std::string fPayee;
+  std::string fType;
+  Fixed fAmount;
 
-	bigtime_t fTimeStamp;
-	time_t fDate;
-	uint8 fStatus;
-	uint32 fID;
+  bigtime_t fTimeStamp;
+  time_t fDate;
+  uint8 fStatus;
+  uint32 fID;
 };
-

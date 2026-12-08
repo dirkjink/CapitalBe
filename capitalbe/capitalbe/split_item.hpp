@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -14,24 +14,23 @@
 #include <string>
 
 class SplitItem : public ngui::BStringItem {
-public:
-	SplitItem();
-	~SplitItem();
-	//	void DrawItem(BView *owner, BRect frame, bool complete = false);
+ public:
+  SplitItem();
+  ~SplitItem();
+  //  void DrawItem(BView *owner, BRect frame, bool complete = false);
 
-	void SetCategory(const char* value);
-	const char* GetCategory() const;
+  void SetCategory(const char* value);
+  const char* GetCategory() const;
 
-	void SetAmount(const Fixed& fixed);
-	Fixed GetAmount() const;
+  void SetAmount(const Fixed& fixed);
+  Fixed GetAmount() const;
 
-	void SetMemo(const char* value);
-	const char* GetMemo() const;
+  void SetMemo(const char* value);
+  const char* GetMemo() const;
 
-private:
-	void _UpdateLabel();
-	std::string fName;
-	Fixed fAmount;
-	std::string fMemo;
+ private:
+  void _UpdateLabel();
+  std::string fName;
+  Fixed fAmount;
+  std::string fMemo;
 };
-

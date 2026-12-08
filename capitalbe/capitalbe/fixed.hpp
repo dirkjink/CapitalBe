@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -17,57 +17,56 @@
 // from (a ledger file, an import, a sum).
 
 class Fixed {
-public:
-	// ninety trillion currency units; twice it still fits in an int64
-	static constexpr int64 kMaxCents = 9'000'000'000'000'000;
+ public:
+  // ninety trillion currency units; twice it still fits in an int64
+  static constexpr int64 kMaxCents = 9'000'000'000'000'000;
 
-	Fixed();
-	Fixed(double val);
-	Fixed(int64 val, bool premult = false);
-	Fixed(int val);
+  Fixed();
+  Fixed(double val);
+  Fixed(int64 val, bool premult = false);
+  Fixed(int val);
 
-	float AsFloat() const;
-	double AsDouble() const;
-	int64 AsLong() const;
-	int64 AsFixed() const;
-	int64 IntegerPart() const;
-	double DecimalPart() const;
-	void SetPremultiplied(int64 value);
-	void AddPremultiplied(int64 value);
-	void SubtractPremultiplied(int64 value);
-	Fixed InvertAsCopy() const;
-	void Invert();
-	Fixed AbsoluteValue() const;
-	void Round();
+  float AsFloat() const;
+  double AsDouble() const;
+  int64 AsLong() const;
+  int64 AsFixed() const;
+  int64 IntegerPart() const;
+  double DecimalPart() const;
+  void SetPremultiplied(int64 value);
+  void AddPremultiplied(int64 value);
+  void SubtractPremultiplied(int64 value);
+  Fixed InvertAsCopy() const;
+  void Invert();
+  Fixed AbsoluteValue() const;
+  void Round();
 
-	bool IsNegative() const;
-	bool IsPositive() const;
-	bool IsZero() const;
+  bool IsNegative() const;
+  bool IsPositive() const;
+  bool IsZero() const;
 
-	Fixed operator+(const Fixed& from);
-	Fixed operator-(const Fixed& from);
-	bool operator<(const Fixed& from) const;
-	bool operator>(const Fixed& from) const;
-	bool operator<=(const Fixed& from) const;
-	bool operator>=(const Fixed& from) const;
-	bool operator!=(const Fixed& from) const;
-	bool operator==(const Fixed& from) const;
+  Fixed operator+(const Fixed& from);
+  Fixed operator-(const Fixed& from);
+  bool operator<(const Fixed& from) const;
+  bool operator>(const Fixed& from) const;
+  bool operator<=(const Fixed& from) const;
+  bool operator>=(const Fixed& from) const;
+  bool operator!=(const Fixed& from) const;
+  bool operator==(const Fixed& from) const;
 
-	Fixed operator+(const double& from);
-	Fixed operator-(const double& from);
-	Fixed operator+=(const double& from);
-	Fixed operator-=(const double& from);
-	Fixed operator*=(const double& from);
-	Fixed operator/=(const double& from);
-	bool operator<(const int64& from) const;
-	bool operator>(const int64& from) const;
-	bool operator==(const int64& from) const;
+  Fixed operator+(const double& from);
+  Fixed operator-(const double& from);
+  Fixed operator+=(const double& from);
+  Fixed operator-=(const double& from);
+  Fixed operator*=(const double& from);
+  Fixed operator/=(const double& from);
+  bool operator<(const int64& from) const;
+  bool operator>(const int64& from) const;
+  bool operator==(const int64& from) const;
 
-	Fixed& operator+=(const Fixed& from);
-	Fixed& operator-=(const Fixed& from);
-	Fixed& operator=(const int64& from);
+  Fixed& operator+=(const Fixed& from);
+  Fixed& operator-=(const Fixed& from);
+  Fixed& operator=(const int64& from);
 
-private:
-	int64 fValue;
+ private:
+  int64 fValue;
 };
-

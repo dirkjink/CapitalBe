@@ -1,7 +1,6 @@
 # Editor settings for every file in the repository. For C and C++,
-# .clang-format decides: CapitalBe keeps Haiku's style (tabs of width 4,
-# lines up to 100 columns); this only sets the editor up the same way before
-# the formatter runs.
+# .clang-format decides (CONVENTION.md, section 4); this only sets the editor
+# up the same way before the formatter runs.
 root = true
 
 [*]
@@ -10,11 +9,10 @@ end_of_line = lf
 insert_final_newline = true
 trim_trailing_whitespace = true
 
-[*.{c,cc,cpp,cxx,h,hh,hpp,hxx,inl,m,mm,hpp.in,h.in}]
-indent_style = tab
-indent_size = 4
-tab_width = 4
-max_line_length = 100
+[*.{c,cc,cpp,cppm,cxx,h,hh,hpp,hxx,inl,ixx,mxx,hpp.in,h.in}]
+indent_style = space
+indent_size = 2
+max_line_length = 80
 
 [{CMakeLists.txt,*.cmake,*.cmake.in}]
 indent_style = space

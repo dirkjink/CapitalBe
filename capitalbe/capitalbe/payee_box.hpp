@@ -3,36 +3,32 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	raefaldhia (Raefaldhi Amartya Junior)
+ *  darkwyrm (Jon Yoder)
+ *  raefaldhia (Raefaldhi Amartya Junior)
  */
 #pragma once
 
 #include <capitalbe/auto_text_control.hpp>
 
-// clang-format off
-enum {
-	M_PAYEE_AUTOCOMPLETE = 'acpy'
-};
-// clang-format on
+enum { M_PAYEE_AUTOCOMPLETE = 'acpy' };
 
 class PayeeBox;
 
 class PayeeBoxFilter : public AutoTextControlFilter {
-public:
-	PayeeBoxFilter(PayeeBox* box);
-	ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
+ public:
+  PayeeBoxFilter(PayeeBox* box);
+  ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
 };
 
 class PayeeBox : public AutoTextControl {
-public:
-	PayeeBox(const char* name, const char* label, const char* text,
-		std::unique_ptr<ngui::BMessage> msg,
-		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::Navigable);
+ public:
+  PayeeBox(const char* name, const char* label, const char* text,
+           std::unique_ptr<ngui::BMessage> msg,
+           ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
+                                    ngui::BViewFlag::Navigable);
 
-	bool Validate(const bool& showalert = true);
+  bool Validate(const bool& showalert = true);
 
-private:
-	friend PayeeBoxFilter;
+ private:
+  friend PayeeBoxFilter;
 };
-

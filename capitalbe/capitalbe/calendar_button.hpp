@@ -3,10 +3,9 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	humdinger (Joachim Seemer)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
-
 
 #include <ngui/Button.h>
 #include <ngui/Messenger.h>
@@ -15,23 +14,21 @@
 
 #include <capitalbe/date_box.hpp>
 
-
 class CalendarButton : public ngui::BButton {
-public:
-	CalendarButton(DateBox* box);
+ public:
+  CalendarButton(DateBox* box);
 
-	void AttachedToWindow() override;
-	virtual void MessageReceived(ngui::BMessage* message) override;
-	// NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
-	virtual void Draw(ngui::DrawContext& context) override;
+  void AttachedToWindow() override;
+  virtual void MessageReceived(ngui::BMessage* message) override;
+  // NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
+  virtual void Draw(ngui::DrawContext& context) override;
 
-private:
-	void _ShowPopUpCalendar();
-	void _UpdateIcon();
-	void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
+ private:
+  void _ShowPopUpCalendar();
+  void _UpdateIcon();
+  void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
 
-	DateBox* fDateBox;
-	ngui::BMessenger fCalendarWindow;
-	std::string fDay;
+  DateBox* fDateBox;
+  ngui::BMessenger fCalendarWindow;
+  std::string fDay;
 };
-

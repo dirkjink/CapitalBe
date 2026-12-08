@@ -3,8 +3,8 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	humdinger (Joachim Seemer)
+ *  darkwyrm (Jon Yoder)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
 
@@ -23,25 +23,24 @@ class CurrencyPrefView;
 class Account;
 
 class AccountSettingsWindow : public ngui::BWindow {
-public:
-	AccountSettingsWindow(Account* name);
-	void MessageReceived(ngui::BMessage* msg) override;
+ public:
+  AccountSettingsWindow(Account* name);
+  void MessageReceived(ngui::BMessage* msg) override;
 
-private:
-	friend class NewAccountFilter;
+ private:
+  friend class NewAccountFilter;
 
-	bool _GetOpeningTransaction();
-	void _UpdateStates();
+  bool _GetOpeningTransaction();
+  void _UpdateStates();
 
-	bool fOpeningTransactionExists;
-	AutoTextControl* fAccountName;
-	DateBox* fOpeningDate;
-	CurrencyBox* fOpeningAmount;
-	ngui::BButton* fNegativeButton;
-	ngui::BButton* fOK;
-	CurrencyPrefView* fPrefView;
-	Account* fAccount;
-	TransactionData fOpeningTransaction;
-	ngui::BCheckBox* fUseDefault;
+  bool fOpeningTransactionExists;
+  AutoTextControl* fAccountName;
+  DateBox* fOpeningDate;
+  CurrencyBox* fOpeningAmount;
+  ngui::BButton* fNegativeButton;
+  ngui::BButton* fOK;
+  CurrencyPrefView* fPrefView;
+  Account* fAccount;
+  TransactionData fOpeningTransaction;
+  ngui::BCheckBox* fUseDefault;
 };
-

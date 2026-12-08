@@ -3,8 +3,8 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	dospuntos (Johan Wagenheim)
+ *  darkwyrm (Jon Yoder)
+ *  dospuntos (Johan Wagenheim)
  */
 #pragma once
 
@@ -26,50 +26,50 @@
 class CurrencyBox;
 
 class BudgetWindow : public ngui::BWindow {
-public:
-	BudgetWindow(const ngui::gfx::Rect& frame);
-	~BudgetWindow();
-	void MessageReceived(ngui::BMessage* msg) override;
+ public:
+  BudgetWindow(const ngui::gfx::Rect& frame);
+  ~BudgetWindow();
+  void MessageReceived(ngui::BMessage* msg) override;
 
-private:
-	void _BuildStatsAndEditor();
-	void _BuildBudgetSummary();
-	void _BuildCategoryList();
+ private:
+  void _BuildStatsAndEditor();
+  void _BuildBudgetSummary();
+  void _BuildCategoryList();
 
-	void _RefreshCategories();
-	void _RefreshBudgetSummary();
-	void _RefreshBudgetGrid();
+  void _RefreshCategories();
+  void _RefreshBudgetSummary();
+  void _RefreshBudgetGrid();
 
-	void _GenerateBudget(const bool& zero);
-	void _CalcStats(const char* cat, Fixed& high, Fixed& low, Fixed& avg);
-	void _HandleCategorySelection();
-	void _SetPeriod(const BudgetPeriod& period);
+  void _GenerateBudget(const bool& zero);
+  void _CalcStats(const char* cat, Fixed& high, Fixed& low, Fixed& avg);
+  void _HandleCategorySelection();
+  void _SetPeriod(const BudgetPeriod& period);
 
-	// NewGUI port: the views are made by the _Build methods and owned here
-	// until the constructor puts them into the layout
-	std::unique_ptr<ngui::BMenuBar> fBarOwner;
-	std::unique_ptr<ngui::BColumnListView> fCategoryListOwner, fBudgetSummaryOwner, fCatStatOwner;
-	std::unique_ptr<ngui::BBox> fCatBoxOwner;
-	std::unique_ptr<ngui::BView> fAmountLabelOwner, fAmountBoxOwner, fMonthlyOwner, fWeeklyOwner,
-		fQuarterlyOwner, fAnnuallyOwner;
+  // NewGUI port: the views are made by the _Build methods and owned here
+  // until the constructor puts them into the layout
+  std::unique_ptr<ngui::BMenuBar> fBarOwner;
+  std::unique_ptr<ngui::BColumnListView> fCategoryListOwner,
+      fBudgetSummaryOwner, fCatStatOwner;
+  std::unique_ptr<ngui::BBox> fCatBoxOwner;
+  std::unique_ptr<ngui::BView> fAmountLabelOwner, fAmountBoxOwner,
+      fMonthlyOwner, fWeeklyOwner, fQuarterlyOwner, fAnnuallyOwner;
 
-	ngui::BMenuBar* fBar;
+  ngui::BMenuBar* fBar;
 
-	ngui::BColumnListView* fCategoryList;
-	ngui::BRow *fIncomeRow, *fExpensesRow;
+  ngui::BColumnListView* fCategoryList;
+  ngui::BRow *fIncomeRow, *fExpensesRow;
 
-	ngui::BColumnListView* fBudgetSummary;
-	ngui::BRow *fSummaryIncomeRow, *fSummaryExpensesRow, *fSummaryTotalRow;
+  ngui::BColumnListView* fBudgetSummary;
+  ngui::BRow *fSummaryIncomeRow, *fSummaryExpensesRow, *fSummaryTotalRow;
 
-	ngui::BBox* fCatBox;
-	CurrencyBox* fAmountBox;
-	ngui::BStringView* fAmountLabel;
-	ngui::BRadioButton *fMonthly, *fWeekly, *fQuarterly, *fAnnually;
+  ngui::BBox* fCatBox;
+  CurrencyBox* fAmountBox;
+  ngui::BStringView* fAmountLabel;
+  ngui::BRadioButton *fMonthly, *fWeekly, *fQuarterly, *fAnnually;
 
-	ngui::BColumnListView* fCatStat;
-	ngui::BRow *fStatAverageRow, *fStatHighestRow, *fStatLowestRow;
+  ngui::BColumnListView* fCatStat;
+  ngui::BRow *fStatAverageRow, *fStatHighestRow, *fStatLowestRow;
 
-	ReportGrid fIncomeGrid, fExpensesGrid;
-	std::string fDecimalSymbol;
+  ReportGrid fIncomeGrid, fExpensesGrid;
+  std::string fDecimalSymbol;
 };
-

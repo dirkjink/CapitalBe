@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -18,14 +18,14 @@
 // its focus view: the filter looks at Window()->CurrentFocus() (Haiku: the
 // target, the focus view).
 class SplitViewFilter : public ngui::BMessageFilter {
-public:
-	SplitViewFilter(SplitView* checkview);
-	~SplitViewFilter();
+ public:
+  SplitViewFilter(SplitView* checkview);
+  ~SplitViewFilter();
 
-	virtual ngui::BFilterResult Filter(ngui::BMessage* msg, ngui::BHandler** target) override;
+  virtual ngui::BFilterResult Filter(ngui::BMessage* msg,
+                                     ngui::BHandler** target) override;
 
-private:
-	SplitView* fView;
-	std::string fPayeeText;
+ private:
+  SplitView* fView;
+  std::string fPayeeText;
 };
-

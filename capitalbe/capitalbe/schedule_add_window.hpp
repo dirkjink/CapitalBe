@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -19,17 +19,16 @@ class DateBox;
 class NumBox;
 
 class ScheduleAddWindow : public ngui::BWindow {
-public:
-	ScheduleAddWindow(const ngui::gfx::Rect& frame, const TransactionData& data);
+ public:
+  ScheduleAddWindow(const ngui::gfx::Rect& frame, const TransactionData& data);
 
-	void MessageReceived(ngui::BMessage* msg) override;
+  void MessageReceived(ngui::BMessage* msg) override;
 
-private:
-	DateBox* fStartDate;
-	ngui::BRadioButton *fRepeatAlways, *fRepeatLimited;
-	ngui::BMenu* fIntervalMenu;
-	NumBox* fRepeatCount;
+ private:
+  DateBox* fStartDate;
+  ngui::BRadioButton *fRepeatAlways, *fRepeatLimited;
+  ngui::BMenu* fIntervalMenu;
+  NumBox* fRepeatCount;
 
-	TransactionData fTransData;
+  TransactionData fTransData;
 };
-

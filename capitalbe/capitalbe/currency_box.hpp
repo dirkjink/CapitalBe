@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -12,21 +12,21 @@
 class CurrencyBox;
 
 class CurrencyBoxFilter : public NavTextBoxFilter {
-public:
-	CurrencyBoxFilter(CurrencyBox* box);
-	ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
+ public:
+  CurrencyBoxFilter(CurrencyBox* box);
+  ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
 };
 
 class CurrencyBox : public NavTextBox {
-public:
-	CurrencyBox(const char* name, const char* label, const char* text,
-		std::unique_ptr<ngui::BMessage> msg,
-		ngui::BViewFlags flags = ngui::BViewFlag::WillDraw | ngui::BViewFlag::Navigable);
+ public:
+  CurrencyBox(const char* name, const char* label, const char* text,
+              std::unique_ptr<ngui::BMessage> msg,
+              ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
+                                       ngui::BViewFlag::Navigable);
 
-	// NewGUI port: overrides NavTextBox::Validate() (was a hiding overload)
-	bool Validate(const bool& alert = true) override;
+  // NewGUI port: overrides NavTextBox::Validate() (was a hiding overload)
+  bool Validate(const bool& alert = true) override;
 
-private:
-	friend CurrencyBoxFilter;
+ private:
+  friend CurrencyBoxFilter;
 };
-

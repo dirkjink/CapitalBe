@@ -3,14 +3,13 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
 #include <ngui/Window.h>
 
 class CategoryWindow : public ngui::BWindow {
-public:
-	CategoryWindow(const ngui::gfx::Rect& frame);
+ public:
+  CategoryWindow(const ngui::gfx::Rect& frame);
 };
-

@@ -3,8 +3,8 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	raefaldhia (Raefaldhi Amartya Junior)
+ *  darkwyrm (Jon Yoder)
+ *  raefaldhia (Raefaldhi Amartya Junior)
  */
 #pragma once
 
@@ -14,45 +14,47 @@
 #include <ngui/TextView.h>
 
 class QuickTrackerItem : public ngui::BTextView, public Observer {
-public:
-	QuickTrackerItem(const char* name, ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
-	virtual ~QuickTrackerItem();
+ public:
+  QuickTrackerItem(const char* name,
+                   ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
+  virtual ~QuickTrackerItem();
 
-	virtual void AttachedToWindow() override;
-	virtual void MessageReceived(ngui::BMessage* message) override;
+  virtual void AttachedToWindow() override;
+  virtual void MessageReceived(ngui::BMessage* message) override;
 
-	virtual void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-	virtual void Configure();
+  virtual void HandleNotify(const uint64& value,
+                            const ngui::BMessage* msg) override;
+  virtual void Configure();
 };
 
 class QTNetWorthItem : public QuickTrackerItem {
-public:
-	QTNetWorthItem(const char* name, ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
-	~QTNetWorthItem();
+ public:
+  QTNetWorthItem(const char* name,
+                 ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
+  ~QTNetWorthItem();
 
-	void AttachedToWindow() override;
+  void AttachedToWindow() override;
 
-	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-	void SetObserving(const bool& value) override;
+  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+  void SetObserving(const bool& value) override;
 
-protected:
-	void _Calculate();
-	bool fIgnore;
+ protected:
+  void _Calculate();
+  bool fIgnore;
 };
 
 class QTBudgetCategoryItem : public QuickTrackerItem {
-public:
-	QTBudgetCategoryItem(
-		const char* category, const char* name, ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
-	~QTBudgetCategoryItem();
+ public:
+  QTBudgetCategoryItem(const char* category, const char* name,
+                       ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
+  ~QTBudgetCategoryItem();
 
-	void AttachedToWindow() override;
-	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-	void SetObserving(const bool& value) override;
+  void AttachedToWindow() override;
+  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+  void SetObserving(const bool& value) override;
 
-protected:
-	void _Calculate();
-	bool fIgnore;
-	BudgetEntry fEntry;
+ protected:
+  void _Calculate();
+  bool fIgnore;
+  BudgetEntry fEntry;
 };
-

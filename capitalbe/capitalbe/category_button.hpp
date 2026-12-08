@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	humdinger (Joachim Seemer)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
 
@@ -13,31 +13,28 @@
 
 #include <capitalbe/category_box.hpp>
 
-
 class CategoryButton : public ngui::BButton {
-public:
-	CategoryButton(CategoryBox* box);
+ public:
+  CategoryButton(CategoryBox* box);
 
-	void AttachedToWindow() override;
-	virtual void MessageReceived(ngui::BMessage* message) override;
-	// NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
-	virtual void Draw(ngui::DrawContext& context) override;
+  void AttachedToWindow() override;
+  virtual void MessageReceived(ngui::BMessage* message) override;
+  // NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
+  virtual void Draw(ngui::DrawContext& context) override;
 
-private:
-	void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
-	void _ShowPopUpMenu();
+ private:
+  void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
+  void _ShowPopUpMenu();
 
-	CategoryBox* fCategoryBox;
-	bool fShowingPopUpMenu;
+  CategoryBox* fCategoryBox;
+  bool fShowingPopUpMenu;
 };
-
 
 class CategoryPopUp : public ngui::BPopUpMenu {
-public:
-	CategoryPopUp(const char* name, ngui::BMessenger target);
-	virtual ~CategoryPopUp();
+ public:
+  CategoryPopUp(const char* name, ngui::BMessenger target);
+  virtual ~CategoryPopUp();
 
-private:
-	ngui::BMessenger fTarget;
+ private:
+  ngui::BMessenger fTarget;
 };
-

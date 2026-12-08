@@ -3,9 +3,9 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	dospuntos (Johan Wagenheim)
- *	humdinger (Joachim Seemer)
+ *  darkwyrm (Jon Yoder)
+ *  dospuntos (Johan Wagenheim)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
 
@@ -31,13 +31,7 @@ status_t LoadPreferences();
 // %APPDATA% under Windows, ~/Library/Application Support under macOS.
 std::filesystem::path UserSettingsDirectory();
 
-// clang-format off
-typedef enum {
-	CB_MUTED_TEXT = 0,
-	CB_MUTED_BG,
-	CB_ALT_ROW
-} CapitalBeMuted;
-// clang-format on
+typedef enum { CB_MUTED_TEXT = 0, CB_MUTED_BG, CB_ALT_ROW } CapitalBeMuted;
 
 float GetMutedTint(const ngui::gfx::Color& color, const CapitalBeMuted& type);
 
@@ -46,4 +40,3 @@ ngui::gfx::Color ui_color(ngui::BColorWhich which);
 bool IsDark(const ngui::gfx::Color& color);
 // Haiku's B_FAILURE_COLOR, which NewGUI's palette lacks.
 ngui::gfx::Color FailureColor();
-

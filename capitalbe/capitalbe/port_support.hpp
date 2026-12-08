@@ -48,7 +48,8 @@ bigtime_t real_time_clock_usecs();
 status_t OpenUrl(const std::string& url);
 
 // BString's methods that CapitalBe uses, for std::string.
-void ReplaceAll(std::string& string, std::string_view from, std::string_view to);
+void ReplaceAll(std::string& string, std::string_view from,
+                std::string_view to);
 void RemoveAll(std::string& string, std::string_view what);
 void RemoveFirst(std::string& string, std::string_view what);
 std::string ToLower(std::string_view string);
@@ -63,7 +64,6 @@ int32 CountChars(std::string_view string);
 // sprintf into a std::string (BString::SetToFormat()).
 std::string Format(const char* format, ...)
 #if defined(__GNUC__)
-	__attribute__((format(printf, 1, 2)))
+    __attribute__((format(printf, 1, 2)))
 #endif
-	;
-
+    ;

@@ -3,8 +3,8 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	humdinger (Joachim Seemer)
+ *  darkwyrm (Jon Yoder)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
 
@@ -20,48 +20,40 @@
 
 class ScheduledTransData;
 
-// clang-format off
-enum {
-	M_REMOVE_ITEM = 'rmit',
-	M_SELECTION,
-	M_CLOSE_CONTEXT
-};
-// clang-format on
+enum { M_REMOVE_ITEM = 'rmit', M_SELECTION, M_CLOSE_CONTEXT };
 
 class ScheduleContext : public ngui::BPopUpMenu {
-public:
-	ScheduleContext(const char* name, ngui::BMessenger target);
-	virtual ~ScheduleContext();
+ public:
+  ScheduleContext(const char* name, ngui::BMessenger target);
+  virtual ~ScheduleContext();
 
-private:
-	ngui::BMessenger fTarget;
+ private:
+  ngui::BMessenger fTarget;
 };
 
-
 class ScheduleListView : public ngui::BView {
-public:
-	ScheduleListView(const char* name, ngui::BViewFlags flags);
-	~ScheduleListView();
+ public:
+  ScheduleListView(const char* name, ngui::BViewFlags flags);
+  ~ScheduleListView();
 
-	void AttachedToWindow() override;
-	void MessageReceived(ngui::BMessage* msg) override;
+  void AttachedToWindow() override;
+  void MessageReceived(ngui::BMessage* msg) override;
 
-private:
-	// This is a float so we can get the maximum string width for payees.
-	float _RefreshScheduleList();
-	void _ShowPopUpMenu(ngui::gfx::Point screen);
+ private:
+  // This is a float so we can get the maximum string width for payees.
+  float _RefreshScheduleList();
+  void _ShowPopUpMenu(ngui::gfx::Point screen);
 
-	ngui::BColumnListView* fListView;
-	bool fShowingPopUpMenu;
+  ngui::BColumnListView* fListView;
+  bool fShowingPopUpMenu;
 
-	ngui::BButton* fRemoveButton;
-	std::vector<std::unique_ptr<ScheduledTransData>> fTransList;
+  ngui::BButton* fRemoveButton;
+  std::vector<std::unique_ptr<ScheduledTransData>> fTransList;
 
-	float fBestWidth;
+  float fBestWidth;
 };
 
 class ScheduleListWindow : public ngui::BWindow {
-public:
-	ScheduleListWindow(const ngui::gfx::Rect& frame);
+ public:
+  ScheduleListWindow(const ngui::gfx::Rect& frame);
 };
-

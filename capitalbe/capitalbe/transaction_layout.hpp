@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -20,4 +20,3 @@ float TDateWidth();
 float TAmountWidth();
 
 void InitTransactionItemLayout(ngui::BView* owner);
-

@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -12,25 +12,24 @@
 #include <ngui/ControlLook.h>
 #include <ngui/StringItem.h>
 
-
 class ReconcileItem : public ngui::BStringItem {
-public:
-	ReconcileItem(const TransactionData& trans);
-	~ReconcileItem();
+ public:
+  ReconcileItem(const TransactionData& trans);
+  ~ReconcileItem();
 
-	void DrawItem(ngui::BView* owner, ngui::DrawContext& context, ngui::gfx::Rect frame,
-		const ngui::gfx::Color& textColor, bool complete = false) override;
+  void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
+                ngui::gfx::Rect frame, const ngui::gfx::Color& textColor,
+                bool complete = false) override;
 
-	TransactionData* GetTransaction() { return &fTransaction; }
+  TransactionData* GetTransaction() { return &fTransaction; }
 
-	void SetReconciled(bool value);
-	bool IsReconciled() const;
+  void SetReconciled(bool value);
+  bool IsReconciled() const;
 
-	void SyncToTransaction();
-	void RevertTransaction() { fTransaction.SetStatus(TRANS_OPEN); }
+  void SyncToTransaction();
+  void RevertTransaction() { fTransaction.SetStatus(TRANS_OPEN); }
 
-private:
-	TransactionData fTransaction;
-	uint8 fValue;
+ private:
+  TransactionData fTransaction;
+  uint8 fValue;
 };
-

@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	humdinger (Joachim Seemer)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
 
@@ -15,18 +15,17 @@
 
 #define M_HELP 'help'
 
-
 class HelpButton : public ngui::BButton {
-public:
-	HelpButton(const char* helpfilename, const char* anchor);
-	~HelpButton();
+ public:
+  HelpButton(const char* helpfilename, const char* anchor);
+  ~HelpButton();
 
-	virtual void AttachedToWindow() override;
-	virtual void MessageReceived(ngui::BMessage* msg) override;
+  virtual void AttachedToWindow() override;
+  virtual void MessageReceived(ngui::BMessage* msg) override;
 
-private:
-	std::string fHelpfile;
-	std::string fAnchor;
+ private:
+  std::string fHelpfile;
+  std::string fAnchor;
 };
 
 // Opens documentation/<language>/<helpfilename> beside the executable (in the
@@ -36,4 +35,3 @@ void openDocumentation(const char* helpfilename, const char* anchor);
 // The help icon at the size of a mini icon; nullptr without a vector icon
 // renderer (NewGUI's BIconUtils draws SVG only with one).
 std::unique_ptr<ngui::BBitmap> getHelpIcon();
-

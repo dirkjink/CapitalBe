@@ -3,9 +3,9 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	dospuntos (Johan Wagenheim)
- *	humdinger (Joachim Seemer)
+ *  darkwyrm (Jon Yoder)
+ *  dospuntos (Johan Wagenheim)
+ *  humdinger (Joachim Seemer)
  */
 #include <capitalbe/reconcile_item.hpp>
 
@@ -29,95 +29,88 @@
 using namespace ngui;
 
 ReconcileItem::ReconcileItem(const TransactionData& trans)
-	: BStringItem(""),
-	  fTransaction(trans)
-{
-	fValue = fTransaction.Status();
+    : BStringItem(""), fTransaction(trans) {
+  fValue = fTransaction.Status();
 }
-
 
 ReconcileItem::~ReconcileItem() {}
 
+void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
+                             gfx::Rect frame, const gfx::Color& /*textColor*/,
+                             bool /*complete*/) {
+  BListView* list = (BListView*)owner;
+  int32 index = list->IndexOf(this);
+  gfx::Canvas& canvas = context.canvas;
 
-void
-ReconcileItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
-	const gfx::Color& /*textColor*/, bool /*complete*/)
-{
-	BListView* list = (BListView*)owner;
-	int32 index = list->IndexOf(this);
-	gfx::Canvas& canvas = context.canvas;
+  gfx::Color background;
+  if (IsSelected()) {
+    background = context.palette.Get(BColorWhich::ListSelectedBackground);
+    canvas.FillRect(frame, gfx::Paint{.color = background});
+    canvas.StrokeRect(frame, gfx::Paint{.color = context.palette.Get(
+                                            BColorWhich::ControlHighlight)});
+  } else {
+    background = context.palette.Get(BColorWhich::ListBackground);
+    if (index % 2 == 1) {  // darken odd row
+      background = TintColor(background, GetMutedTint(background, CB_ALT_ROW));
+    }
 
-	gfx::Color background;
-	if (IsSelected()) {
-		background = context.palette.Get(BColorWhich::ListSelectedBackground);
-		canvas.FillRect(frame, gfx::Paint{.color = background});
-		canvas.StrokeRect(
-			frame, gfx::Paint{.color = context.palette.Get(BColorWhich::ControlHighlight)});
-	} else {
-		background = context.palette.Get(BColorWhich::ListBackground);
-		if (index % 2 == 1)	 // darken odd row
-			background = TintColor(background, GetMutedTint(background, CB_ALT_ROW));
+    canvas.FillRect(frame, gfx::Paint{.color = background});
+  }
 
-		canvas.FillRect(frame, gfx::Paint{.color = background});
-	}
+  // NewGUI port: no drawing state; the font goes with a DrawContext of its own
+  BFont font = IsReconciled() ? BFont::Bold() : BFont::Plain();
+  DrawContext textContext{context.canvas, context.caps,  context.palette,
+                          context.text,   context.scale, &font};
+  const gfx::Color textColor =
+      context.palette.Get(IsSelected() ? BColorWhich::ListSelectedItemText
+                                       : BColorWhich::ListItemText);
 
-	// NewGUI port: no drawing state; the font goes with a DrawContext of its own
-	BFont font = IsReconciled() ? BFont::Bold() : BFont::Plain();
-	DrawContext textContext{
-		context.canvas, context.caps, context.palette, context.text, context.scale, &font};
-	const gfx::Color textColor = context.palette.Get(
-		IsSelected() ? BColorWhich::ListSelectedItemText : BColorWhich::ListItemText);
+  // Compute vertical alignment factor
+  FontHeight fh;
+  font.GetHeight(&fh);
+  float fontFactor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
+  // Haiku's frame.bottom and frame.right are inside the frame
+  const float bottom = frame.y1 - 1;
+  const float right = frame.x1 - 1;
 
-	// Compute vertical alignment factor
-	FontHeight fh;
-	font.GetHeight(&fh);
-	float fontFactor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
-	// Haiku's frame.bottom and frame.right are inside the frame
-	const float bottom = frame.y1 - 1;
-	const float right = frame.x1 - 1;
+  // Draw amount first
+  std::string string;
 
-	// Draw amount first
-	std::string string;
+  if (fTransaction.Amount().IsNegative()) {
+    gCurrentLocale.CurrencyToString(fTransaction.Amount().InvertAsCopy(),
+                                    string);
+  } else {
+    gCurrentLocale.CurrencyToString(fTransaction.Amount(), string);
+  }
 
-	if (fTransaction.Amount().IsNegative())
-		gCurrentLocale.CurrencyToString(fTransaction.Amount().InvertAsCopy(), string);
-	else
-		gCurrentLocale.CurrencyToString(fTransaction.Amount(), string);
+  float width = font.StringWidth(string);
+  owner->Look().DrawLabel(textContext, string, background, {},
+                          gfx::Point{right - width - 5, bottom - fontFactor},
+                          &textColor);
 
-	float width = font.StringWidth(string);
-	owner->Look().DrawLabel(textContext, string, background, {},
-		gfx::Point{right - width - 5, bottom - fontFactor}, &textColor);
-
-	// Draw Payee next
-	gfx::Rect r(frame);
-	r.x1 -= width + 5;
-	canvas.Save();
-	canvas.ClipRect(r);
-	owner->Look().DrawLabel(textContext, fTransaction.Payee(), background, {},
-		gfx::Point{frame.x0 + 5, bottom - fontFactor}, &textColor);
-	canvas.Restore();
+  // Draw Payee next
+  gfx::Rect r(frame);
+  r.x1 -= width + 5;
+  canvas.Save();
+  canvas.ClipRect(r);
+  owner->Look().DrawLabel(textContext, fTransaction.Payee(), background, {},
+                          gfx::Point{frame.x0 + 5, bottom - fontFactor},
+                          &textColor);
+  canvas.Restore();
 }
 
-
-void
-ReconcileItem::SetReconciled(bool value)
-{
-	fTransaction.SetStatus(value ? TRANS_RECONCILED : TRANS_OPEN);
+void ReconcileItem::SetReconciled(bool value) {
+  fTransaction.SetStatus(value ? TRANS_RECONCILED : TRANS_OPEN);
 }
 
-
-bool
-ReconcileItem::IsReconciled() const
-{
-	return (fTransaction.Status() == TRANS_RECONCILED);
+bool ReconcileItem::IsReconciled() const {
+  return (fTransaction.Status() == TRANS_RECONCILED);
 }
 
-
-void
-ReconcileItem::SyncToTransaction()
-{
-	if (fTransaction.Status() == TRANS_RECONCILED)
-		gDatabase.SetTransactionStatus(fTransaction.GetID(), TRANS_RECONCILED);
-	else
-		gDatabase.SetTransactionStatus(fTransaction.GetID(), TRANS_OPEN);
+void ReconcileItem::SyncToTransaction() {
+  if (fTransaction.Status() == TRANS_RECONCILED) {
+    gDatabase.SetTransactionStatus(fTransaction.GetID(), TRANS_RECONCILED);
+  } else {
+    gDatabase.SetTransactionStatus(fTransaction.GetID(), TRANS_OPEN);
+  }
 }

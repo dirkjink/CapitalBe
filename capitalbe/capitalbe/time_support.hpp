@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -45,4 +45,3 @@ bool IsLeapYear(int year);
 int DaysInMonth(int month, int year);
 int DayOfWeek(int day, int month, int year);
 int DayOfYear(int day, int month, int year);
-

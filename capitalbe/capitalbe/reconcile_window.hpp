@@ -3,9 +3,9 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	dospuntos (Johan Wagenheim)
- *	humdinger (Joachim Seemer)
+ *  darkwyrm (Jon Yoder)
+ *  dospuntos (Johan Wagenheim)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
 
@@ -32,40 +32,41 @@ class ReconcileItem;
 void _AddReconcileItems(const TransactionData& data, void* recwin);
 
 class ReconcileWindow : public ngui::BWindow, public Observer {
-public:
-	ReconcileWindow(const ngui::gfx::Rect frame, Account* account);
-	~ReconcileWindow();
+ public:
+  ReconcileWindow(const ngui::gfx::Rect frame, Account* account);
+  ~ReconcileWindow();
 
-	void MessageReceived(ngui::BMessage* msg) override;
+  void MessageReceived(ngui::BMessage* msg) override;
 
-	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-	bool QuitRequested() override;
+  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+  bool QuitRequested() override;
 
-private:
-	friend class _ReconcileFilter;
-	friend void _AddReconcileItems(const TransactionData& data, void* ptr);
+ private:
+  friend class _ReconcileFilter;
+  friend void _AddReconcileItems(const TransactionData& data, void* ptr);
 
-	void _ApplyChargesAndInterest();
-	bool _AutoReconcile();
-	ReconcileItem* _FindItemForID(ngui::BListView* target, const uint32& id);
-	void _InsertTransactionItem(ngui::BListView* target, std::unique_ptr<ReconcileItem> item);
+  void _ApplyChargesAndInterest();
+  bool _AutoReconcile();
+  ReconcileItem* _FindItemForID(ngui::BListView* target, const uint32& id);
+  void _InsertTransactionItem(ngui::BListView* target,
+                              std::unique_ptr<ReconcileItem> item);
 
-	Account* fAccount;
+  Account* fAccount;
 
-	ngui::BListView *fDepositList, *fChargeList;
-	CurrencyBox *fOpening, *fClosing, *fCharges, *fInterest;
-	DateBox* fDate;
-	ngui::BButton *fReset, *fReconcile, *fCancel, *fAutoReconcile;
+  ngui::BListView *fDepositList, *fChargeList;
+  CurrencyBox *fOpening, *fClosing, *fCharges, *fInterest;
+  DateBox* fDate;
+  ngui::BButton *fReset, *fReconcile, *fCancel, *fAutoReconcile;
 
-	// fTotal is the sum of all of the deposits, checks, and charges
-	// The way to tell if we are done is if fDifference + fTotal == 0
-	Fixed fDepositTotal, fChargeTotal, fDifference, fTotal;
-	ngui::BStringView *fDepLabel, *fChargeLabel, *fTotalLabel, *fDateLabel, *fChargesLabel;
-	ngui::BScrollView *fDepScroll, *fChargeScroll;
+  // fTotal is the sum of all of the deposits, checks, and charges
+  // The way to tell if we are done is if fDifference + fTotal == 0
+  Fixed fDepositTotal, fChargeTotal, fDifference, fTotal;
+  ngui::BStringView *fDepLabel, *fChargeLabel, *fTotalLabel, *fDateLabel,
+      *fChargesLabel;
+  ngui::BScrollView *fDepScroll, *fChargeScroll;
 
-	HelpButton* fHelpButton;
+  HelpButton* fHelpButton;
 
-	float fDateMultiplier, fOpeningMultiplier, fClosingMultiplier;
-	time_t fCurrentDate;
+  float fDateMultiplier, fOpeningMultiplier, fClosingMultiplier;
+  time_t fCurrentDate;
 };
-

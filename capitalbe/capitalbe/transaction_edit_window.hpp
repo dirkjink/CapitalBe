@@ -3,8 +3,8 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
- *	humdinger (Joachim Seemer)
+ *  darkwyrm (Jon Yoder)
+ *  humdinger (Joachim Seemer)
  */
 #pragma once
 
@@ -16,11 +16,10 @@
 class TransactionData;
 
 class TransactionEditWindow : public ngui::BWindow {
-public:
-	TransactionEditWindow(const TransactionData& trans);
-	void MessageReceived(ngui::BMessage* msg) override;
+ public:
+  TransactionEditWindow(const TransactionData& trans);
+  void MessageReceived(ngui::BMessage* msg) override;
 
-private:
-	SplitView* fSplitView;
+ private:
+  SplitView* fSplitView;
 };
-

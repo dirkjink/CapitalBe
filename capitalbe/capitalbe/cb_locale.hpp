@@ -3,7 +3,7 @@
  * Distributed under the terms of the MIT license.
  *
  * Authors:
- *	darkwyrm (Jon Yoder)
+ *  darkwyrm (Jon Yoder)
  */
 #pragma once
 
@@ -17,40 +17,40 @@
 #include <time.h>
 
 class Locale {
-public:
-	Locale();
-	~Locale();
+ public:
+  Locale();
+  ~Locale();
 
-	bool operator==(const Locale& other) const;
-	bool operator!=(const Locale& other) const;
+  bool operator==(const Locale& other) const;
+  bool operator!=(const Locale& other) const;
 
-	// Appends the XML of the locale to \a out (the original wrote it to a BFile).
-	void Flatten(std::string& out);
+  // Appends the XML of the locale to \a out (the original wrote it to a BFile).
+  void Flatten(std::string& out);
 
-	status_t CurrencyToString(const Fixed& amount, std::string& string);
-	status_t DateToString(time_t date, std::string& string);
-	status_t StringToCurrency(const char* string, Fixed& amount);
-	status_t PremultipliedStringToCurrency(const char* string, Fixed& amount);
-	status_t StringToDate(const char* instring, time_t& date);
-	void NumberToCurrency(const Fixed& number, std::string& string);
+  status_t CurrencyToString(const Fixed& amount, std::string& string);
+  status_t DateToString(time_t date, std::string& string);
+  status_t StringToCurrency(const char* string, Fixed& amount);
+  status_t PremultipliedStringToCurrency(const char* string, Fixed& amount);
+  status_t StringToDate(const char* instring, time_t& date);
+  void NumberToCurrency(const Fixed& number, std::string& string);
 
-	void SetCurrencySymbol(const char* symbol);
-	const char* CurrencySymbol() const { return fCurrencySymbol.c_str(); }
+  void SetCurrencySymbol(const char* symbol);
+  const char* CurrencySymbol() const { return fCurrencySymbol.c_str(); }
 
-	void SetCurrencySymbolPrefix(const bool& value);
-	bool IsCurrencySymbolPrefix() const { return fPrefixSymbol; }
+  void SetCurrencySymbolPrefix(const bool& value);
+  bool IsCurrencySymbolPrefix() const { return fPrefixSymbol; }
 
-	void SetCurrencyDecimalPlace(const uint8 place);
-	uint8 CurrencyDecimalPlace() const { return fCurrencyDecimalPlace; }
+  void SetCurrencyDecimalPlace(const uint8 place);
+  uint8 CurrencyDecimalPlace() const { return fCurrencyDecimalPlace; }
 
-private:
-	friend class CapitalBeParser;
+ private:
+  friend class CapitalBeParser;
 
-	void _SetDefaults();
+  void _SetDefaults();
 
-	std::string fCurrencySymbol;
-	bool fPrefixSymbol;
-	uint8 fCurrencyDecimalPlace;
+  std::string fCurrencySymbol;
+  bool fPrefixSymbol;
+  uint8 fCurrencyDecimalPlace;
 };
 
 // NewGUI port: Haiku's BNumberFormat::FormatMonetary(), which NewGUI lacks.
@@ -68,8 +68,8 @@ status_t ParseShortDate(const char* text, time_t& date);
 
 // The alert only informs: it shows and returns at once (NewGUI's BAlert::Go()
 // is asynchronous).
-void ShowAlert(
-	const char* header, const char* message, ngui::BAlertType type = ngui::BAlertType::Info);
+void ShowAlert(const char* header, const char* message,
+               ngui::BAlertType type = ngui::BAlertType::Info);
 void ShowBug(const char* string);
 // NewGUI port: for tests and fuzz targets, which run without an application:
 // \a handler receives what ShowBug() reports, instead of the report file and
@@ -80,4 +80,3 @@ void GetVersionString(std::string& string);
 void CapitalizeEachWord(std::string& string);
 const char* GetCurrencyOnlyMask();
 void IllegalCharsToEntities(std::string* string);
-

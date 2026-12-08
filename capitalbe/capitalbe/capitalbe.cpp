@@ -29,45 +29,44 @@
 
 using namespace ngui;
 
+int main(int argc, char** argv) {
+  gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
 
-int
-main(int argc, char** argv)
-{
-	gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
+  auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
+  if (!fonts.has_value()) {
+    std::fprintf(stderr, "%s\n", fonts.error().message.c_str());
+    return 1;
+  }
+  TextSystem::SetDefault(fonts->get());
 
-	auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
-	if (!fonts.has_value()) {
-		std::fprintf(stderr, "%s\n", fonts.error().message.c_str());
-		return 1;
-	}
-	TextSystem::SetDefault(fonts->get());
+  (void)BLocaleRoster::Default()->LoadCatalog("capitalbe");
 
-	(void)BLocaleRoster::Default()->LoadCatalog("capitalbe");
-
-	const svg::LunaSvgRenderer icons;
-	VectorIconRenderer::SetDefault(&icons);
-	if (argc > 0) {
-		const std::string executable(argv[0]);
-		const std::filesystem::path directory
-			= std::filesystem::path(std::u8string(executable.begin(), executable.end()))
-				  .parent_path();
-		BIconUtils::SetSystemIconDirectory(directory / "icons" / "haiku");
-	}
+  const svg::LunaSvgRenderer icons;
+  VectorIconRenderer::SetDefault(&icons);
+  if (argc > 0) {
+    const std::string executable(argv[0]);
+    const std::filesystem::path directory =
+        std::filesystem::path(
+            std::u8string(executable.begin(), executable.end()))
+            .parent_path();
+    BIconUtils::SetSystemIconDirectory(directory / "icons" / "haiku");
+  }
 
 #ifdef CAPITALBE_WITH_SDL3
-	(void)platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
+  (void)platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
 #endif
 
-	int result = 1;
-	{
-		App app(argc, argv);
-		if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
-			std::fprintf(stderr, "%s\n", used.error().message.c_str());
-		} else
-			result = app.Run();
-	}
+  int result = 1;
+  {
+    App app(argc, argv);
+    if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
+      std::fprintf(stderr, "%s\n", used.error().message.c_str());
+    } else {
+      result = app.Run();
+    }
+  }
 
-	VectorIconRenderer::SetDefault(nullptr);
-	TextSystem::SetDefault(nullptr);
-	return result;
+  VectorIconRenderer::SetDefault(nullptr);
+  TextSystem::SetDefault(nullptr);
+  return result;
 }
