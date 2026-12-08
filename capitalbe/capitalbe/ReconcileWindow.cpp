@@ -203,8 +203,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
 	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(date))
-		.Add(std::move(calendarButton))
-		.End();
+		.Add(std::move(calendarButton));
 
 	// NewGUI port: the label's layout item of each box takes the box
 	// (TakeView()); the grid is built in place (no BGridLayoutBuilder)
@@ -249,8 +248,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
 			.AddGlue()
 			.Add(std::move(cancel))
 			.Add(std::move(reconcile))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 
 	for (int32 i = 0; i < gridLayout->CountColumns(); i++)
@@ -675,7 +673,7 @@ ReconcileWindow::_InsertTransactionItem(BListView* target, std::unique_ptr<Recon
 
 		if (itemdata->Date() < tempdata->Date()
 			|| (itemdata->Date() == tempdata->Date()
-				&& strcmp(itemdata->Payee(), tempdata->Payee()) < 1)) {
+				&& strcmp(itemdata->Payee(), tempdata->Payee()) <= 0)) {
 			target->AddItem(std::move(item), i);
 			return;
 		}

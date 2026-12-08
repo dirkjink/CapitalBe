@@ -268,7 +268,7 @@ CAPITALBE_FUZZ_TARGET(OpenLedger)
 	// Success criteria: the ledger as CapitalBe wrote it (the empty input) opens and reads
 	// without a database error (ShowBug()); with any input, opening and reading end, without a
 	// crash and, under the sanitizers of the libFuzzer build, without a memory error or
-	// undefined behaviour.
+	// undefined behavior.
 	// Why it matters: a ledger file can come from elsewhere (a backup, a download, a file
 	// written by another version) and is read without further checks; its content decides the
 	// queries and the amounts CapitalBe works with.

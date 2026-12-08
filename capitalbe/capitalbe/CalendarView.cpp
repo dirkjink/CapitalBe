@@ -752,14 +752,16 @@ CalendarView::LocaleStartOfWeek()
 	locale_t locale = newlocale(LC_TIME_MASK, "", (locale_t)0);
 	if (locale == (locale_t)0)
 		return 1;
-	const int firstWeekday = nl_langinfo_l(_NL_TIME_FIRST_WEEKDAY, locale)[0];
+	const int firstWeekday
+		= static_cast<unsigned char>(nl_langinfo_l(_NL_TIME_FIRST_WEEKDAY, locale)[0]);
 	// a number (yyyymmdd) in place of the string pointer
 	const auto date = static_cast<unsigned int>(
 		reinterpret_cast<std::uintptr_t>(nl_langinfo_l(_NL_TIME_WEEK_1STDAY, locale)));
 	freelocale(locale);
 
 	// the day of _NL_TIME_WEEK_1STDAY: 1 Monday ... 7 Sunday
-	const year_month_day base = MakeDate(date / 10000, (date / 100) % 100, date % 100);
+	const year_month_day base = MakeDate(static_cast<int32>(date / 10000),
+		static_cast<int32>((date / 100) % 100), static_cast<int32>(date % 100));
 	if (!base.ok() || firstWeekday < 1 || firstWeekday > 7)
 		return 1;
 	return (DayOfWeek(base) - 1 + firstWeekday - 1) % 7 + 1;
@@ -858,18 +860,18 @@ CalendarView::_GetYearMonthForSelection(const Selection& selection, int32* year,
 void
 CalendarView::_GetPreferredSize(float* _width, float* _height)
 {
-	const float height = ViewFontHeight(this) + 4.0;
+	const float height = ViewFontHeight(this) + 4.0f;
 
 	int32 rows = 7;
 	if (!fDayNameHeaderVisible)
 		rows = 6;
 
 	// height = font height * rows + 8 px border
-	*_height = height * rows + 8.0;
+	*_height = height * static_cast<float>(rows) + 8.0f;
 
 	float width = 0.0;
 	for (int32 column = 0; column < 7; ++column) {
-		float tmp = StringWidth(fDayNames[column]) + 2.0;
+		float tmp = StringWidth(fDayNames[column]) + 2.0f;
 		width = tmp > width ? tmp : width;
 	}
 
@@ -878,7 +880,7 @@ CalendarView::_GetPreferredSize(float* _width, float* _height)
 		columns = 7;
 
 	// width = max width day name * 8 column + 8 px border
-	*_width = width * columns + 8.0;
+	*_width = width * static_cast<float>(columns) + 8.0f;
 }
 
 
@@ -1156,8 +1158,8 @@ CalendarView::_CellSize() const
 		columns = 7;
 
 	const gfx::Rect bounds = Bounds();
-	return gfx::Size{std::max(0.0f, (bounds.Width() - 8.0f) / columns),
-		std::max(0.0f, (bounds.Height() - 8.0f) / rows)};
+	return gfx::Size{std::max(0.0f, (bounds.Width() - 8.0f) / static_cast<float>(columns)),
+		std::max(0.0f, (bounds.Height() - 8.0f) / static_cast<float>(rows))};
 }
 
 

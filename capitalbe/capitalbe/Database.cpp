@@ -79,7 +79,7 @@ int32
 Database::IndexOf(Account* acc)
 {
 	for (int32 i = 0; i < CountAccounts(); i++) {
-		if (fList[i].get() == acc)
+		if (fList[static_cast<size_t>(i)].get() == acc)
 			return i;
 	}
 	return -1;
@@ -257,7 +257,7 @@ Database::OpenFile(const char* path)
 		= DBQuery("SELECT * FROM accountlist", "Database::OpenFile:get accounts from list");
 
 	while (!query.eof()) {
-		uint32 id = query.getIntField(0);
+		uint32 id = static_cast<uint32>(query.getIntField(0));
 		std::string name = query.getStringField(1);
 		std::string status = query.getStringField(3);
 
@@ -287,7 +287,7 @@ Database::OpenFile(const char* path)
 		query = DBQuery(command.c_str(), "Database::OpenFile:set current transaction");
 
 		if (!query.eof())
-			acc->SetCurrentTransaction(query.getInt64Field(0));
+			acc->SetCurrentTransaction(static_cast<uint32>(query.getInt64Field(0)));
 		query.finalize();
 	}
 
@@ -400,7 +400,7 @@ Database::AddAccount(
 	DBCommand(bufSQL, "Database::AddAccount:insert accountlist");
 
 	if (locale != NULL)
-		SetAccountLocale(id, *locale);
+		SetAccountLocale(static_cast<uint32>(id), *locale);
 
 	std::string command;
 	command += "CREATE TABLE account_" + std::to_string(id)
@@ -411,7 +411,7 @@ Database::AddAccount(
 	DBCommand(command.c_str(), "Database::AddAccount:create account");
 
 	Account* account = new Account(name);
-	account->SetID(id);
+	account->SetID(static_cast<uint32>(id));
 	account->UseDefaultLocale(locale == NULL);
 	if (strcmp(status, "closed") == 0)
 		account->SetClosed(true);
@@ -440,7 +440,7 @@ Database::RemoveAccount(const int& accountid)
 	if (!query.eof()) {
 		query.finalize();
 
-		Account* item = AccountByID(accountid);
+		Account* item = AccountByID(static_cast<uint32>(accountid));
 		if (item) {
 			BMessage msg;
 			(void)msg.AddPointer("item", (void*)item);
@@ -489,7 +489,7 @@ void
 Database::RemoveAccount(Account* account)
 {
 	if (account)
-		RemoveAccount(account->GetID());
+		RemoveAccount(static_cast<int>(account->GetID()));
 }
 
 
@@ -682,7 +682,7 @@ Database::LocaleForAccount(const uint32& id)
 	}
 
 	locale.SetCurrencySymbol(query.getStringField(1));
-	locale.SetCurrencyDecimalPlace(query.getIntField(2));
+	locale.SetCurrencyDecimalPlace(static_cast<uint8>(query.getIntField(2)));
 	std::string isCurrencyPrefix = query.getStringField(3);
 	locale.SetCurrencySymbolPrefix(isCurrencyPrefix.compare("true") == 0 ? true : false);
 	UNLOCK;
@@ -723,7 +723,6 @@ Database::AddTransaction(const uint32& accountid, const uint32& id, const time_t
 	DBCommand(bufSQL, "Database::AddTransaction:insert into transactionlist");
 
 	std::string _status, command;
-	std::string _memo = memo != NULL ? memo : "";
 
 	if (status == TRANS_CLEARED)
 		_status += "cleared";
@@ -761,8 +760,8 @@ Database::AddTransaction(const uint32& accountid, const uint32& id, const time_t
 		// pointer to a TransactionData on this stack ("item"); they read it
 		// with GetTransaction(id, accountid, data).
 		BMessage msg;
-		(void)msg.AddInt32("accountid", accountid);
-		(void)msg.AddInt32("id", id);
+		(void)msg.AddInt32("accountid", static_cast<int32>(accountid));
+		(void)msg.AddInt32("id", static_cast<int32>(id));
 		Notify(WATCH_CREATE | WATCH_TRANSACTION, &msg);
 	}
 	UNLOCK;
@@ -832,7 +831,7 @@ Database::RemoveTransaction(const uint32& transid)
 		= DBQuery(command.c_str(), "Database::RemoveTransaction:find transaction");
 
 	while (!query.eof()) {
-		idlist.push_back(query.getInt64Field(0));
+		idlist.push_back(static_cast<uint32>(query.getInt64Field(0)));
 		query.nextRow();
 	}
 
@@ -847,8 +846,8 @@ Database::RemoveTransaction(const uint32& transid)
 		uint32 accountid = idlist[i];
 
 		BMessage msg;
-		(void)msg.AddInt32("accountid", accountid);
-		(void)msg.AddInt32("id", transid);
+		(void)msg.AddInt32("accountid", static_cast<int32>(accountid));
+		(void)msg.AddInt32("id", static_cast<int32>(transid));
 		Notify(WATCH_TRANSACTION | WATCH_DELETE, &msg);
 
 		command = "DELETE FROM account_";
@@ -862,7 +861,7 @@ Database::RemoveTransaction(const uint32& transid)
 			command += std::to_string(accountid) + ";";
 			query = DBQuery(command.c_str(), "Database::RemoveTransaction:check account empty");
 			if (query.eof())
-				account->SetCurrentTransaction(-1);
+				account->SetCurrentTransaction(static_cast<uint32>(-1));
 			query.finalize();
 		}
 	}
@@ -880,7 +879,7 @@ uint32
 Database::NextTransactionID()
 {
 	LOCK;
-	uint32 key = _GetLastKey("transactionlist", "transid");
+	uint32 key = static_cast<uint32>(_GetLastKey("transactionlist", "transid"));
 	key++;
 	UNLOCK;
 	return key;
@@ -969,7 +968,7 @@ Database::GetTransaction(const uint32& transid, TransactionData& data)
 		+= "SELECT accountid FROM transactionlist WHERE transid = " + std::to_string(transid) + ";";
 	query = DBQuery(command.c_str(), "Database::GetTransaction:get accountid");
 
-	uint32 accountid = query.getIntField(0);
+	uint32 accountid = static_cast<uint32>(query.getIntField(0));
 	query.finalize();
 	UNLOCK;
 
@@ -988,7 +987,7 @@ Database::SetTransactionStatus(const uint32& transid, const uint8& status)
 	CppSQLite3Query query
 		= DBQuery(command.c_str(), "Database::SetTransactionStatus:get accountid");
 
-	uint32 accountid = query.getIntField(0);
+	uint32 accountid = static_cast<uint32>(query.getIntField(0));
 	query.finalize();
 
 	command = "UPDATE account_";
@@ -1007,8 +1006,8 @@ Database::SetTransactionStatus(const uint32& transid, const uint8& status)
 	// NewGUI port: the ID instead of a pointer to a TransactionData on this
 	// stack, as in AddTransaction()
 	BMessage msg;
-	(void)msg.AddInt32("accountid", accountid);
-	(void)msg.AddInt32("id", transid);
+	(void)msg.AddInt32("accountid", static_cast<int32>(accountid));
+	(void)msg.AddInt32("id", static_cast<int32>(transid));
 	Notify(WATCH_CHANGE | WATCH_TRANSACTION, &msg);
 
 	UNLOCK;
@@ -1026,7 +1025,7 @@ Database::GetTransferCounterpart(const uint32& transid, TransactionData& data)
 	CppSQLite3Query query
 		= DBQuery(command.c_str(), "Database::SetTransferCounterpart:get accountid");
 
-	uint32 accountid = query.getIntField(0);
+	uint32 accountid = static_cast<uint32>(query.getIntField(0));
 	query.finalize();
 
 	UNLOCK;
@@ -1053,7 +1052,7 @@ Database::GetTransferDestination(const uint32& transid, const uint32& accountid)
 	if (query.eof())
 		return -1;
 
-	uint32 destination = query.getIntField(0);
+	const int32 destination = query.getIntField(0);
 	query.finalize();
 
 	UNLOCK;
@@ -1072,7 +1071,7 @@ Database::AddScheduledTransaction(const ScheduledTransData& data, const bool& ne
 
 	uint32 id;
 	if (newid) {
-		id = _GetLastKey("scheduledlist", "transid");
+		id = static_cast<uint32>(_GetLastKey("scheduledlist", "transid"));
 		id++;
 	} else
 		id = data.GetID();
@@ -1172,7 +1171,7 @@ Database::GetScheduledTransaction(const uint32& transid, ScheduledTransData& dat
 
 	// NewGUI port: a scheduled transaction of an account that does not exist
 	// (a ledger changed elsewhere) was read through a null pointer
-	Account* account = AccountByID(query.getIntField(0));
+	Account* account = AccountByID(static_cast<uint32>(query.getIntField(0)));
 	if (account == NULL) {
 		UNLOCK;
 		return false;
@@ -1194,7 +1193,7 @@ Database::GetScheduledTransaction(const uint32& transid, ScheduledTransData& dat
 	data.SetInterval(interval >= SCHEDULED_MONTHLY && interval < SCHEDULED_UNKNOWN
 						 ? static_cast<TransactionInterval>(interval)
 						 : SCHEDULED_UNKNOWN);
-	data.SetDestination(query.getInt64Field(10));
+	data.SetDestination(static_cast<int32>(query.getInt64Field(10)));
 	while (!query.eof()) {
 		Fixed f;
 		f.SetPremultiplied(query.getInt64Field(3));
@@ -1223,7 +1222,7 @@ Database::CountScheduledTransactions()
 	if (query.eof())
 		return 0;
 
-	return query.getInt64Field(0);
+	return static_cast<uint32>(query.getInt64Field(0));
 }
 
 
@@ -1239,7 +1238,7 @@ Database::CountScheduledTransactions(int accountid)
 	if (query.eof())
 		return 0;
 
-	return query.getInt64Field(0);
+	return static_cast<uint32>(query.getInt64Field(0));
 }
 
 
@@ -1414,7 +1413,6 @@ Database::RecategorizeTransactions(const char* from, const char* to)
 
 	Notify(WATCH_MASS_EDIT, NULL);
 
-	std::string command;
 	for (int32 i = 0; i < CountAccounts(); i++) {
 		Account* acc = AccountAt(i);
 		if (!acc)
@@ -1666,7 +1664,7 @@ Database::_DeescapeDatabase()
 		"SELECT name, accountid FROM accountlist", "Database::DeescapeDatabase:account names");
 	while (!query.eof()) {
 		name = DeescapeIllegalCharacters(query.getStringField(0));
-		uint32 id = query.getIntField(1);
+		uint32 id = static_cast<uint32>(query.getIntField(1));
 		bufSQL.format("UPDATE accountlist SET name = %Q WHERE accountid = %i;", name.c_str(), id);
 		DBCommand(bufSQL, "Database::DeescapeDatabase:account names");
 

@@ -143,10 +143,9 @@ getHelpFile(const char* helpfilename)
 	std::filesystem::path ref;
 	// NewGUI's preferred languages follow each "de_DE" with "de" already
 	for (const std::string& language : BLocaleRoster::Default()->PreferredLanguages()) {
-		if (getLocalHelpFile(ref, helpfilename, language))
-			return ref;
 		// in case of the current locale is a subset like "es_419", remove the "_419"
-		else if (getLocalHelpFile(ref, helpfilename, language.substr(0, language.find('_'))))
+		if (getLocalHelpFile(ref, helpfilename, language)
+			|| getLocalHelpFile(ref, helpfilename, language.substr(0, language.find('_'))))
 			return ref;
 	}
 	getLocalHelpFile(ref, helpfilename);

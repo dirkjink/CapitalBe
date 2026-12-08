@@ -11,5 +11,6 @@ check-hidden = true
 skip = ./build,./site,./.git,./.cache,./third_party,./external,./docs/project,./docs/tests,./SECURITY.md,./docs/index.md,./.github/ISSUE_TEMPLATE,./locales,*.po,./capitalbe/data,./ToDO_Spanish,./capitalbe/fuzz/corpus,./testdata,./artwork
 # Not misspellings: intoto, the file suffix of in-toto attestations (SLSA
 # provenance); identifiers the dictionary splits or mistakes for words
-# (AccountAt(), tempdate) and Haiku's term "statics" of the naming rules.
-ignore-words-list = intoto,accountat,tempdate,statics
+# (AccountAt(), tempdate), Haiku's term "statics" of the naming rules, and
+# the "Open Tracker Licence", a name in the license headers.
+ignore-words-list = intoto,accountat,tempdate,statics,licence

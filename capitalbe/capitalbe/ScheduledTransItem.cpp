@@ -87,7 +87,6 @@ void
 ScheduledTransItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 	const gfx::Color& /*textColor*/, bool /*complete*/)
 {
-	std::string string;
 	Locale locale = fAccount->GetLocale();
 	gfx::Canvas& canvas = context.canvas;
 	const ControlLook& look = owner->Look();

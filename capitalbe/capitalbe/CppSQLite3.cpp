@@ -206,7 +206,7 @@ void
 CppSQLite3Binary::setBinary(const unsigned char* pBuf, int nLen)
 {
 	mpBuf = allocBuffer(nLen);
-	memcpy(mpBuf, pBuf, nLen);
+	memcpy(mpBuf, pBuf, static_cast<size_t>(nLen));
 }
 
 
@@ -215,15 +215,15 @@ CppSQLite3Binary::setEncoded(const unsigned char* pBuf)
 {
 	clear();
 
-	mnEncodedLen = strlen((const char*)pBuf);
+	mnEncodedLen = static_cast<int>(strlen((const char*)pBuf));
 	mnBufferLen = mnEncodedLen + 1;	 // Allow for NULL terminator
 
-	mpBuf = (unsigned char*)malloc(mnBufferLen);
+	mpBuf = (unsigned char*)malloc(static_cast<size_t>(mnBufferLen));
 
 	if (!mpBuf)
 		throw CppSQLite3Exception(CPPSQLITE_ERROR, "Cannot allocate memory", DONT_DELETE_MSG);
 
-	memcpy(mpBuf, pBuf, mnBufferLen);
+	memcpy(mpBuf, pBuf, static_cast<size_t>(mnBufferLen));
 	mbEncoded = true;
 }
 
@@ -232,8 +232,8 @@ const unsigned char*
 CppSQLite3Binary::getEncoded()
 {
 	if (!mbEncoded) {
-		unsigned char* ptmp = (unsigned char*)malloc(mnBinaryLen);
-		memcpy(ptmp, mpBuf, mnBinaryLen);
+		unsigned char* ptmp = (unsigned char*)malloc(static_cast<size_t>(mnBinaryLen));
+		memcpy(ptmp, mpBuf, static_cast<size_t>(mnBinaryLen));
 		mnEncodedLen = sqlite3_encode_binary(ptmp, mnBinaryLen, mpBuf);
 		free(ptmp);
 		mbEncoded = true;
@@ -279,7 +279,7 @@ CppSQLite3Binary::allocBuffer(int nLen)
 	mnBinaryLen = nLen;
 	mnBufferLen = 3 + (257 * nLen) / 254;
 
-	mpBuf = (unsigned char*)malloc(mnBufferLen);
+	mpBuf = (unsigned char*)malloc(static_cast<size_t>(mnBufferLen));
 
 	if (!mpBuf)
 		throw CppSQLite3Exception(CPPSQLITE_ERROR, "Cannot allocate memory", DONT_DELETE_MSG);
@@ -337,7 +337,7 @@ CppSQLite3Query::~CppSQLite3Query()
 {
 	try {
 		finalize();
-	} catch (...) {
+	} catch (...) {	 // NOLINT(bugprone-empty-catch): a destructor must not throw
 	}
 }
 
@@ -345,9 +345,12 @@ CppSQLite3Query::~CppSQLite3Query()
 CppSQLite3Query&
 CppSQLite3Query::operator=(const CppSQLite3Query& rQuery)
 {
+	// NewGUI port: self-assignment finalized the statement and lost it
+	if (this == &rQuery)
+		return *this;
 	try {
 		finalize();
-	} catch (...) {
+	} catch (...) {	 // NOLINT(bugprone-empty-catch): the old statement is given up either way
 	}
 	mpVM = rQuery.mpVM;
 	// Only one object can own the VM
@@ -655,7 +658,7 @@ CppSQLite3Table::~CppSQLite3Table()
 {
 	try {
 		finalize();
-	} catch (...) {
+	} catch (...) {	 // NOLINT(bugprone-empty-catch): a destructor must not throw
 	}
 }
 
@@ -663,9 +666,12 @@ CppSQLite3Table::~CppSQLite3Table()
 CppSQLite3Table&
 CppSQLite3Table::operator=(const CppSQLite3Table& rTable)
 {
+	// NewGUI port: self-assignment freed the results and lost them
+	if (this == &rTable)
+		return *this;
 	try {
 		finalize();
-	} catch (...) {
+	} catch (...) {	 // NOLINT(bugprone-empty-catch): the old results are given up either way
 	}
 	mpaszResults = rTable.mpaszResults;
 	// Only one object can own the results
@@ -874,7 +880,7 @@ CppSQLite3Statement::~CppSQLite3Statement()
 {
 	try {
 		finalize();
-	} catch (...) {
+	} catch (...) {	 // NOLINT(bugprone-empty-catch): a destructor must not throw
 	}
 }
 
@@ -882,6 +888,9 @@ CppSQLite3Statement::~CppSQLite3Statement()
 CppSQLite3Statement&
 CppSQLite3Statement::operator=(const CppSQLite3Statement& rStatement)
 {
+	// NewGUI port: self-assignment gave the statement up (mpVM = 0)
+	if (this == &rStatement)
+		return *this;
 	mpDB = rStatement.mpDB;
 	mpVM = rStatement.mpVM;
 	// Only one object can own VM
@@ -1117,7 +1126,7 @@ CppSQLite3DB::~CppSQLite3DB()
 {
 	try {
 		close();
-	} catch (...) {
+	} catch (...) {	 // NOLINT(bugprone-empty-catch): a destructor must not throw
 	}
 }
 
@@ -1125,6 +1134,8 @@ CppSQLite3DB::~CppSQLite3DB()
 CppSQLite3DB&
 CppSQLite3DB::operator=(const CppSQLite3DB& db)
 {
+	if (this == &db)
+		return *this;
 	mpDB = db.mpDB;
 	mnBusyTimeoutMs = 60000;  // 60 seconds
 	return *this;
@@ -1392,9 +1403,9 @@ CppSQLite3DB::IsAutoCommitOn()
 ** minimize the size of the output buffer.  This is accomplished by testing
 ** all offset values and picking the one that results in the fewest number
 ** of escapes.  To do that, we first scan the entire input and count the
-** number of occurances of each character value in the input.  Suppose
-** the number of 0x00 characters is N(0), the number of occurances of 0x01
-** is N(1), and so forth up to the number of occurances of 0xff is N(255).
+** number of occurrences of each character value in the input.  Suppose
+** the number of 0x00 characters is N(0), the number of occurrences of 0x01
+** is N(1), and so forth up to the number of occurrences of 0xff is N(255).
 ** An offset of 0 is not allowed so we don't have to test it.  The number
 ** of escapes required for an offset of 1 is N(1)+N(2)+N(40).  The number
 ** of escapes required for an offset of 2 is N(2)+N(3)+N(41).  And so forth.
@@ -1446,7 +1457,7 @@ sqlite3_encode_binary(const unsigned char* in, int n, unsigned char* out)
 				break;
 		}
 	}
-	out[0] = e;
+	out[0] = static_cast<unsigned char>(e);
 	j = 1;
 	for (i = 0; i < n; i++) {
 		int c = (in[i] - e) & 0xff;
@@ -1460,7 +1471,7 @@ sqlite3_encode_binary(const unsigned char* in, int n, unsigned char* out)
 			out[j++] = 1;
 			out[j++] = 3;
 		} else
-			out[j++] = c;
+			out[j++] = static_cast<unsigned char>(c);
 	}
 	out[j] = 0;
 	return j;
@@ -1494,7 +1505,7 @@ sqlite3_decode_binary(const unsigned char* in, unsigned char* out)
 			else
 				return -1;
 		}
-		out[i++] = (c + e) & 0xff;
+		out[i++] = static_cast<unsigned char>((c + e) & 0xff);
 	}
 	return i;
 }

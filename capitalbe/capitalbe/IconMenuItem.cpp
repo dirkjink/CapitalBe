@@ -28,7 +28,7 @@ float
 ComposeIconSize(int32 size)
 {
 	const float scale = std::max(1.0f, BFont::Plain().Size() / 12.0f);
-	return ceilf(size * scale);
+	return ceilf(static_cast<float>(size) * scale);
 }
 
 

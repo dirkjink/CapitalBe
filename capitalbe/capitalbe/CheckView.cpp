@@ -113,14 +113,12 @@ CheckView::CheckView(const char* name, BViewFlags flags)
 	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(date))
-		.Add(std::move(calendarButton))
-		.End();
+		.Add(std::move(calendarButton));
 
 	auto categoryWidget = std::make_unique<BView>("categorywidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(categoryWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(category))
-		.Add(std::move(categoryButton))
-		.End();
+		.Add(std::move(categoryButton));
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
 		.SetInsets(0)
@@ -138,8 +136,7 @@ CheckView::CheckView(const char* name, BViewFlags flags)
 			.Add(std::move(memoLabel), 1, 2, 2)
 			.Add(std::move(memo), 1, 3, 2)
 			.Add(std::move(enter), 3, 1, 1, 3)
-			.End()
-		.End();
+			.End();
 	// clang-format on
 }
 

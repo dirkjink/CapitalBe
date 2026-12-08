@@ -104,8 +104,7 @@ ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
 			.AddGlue()
 			.Add(std::move(helpButton))
 			.Add(std::move(removeButton))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 }
 
@@ -135,7 +134,7 @@ ScheduleListView::MessageReceived(BMessage* msg)
 			if (selection < 0 || selection >= static_cast<int32>(fTransList.size()))
 				break;
 
-			ScheduledTransData* data = fTransList[selection].get();
+			ScheduledTransData* data = fTransList[static_cast<size_t>(selection)].get();
 			gDatabase.RemoveScheduledTransaction(data->GetID());
 
 			fTransList.erase(fTransList.begin() + selection);
@@ -189,18 +188,18 @@ ScheduleListView::_RefreshScheduleList()
 	if (transcount < 1)
 		return 0;
 
-	std::vector<uint32> idlist(transcount);
+	std::vector<uint32> idlist(static_cast<size_t>(transcount));
 
 	query = gDatabase.DBQuery(
 		"SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON a.accountid = "
 		"b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
 		"ScheduleListView::RefreshScheduleList: get transids");
 	uint32 count = 0;
-	idlist[count] = query.getInt64Field(0);
+	idlist[count] = static_cast<uint32>(query.getInt64Field(0));
 	query.nextRow();
 
 	while (!query.eof()) {
-		uint32 value = query.getInt64Field(0);
+		uint32 value = static_cast<uint32>(query.getInt64Field(0));
 		if (value != idlist[count]) {
 			count++;
 			idlist[count] = value;
@@ -315,8 +314,7 @@ ScheduleListWindow::ScheduleListWindow(const gfx::Rect& frame)
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical)
 		.SetInsets(0)
-		.Add(std::make_unique<ScheduleListView>("schedview", BViewFlag::WillDraw))
-		.End();
+		.Add(std::make_unique<ScheduleListView>("schedview", BViewFlag::WillDraw));
 	CenterIn(Frame());
 
 	//	AddShortcut('A',B_COMMAND_KEY, new BMessage(M_SHOW_ADD_WINDOW),view);
@@ -326,7 +324,7 @@ ScheduleListWindow::ScheduleListWindow(const gfx::Rect& frame)
 
 ScheduleContext::ScheduleContext(const char* name, BMessenger target)
 	: BPopUpMenu(name, false, false),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 }
 

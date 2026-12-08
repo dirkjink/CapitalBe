@@ -44,7 +44,7 @@ Account::SetCurrentTransaction(const uint32& id)
 	if (gDatabase.HasTransaction(id)) {
 		if (id != fCurrentTransaction) {
 			BMessage msg;
-			(void)msg.AddInt32("id", id);
+			(void)msg.AddInt32("id", static_cast<int32>(id));
 			Notify(WATCH_TRANSACTION | WATCH_SELECT, &msg);
 		}
 		fCurrentTransaction = id;
@@ -114,7 +114,7 @@ Account::BalanceAtTransaction(const time_t& time, const char* payee)
 		if (date < time) {
 			f.AddPremultiplied(query.getInt64Field(2));
 		} else {
-			if (strcmp(query.getStringField(1), payee) < 1)
+			if (strcmp(query.getStringField(1), payee) <= 0)
 				f.AddPremultiplied(query.getInt64Field(2));
 		}
 		query.nextRow();
@@ -198,7 +198,7 @@ Account::CountTransactions()
 	if (query.eof())
 		return 0;
 
-	return query.getIntField(0);
+	return static_cast<uint32>(query.getIntField(0));
 }
 
 
@@ -213,8 +213,8 @@ Account::DoForEachTransaction(void (*func)(const TransactionData&, void*), void*
 	if (!query.eof()) {
 		TransactionData data;
 
-		currentid = query.getIntField(1);
-		newid = query.getIntField(1);
+		currentid = static_cast<uint32>(query.getIntField(1));
+		newid = static_cast<uint32>(query.getIntField(1));
 		data.SetID(currentid);
 		data.SetDate(query.getInt64Field(2));
 		data.SetType(query.getStringField(3));
@@ -238,7 +238,7 @@ Account::DoForEachTransaction(void (*func)(const TransactionData&, void*), void*
 		query.nextRow();
 
 		while (!query.eof()) {
-			newid = query.getIntField(1);
+			newid = static_cast<uint32>(query.getIntField(1));
 
 			if (currentid != newid) {
 				if (data.CountCategories() == 1)
@@ -248,7 +248,7 @@ Account::DoForEachTransaction(void (*func)(const TransactionData&, void*), void*
 				data.MakeEmpty();
 
 				currentid = newid;
-				newid = query.getIntField(1);
+				newid = static_cast<uint32>(query.getIntField(1));
 				data.SetID(currentid);
 				data.SetDate(query.getInt64Field(2));
 				data.SetType(query.getStringField(3));

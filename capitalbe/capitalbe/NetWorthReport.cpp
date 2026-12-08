@@ -66,13 +66,13 @@ ReportWindow::_ComputeNetWorth()
 	timelist.push_back(fEndDate);
 	const int32 timecount = static_cast<int32>(timelist.size());
 
-	ReportGrid accountgrid(1, timecount);
+	ReportGrid accountgrid(1, static_cast<uint32>(timecount));
 	std::string longestname(B_TRANSLATE("Total worth"));
 	int longestnamelength = CountChars(longestname);
 
 
 	for (int32 subtotal_index = 0; subtotal_index < timecount; subtotal_index++) {
-		time_t subtotal_start = timelist[subtotal_index];
+		time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
 
 		std::string datestring;
 		gDefaultLocale.DateToString(subtotal_start, datestring);
@@ -97,7 +97,7 @@ ReportWindow::_ComputeNetWorth()
 			accounttotal += item->account->BalanceAt(subtotal_start);
 		}  // end for each account
 
-		accountgrid.SetValue(0, subtotal_index, accounttotal);
+		accountgrid.SetValue(0, static_cast<uint32>(subtotal_index), accounttotal);
 	}
 
 	// Now that we have all the data, we need to set up the rows and columns for the report grid
@@ -125,7 +125,7 @@ ReportWindow::_ComputeNetWorth()
 		std::string temp;
 		Fixed f;
 
-		accountgrid.ValueAt(0, rowindex, f);
+		accountgrid.ValueAt(0, static_cast<uint32>(rowindex), f);
 		gCurrentLocale.CurrencyToString(f, temp);
 
 		row->SetField(std::make_unique<BStringField>(temp), 1);

@@ -219,6 +219,6 @@ AccountContext::~AccountContext()
 
 AccountContext::AccountContext(const char* name, BMessenger target)
 	: BPopUpMenu(name, false, false),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 }

@@ -313,3 +313,11 @@ Collected while porting; candidates for NewGUI pull requests.
    destroys the moved-from `std::expected<ShownFrame, Error>`; GCC read the `delete` of its empty
    `std::vector` as one of an object not on the heap. `OnMain()` sets the result through a
    `std::promise` now, with the same behavior.
+29. **`End()` on the outermost layout builder** (`BLayoutBuilder::Group<>(...)....End()`, Haiku's
+   usual last line) binds a reference to its null parent: undefined behavior, as in Haiku, which
+   UBSan reports (preset `asan`). CapitalBe's builders stop before that `End()`; NewGUI could make
+   `End()` of a builder without parent ill-formed, or harmless.
+30. **A UBSan build of an application does not link NewGUI's Skia backend**: Skia has no RTTI,
+   and UBSan's vptr check needs the type information of `SkCanvas` and `GrDirectContext`. NewGUI
+   turns the check off for `ngui_skia` in its own fuzz build only (`NGUI_FUZZING`); CapitalBe adds
+   `-fno-sanitize=vptr` for NewGUI in the presets `asan` and `fuzz` (`CMakeLists.txt`).

@@ -460,7 +460,7 @@ ExportQIF(const std::filesystem::path& path)
 			std::string temp;
 			gDefaultLocale.CurrencyToString(fixed, temp);
 			RemoveFirst(temp, gDefaultLocale.CurrencySymbol());
-			text += "U" + temp + "\nT" + temp + "\n";
+			text.append("U").append(temp).append("\nT").append(temp).append("\n");
 
 			text += std::string("N") + query.getStringField(3) + "\n";
 			text += std::string("P") + query.getStringField(4) + "\n";
@@ -547,7 +547,8 @@ MakeCategoryString(const std::vector<std::string>& list, const bool& isexpense)
 	for (size_t i = 0; i < list.size(); i++) {
 		const std::string* category = &list[i];
 		std::string unescaped(*category);
-		text += "N" + unescaped + "\nD" + unescaped + "\n" + (isexpense ? "E" : "I") + "\n";
+		text.append("N").append(unescaped).append("\nD").append(unescaped).append("\n");
+		text.append(isexpense ? "E" : "I").append("\n");
 
 		// See if the category is in the budget and, if so, write it to disk if nonzero
 		BudgetEntry entry;

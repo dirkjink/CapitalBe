@@ -100,9 +100,7 @@ StringToBudgetPeriod(const char* string)
 		return BUDGET_WEEKLY;
 	else if (ICompare(str, "quarterly") == 0)
 		return BUDGET_QUARTERLY;
-	else if (ICompare(str, "annually") == 0)
-		return BUDGET_ANNUALLY;
-	else if (ICompare(str, "yearly") == 0)
+	else if (ICompare(str, "annually") == 0 || ICompare(str, "yearly") == 0)
 		return BUDGET_ANNUALLY;
 
 	return BUDGET_UNKNOWN;

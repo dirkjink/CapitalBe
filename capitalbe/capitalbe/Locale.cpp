@@ -91,7 +91,7 @@ status_t
 Locale::CurrencyToString(const Fixed& amount, std::string& string)
 {
 	BNumberFormat numberFormatter;
-	std::string separator = numberFormatter.DecimalSeparator();
+	const std::string& separator = numberFormatter.DecimalSeparator();
 
 	// Determine the formatted number as a string
 	std::string num;
@@ -115,7 +115,8 @@ Locale::CurrencyToString(const Fixed& amount, std::string& string)
 		}
 	} else {
 		// Ensure the number has exactly fCurrencyDecimalPlace decimals
-		int32 currentDecimals = num.size() - (separatorIndex + separator.size());
+		int32 currentDecimals
+			= static_cast<int32>(num.size() - (separatorIndex + separator.size()));
 		if (currentDecimals < fCurrencyDecimalPlace) {
 			for (int i = 0; i < fCurrencyDecimalPlace - currentDecimals; ++i)
 				num += '0';
@@ -146,7 +147,7 @@ static constexpr long kMaxCurrencyCents = Fixed::kMaxCents;
 
 // NewGUI port: the leading integer of \a text as atol() reads it (spaces, a
 // sign, digits; the rest is ignored, no digits give 0), but nullopt when it
-// does not fit in a long, where atol()'s behaviour is undefined.
+// does not fit in a long, where atol()'s behavior is undefined.
 static std::optional<long>
 LeadingInteger(const std::string& text)
 {
@@ -175,8 +176,8 @@ Locale::StringToCurrency(const char* string, Fixed& amount)
 		return B_ERROR;
 
 	BNumberFormat numberFormatter;
-	std::string decimalSymbol = numberFormatter.DecimalSeparator();
-	std::string groupingSeparator = numberFormatter.GroupingSeparator();
+	const std::string& decimalSymbol = numberFormatter.DecimalSeparator();
+	const std::string& groupingSeparator = numberFormatter.GroupingSeparator();
 	std::string dollars(string), cents;
 
 	RemoveAll(dollars, groupingSeparator);
@@ -472,10 +473,10 @@ ParseShortDate(const char* text, time_t& date)
 			return B_BAD_VALUE;
 	}
 
-	const int day = atoi(groups[order.day].c_str());
-	const int month = atoi(groups[order.month].c_str());
-	int year = atoi(groups[order.year].c_str());
-	if (groups[order.year].size() <= 2)
+	const int day = atoi(groups[static_cast<size_t>(order.day)].c_str());
+	const int month = atoi(groups[static_cast<size_t>(order.month)].c_str());
+	int year = atoi(groups[static_cast<size_t>(order.year)].c_str());
+	if (groups[static_cast<size_t>(order.year)].size() <= 2)
 		year += 2000;
 
 	if (month < 1 || month > 12 || day < 1 || day > DaysInMonth(month - 1, year))
@@ -599,14 +600,17 @@ CapitalizeEachWord(std::string& string)
 	char* index = string.data();
 
 	int32 count = 0;
-	int32 length = string.size();
+	int32 length = static_cast<int32>(string.size());
 
 	do {
 		// Find the first alphabetical character...
 		for (; count < length; count++) {
-			if (isalpha(index[count])) {
+			// <cctype> takes an unsigned char's value: a byte of a UTF-8
+			// sequence as a negative char is undefined behavior.
+			const unsigned char c = static_cast<unsigned char>(index[count]);
+			if (isalpha(c)) {
 				// ...found! Convert it to uppercase.
-				index[count] = toupper(index[count]);
+				index[count] = static_cast<char>(toupper(c));
 				count++;
 				break;
 			}
@@ -614,8 +618,9 @@ CapitalizeEachWord(std::string& string)
 		// Now find the first non-alphabetical character,
 		// and meanwhile, turn to lowercase all the alphabetical ones
 		for (; count < length; count++) {
-			if (isalpha(index[count]))
-				index[count] = tolower(index[count]);
+			const unsigned char c = static_cast<unsigned char>(index[count]);
+			if (isalpha(c))
+				index[count] = static_cast<char>(tolower(c));
 			else
 				break;
 		}

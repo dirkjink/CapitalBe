@@ -43,7 +43,7 @@ public:
 	// so that the caller can do again what needed the category; Validate()
 	// then returns true for that text. Cancel sends nothing.
 	bool Validate(std::unique_ptr<ngui::BMessage> retry = nullptr);
-	void SetType(std::string type) { fType = type; }
+	void SetType(std::string type) { fType = std::move(type); }
 	std::string GetType() { return fType; }
 
 	// Forgets the type the user chose for the old text.
@@ -51,8 +51,8 @@ public:
 	void MessageReceived(ngui::BMessage* message) override;
 
 private:
-	bool _SetTypeFromCategory(std::string category);
-	bool _AddNewCategory(std::string category);
+	bool _SetTypeFromCategory(const std::string& category);
+	bool _AddNewCategory(const std::string& category);
 	void _AskForType(const char* title, const std::string& text, bool uncategorized);
 	friend CategoryBoxFilter;
 	std::string fType;

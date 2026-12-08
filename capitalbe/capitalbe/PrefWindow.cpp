@@ -36,7 +36,7 @@ using namespace ngui;
 PrefWindow::PrefWindow(const gfx::Rect& frame, BMessenger target)
 	: BWindow(frame, B_TRANSLATE("Settings"), BWindowLook::Floating, BWindowFeel::ModalApp,
 		  BWindowFlag::NotResizable | BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
 	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
@@ -64,8 +64,7 @@ PrefWindow::PrefWindow(const gfx::Rect& frame, BMessenger target)
 			.AddGlue(1)
 			.Add(std::move(cancel))
 			.Add(std::move(ok))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 	ResizeToPreferred();
 	CenterIn(frame);
@@ -142,12 +141,10 @@ CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale, BViewFlags 
 				.Add(std::move(decimalSpinner), 0, 3, 2)
 				.End()
 			.AddGlue()
-			.End()
-		.End();
+			.End();
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical)
-		.Add(std::move(currencyBox))
-		.End();
+		.Add(std::move(currencyBox));
 	// clang-format on
 
 	if (strcmp(fLocale.CurrencySymbol(), "") == 0) {
@@ -181,7 +178,7 @@ CurrencyPrefView::MessageReceived(BMessage* msg)
 
 			fLocale.SetCurrencySymbol(std::string(fCurrencySymbolBox->Text()).c_str());
 			fLocale.SetCurrencySymbolPrefix(fCurrencySymbolPrefix->Value() == kControlOn);
-			fLocale.SetCurrencyDecimalPlace(fDecimalSpinner->Value());
+			fLocale.SetCurrencyDecimalPlace(static_cast<uint8>(fDecimalSpinner->Value()));
 			_UpdateCurrencyLabel();
 			break;
 		}
@@ -208,7 +205,7 @@ CurrencyPrefView::GetSettings(Locale& locale)
 {
 	locale.SetCurrencySymbol(std::string(fCurrencySymbolBox->Text()).c_str());
 	locale.SetCurrencySymbolPrefix(fCurrencySymbolPrefix->Value() == kControlOn);
-	locale.SetCurrencyDecimalPlace(fDecimalSpinner->Value());
+	locale.SetCurrencyDecimalPlace(static_cast<uint8>(fDecimalSpinner->Value()));
 }
 
 
@@ -266,12 +263,10 @@ NegativeNumberView::NegativeNumberView(const char* name, gfx::Color negColor)
 			.Add(std::move(selectedPreview), 2, 1)
 			.Add(std::make_unique<BStringView>("labelclosed", B_TRANSLATE("Closed account:")), 0, 2)
 			.Add(std::move(closedPreview), 2, 2)
-			.End()
-		.End();
+			.End();
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical)
-		.Add(std::move(negColorBox))
-		.End();
+		.Add(std::move(negColorBox));
 	// clang-format on
 }
 

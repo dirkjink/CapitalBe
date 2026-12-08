@@ -117,8 +117,7 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
 			.Add(std::move(fWeeklyOwner), 1, 0)
 			.Add(std::move(fQuarterlyOwner), 0, 1)
 			.Add(std::move(fAnnuallyOwner), 1, 1)
-			.End()
-		.End();
+			.End();
 	// clang-format on
 	fAmountBox->SetText("");
 	// NewGUI port: the box sends M_NEXT_FIELD … to itself (its
@@ -150,8 +149,7 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
 					.End()
 				.End()
 			.Add(std::move(fBudgetSummaryOwner), 0.0f)
-			.End()
-		.End();
+			.End();
 	// clang-format on
 
 	FontHeight fh;
@@ -414,13 +412,13 @@ BudgetWindow::_RefreshBudgetSummary()
 		itotal = stotal = mtotal = 0;
 
 		for (int32 j = 0; j < fIncomeGrid.CountItems(); j++) {
-			fIncomeGrid.ValueAt(i, j, f);
+			fIncomeGrid.ValueAt(static_cast<uint32>(i), static_cast<uint32>(j), f);
 			itotal += f;
 			irowtotal += f;
 		}
 
 		for (int32 j = 0; j < fExpensesGrid.CountItems(); j++) {
-			fExpensesGrid.ValueAt(i, j, f);
+			fExpensesGrid.ValueAt(static_cast<uint32>(i), static_cast<uint32>(j), f);
 			stotal += f.AbsoluteValue();
 			srowtotal += f;
 		}
@@ -504,26 +502,26 @@ BudgetWindow::_RefreshBudgetGrid()
 				f /= 3;
 				Fixed qamt(amount);
 				qamt *= 4;
-				grid->SetValue(12, index, qamt);
+				grid->SetValue(12, static_cast<uint32>(index), qamt);
 				break;
 			}
 			case BUDGET_ANNUALLY:
 			{
 				f /= 12;
-				grid->SetValue(12, index, amount);
+				grid->SetValue(12, static_cast<uint32>(index), amount);
 				break;
 			}
 			default:
 			{
 				Fixed mamt(f);
 				mamt *= 12;
-				grid->SetValue(12, index, mamt);
+				grid->SetValue(12, static_cast<uint32>(index), mamt);
 				break;
 			}
 		}
 
 		for (int32 i = 0; i < 12; i++)
-			grid->SetValue(i, index, f);
+			grid->SetValue(static_cast<uint32>(i), static_cast<uint32>(index), f);
 
 		query.nextRow();
 	}
@@ -594,7 +592,7 @@ BudgetWindow::_GenerateBudget(const bool& zero)
 			cattotal /= 12;
 			cattotal.Round();
 		}
-		income.SetValue(0, i, cattotal);
+		income.SetValue(0, static_cast<uint32>(i), cattotal);
 		gDatabase.AddBudgetEntry(BudgetEntry(income.RowTitle(i), cattotal, BUDGET_MONTHLY, false));
 	}
 
@@ -615,7 +613,7 @@ BudgetWindow::_GenerateBudget(const bool& zero)
 			cattotal /= 12;
 			cattotal.Round();
 		}
-		expenses.SetValue(0, i, cattotal);
+		expenses.SetValue(0, static_cast<uint32>(i), cattotal);
 		gDatabase.AddBudgetEntry(BudgetEntry(expenses.RowTitle(i), cattotal, BUDGET_MONTHLY, true));
 	}
 }
@@ -869,7 +867,7 @@ BudgetWindow::_BuildBudgetSummary()
 	time(&rawtime);
 	struct tm timestruct = *localtime(&rawtime);
 
-	for (int8 i = 0; i < 12; i++) {
+	for (int i = 0; i < 12; i++) {
 		char month[32];
 		timestruct.tm_mon = i;
 		strftime(month, 32, "%b", &timestruct);

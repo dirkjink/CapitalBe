@@ -47,7 +47,7 @@ v2.3
 * Bugfix: don't create a transaction if the user aborted it ("Cancel")
 * Rename category type from "Spending" to "Expenses"
 * Added French translation, thanks blioberis, Jérôme Duval, and Briseur!
-* Update documenation
+* Update documentation
 
 
 v2.2

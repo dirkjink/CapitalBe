@@ -52,7 +52,7 @@ public:
 
 	void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
 	void SelectAccount(const int32& index);
-	void SetCheckFields(TransactionData data);
+	void SetCheckFields(const TransactionData& data);
 
 	bool SelectNextTransaction() { return fTransactionView->SelectNext(); }
 	bool SelectPreviousTransaction() { return fTransactionView->SelectPrevious(); }

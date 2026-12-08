@@ -34,7 +34,7 @@ HandleScheduledTransactions()
 	if (transcount < 1)
 		return;
 
-	std::vector<uint32> idlist(transcount);
+	std::vector<uint32> idlist(static_cast<size_t>(transcount));
 
 	query = gDatabase.DBQuery(
 		"SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON a.accountid = "
@@ -45,11 +45,11 @@ HandleScheduledTransactions()
 		return;
 
 	uint32 count = 0;
-	idlist[count] = query.getInt64Field(0);
+	idlist[count] = static_cast<uint32>(query.getInt64Field(0));
 	query.nextRow();
 
 	while (!query.eof()) {
-		uint32 value = query.getInt64Field(0);
+		uint32 value = static_cast<uint32>(query.getInt64Field(0));
 		if (value != idlist[count] && count + 1 < idlist.size()) {
 			count++;
 			idlist[count] = value;
@@ -75,7 +75,7 @@ HandleScheduledTransactions()
 			continue;
 		int32 destAccount = -1;
 		destAccount = sdata.GetDestination();
-		if (destAccount >= 0 && gDatabase.AccountByID(destAccount) == NULL)
+		if (destAccount >= 0 && gDatabase.AccountByID(static_cast<uint32>(destAccount)) == NULL)
 			continue;
 
 		time_t saved_date = sdata.Date();
@@ -89,7 +89,7 @@ HandleScheduledTransactions()
 			// and modify account ID, payee and amount
 			if (destAccount >= 0) {
 				ScheduledTransData ddata = sdata;
-				ddata.SetAccount(gDatabase.AccountByID(destAccount));
+				ddata.SetAccount(gDatabase.AccountByID(static_cast<uint32>(destAccount)));
 				std::string payee = B_TRANSLATE_CONTEXT("Transfer from '%%PAYEE%%'", "MainWindow");
 				if (const auto at = payee.find("%%PAYEE%%"); at != std::string::npos)
 					payee.replace(at, 9, sdata.GetAccount()->Name());

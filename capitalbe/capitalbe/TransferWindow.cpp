@@ -52,7 +52,7 @@ using namespace ngui;
 TransferWindow::TransferWindow(BMessenger target)
 	: BWindow(gfx::Rect{0, 0, 401, 351}, B_TRANSLATE("Add account transfer"), BWindowLook::Titled,
 		  BWindowFeel::ModalApp, BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
-	  fMessenger(target),
+	  fMessenger(std::move(target)),
 	  fMessage(M_CREATE_TRANSFER)
 {
 	_InitObject(NULL, NULL, Fixed(0));
@@ -62,7 +62,7 @@ TransferWindow::TransferWindow(BMessenger target)
 TransferWindow::TransferWindow(BMessenger target, Account* src, Account* dest, const Fixed& amount)
 	: BWindow(gfx::Rect{0, 0, 401, 351}, B_TRANSLATE("Edit transfer"), BWindowLook::Titled,
 		  BWindowFeel::ModalApp, BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
-	  fMessenger(target)
+	  fMessenger(std::move(target))
 {
 	_InitObject(src, dest, amount);
 }
@@ -171,8 +171,7 @@ TransferWindow::_InitObject(Account* src, Account* dest, const Fixed& amount)
 	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(dateBox))
-		.Add(std::move(calendarButton))
-		.End();
+		.Add(std::move(calendarButton));
 
 	// NewGUI port: the label's layout item takes the control (TakeView())
 	auto amountLabelItem = fAmount->CreateLabelLayoutItem();
@@ -211,15 +210,14 @@ TransferWindow::_InitObject(Account* src, Account* dest, const Fixed& amount)
 			.Add(std::move(cancel))
 			.Add(std::move(ok))
 			.AddGlue()
-			.End()
-		.End();
+			.End();
 }
 // clang-format on
 
 void
 TransferWindow::SetMessage(BMessage msg)
 {
-	fMessage = msg;
+	fMessage = std::move(msg);
 }
 
 

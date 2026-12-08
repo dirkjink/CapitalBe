@@ -32,7 +32,7 @@ ReportGrid::_RecordAt(const int32& index) const
 {
 	if (index < 0 || index >= CountItems())
 		return NULL;
-	return fList[index].get();
+	return fList[static_cast<size_t>(index)].get();
 }
 
 
@@ -62,7 +62,7 @@ ReportGrid::FindTitle(const char* title)
 		return -1;
 
 	for (int32 i = 0; i < CountItems(); i++) {
-		ReportGrid::GridRecord* record = fList[i].get();
+		ReportGrid::GridRecord* record = fList[static_cast<size_t>(i)].get();
 		if (strcmp(record->Title(), title) == 0)
 			return i;
 	}
@@ -147,7 +147,7 @@ ReportGrid::PrintToStream()
 		printf("Grid is empty\n");
 	else {
 		for (int32 i = 0; i < CountItems(); i++) {
-			ReportGrid::GridRecord* item = fList[i].get();
+			ReportGrid::GridRecord* item = fList[static_cast<size_t>(i)].get();
 
 			printf("Row %" PRId32 ": %s ", i, item->Title());
 			for (uint32 j = 0; j < fWidth; j++) {

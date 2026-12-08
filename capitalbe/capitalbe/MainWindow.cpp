@@ -152,7 +152,7 @@ IsLedgerLocked(const std::filesystem::path& ledger)
 }
 
 
-MainWindow::MainWindow(gfx::Rect frame, std::filesystem::path lastFile)
+MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& lastFile)
 	: BWindow(frame, std::string_view(), BWindowLook::Document, BWindowFlag::AutoUpdateSizeLimits),
 	  fLastFile(lastFile),
 	  fFrameBeforeZoom(frame),
@@ -333,8 +333,7 @@ MainWindow::MainWindow(gfx::Rect frame, std::filesystem::path lastFile)
 			.Add(std::move(bar), 1.0f)
 			.Add(std::move(helpBar), 0.0f)
 		.End()
-		.Add(std::move(registerView))
-		.End();
+		.Add(std::move(registerView));
 	// clang-format on
 
 	clearFilter->SetTarget(BMessenger(FindView("registerview")->FindView("filterview")));
@@ -419,7 +418,7 @@ MainWindow::MessageReceived(BMessage* msg)
 			if (gDatabase.CountAccounts() < 2) {  // deleting the last account
 				gDatabase.SetCurrentAccount(-1);
 				if (gDatabase.CurrentAccount() != NULL)
-					gDatabase.CurrentAccount()->SetCurrentTransaction(-1);
+					gDatabase.CurrentAccount()->SetCurrentTransaction(static_cast<uint32>(-1));
 			} else if (index == 0)
 				gDatabase.SetCurrentAccount(1);
 			else if (index > 0)
@@ -471,7 +470,8 @@ MainWindow::MessageReceived(BMessage* msg)
 			if (!acc)
 				break;
 
-			uint32 scheduledTransactions = gDatabase.CountScheduledTransactions(acc->GetID());
+			uint32 scheduledTransactions
+				= gDatabase.CountScheduledTransactions(static_cast<int>(acc->GetID()));
 			std::string text;
 			if (scheduledTransactions > 0) {
 				// Haiku: BStringFormat with an ICU plural pattern
@@ -743,7 +743,8 @@ MainWindow::MessageReceived(BMessage* msg)
 
 				// Scheduling from destination, get the corresponding transaction before scheduling
 				if (data.Amount().IsPositive())
-					gDatabase.GetTransaction(acc->CurrentTransaction(), destAccount, data);
+					gDatabase.GetTransaction(
+						acc->CurrentTransaction(), static_cast<uint32>(destAccount), data);
 			}
 
 			gfx::Rect r(Frame());

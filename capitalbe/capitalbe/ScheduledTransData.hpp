@@ -45,7 +45,7 @@ public:
 
 private:
 	TransactionInterval fInterval;
-	uint32 fCount;
+	int32 fCount;
 	time_t fNextDate;
 	int32 fDestination;
 };

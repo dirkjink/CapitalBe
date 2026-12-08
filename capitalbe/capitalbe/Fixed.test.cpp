@@ -53,7 +53,7 @@ TEST(FixedTest, KeepsLargeAmountsAndSaturates)
 	// is 0; a division by zero gives kMaxCents for a positive value; SubtractPremultiplied(5)
 	// takes 5 cents off.
 	// Why it matters: Fixed is CapitalBe's money type; with int32 cents, sums beyond
-	// 21,474,836.47 overflowed (undefined behaviour, wrong balances), and amounts from ledgers
+	// 21,474,836.47 overflowed (undefined behavior, wrong balances), and amounts from ledgers
 	// and imports reached it unchecked.
 	Fixed big(static_cast<int64>(20000000));
 	EXPECT_EQ((big + big).AsFixed(), 4000000000LL);

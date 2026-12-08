@@ -66,7 +66,7 @@ CAPITALBE_FUZZ_TARGET(ImportQif)
 	// line ("!Type:Bank", "!Type:Cash", "!Type:CCard") of the input; every
 	// transaction the ledger reports as present can be read back. With the
 	// sanitizers of the libFuzzer build, no memory error and no undefined
-	// behaviour on the way.
+	// behavior on the way.
 	// Why it matters: QIF files come from banks and other programs, not from
 	// CapitalBe; the import parses them line by line and writes what it
 	// reads into the user's ledger.

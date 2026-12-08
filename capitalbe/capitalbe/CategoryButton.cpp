@@ -213,7 +213,7 @@ CategoryButton::_ShowPopUpMenu()
 
 CategoryPopUp::CategoryPopUp(const char* name, BMessenger target)
 	: BPopUpMenu(name, false, false),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 	// NewGUI port: Haiku's SetAsyncAutoDestruct(true) is the BPopUpMenu::Go()
 	// that takes the menu.

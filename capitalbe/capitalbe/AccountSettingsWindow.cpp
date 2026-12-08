@@ -141,14 +141,12 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(openingDate))
-		.Add(std::move(calendarButton))
-		.End();
+		.Add(std::move(calendarButton));
 
 	auto amountWidget = std::make_unique<BView>("amountwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(amountWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(openingAmount))
-		.Add(std::move(negativeButton))
-		.End();
+		.Add(std::move(negativeButton));
 
 	// NewGUI port: the label's layout item takes the control (TakeView())
 	auto nameLabelItem = fAccountName->CreateLabelLayoutItem();
@@ -174,8 +172,7 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 			.AddGlue(1)
 			.Add(std::move(cancel))
 			.Add(std::move(ok))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 
 	CenterIn(Frame());
@@ -306,7 +303,7 @@ AccountSettingsWindow::_GetOpeningTransaction()
 	uint32 currentid = 0;
 	if (!query.eof()) {
 		found = true;
-		currentid = query.getIntField(1);
+		currentid = static_cast<uint32>(query.getIntField(1));
 		fOpeningTransaction.SetID(currentid);
 		fOpeningTransaction.SetDate(query.getInt64Field(2));
 		fOpeningTransaction.SetType(query.getStringField(3));

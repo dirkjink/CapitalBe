@@ -214,8 +214,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 	auto calendarStartWidget = std::make_unique<BView>("calendarstartwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarStartWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(startDateItem))
-		.Add(std::move(calendarStartButton))
-		.End();
+		.Add(std::move(calendarStartButton));
 	// clang-format on
 
 	datesLayout->AddView(std::make_unique<BStringView>("startdate", temp), 0, 0);
@@ -238,8 +237,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 	auto calendarEndWidget = std::make_unique<BView>("calendarendwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarEndWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(endDateItem))
-		.Add(std::move(calendarEndButton))
-		.End();
+		.Add(std::move(calendarEndButton));
 	// clang-format on
 
 	datesLayout->AddView(std::make_unique<BStringView>("enddate", temp), 0, 1);
@@ -317,12 +315,10 @@ ReportWindow::HandleNotify(const uint64& value, const BMessage* msg)
 		if (acc == NULL)
 			return;
 
-		if (value & WATCH_CREATE) {
+		// a deleted, renamed or changed account changes nothing here, as in
+		// Haiku's code
+		if (value & WATCH_CREATE)
 			_AddAccount(acc);
-		} else if (value & WATCH_DELETE) {
-		} else if (value & WATCH_RENAME) {
-		} else if (value & WATCH_CHANGE) {
-		}
 	} else if (value & WATCH_TRANSACTION) {
 	}
 	_RenderReport();

@@ -33,7 +33,7 @@ public:
 	void AttachedToWindow() override;
 	void MessageReceived(ngui::BMessage* msg) override;
 
-	void SetMessenger(ngui::BMessenger msgr) { fMessenger = msgr; }
+	void SetMessenger(ngui::BMessenger msgr) { fMessenger = std::move(msgr); }
 	bool IsEmpty();
 
 private:

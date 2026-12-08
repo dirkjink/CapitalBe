@@ -128,8 +128,7 @@ FilterView::FilterView(const char* name, BViewFlags flags)
 	auto amountWidget = std::make_unique<BView>("amountWidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(amountWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(compareField))
-		.Add(std::move(amountItem))
-		.End();
+		.Add(std::move(amountItem));
 
 	BGridLayout* filterGrid = NULL;
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
@@ -147,8 +146,7 @@ FilterView::FilterView(const char* name, BViewFlags flags)
 		.AddGroup(BOrientation::Horizontal)
 			.Add(std::move(clear))
 			.Add(std::move(filter))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 
 	filterGrid->SetMinColumnWidth(1, maxwidth);

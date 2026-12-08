@@ -244,20 +244,17 @@ SplitView::SplitView(const char* name, const TransactionData& trans, const BView
 	auto calendarWidget = std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(date))
-		.Add(std::move(calendarButton))
-		.End();
+		.Add(std::move(calendarButton));
 
 	auto categoryWidget = std::make_unique<BView>("categorywidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(categoryWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(category))
-		.Add(std::move(categoryButton))
-		.End();
+		.Add(std::move(categoryButton));
 
 	auto splitCategoryWidget = std::make_unique<BView>("splitcategorywidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(splitCategoryWidget.get(), BOrientation::Horizontal, -2)
 		.Add(std::move(splitCategory))
-		.Add(std::move(splitCategoryButton))
-		.End();
+		.Add(std::move(splitCategoryButton));
 
 	BLayoutBuilder::Group<>(fSplitContainer, BOrientation::Vertical, 0)
 		.SetInsets(0)
@@ -280,8 +277,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans, const BView
 			.Add(std::move(splitMemoLabel), 2, 0)
 			.Add(std::move(splitMemo), 2, 1)
 			.End()
-		.Add(std::move(splitScroller))
-		.End();
+		.Add(std::move(splitScroller));
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
 		.SetInsets(kUseWindowSpacing)
@@ -308,8 +304,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans, const BView
 			.End()
 		.AddGroup(BOrientation::Vertical, 0.0f)
 			.Add(std::move(splitContainer))
-			.End()
-		.End();
+			.End();
 }
 // clang-format on
 

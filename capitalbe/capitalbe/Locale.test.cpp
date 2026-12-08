@@ -88,7 +88,7 @@ TEST(LocaleTest, RefusesAmountsBeyondItsRange)
 	// Success criteria: the largest amounts read back exactly; one cent more and the long runs of
 	// digits give B_ERROR; the QIF line reads as -10.71.
 	// Why it matters: amounts come from typing and from imported files; a long run of digits
-	// overflowed the amount (undefined behaviour), and an amount beyond Fixed's range must not
+	// overflowed the amount (undefined behavior), and an amount beyond Fixed's range must not
 	// silently become a different one.
 	const std::string separator = ngui::BNumberFormat().DecimalSeparator();
 	Locale locale;

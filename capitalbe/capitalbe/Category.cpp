@@ -42,7 +42,7 @@ Category::_ItemAt(const int32& index) const
 {
 	if (index < 0 || index >= CountItems())
 		return NULL;
-	return fList[index].get();
+	return fList[static_cast<size_t>(index)].get();
 }
 
 

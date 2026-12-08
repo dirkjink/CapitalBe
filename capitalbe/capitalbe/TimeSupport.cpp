@@ -69,7 +69,7 @@ IncrementDateByQuarter(const time_t& t)
 	} else
 		quarter++;
 
-	// We subtract 3 becuase the actual month is (quarter * 3) - 2, but we
+	// We subtract 3 because the actual month is (quarter * 3) - 2, but we
 	// also have to factor in that this number is indexed from 0, not 1.
 	timestruct.tm_mon = (quarter * 3) - 3;
 	return mktime(&timestruct);
@@ -137,7 +137,7 @@ GetCurrentQuarter()
 	if ((timestruct.tm_mon + 1) % 3 > 0)
 		quarter++;
 
-	// We subtract 3 becuase the actual month is (quarter * 3) - 2, but we
+	// We subtract 3 because the actual month is (quarter * 3) - 2, but we
 	// also have to factor in that this number is indexed from 0, not 1.
 	timestruct.tm_mon = (quarter * 3) - 3;
 	return mktime(&timestruct);
@@ -198,7 +198,7 @@ GetLastQuarter()
 	} else
 		quarter--;
 
-	// We subtract 3 becuase the actual month is (quarter * 3) - 2, but we
+	// We subtract 3 because the actual month is (quarter * 3) - 2, but we
 	// also have to factor in that this number is indexed from 0, not 1.
 	timestruct.tm_mon = (quarter * 3) - 3;
 	return mktime(&timestruct);
@@ -359,7 +359,7 @@ GetQuarterMonthForDate(const time_t& t)
 	if ((timestruct.tm_mon + 1) % 3 > 0)
 		quarter++;
 
-	// We subtract 3 becuase the actual month is (quarter * 3) - 2, but we
+	// We subtract 3 because the actual month is (quarter * 3) - 2, but we
 	// also have to factor in that this number is indexed from 0, not 1.
 	return (quarter * 3) - 2;
 }

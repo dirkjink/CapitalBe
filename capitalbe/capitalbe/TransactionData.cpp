@@ -63,6 +63,8 @@ TransactionData::~TransactionData() {}
 TransactionData&
 TransactionData::operator=(const TransactionData& from)
 {
+	if (this == &from)
+		return *this;
 	fDate = from.fDate;
 	fType = from.fType;
 
@@ -116,7 +118,7 @@ uint8
 TransactionData::Month()
 {
 	tm* t = localtime(&fDate);
-	return t->tm_mon;
+	return static_cast<uint8>(t->tm_mon);
 }
 
 
@@ -124,14 +126,14 @@ uint8
 TransactionData::Year()
 {
 	tm* t = localtime(&fDate);
-	return t->tm_year;
+	return static_cast<uint8>(t->tm_year);
 }
 
 
 void
 TransactionData::PrintToStream()
 {
-	std::string str, temp;
+	std::string str;
 	gDefaultLocale.DateToString(fDate, str);
 
 	str.insert(0, "<TRANS>");

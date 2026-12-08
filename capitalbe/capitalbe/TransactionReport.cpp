@@ -72,8 +72,6 @@ ReportWindow::_ComputeTransactions()
 		timelist.push_back(fEndDate);
 	}
 
-	std::string longestname(B_TRANSLATE("Transactions"));
-	//	int longestnamelength = 12;
 
 	fGridView->AddColumn(std::make_unique<BStringColumn>("",
 							 fGridView->StringWidth(B_TRANSLATE("Transactions")) + 20, 10, 300,
@@ -121,8 +119,8 @@ ReportWindow::_ComputeTransactions()
 
 	int32 count = static_cast<int32>(timelist.size()) - 1;
 	for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-		time_t subtotal_start = timelist[subtotal_index];
-		time_t subtotal_end = timelist[subtotal_index + 1];
+		time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
+		time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index + 1)];
 
 		BRow* row = _AddRow();
 

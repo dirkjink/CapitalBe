@@ -143,7 +143,7 @@ QTNetWorthItem::_Calculate()
 	bool accountsFound = false;
 	while (!query.eof()) {
 		accountsFound = true;
-		Account* account = gDatabase.AccountByID(query.getIntField(0));
+		Account* account = gDatabase.AccountByID(static_cast<uint32>(query.getIntField(0)));
 		balance += account->Balance();
 		query.nextRow();
 	}
@@ -163,7 +163,7 @@ QTNetWorthItem::_Calculate()
 		Locale accLocale;
 
 		while (!query.eof()) {
-			Account* account = gDatabase.AccountByID(query.getIntField(0));
+			Account* account = gDatabase.AccountByID(static_cast<uint32>(query.getIntField(0)));
 			balance += account->Balance();
 			accLocale = account->GetLocale();
 			query.nextRow();

@@ -76,6 +76,13 @@ block()
   string(REPLACE "--coverage" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
   string(REPLACE "-fprofile-update=atomic" "" CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS}")
   string(APPEND CMAKE_CXX_FLAGS " -w")
+  # Skia is built without RTTI: UBSan's vptr check in NewGUI's Skia backend
+  # needs the type information of Skia's classes (SkCanvas, GrDirectContext)
+  # and does not link. The pinned NewGUI switches the check off in its own
+  # fuzz build only; here the presets asan and fuzz need that too.
+  if(CMAKE_CXX_FLAGS MATCHES "-fsanitize=[^ ]*undefined")
+    string(APPEND CMAKE_CXX_FLAGS " -fno-sanitize=vptr")
+  endif()
   add_subdirectory(external/NewGUI EXCLUDE_FROM_ALL SYSTEM)
 endblock()
 

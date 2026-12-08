@@ -54,8 +54,7 @@ TransactionView::TransactionView()
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
 		.SetInsets(0)
-		.Add(std::move(scrollView))
-		.End();
+		.Add(std::move(scrollView));
 }
 
 
@@ -77,7 +76,7 @@ TransactionView::AttachedToWindow()
 
 	float big, small;
 	bar->GetSteps(&small, &big);
-	big = (int32)(fScrollView->Frame().Height() * .9);
+	big = static_cast<float>(static_cast<int32>(fScrollView->Frame().Height() * .9));
 	bar->SetSteps(small, big);
 
 	for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
@@ -110,7 +109,7 @@ TransactionView::SetAccount(Account* acc, BMessage* msg)
 
 	std::vector<std::unique_ptr<BListItem>> itemlist;
 	std::string command;
-	command = _GenerateQueryCommand(acc->GetID(), msg);
+	command = _GenerateQueryCommand(static_cast<int32>(acc->GetID()), msg);
 
 	CppSQLite3Query query = gDatabase.DBQuery(command.c_str(), "TransactionView::SetAccount");
 
@@ -120,8 +119,8 @@ TransactionView::SetAccount(Account* acc, BMessage* msg)
 	if (!query.eof()) {
 		TransactionData data;
 
-		currentid = query.getIntField(1);
-		newid = query.getIntField(1);
+		currentid = static_cast<uint32>(query.getIntField(1));
+		newid = static_cast<uint32>(query.getIntField(1));
 		data.SetID(currentid);
 		data.SetDate(query.getInt64Field(2));
 		data.SetType(query.getStringField(3));
@@ -146,7 +145,7 @@ TransactionView::SetAccount(Account* acc, BMessage* msg)
 		query.nextRow();
 
 		while (!query.eof()) {
-			newid = query.getIntField(1);
+			newid = static_cast<uint32>(query.getIntField(1));
 
 			if (currentid != newid) {
 				if (data.CountCategories() == 1)
@@ -156,7 +155,7 @@ TransactionView::SetAccount(Account* acc, BMessage* msg)
 				data.MakeEmpty();
 
 				currentid = newid;
-				newid = query.getIntField(1);
+				newid = static_cast<uint32>(query.getIntField(1));
 				data.SetID(currentid);
 				data.SetDate(query.getInt64Field(2));
 				data.SetType(query.getStringField(3));
@@ -395,7 +394,7 @@ TransactionView::FrameResized(float /*width*/, float /*height*/)
 
 	float big, small;
 	bar->GetSteps(&small, &big);
-	big = (int32)(fScrollView->Frame().Height() * .9);
+	big = static_cast<float>(static_cast<int32>(fScrollView->Frame().Height() * .9));
 	bar->SetSteps(small, big);
 }
 
@@ -473,7 +472,7 @@ TransactionView::_FindIndexForDate(const time_t& time, const char* payee)
 		TransactionItem* item = (TransactionItem*)fListView->ItemAt(i);
 
 		if (time < item->GetDate()
-			|| (time == item->GetDate() && strcmp(payee, item->GetPayee()) < 1))
+			|| (time == item->GetDate() && strcmp(payee, item->GetPayee()) <= 0))
 			return i;
 
 		i++;
@@ -562,7 +561,7 @@ TransactionList::_ShowPopUpMenu(gfx::Point position)
 
 TransactionContext::TransactionContext(const char* name, BMessenger target)
 	: BPopUpMenu(name, false, false),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 }
 
@@ -651,6 +650,11 @@ TransactionView::_CalculatePeriod(int32 period, time_t& start, time_t& end)
 			tm_end.tm_year = year - 1900;
 			tm_end.tm_mon = 0;
 			tm_end.tm_mday = 1;
+			break;
+
+		default:
+			// ALL_TRANSACTIONS: the caller asks for a period only when it
+			// filters by one
 			break;
 	}
 

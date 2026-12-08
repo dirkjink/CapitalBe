@@ -191,8 +191,7 @@ CategoryView::CategoryView(const char* name, BViewFlags flags)
 			.Add(std::move(removeButton))
 			.Add(std::move(addButton))
 			.AddGlue()
-			.End()
-		.End();
+			.End();
 	// clang-format on
 }
 
@@ -350,10 +349,10 @@ CategoryView::RefreshCategoryList()
 	float maxlength;
 	if (strlen(B_TRANSLATE_CONTEXT("Income", "CommonTerms"))
 		> strlen(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"))) {
-		maxchars = strlen(B_TRANSLATE_CONTEXT("Income", "CommonTerms"));
+		maxchars = static_cast<int32>(strlen(B_TRANSLATE_CONTEXT("Income", "CommonTerms")));
 		maxlength = StringWidth(B_TRANSLATE_CONTEXT("Income", "CommonTerms"));
 	} else {
-		maxchars = strlen(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"));
+		maxchars = static_cast<int32>(strlen(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms")));
 		maxlength = StringWidth(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"));
 	}
 
@@ -395,7 +394,7 @@ CategoryWindow::CategoryWindow(const gfx::Rect& frame)
 	AddShortcut('A', BModifier::Command, std::make_unique<BMessage>(M_SHOW_ADD_WINDOW), view.get());
 	AddShortcut('R', BModifier::Command, std::make_unique<BMessage>(M_REMOVE_CATEGORY), view.get());
 
-	BLayoutBuilder::Group<>(this, BOrientation::Vertical).SetInsets(0).Add(std::move(view)).End();
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical).SetInsets(0).Add(std::move(view));
 }
 
 
@@ -440,7 +439,7 @@ CategoryItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
 CategoryInputWindow::CategoryInputWindow(BMessenger target)
 	: BWindow(gfx::Rect{}, B_TRANSLATE("Add category"), BWindowLook::Floating,
 		  BWindowFeel::ModalApp, BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
 	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
@@ -487,8 +486,7 @@ CategoryInputWindow::CategoryInputWindow(BMessenger target)
 		.AddGroup(BOrientation::Horizontal)
 			.Add(std::move(cancelButton))
 			.Add(std::move(okButton))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 
 	fNameBox->MakeFocus(true);
@@ -530,7 +528,7 @@ CategoryInputWindow::MessageReceived(BMessage* msg)
 CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
 	: BWindow(gfx::Rect{0, 0, 441, 381}, B_TRANSLATE("Remove category"), BWindowLook::Floating,
 		  BWindowFeel::ModalApp, BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
 	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
@@ -603,8 +601,7 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
 			.AddGlue()
 			.Add(std::move(cancelButton))
 			.Add(std::move(okButton))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 }
 
@@ -661,7 +658,7 @@ CategoryEditWindow::CategoryEditWindow(const char* oldname, BMessenger target)
 		  BWindowFeel::ModalApp,
 		  BWindowFlag::NotZoomable | BWindowFlag::NotResizable | BWindowFlag::AutoUpdateSizeLimits),
 	  fOldName(oldname),
-	  fTarget(target)
+	  fTarget(std::move(target))
 {
 	// NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
 	AddShortcut(keys::kEscape, BModifier::NoCommand, std::make_unique<BMessage>(kQuitRequested));
@@ -705,8 +702,7 @@ CategoryEditWindow::CategoryEditWindow(const char* oldname, BMessenger target)
 		.AddGroup(BOrientation::Horizontal, kUseDefaultSpacing)
 			.Add(std::move(cancelButton))
 			.Add(std::move(okButton))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 
 	fNameBox->MakeFocus(true);

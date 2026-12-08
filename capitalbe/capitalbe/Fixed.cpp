@@ -78,14 +78,14 @@ Fixed::Fixed(int val)
 float
 Fixed::AsFloat() const
 {
-	return float(fValue / 100.0);
+	return static_cast<float>(static_cast<double>(fValue) / 100.0);
 }
 
 
 double
 Fixed::AsDouble() const
 {
-	return double(fValue / 100.0);
+	return static_cast<double>(fValue) / 100.0;
 }
 
 
@@ -113,7 +113,8 @@ Fixed::IntegerPart() const
 double
 Fixed::DecimalPart() const
 {
-	return (fValue / 100.0) - (double)(fValue / 100);
+	const int64 whole = fValue / 100;
+	return static_cast<double>(fValue) / 100.0 - static_cast<double>(whole);
 }
 
 

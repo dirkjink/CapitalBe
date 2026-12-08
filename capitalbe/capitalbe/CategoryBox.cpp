@@ -177,7 +177,7 @@ CategoryBox::MessageReceived(BMessage* message)
 
 
 bool
-CategoryBox::_SetTypeFromCategory(std::string category)
+CategoryBox::_SetTypeFromCategory(const std::string& category)
 {
 	CppSQLite3Query query = gDatabase.DBQuery(
 		"SELECT * FROM categorylist ORDER BY name ASC", "CategoryView::CategoryView");
@@ -208,7 +208,7 @@ CategoryBox::_SetTypeFromCategory(std::string category)
 
 
 bool
-CategoryBox::_AddNewCategory(std::string category)
+CategoryBox::_AddNewCategory(const std::string& category)
 {
 	std::string text(
 		B_TRANSLATE("You created the new category '%categoryname%'.\n\n"

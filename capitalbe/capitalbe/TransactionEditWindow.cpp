@@ -37,10 +37,7 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
 {
 	auto splitView = std::make_unique<SplitView>("splitview", trans, BViewFlag::WillDraw);
 	fSplitView = splitView.get();
-	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
-		.SetInsets(0)
-		.Add(std::move(splitView))
-		.End();
+	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0).SetInsets(0).Add(std::move(splitView));
 
 	// NewGUI port: NewGUI's windows have neither AddShortcut() nor
 	// B_CLOSE_ON_ESCAPE; a filter of the key messages does the same as
@@ -83,6 +80,8 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
 						break;
 					case keys::kDownArrow:
 						command = M_NEXT_SPLIT;
+						break;
+					default:
 						break;
 				}
 			}

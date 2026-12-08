@@ -121,7 +121,7 @@ CalendarButton::_DrawIcon(DrawContext& context, gfx::Rect rect)
 	canvas.FillRect(top, gfx::Paint{.color = high});
 
 	BFont font(BFont::Plain());
-	font.SetSize(font.Size() * 0.7);
+	font.SetSize(font.Size() * 0.7f);
 	DrawContext dayContext{
 		context.canvas, context.caps, context.palette, context.text, context.scale, &font};
 

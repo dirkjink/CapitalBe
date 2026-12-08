@@ -65,7 +65,8 @@ ReportWindow::_ComputeCashFlow()
 	timelist.push_back(fEndDate);
 	const int32 timecount = static_cast<int32>(timelist.size());
 
-	ReportGrid incomegrid(timecount - 1, 0), expensegrid(timecount - 1, 0);
+	ReportGrid incomegrid(static_cast<uint32>(timecount - 1), 0),
+		expensegrid(static_cast<uint32>(timecount - 1), 0);
 	std::string longestname("");
 
 	for (int32 i = 0; i < fCategoryList->CountItems(); i++) {
@@ -109,8 +110,8 @@ ReportWindow::_ComputeCashFlow()
 		expensegrid.SetRowTitle(incomegrid.CountItems() - 1, "<emptyrow>");
 
 		for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-			time_t subtotal_start = timelist[subtotal_index];
-			time_t subtotal_end = timelist[subtotal_index + 1];
+			time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
+			time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index + 1)];
 
 			accountcount = 0;
 			command = expcommand = "";
@@ -159,10 +160,12 @@ ReportWindow::_ComputeCashFlow()
 				}
 				if (inctotal > 0) {
 					incomegrid.SetRowTitle(incomegrid.CountItems() - 1, catitem->Text().c_str());
-					incomegrid.SetValue(subtotal_index, incomegrid.CountItems() - 1, inctotal);
+					incomegrid.SetValue(static_cast<uint32>(subtotal_index),
+						static_cast<uint32>(incomegrid.CountItems() - 1), inctotal);
 				}
 			} else
-				incomegrid.SetValue(subtotal_index, incomegrid.CountItems() - 1, Fixed());
+				incomegrid.SetValue(static_cast<uint32>(subtotal_index),
+					static_cast<uint32>(incomegrid.CountItems() - 1), Fixed());
 
 			// query for expenses in this category
 			query = gDatabase.DBQuery(expcommand.c_str(), "ReportWindow::ComputeCashFlow:expense");
@@ -177,10 +180,12 @@ ReportWindow::_ComputeCashFlow()
 				}
 				if (exptotal > 0) {
 					expensegrid.SetRowTitle(expensegrid.CountItems() - 1, catitem->Text().c_str());
-					expensegrid.SetValue(subtotal_index, expensegrid.CountItems() - 1, exptotal);
+					expensegrid.SetValue(static_cast<uint32>(subtotal_index),
+						static_cast<uint32>(expensegrid.CountItems() - 1), exptotal);
 				}
 			} else
-				expensegrid.SetValue(subtotal_index, expensegrid.CountItems() - 1, Fixed());
+				expensegrid.SetValue(static_cast<uint32>(subtotal_index),
+					static_cast<uint32>(expensegrid.CountItems() - 1), Fixed());
 
 			query.finalize();
 		}
@@ -198,7 +203,7 @@ ReportWindow::_ComputeCashFlow()
 	int32 i;
 	for (i = 0; i < timecount - 1; i++) {
 		char columntitle[128];
-		struct tm* timestruct = localtime(&timelist[i]);
+		struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
 		switch (fSubtotalMode) {
 			case SUBTOTAL_MONTH:
@@ -209,7 +214,7 @@ ReportWindow::_ComputeCashFlow()
 			case SUBTOTAL_QUARTER:
 			{
 				char year[10];
-				int quarternumber = (ceil(timestruct->tm_mon / 3) + 1);
+				int quarternumber = timestruct->tm_mon / 3 + 1;
 				strftime(year, 10, "%Y", timestruct);
 				snprintf(columntitle, sizeof(columntitle), "Q%d %s", quarternumber, year);
 				break;
@@ -255,7 +260,7 @@ ReportWindow::_ComputeCashFlow()
 				std::string temp;
 				Fixed f;
 
-				incomegrid.ValueAt(columnindex, i, f);
+				incomegrid.ValueAt(static_cast<uint32>(columnindex), static_cast<uint32>(i), f);
 				if (f == 0)
 					temp = "-";
 				else
@@ -285,7 +290,7 @@ ReportWindow::_ComputeCashFlow()
 				std::string temp;
 				Fixed f;
 
-				expensegrid.ValueAt(columnindex, i, f);
+				expensegrid.ValueAt(static_cast<uint32>(columnindex), static_cast<uint32>(i), f);
 				if (f == 0)
 					temp = "-";
 				else

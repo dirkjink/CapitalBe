@@ -32,7 +32,7 @@ public:
 	void SetName(const char* name);
 	const char* Name() const { return fName.c_str(); }
 
-	void SetID(const time_t& id) { fID = id; }
+	void SetID(const uint32 id) { fID = id; }
 	uint32 GetID() const { return fID; }
 
 	void SetClosed(const bool& value) { fClosed = value; }

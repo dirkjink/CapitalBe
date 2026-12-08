@@ -159,6 +159,8 @@ App::MessageReceived(BMessage* msg)
 					fNewPanel->SetTitle(B_TRANSLATE("CapitalBe: Create new ledger"));
 					(void)fNewPanel->Show();
 				} break;
+				default:
+					break;
 			}
 		} break;
 		case M_LOCKED_ANSWER:

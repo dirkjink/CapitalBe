@@ -31,35 +31,35 @@ InitTransactionItemLayout(BView* owner)
 }
 
 
-uint8
+float
 TLeftPadding()
 {
 	return sLeftPadding;
 }
 
 
-uint8
+float
 TRowHeight()
 {
 	return sRowHeight;
 }
 
 
-uint8
+float
 TNumWidth()
 {
 	return sNumWidth;
 }
 
 
-uint8
+float
 TDateWidth()
 {
 	return sDateWidth;
 }
 
 
-uint8
+float
 TAmountWidth()
 {
 	return sAmountWidth;

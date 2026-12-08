@@ -104,7 +104,7 @@ bool IsLedgerLocked(const std::filesystem::path& ledger);
 
 class MainWindow : public ngui::BWindow, public Observer {
 public:
-	MainWindow(ngui::gfx::Rect frame, std::filesystem::path lastFile);
+	MainWindow(ngui::gfx::Rect frame, const std::filesystem::path& lastFile);
 	~MainWindow();
 
 	bool QuitRequested() override;

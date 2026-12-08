@@ -44,7 +44,7 @@ Under Linux, Skia needs the development files of EGL and OpenGL
 
 | Tool | Supported | Tested | Lower bound because |
 | --- | --- | --- | --- |
-| clang-format | 21 | 21 (apt.llvm.org) | CapitalBe's `.clang-format` (Haiku's style) uses options that older versions lack |
+| clang-format | 19 or newer | 19, 20.1.2, 21.1.8 (the CI's, from apt.llvm.org) | `MainIncludeChar` in `.clang-format` (18 refuses the file); 19 to 21 format the sources identically |
 | clang-tidy | 20 or newer | 20.1.2 | The version the CI uses; `.clang-tidy` comes from NewGUI, whose CI uses the same |
 | codespell | 2.3 or newer | 2.4.3 | 2.2.6 does not know the inline `codespell:ignore` comment |
 | libFuzzer (preset `fuzz`) | Clang 20 | 20 (Ubuntu: `libclang-rt-20-dev`) | The version the Fuzz workflow uses; GCC has no libFuzzer, its test runs replay the corpus instead |

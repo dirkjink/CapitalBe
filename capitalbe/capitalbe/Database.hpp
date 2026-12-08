@@ -55,7 +55,8 @@ public:
 
 	Account* AccountAt(int32 index)
 	{
-		return index >= 0 && index < CountAccounts() ? fList[index].get() : NULL;
+		return index >= 0 && index < CountAccounts() ? fList[static_cast<size_t>(index)].get()
+													 : NULL;
 	}
 
 	Account* AccountByName(const char* name);

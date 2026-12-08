@@ -99,15 +99,13 @@ RegisterView::RegisterView(const char* name, int32 select)
 	BLayoutBuilder::Group<>(filterBox.get(), BOrientation::Vertical, 0)
 		.SetInsets(kUseDefaultSpacing, kUseBigSpacing,
 			kUseDefaultSpacing, kUseDefaultSpacing)
-		.Add(std::move(filterView))
-		.End();
+		.Add(std::move(filterView));
 
 	BLayoutBuilder::Group<>(qtBox.get(), BOrientation::Vertical, 0)
 		.SetInsets(kUseDefaultSpacing, kUseBigSpacing,
 			kUseDefaultSpacing, kUseDefaultSpacing)
 		.Add(std::move(qtItem))
-		.AddGlue(10)
-		.End();
+		.AddGlue(10);
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
 		.SetInsets(kUseDefaultSpacing, 0, kUseDefaultSpacing, kUseDefaultSpacing)
@@ -125,8 +123,7 @@ RegisterView::RegisterView(const char* name, int32 select)
 				.Add(std::move(transactionView))
 				.Add(std::move(checkView))
 				.End()
-			.End()
-		.End();
+			.End();
 }
 // clang-format on
 
@@ -259,7 +256,7 @@ RegisterView::SelectAccount(const int32& index)
 
 
 void
-RegisterView::SetCheckFields(TransactionData data)
+RegisterView::SetCheckFields(const TransactionData& data)
 {
 	std::string amount;
 	gCurrentLocale.CurrencyToString(data.Amount().AbsoluteValue(), amount);

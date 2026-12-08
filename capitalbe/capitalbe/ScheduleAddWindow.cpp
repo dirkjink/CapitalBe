@@ -185,8 +185,7 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame, const TransactionDa
 	auto calendarStartWidget = std::make_unique<BView>("calendarstartwidget", BViewFlag::WillDraw);
 	BLayoutBuilder::Group<>(calendarStartWidget.get(), BOrientation::Horizontal, -2)
 		.Add(textItem(std::move(startDate)))
-		.Add(std::move(calendarButton))
-		.End();
+		.Add(std::move(calendarButton));
 
 	BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
 		.SetInsets(kUseWindowSpacing)
@@ -229,8 +228,7 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame, const TransactionDa
 			.AddGlue(1)
 			.Add(std::move(cancelButton))
 			.Add(std::move(okButton))
-			.End()
-		.End();
+			.End();
 	// clang-format on
 
 	CenterIn(Frame());

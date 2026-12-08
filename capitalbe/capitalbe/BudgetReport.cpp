@@ -111,7 +111,7 @@ ReportWindow::_ComputeBudget()
 	// Add all the columns that we'll need for the report
 
 	// The rest of the array will be initialized in the column-adding loop
-	std::vector<float> maxwidths(count + 1);
+	std::vector<float> maxwidths(static_cast<size_t>(count + 1));
 	maxwidths[0] = BFont::Plain().StringWidth("Category") + 20;
 	fGridView->AddColumn(
 		std::make_unique<BStringColumn>(B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
@@ -121,7 +121,7 @@ ReportWindow::_ComputeBudget()
 	int32 i;
 	for (i = 0; i < count; i++) {
 		char columntitle[128];
-		struct tm* timestruct = localtime(&timelist[i]);
+		struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
 		switch (fSubtotalMode) {
 			case SUBTOTAL_MONTH:
@@ -149,9 +149,10 @@ ReportWindow::_ComputeBudget()
 				break;
 			}
 		}
-		maxwidths[i + 1] = BFont::Plain().StringWidth(columntitle) + 20;
-		fGridView->AddColumn(std::make_unique<BStringColumn>(
-								 columntitle, maxwidths[i + 1], 10, 300, TruncationMode::End),
+		maxwidths[static_cast<size_t>(i + 1)] = BFont::Plain().StringWidth(columntitle) + 20;
+		fGridView->AddColumn(
+			std::make_unique<BStringColumn>(
+				columntitle, maxwidths[static_cast<size_t>(i + 1)], 10, 300, TruncationMode::End),
 			i + 1);
 	}
 
@@ -225,8 +226,8 @@ ReportWindow::_ComputeBudget()
 
 	// This loop places values for a row into corresponding places in each grid
 	for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-		time_t subtotal_start = timelist[subtotal_index];
-		time_t subtotal_end = timelist[subtotal_index + 1];
+		time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
+		time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index + 1)];
 
 		Fixed budamount = budgetentry.amount;
 		map_status mapstatus = MapBudgetToSubtotal(
@@ -329,7 +330,7 @@ MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod, const int& subtotal, 
 					// Budget = $/Week, Report = Whatever
 					time_t span = end - start;
 					span /= SECONDS_PER_WEEK;
-					fixed *= span;
+					fixed *= static_cast<double>(span);
 					return MAP_CHANGED;
 				}
 				default:
@@ -367,8 +368,8 @@ MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod, const int& subtotal, 
 					// basing calculations on a 30-day should work well enough
 					// for our purposes
 					time_t span = end - start;
-					span /= SECONDS_PER_DAY * 30;
-					fixed *= (span < 1) ? 1 : span;
+					span /= static_cast<time_t>(SECONDS_PER_DAY) * 30;
+					fixed *= static_cast<double>((span < 1) ? 1 : span);
 					break;
 				}
 				default:
@@ -411,8 +412,8 @@ MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod, const int& subtotal, 
 					// Q1 is 90 days, Q2 is 91, Q3 is 92, Q4 is 91, so we will
 					// go with the average: 91
 					time_t span = end - start;
-					span /= SECONDS_PER_DAY * 91;
-					fixed *= (span < 1) ? 1 : span;
+					span /= static_cast<time_t>(SECONDS_PER_DAY) * 91;
+					fixed *= static_cast<double>((span < 1) ? 1 : span);
 					break;
 				}
 				default:
@@ -443,7 +444,7 @@ MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod, const int& subtotal, 
 				{
 					time_t span = end - start;
 					span /= SECONDS_PER_YEAR;
-					fixed *= (span < 1) ? 1 : span;
+					fixed *= static_cast<double>((span < 1) ? 1 : span);
 					break;
 				}
 				default:
