@@ -88,6 +88,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
   bug_reported = false;
   database.create_file(":memory:");
 
+  // libFuzzer's bytes, read as the text of a QIF file.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   const std::string text(reinterpret_cast<const char*>(data), size);
   std::istringstream stream(text);
   std::ignore = import_qif(stream);

@@ -36,7 +36,7 @@ ReconcileItem::ReconcileItem(const TransactionData& trans)
 void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
                              gfx::Rect frame, const gfx::Color& /*textColor*/,
                              bool /*complete*/) {
-  auto* list = (BListView*)owner;
+  auto* list = dynamic_cast<BListView*>(owner);
   const int32 index = list->IndexOf(this);
   gfx::Canvas& canvas = context.canvas;
 

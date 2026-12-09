@@ -21,7 +21,8 @@ NavTextBoxFilter::NavTextBoxFilter(NavTextBox* box)
 
 BFilterResult NavTextBoxFilter::key_filter(const int32& key, const int32& mod) {
   // Here is where all the *real* work for a date box is done.
-  if (key == keys::kTab && ((NavTextBox*)text_control())->is_tab_filtering()) {
+  if (key == keys::kTab &&
+      (dynamic_cast<NavTextBox*>(text_control()))->is_tab_filtering()) {
     if (has_modifier(mod, BModifier::Shift)) {
       send_message(BMessage(m_previous_field));
     } else {

@@ -147,7 +147,7 @@ void ReportWindow::compute_budget() {
   }
 
   // Later this will iterate over all items in the category list
-  auto* stringitem = (BStringItem*)category_list_->ItemAt(0);
+  auto* stringitem = dynamic_cast<BStringItem*>(category_list_->ItemAt(0));
   if (stringitem == nullptr) {
     return;
   }
@@ -173,7 +173,7 @@ void ReportWindow::compute_budget() {
   CppSQLite3Buffer buf_sql;
   int32 accountcount = 0;
   for (i = 0; i < account_list_->CountItems(); i++) {
-    auto* item = (AccountItem*)account_list_->ItemAt(i);
+    auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
     if ((item == nullptr) || !item->IsSelected()) {
       continue;
     }

@@ -205,7 +205,7 @@ void CategoryView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      auto* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
 
       if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         edit_button_->SetEnabled(false);
@@ -223,7 +223,7 @@ void CategoryView::MessageReceived(BMessage* msg) {
     }
     case m_show_remove_window: {
       const int32 index = list_view_->CurrentSelection();
-      auto* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
 
       if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
@@ -236,7 +236,7 @@ void CategoryView::MessageReceived(BMessage* msg) {
     }
     case m_show_edit_window: {
       const int32 index = list_view_->CurrentSelection();
-      auto* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
 
       if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
@@ -281,7 +281,7 @@ void CategoryView::MessageReceived(BMessage* msg) {
       const std::string newcat(*found_newcat);
 
       const int32 index = list_view_->CurrentSelection();
-      auto* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
 
       if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
@@ -301,7 +301,7 @@ void CategoryView::MessageReceived(BMessage* msg) {
       const std::string newname(*found_newname);
 
       const int32 index = list_view_->CurrentSelection();
-      auto* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
 
       if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
@@ -615,7 +615,7 @@ void CategoryRemoveWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      auto* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
 
       if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         ok_button_->SetEnabled(false);
@@ -626,7 +626,7 @@ void CategoryRemoveWindow::MessageReceived(BMessage* msg) {
     }
     case m_remove_category: {
       const int32 index = list_view_->CurrentSelection();
-      auto* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
 
       if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;

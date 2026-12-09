@@ -65,7 +65,7 @@ void ReportWindow::compute_cash_flow() {
   std::string longestname;
 
   for (int32 i = 0; i < category_list_->CountItems(); i++) {
-    auto* catitem = (BStringItem*)category_list_->ItemAt(i);
+    auto* catitem = dynamic_cast<BStringItem*>(category_list_->ItemAt(i));
     if ((catitem == nullptr) || !catitem->IsSelected() ||
         catitem->Text().empty()) {
       continue;
@@ -104,7 +104,7 @@ void ReportWindow::compute_cash_flow() {
       CppSQLite3Buffer expcommand_buffer;
 
       for (int32 i = 0; i < account_list_->CountItems(); i++) {
-        auto* item = (AccountItem*)account_list_->ItemAt(i);
+        auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
         if ((item == nullptr) || !item->IsSelected()) {
           continue;
         }

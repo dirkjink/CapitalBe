@@ -193,7 +193,7 @@ void BudgetWindow::MessageReceived(BMessage* msg) {
 
       BudgetEntry entry;
       database.get_budget_entry(
-          static_cast<BStringField*>(row->GetField(0))->String().c_str(),
+          dynamic_cast<BStringField*>(row->GetField(0))->String().c_str(),
           entry);
       entry.amount = f;
       if (entry.isexpense) {
@@ -267,7 +267,7 @@ void BudgetWindow::handle_category_selection() {
   }
 
   BudgetEntry entry;
-  auto* strfield = static_cast<BStringField*>(row->GetField(0));
+  auto* strfield = dynamic_cast<BStringField*>(row->GetField(0));
   if (strfield == nullptr ||
       !database.get_budget_entry(strfield->String().c_str(), entry)) {
     return;
@@ -675,7 +675,7 @@ void BudgetWindow::set_period(const BudgetPeriod& period) {
   }
 
   BudgetEntry entry;
-  auto* strfield = static_cast<BStringField*>(row->GetField(0));
+  auto* strfield = dynamic_cast<BStringField*>(row->GetField(0));
   if (strfield == nullptr ||
       !database.get_budget_entry(strfield->String().c_str(), entry)) {
     return;

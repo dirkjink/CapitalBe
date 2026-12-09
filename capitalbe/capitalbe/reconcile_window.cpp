@@ -316,14 +316,14 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
       int32 i = 0;
       ReconcileItem* item = nullptr;
       for (i = 0; i < deposit_list_->CountItems(); i++) {
-        item = (ReconcileItem*)deposit_list_->ItemAt(i);
+        item = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(i));
         if (item->is_reconciled()) {
           item->sync_to_transaction();
         }
       }
 
       for (i = 0; i < charge_list_->CountItems(); i++) {
-        item = (ReconcileItem*)charge_list_->ItemAt(i);
+        item = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(i));
         if (item->is_reconciled()) {
           item->sync_to_transaction();
         }
@@ -338,7 +338,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
       int32 i = 0;
       ReconcileItem* item = nullptr;
       for (i = 0; i < deposit_list_->CountItems(); i++) {
-        item = (ReconcileItem*)deposit_list_->ItemAt(i);
+        item = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(i));
         if (item->is_reconciled()) {
           item->revert_transaction();
           deposit_list_->InvalidateItem(i);
@@ -346,7 +346,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
       }
 
       for (i = 0; i < charge_list_->CountItems(); i++) {
-        item = (ReconcileItem*)charge_list_->ItemAt(i);
+        item = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(i));
         if (item->is_reconciled()) {
           item->revert_transaction();
           charge_list_->InvalidateItem(i);
@@ -356,7 +356,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     }
     case m_toggle_deposit: {
       index = deposit_list_->CurrentSelection();
-      selection = (ReconcileItem*)deposit_list_->ItemAt(index);
+      selection = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(index));
       if (selection != nullptr) {
         if (selection->is_reconciled()) {
           selection->set_reconciled(false);
@@ -388,7 +388,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     }
     case m_toggle_charge: {
       index = charge_list_->CurrentSelection();
-      selection = (ReconcileItem*)charge_list_->ItemAt(index);
+      selection = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(index));
       if (selection != nullptr) {
         if (selection->is_reconciled()) {
           selection->set_reconciled(false);
@@ -629,7 +629,7 @@ bool ReconcileWindow::auto_reconcile() {
   }
 
   for (i = 0; i < deposit_list_->CountItems(); i++) {
-    item = (ReconcileItem*)deposit_list_->ItemAt(i);
+    item = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(i));
     if (item->get_transaction()->date() >= statdate) {
       break;
     }
@@ -641,7 +641,7 @@ bool ReconcileWindow::auto_reconcile() {
   }
 
   for (i = 0; i < charge_list_->CountItems(); i++) {
-    item = (ReconcileItem*)charge_list_->ItemAt(i);
+    item = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(i));
     if (item->get_transaction()->date() >= statdate) {
       break;
     }
@@ -676,7 +676,7 @@ bool ReconcileWindow::auto_reconcile() {
 ReconcileItem* ReconcileWindow::find_item_for_id(BListView* target,
                                                  const uint32& id) {
   for (int32 i = 0; i < target->CountItems(); i++) {
-    auto* temp = (ReconcileItem*)target->ItemAt(i);
+    auto* temp = dynamic_cast<ReconcileItem*>(target->ItemAt(i));
     if (temp->get_transaction()->get_id() == id) {
       return temp;
     }
@@ -689,7 +689,7 @@ void ReconcileWindow::insert_transaction_item(
   TransactionData* itemdata = item->get_transaction();
 
   for (int32 i = 0; i < target->CountItems(); i++) {
-    auto* temp = (ReconcileItem*)target->ItemAt(i);
+    auto* temp = dynamic_cast<ReconcileItem*>(target->ItemAt(i));
     TransactionData* tempdata = temp->get_transaction();
 
     if (itemdata->date() < tempdata->date() ||
@@ -708,7 +708,7 @@ void add_reconcile_items(const TransactionData& data, void* ptr) {
     return;
   }
 
-  auto* win = (ReconcileWindow*)ptr;
+  auto* win = static_cast<ReconcileWindow*>(ptr);
 
   switch (data.type().type_code()) {
     case TransactionTypeCode::dep: {

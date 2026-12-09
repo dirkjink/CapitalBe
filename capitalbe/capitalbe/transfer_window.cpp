@@ -234,7 +234,7 @@ void TransferWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_source_selected: {
       for (int32 i = 0; i < dest_list_->CountItems(); i++) {
-        auto* item = (AccountListItem*)dest_list_->ItemAt(i);
+        auto* item = dynamic_cast<AccountListItem*>(dest_list_->ItemAt(i));
         if ((item != nullptr) && !item->IsEnabled()) {
           item->SetEnabled(true);
           dest_list_->InvalidateItem(i);
@@ -287,14 +287,14 @@ void TransferWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      auto* sitem = (AccountListItem*)source_list_->ItemAt(
-          source_list_->CurrentSelection());
+      auto* sitem = dynamic_cast<AccountListItem*>(
+          source_list_->ItemAt(source_list_->CurrentSelection()));
       if (sitem == nullptr) {
         break;
       }
 
-      auto* ditem =
-          (AccountListItem*)dest_list_->ItemAt(dest_list_->CurrentSelection());
+      auto* ditem = dynamic_cast<AccountListItem*>(
+          dest_list_->ItemAt(dest_list_->CurrentSelection()));
       if (ditem == nullptr) {
         break;
       }
@@ -330,8 +330,8 @@ void TransferWindow::MessageReceived(BMessage* msg) {
 
 void TransferWindow::handle_ok_button() {
   if (source_list_->CurrentSelection() >= 0) {
-    auto* item =
-        (AccountListItem*)dest_list_->ItemAt(dest_list_->CurrentSelection());
+    auto* item = dynamic_cast<AccountListItem*>(
+        dest_list_->ItemAt(dest_list_->CurrentSelection()));
     if ((item != nullptr) && item->IsEnabled()) {
       ok_->SetEnabled(true);
       return;

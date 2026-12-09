@@ -22,7 +22,7 @@ NumBoxFilter::NumBoxFilter(NumBox* box) : AutoTextControlFilter(box) {}
 BFilterResult NumBoxFilter::key_filter(const int32& key, const int32& mod) {
   // Here is where all the *real* work for a date box is done.
   if (key == keys::kTab) {
-    if (!((NumBox*)text_control())->is_tab_filtering()) {
+    if (!(dynamic_cast<NumBox*>(text_control()))->is_tab_filtering()) {
       return BFilterResult::Dispatch;
     }
 

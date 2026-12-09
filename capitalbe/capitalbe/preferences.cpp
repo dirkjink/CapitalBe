@@ -62,6 +62,8 @@ Status save_preferences() {
     prefs_lock.Unlock();
     return Status::error;
   }
+  // std::ostream writes bytes as char.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   file.write(reinterpret_cast<const char*>(flat->data()),
              static_cast<std::streamsize>(flat->size()));
   const Status status = file ? Status::ok : Status::error;

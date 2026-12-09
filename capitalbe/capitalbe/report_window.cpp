@@ -305,7 +305,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   category_list_->SortItems(compare_stringitem);
 
   for (int32 i = 0; i < account_list_->CountItems(); i++) {
-    auto* item = (BStringItem*)account_list_->ItemAt(i);
+    auto* item = dynamic_cast<BStringItem*>(account_list_->ItemAt(i));
     if (item == nullptr) {
       continue;
     }
@@ -522,7 +522,7 @@ void ReportWindow::add_account(Account* acc) {
     // Make sure that the category is not already in the list.
     BStringItem* existing = nullptr;
     for (int32 k = 0; k < category_list_->CountItems(); k++) {
-      auto* item = (BStringItem*)category_list_->ItemAt(k);
+      auto* item = dynamic_cast<BStringItem*>(category_list_->ItemAt(k));
       if (item == nullptr) {
         continue;
       }
@@ -575,7 +575,7 @@ void ReportWindow::calc_category_string() {
   category_string_ = "";
   CppSQLite3Buffer buf_sql;
   for (int32 i = 0; i < category_list_->CountItems(); i++) {
-    auto* catitem = (BStringItem*)category_list_->ItemAt(i);
+    auto* catitem = dynamic_cast<BStringItem*>(category_list_->ItemAt(i));
     if ((catitem != nullptr) && catitem->IsSelected()) {
       if (count_chars(category_string_) > 0) {
         category_string_ += buf_sql.format(",%Q", catitem->Text().c_str());
@@ -640,8 +640,8 @@ bool ReportWindow::QuitRequested() {
 }
 
 int compare_stringitem(const BListItem* listitem1, const BListItem* listitem2) {
-  const auto* stritem1 = (const BStringItem*)listitem1;
-  const auto* stritem2 = (const BStringItem*)listitem2;
+  const auto* stritem1 = dynamic_cast<const BStringItem*>(listitem1);
+  const auto* stritem2 = dynamic_cast<const BStringItem*>(listitem2);
 
   const int len1 =
       (stritem1 != nullptr) ? static_cast<int>(stritem1->Text().size()) : 0;

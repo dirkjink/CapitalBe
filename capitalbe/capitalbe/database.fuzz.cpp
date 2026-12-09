@@ -292,6 +292,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
   std::filesystem::copy_file(source, ledger, error);
   check(!error);
 
+  // libFuzzer's bytes, read as the text of SQL statements.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   prepare(ledger, std::string_view(reinterpret_cast<const char*>(data), size));
 
   bug_reported = false;

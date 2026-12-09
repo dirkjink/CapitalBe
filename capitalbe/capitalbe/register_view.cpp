@@ -214,7 +214,8 @@ void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
       // notification arrives, so its item is found by the account
       // (Haiku: gDatabase.IndexOf(acc))
       for (int32 i = 0; i < account_view_->CountItems(); i++) {
-        auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
+        auto* listitem =
+            dynamic_cast<AccountListItem*>(account_view_->ItemAt(i));
         if ((listitem != nullptr) && listitem->get_account() == acc) {
           account_view_->RemoveItem(i);
           break;
@@ -223,7 +224,8 @@ void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
       account_view_->Select(0);
     } else if ((value & watch_change) != 0U) {
       for (int32 i = 0; i < account_view_->CountItems(); i++) {
-        auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
+        auto* listitem =
+            dynamic_cast<AccountListItem*>(account_view_->ItemAt(i));
         if ((listitem != nullptr) && listitem->get_account() == acc) {
           account_view_->InvalidateItem(i);
           break;
@@ -238,7 +240,7 @@ void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
     }
   } else if ((value & watch_locale) != 0U) {
     for (int32 i = 0; i < account_view_->CountItems(); i++) {
-      auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
+      auto* listitem = dynamic_cast<AccountListItem*>(account_view_->ItemAt(i));
       if (listitem != nullptr) {
         account_view_->InvalidateItem(i);
       }
@@ -264,7 +266,8 @@ void RegisterView::set_check_fields(const TransactionData& data) {
   check_view_->set_fields(date.c_str(), data.type().type(), data.payee(),
                           amount.c_str(), data.name_at(0), data.memo_at(0));
 
-  auto* date_box = (BTextControl*)check_view_->FindView("dateentry");
+  auto* date_box =
+      dynamic_cast<BTextControl*>(check_view_->FindView("dateentry"));
   date_box->TextView()->MakeFocus(true);
 }
 

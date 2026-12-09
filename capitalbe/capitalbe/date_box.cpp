@@ -37,7 +37,7 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
   }
 
   if (key == keys::kTab) {
-    if (!((DateBox*)text_control())->is_tab_filtering()) {
+    if (!(dynamic_cast<DateBox*>(text_control()))->is_tab_filtering()) {
       return BFilterResult::Dispatch;
     }
 
@@ -57,7 +57,7 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
 
   int32 start = 0;
   int32 end = 0;
-  auto* box = (DateBox*)text_control();
+  auto* box = dynamic_cast<DateBox*>(text_control());
   box->TextView()->GetSelection(&start, &end);
 
   std::string string;

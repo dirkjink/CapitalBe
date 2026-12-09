@@ -97,36 +97,6 @@ class CppSQLite3Buffer {
   char* buf_{nullptr};
 };
 
-class CppSQLite3Binary {
- public:
-  CppSQLite3Binary();
-
-  ~CppSQLite3Binary();
-  CppSQLite3Binary(const CppSQLite3Binary&) = delete;
-  CppSQLite3Binary(CppSQLite3Binary&&) = delete;
-  CppSQLite3Binary& operator=(const CppSQLite3Binary&) = delete;
-  CppSQLite3Binary& operator=(CppSQLite3Binary&&) = delete;
-
-  void set_binary(const unsigned char* buf, int len);
-  void set_encoded(const unsigned char* buf);
-
-  const unsigned char* get_encoded();
-  const unsigned char* get_binary();
-
-  int get_binary_length();
-
-  unsigned char* alloc_buffer(int len);
-
-  void clear();
-
- private:
-  unsigned char* buf_{nullptr};
-  int binary_len_{0};
-  int buffer_len_{0};
-  int encoded_len_{0};
-  bool encoded_{false};
-};
-
 class CppSQLite3Query {
  public:
   CppSQLite3Query();
@@ -142,32 +112,10 @@ class CppSQLite3Query {
 
   int num_fields();
 
-  int field_index(const char* field);
-  const char* field_name(int col);
-
-  const char* field_decl_type(int col);
-  int field_data_type(int col);
-
-  const char* field_value(int field);
-  const char* field_value(const char* field);
-
   int get_int_field(int field, int null_value = 0);
-  int get_int_field(const char* field, int null_value = 0);
-
   sqlite_int64 get_int64_field(int field, sqlite_int64 null_value = 0);
-  sqlite_int64 get_int64_field(const char* field, sqlite_int64 null_value = 0);
-
-  double get_float_field(int field, double f_null_value = 0.0);
-  double get_float_field(const char* field, double f_null_value = 0.0);
-
   const char* get_string_field(int field, const char* null_value = "");
-  const char* get_string_field(const char* field, const char* null_value = "");
-
-  const unsigned char* get_blob_field(int field, int& len);
-  const unsigned char* get_blob_field(const char* field, int& len);
-
   bool field_is_null(int field);
-  bool field_is_null(const char* field);
 
   bool eof();
 
@@ -176,6 +124,7 @@ class CppSQLite3Query {
   void finalize();
 
  private:
+  int field_data_type(int col);
   void check_vm();
 
   sqlite3* db_{};
@@ -183,95 +132,6 @@ class CppSQLite3Query {
   bool eof_;
   int cols_;
   bool own_vm_;
-};
-
-class CppSQLite3Table {
- public:
-  CppSQLite3Table();
-
-  CppSQLite3Table(char** results, int rows, int cols);
-
-  // Only one object owns the results: moving hands them on.
-  CppSQLite3Table(const CppSQLite3Table&) = delete;
-  CppSQLite3Table(CppSQLite3Table&& table) noexcept;
-  CppSQLite3Table& operator=(const CppSQLite3Table&) = delete;
-  CppSQLite3Table& operator=(CppSQLite3Table&& table) noexcept;
-  ~CppSQLite3Table();
-
-  int num_fields();
-
-  int num_rows();
-
-  const char* field_name(int col);
-
-  const char* field_value(int field);
-  const char* field_value(const char* field);
-
-  int get_int_field(int field, int null_value = 0);
-  int get_int_field(const char* field, int null_value = 0);
-
-  double get_float_field(int field, double f_null_value = 0.0);
-  double get_float_field(const char* field, double f_null_value = 0.0);
-
-  const char* get_string_field(int field, const char* null_value = "");
-  const char* get_string_field(const char* field, const char* null_value = "");
-
-  bool field_is_null(int field);
-  bool field_is_null(const char* field);
-
-  void set_row(int row);
-
-  void finalize();
-
- private:
-  void check_results();
-
-  int cols_;
-  int rows_;
-  int current_row_;
-  char** results_;
-};
-
-class CppSQLite3Statement {
- public:
-  CppSQLite3Statement();
-
-  CppSQLite3Statement(sqlite3* db, sqlite3_stmt* vm);
-
-  // Only one object owns the statement: moving hands it on.
-  CppSQLite3Statement(const CppSQLite3Statement&) = delete;
-  CppSQLite3Statement(CppSQLite3Statement&& statement) noexcept;
-  CppSQLite3Statement& operator=(const CppSQLite3Statement&) = delete;
-  CppSQLite3Statement& operator=(CppSQLite3Statement&& statement) noexcept;
-  ~CppSQLite3Statement();
-
-  int exec_dml();
-
-  CppSQLite3Query exec_query();
-
-  void bind(int param, const char* value);
-  void bind(int param, int value);
-  void bind(int param, double value);
-  void bind(int param, const unsigned char* blob_value, int len);
-  void bind_null(int param);
-
-  int bind_parameter_index(const char* param);
-  void bind(const char* param, const char* value);
-  void bind(const char* param, int value);
-  void bind(const char* param, double value);
-  void bind(const char* param, const unsigned char* blob_value, int len);
-  void bind_null(const char* param);
-
-  void reset();
-
-  void finalize();
-
- private:
-  void check_db();
-  void check_vm();
-
-  sqlite3* db_;
-  sqlite3_stmt* vm_;
 };
 
 class CppSQLite3DB {
@@ -296,27 +156,7 @@ class CppSQLite3DB {
 
   int exec_scalar(const char* sql, int null_value = 0);
 
-  CppSQLite3Table get_table(const char* sql);
-
-  CppSQLite3Statement compile_statement(const char* sql);
-
-  sqlite_int64 last_row_id();
-
-  void interrupt() { sqlite3_interrupt(db_); }
-
   void set_busy_timeout(int millisecs);
-
-  static const char* sq_lite_version() { return SQLITE_VERSION; }
-
-  static const char* sq_lite_header_version() { return SQLITE_VERSION; }
-
-  static const char* sq_lite_library_version() { return sqlite3_libversion(); }
-
-  static int sq_lite_library_version_number() {
-    return sqlite3_libversion_number();
-  }
-
-  bool is_auto_commit_on();
 
  private:
   sqlite3_stmt* compile(const char* sql);

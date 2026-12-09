@@ -74,6 +74,8 @@ void save_snapshot(const WindowRef& window, const char* name) {
   std::ofstream file(
       std::filesystem::path(directory) / (std::string(name) + ".png"),
       std::ios::binary);
+  // std::ostream writes bytes as char.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   file.write(reinterpret_cast<const char*>(png->data()),
              static_cast<std::streamsize>(png->size()));
 }

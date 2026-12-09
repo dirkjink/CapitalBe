@@ -244,8 +244,8 @@ void TransactionView::MessageReceived(BMessage* message) {
     case m_transaction_selected: {
       Account* acc = database.current_account();
       if (acc != nullptr) {
-        auto* titem = (TransactionItem*)list_view_->ItemAt(
-            list_view_->CurrentSelection());
+        auto* titem = dynamic_cast<TransactionItem*>(
+            list_view_->ItemAt(list_view_->CurrentSelection()));
         if (titem != nullptr) {
           acc->set_current_transaction(titem->get_id());
         }
@@ -316,7 +316,8 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
         // set_account() may have read it already since it was created
         const int32 index = find_item_for_id(id);
         if (index >= 0) {
-          ((TransactionItem*)list_view_->ItemAt(index))->set_data(trans);
+          (dynamic_cast<TransactionItem*>(list_view_->ItemAt(index)))
+              ->set_data(trans);
           list_view_->InvalidateItem(index);
           return;
         }
@@ -335,7 +336,8 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
         TransactionData data;
         if (database.get_transaction(id, accountid, data)) {
           const int32 index = find_item_for_id(data.get_id());
-          auto* item = (TransactionItem*)list_view_->ItemAt(index);
+          auto* item =
+              dynamic_cast<TransactionItem*>(list_view_->ItemAt(index));
           if (item != nullptr) {
             item->set_data(data);
             list_view_->InvalidateItem(index);
@@ -431,7 +433,7 @@ bool TransactionView::select_last() {
 
 int32 TransactionView::find_item_for_id(const uint32& id) {
   for (int32 i = 0; i < list_view_->CountItems(); i++) {
-    auto* item = (TransactionItem*)list_view_->ItemAt(i);
+    auto* item = dynamic_cast<TransactionItem*>(list_view_->ItemAt(i));
     if (item->get_id() == id) {
       return i;
     }
@@ -451,7 +453,7 @@ int32 TransactionView::find_index_for_date(const time_t& time,
 
   int32 i = 0;
   while (i < count) {
-    auto* item = (TransactionItem*)list_view_->ItemAt(i);
+    auto* item = dynamic_cast<TransactionItem*>(list_view_->ItemAt(i));
 
     if (time < item->get_date() ||
         (time == item->get_date() && strcmp(payee, item->get_payee()) <= 0)) {

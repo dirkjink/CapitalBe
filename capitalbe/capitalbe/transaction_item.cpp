@@ -88,7 +88,7 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
   std::string string;
   Locale locale = account_->get_locale();
 
-  auto* list = (BListView*)owner;
+  auto* list = dynamic_cast<BListView*>(owner);
   const int32 index = list->IndexOf(this);
 
   // NewGUI port: the frame is half-open; r has Haiku's inclusive edges

@@ -145,7 +145,7 @@ void ReportWindow::compute_transactions() {
 
     int32 accountcount = 0;
     for (int32 i = 0; i < account_list_->CountItems(); i++) {
-      auto* item = (AccountItem*)account_list_->ItemAt(i);
+      auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
       if ((item == nullptr) || !item->IsSelected()) {
         continue;
       }

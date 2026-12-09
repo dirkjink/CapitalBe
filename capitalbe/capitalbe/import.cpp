@@ -66,10 +66,8 @@ static void replace_first(std::string& string, const char* from,
   }
 }
 
-std::string read_categories(std::vector<std::unique_ptr<Category>>& list,
-                            std::istream& file);
+std::string read_categories(std::istream& file);
 std::string read_transactions(Account* account, std::istream& file);
-std::string read_accounts(std::vector<Account*>& list, std::istream& file);
 
 std::string date_to_qif_date(const time_t& date);
 time_t qif_date_to_date(const std::string& date);
@@ -84,8 +82,6 @@ bool import_qif(const std::filesystem::path& path) {
 // NewGUI port: from a stream, so that the fuzz target (import.fuzz.cpp)
 // can feed it without a file
 bool import_qif(std::istream& file) {
-  std::vector<std::unique_ptr<Category>> catlist;
-  const std::vector<Account*> accountlist;
   int32 accountindex = 0;
   bool import_success = false;
 
@@ -102,7 +98,7 @@ bool import_qif(std::istream& file) {
     remove_all(string, "\r");
 
     if (string.find("!Type:Cat") != std::string::npos) {
-      string = read_categories(catlist, file);
+      string = read_categories(file);
       import_success = true;
     } else if (string.find("!Type:Bank") != std::string::npos) {
       accountindex++;
@@ -139,82 +135,16 @@ bool import_qif(std::istream& file) {
   return import_success;
 }
 
-std::string read_categories(
-    [[maybe_unused]] std::vector<std::unique_ptr<Category>>& list,
-    std::istream& file) {
+// Skips the list of categories: the import takes the categories from the
+// transactions, and not their budget amounts.
+std::string read_categories(std::istream& file) {
   std::string catdata = read_line(file);
   remove_all(catdata, "\r");
-
-  auto* cat = new Category();
   while (catdata[0] != '!' && !is_eof(file)) {
-    /*      switch(catdata.ByteAt(0))
-                {
-                    case 'N':
-                    {
-                        // Name
-                        cat->SetNameAt(0,catdata.String()+1);
-                        break;
-                    }
-                    case 'B':
-                    {
-                        // Budget amounts are listed in the file in order
-                        // and for any category which is used for budgeting
-
-                        // TODO: Implement Budget amounts in QIF import
-                        break;
-                    }
-                    case '^':
-                    {
-                        list.AddItem(cat);
-                        cat = new Category();
-                        break;
-                    }
-                    case '!':
-                    {
-                        delete cat;
-                        return catdata;
-                        break;
-                    }
-                    default:
-                        break;
-                }
-        */
     catdata = read_line(file);
     remove_all(catdata, "\r");
   }
-  delete cat;
   return catdata;
-}
-
-std::string read_accounts(std::vector<Account*>& list, std::istream& file) {
-  std::string accdata = read_line(file);
-
-  std::string accname;
-
-  while (accdata[0] != '!' && !is_eof(file)) {
-    remove_all(accdata, "\r");
-    switch (accdata[0]) {
-      case 'N': {
-        accname = accdata.c_str() + 1;
-        break;
-      }
-      case '^': {
-        if (count_chars(accname) < 1) {
-          break;
-        }
-
-        Account* acc = database.add_account(accname.c_str(), AccountType::bank);
-        list.push_back(acc);
-        accname = "";
-        break;
-      }
-      default:
-        break;
-    }
-
-    accdata = read_line(file);
-  }
-  return accdata;
 }
 
 std::string read_transactions(Account* account, std::istream& file) {

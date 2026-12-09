@@ -178,6 +178,8 @@ std::unique_ptr<BBitmap> get_help_icon() {
   auto icon = std::make_unique<BBitmap>(
       gfx::Rect{.x0 = 0, .y0 = 0, .x1 = size, .y1 = size}, BColorSpace::RGBA32);
   const std::span<const std::uint8_t> data(
+      // The icon's bytes, embedded as a string.
+      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const std::uint8_t*>(help_icon.data()),
       help_icon.size());
   if (!BIconUtils::GetVectorIcon(data, icon.get()).has_value()) {

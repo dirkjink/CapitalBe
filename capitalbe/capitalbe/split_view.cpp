@@ -333,7 +333,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
 
 void SplitView::AttachedToWindow() {
   SetViewUIColor(BColorWhich::PanelBackground);
-  key_filter_ = static_cast<SplitViewFilter*>(
+  key_filter_ = dynamic_cast<SplitViewFilter*>(
       Window()->AddCommonFilter(std::make_unique<SplitViewFilter>(this)));
   messenger_ = BMessenger(this);
   set_notify_target(this);
@@ -616,7 +616,7 @@ void SplitView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      auto* item = (SplitItem*)split_items_->ItemAt(selection);
+      auto* item = dynamic_cast<SplitItem*>(split_items_->ItemAt(selection));
       split_category_->SetText(item->get_category());
 
       std::string amount;
@@ -643,7 +643,8 @@ void SplitView::MessageReceived(BMessage* msg) {
     // which, unfortunately, is what we want.
     case m_split_category_changed: {
       const int32 selection = split_items_->CurrentSelection();
-      auto* splititem = (SplitItem*)split_items_->ItemAt(selection);
+      auto* splititem =
+          dynamic_cast<SplitItem*>(split_items_->ItemAt(selection));
       if (splititem == nullptr) {
         break;
       }
@@ -662,7 +663,8 @@ void SplitView::MessageReceived(BMessage* msg) {
     }
     case m_split_amount_changed: {
       const int32 selection = split_items_->CurrentSelection();
-      auto* splititem = (SplitItem*)split_items_->ItemAt(selection);
+      auto* splititem =
+          dynamic_cast<SplitItem*>(split_items_->ItemAt(selection));
       if (splititem == nullptr) {
         // Reset split_total_ if last split item is removed
         std::string total_label(B_TRANSLATE("Total:"));
@@ -707,7 +709,8 @@ void SplitView::MessageReceived(BMessage* msg) {
     }
     case m_split_memo_changed: {
       const int32 selection = split_items_->CurrentSelection();
-      auto* splititem = (SplitItem*)split_items_->ItemAt(selection);
+      auto* splititem =
+          dynamic_cast<SplitItem*>(split_items_->ItemAt(selection));
       if (splititem == nullptr) {
         break;
       }
@@ -822,7 +825,7 @@ bool SplitView::validate_split_items() {
 
   Fixed total;
   for (int32 i = 0; i < split_items_->CountItems(); i++) {
-    auto* item = (SplitItem*)split_items_->ItemAt(i);
+    auto* item = dynamic_cast<SplitItem*>(split_items_->ItemAt(i));
     total += item->get_amount().absolute_value();
   }
 
@@ -941,7 +944,7 @@ std::unique_ptr<Category> SplitView::make_category() {
   }
 
   for (int32 i = 0; i < split_items_->CountItems(); i++) {
-    auto* item = (SplitItem*)split_items_->ItemAt(i);
+    auto* item = dynamic_cast<SplitItem*>(split_items_->ItemAt(i));
     if ((item == nullptr) || strlen(item->get_category()) < 1 ||
         item->get_amount().is_zero()) {
       continue;
@@ -965,7 +968,7 @@ Fixed SplitView::calculate_total() {
   Fixed total;
 
   for (int32 i = 0; i < split_items_->CountItems(); i++) {
-    auto* item = (SplitItem*)split_items_->ItemAt(i);
+    auto* item = dynamic_cast<SplitItem*>(split_items_->ItemAt(i));
     total += item->get_amount().absolute_value();
   }
 

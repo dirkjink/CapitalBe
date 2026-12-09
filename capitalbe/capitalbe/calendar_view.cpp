@@ -612,7 +612,9 @@ int32 CalendarView::locale_start_of_week() {
   }
   const int first_weekday = static_cast<unsigned char>(
       nl_langinfo_l(_NL_TIME_FIRST_WEEKDAY, locale)[0]);
-  // a number (yyyymmdd) in place of the string pointer
+  // glibc returns this item as a number (yyyymmdd) in place of the string
+  // pointer (langinfo.h).
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   const auto date = static_cast<unsigned int>(reinterpret_cast<std::uintptr_t>(
       nl_langinfo_l(_NL_TIME_WEEK_1STDAY, locale)));
   freelocale(locale);

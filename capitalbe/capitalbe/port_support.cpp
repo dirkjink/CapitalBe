@@ -30,6 +30,8 @@ std::int64_t real_time_clock_usecs() {
 
 Status open_url(const std::string& url) {
 #if defined(_WIN32)
+  // ShellExecute() returns an error code in its HINSTANCE (Win32).
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   const auto result = reinterpret_cast<INT_PTR>(ShellExecuteA(
       nullptr, "open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
   return result > 32 ? Status::ok : Status::error;
