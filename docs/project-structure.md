@@ -45,6 +45,10 @@ program, the unit tests and the fuzz targets link; the executable is named
 - **Tests:**
   - unit tests are `*.test.cpp` next to the code, one executable each, with
     GoogleTest and NewGUI's test kit (headless);
+  - there are no functional tests in `tests/`: the program answers only in
+    windows, not on the command line, so `app.test.cpp` drives its windows
+    headless instead ([CONVENTION.md](https://github.com/dirkjink/CapitalBe/blob/newgui/CONVENTION.md#0-capitalbe-what-applies-here),
+    section 0);
   - code that processes outside data gets a `*.fuzz.cpp` target;
   - every test opens with a rationale block (*What is tested*, *Success
     criteria*, *Why it matters*).

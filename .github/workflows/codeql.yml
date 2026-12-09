@@ -27,7 +27,7 @@ on:
       - .codespellrc
       - .github/requirements.txt
   # Weekly: the query packs improve over time, so unchanged code is worth
-  # re-analysing.
+  # re-analyzing.
   schedule:
     - cron: "41 5 * * 1"
 
