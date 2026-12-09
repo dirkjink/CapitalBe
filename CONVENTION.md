@@ -36,12 +36,14 @@ CapitalBe deviates.
 CapitalBe is a port of a Haiku application to NewGUI
 ([docs/newgui-port.md](docs/newgui-port.md)). Its code follows these
 conventions as written, with `.clang-format` and `.clang-tidy` taken from the
-template unchanged. It deviates only where NewGUI's API leaves no choice:
+template unchanged. It deviates only where NewGUI's API, or a program that
+answers only in windows, leaves no choice:
 
 | Section | In CapitalBe | Why |
 | --- | --- | --- |
 | 2, standards | C++23 (`cxx_std_23`); GCC 13 or newer, Clang 19 or newer ([docs/TOOLSET.md](docs/TOOLSET.md#compilers)) | NewGUI's public headers need C++23 |
 | 5, naming | Overrides of NewGUI's virtual functions keep NewGUI's names (`MessageReceived()`, `Draw()`), and NewGUI's types keep theirs (`BMessage`, `int32`) | An override has the name of the function it overrides. `readability-identifier-naming` checks the declaration in NewGUI, which is outside the header filter |
+| 9, tests | No functional tests in `capitalbe/tests/` against the installed program. Instead, the headless UI tests in `capitalbe/capitalbe/app.test.cpp` start the application, work its windows through NewGUI's test kit and check what the windows show | CapitalBe prints nothing to check: started, with or without a ledger file as its argument, it opens a window and waits for the user, so a test that runs the installed binary has no output to compare. The test kit reaches the windows only from inside the process |
 | 10, clang-tidy | Each file that translates text defines the macro `B_TRANSLATION_CONTEXT`, under `NOLINTNEXTLINE(cppcoreguidelines-macro-usage)` | NewGUI's `B_TRANSLATE()` reads the catalog context from this macro, as Haiku's does |
 | 10, clang-tidy | `account_from_pointer()` takes the `const` off the account pointer of a `BMessage`, under `NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)`; it is the only `const_cast` | `BMessage` hands stored pointers back as `const void*`, while the receivers of an account notification change the account |
 
