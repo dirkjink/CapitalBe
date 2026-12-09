@@ -64,7 +64,9 @@ constexpr const char* issues_url =
 
 }  // namespace
 
+// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
 #undef B_TRANSLATION_CONTEXT
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define B_TRANSLATION_CONTEXT "Locale"
 
 Locale::Locale() { set_defaults(); }

@@ -40,7 +40,9 @@
 
 using namespace ngui;
 
+// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
 #undef B_TRANSLATION_CONTEXT
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define B_TRANSLATION_CONTEXT "Account"
 
 namespace capitalbe_app {
@@ -137,7 +139,9 @@ void AccountListItem::Update(BView* owner, const TextSystem& text,
   SetHeight(t_row_height() * 2);
 }
 
+// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
 #undef B_TRANSLATION_CONTEXT
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define B_TRANSLATION_CONTEXT "MainWindow"
 
 AccountList::AccountList() : BListView("AccountList") {}
@@ -173,7 +177,9 @@ void AccountList::MouseDown(gfx::Point position) {
   BListView::MouseDown(position);
 }
 
+// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
 #undef B_TRANSLATION_CONTEXT
+// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
 #define B_TRANSLATION_CONTEXT "MainWindow"
 
 void AccountList::show_pop_up_menu(gfx::Point position) {
