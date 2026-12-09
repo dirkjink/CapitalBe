@@ -60,9 +60,6 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-// #define TEST
-// #define NOSAVE
-
 namespace {
 
 // Shows \a window centered in \a frame on its own thread (Haiku:
@@ -164,7 +161,7 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
 
   auto menu = std::make_unique<BMenu>(B_TRANSLATE("CapitalBe"));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Settings…"),
       std::make_unique<BMessage>(m_show_options_window), ','));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
@@ -177,10 +174,9 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
   menu->AddItem(std::move(clear_filter_item));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Help" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(m_help)));
-  menu->AddItem(
-      std::make_unique<BMenuItem>(B_TRANSLATE("Report a bug" B_UTF8_ELLIPSIS),
-                                  std::make_unique<BMessage>(m_report_bug)));
+      B_TRANSLATE("Help…"), std::make_unique<BMessage>(m_help)));
+  menu->AddItem(std::make_unique<BMenuItem>(
+      B_TRANSLATE("Report a bug…"), std::make_unique<BMessage>(m_report_bug)));
   auto item =
       std::make_unique<BMenuItem>(B_TRANSLATE("About CapitalBe"),
                                   std::make_unique<BMessage>(kAboutRequested));
@@ -198,45 +194,41 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
   menu = std::make_unique<BMenu>(B_TRANSLATE("Ledger"));
 
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Categories" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Categories…"),
       std::make_unique<BMessage>(m_show_category_window)));
   menu->AddSeparatorItem();
-  menu->AddItem(
-      std::make_unique<BMenuItem>(B_TRANSLATE("New ledger" B_UTF8_ELLIPSIS),
-                                  std::make_unique<BMessage>(m_file_new)));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Open" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_file_open), 'O'));
+      B_TRANSLATE("New ledger…"), std::make_unique<BMessage>(m_file_new)));
+  menu->AddItem(std::make_unique<BMenuItem>(
+      B_TRANSLATE("Open…"), std::make_unique<BMessage>(m_file_open), 'O'));
   // Haiku: BRecentFilesList; here the last ledgers from the preferences
   menu->AddItem(std::make_unique<BMenuItem>(recent_ledgers_menu()));
   menu->AddSeparatorItem();
 
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Import from QIF file" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Import from QIF file…"),
       std::make_unique<BMessage>(m_show_import_panel)));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Export to QIF file" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Export to QIF file…"),
       std::make_unique<BMessage>(m_show_export_panel)));
   bar->AddItem(std::make_unique<BMenuItem>(std::move(menu)));
 
   menu = std::make_unique<BMenu>(B_TRANSLATE("Account"));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Reconcile" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Reconcile…"),
       std::make_unique<BMessage>(m_show_reconcile_window), 'R'));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("New" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_show_new_account)));
+      B_TRANSLATE("New…"), std::make_unique<BMessage>(m_show_new_account)));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Delete" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_delete_account)));
+      B_TRANSLATE("Delete…"), std::make_unique<BMessage>(m_delete_account)));
   auto closed_item = std::make_unique<BMenuItem>(
       B_TRANSLATE("Close"), std::make_unique<BMessage>(m_close_account));
   account_closed_item_ = closed_item.get();
   menu->AddItem(std::move(closed_item));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Settings…"),
       std::make_unique<BMessage>(m_show_account_settings)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
@@ -249,8 +241,8 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
 
   menu = std::make_unique<BMenu>(B_TRANSLATE("Transaction"));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Edit" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_edit_transaction), 'E'));
+      B_TRANSLATE("Edit…"), std::make_unique<BMessage>(m_edit_transaction),
+      'E'));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Use as filter"),
       std::make_unique<BMessage>(m_use_for_filter), 'U'));
@@ -258,14 +250,14 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
       B_TRANSLATE("Use as new transaction"),
       std::make_unique<BMessage>(m_use_transaction), 'N'));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Enter a transfer" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Enter a transfer…"),
       std::make_unique<BMessage>(m_enter_transfer), 'T'));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Delete"), std::make_unique<BMessage>(m_delete_transaction)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Schedule this transaction" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Schedule this transaction…"),
       std::make_unique<BMessage>(m_schedule_transaction)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
@@ -1006,7 +998,7 @@ void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
   // NewGUI port: runs on this window's thread (dispatch_notification()), so
   // the window is not locked from outside any more
 
-  if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_account) != 0U) {
     const void* pointer =
         msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
     auto* acc = static_cast<Account*>(const_cast<void*>(pointer));
@@ -1014,7 +1006,7 @@ void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
       return;
     }
 
-    if (((value & WATCH_SELECT) != 0U) || ((value & WATCH_CHANGE) != 0U)) {
+    if (((value & watch_select) != 0U) || ((value & watch_change) != 0U)) {
       BMessage message(m_start_filter);
       BView* target = register_view_->FindView("filterview");
       if (target != nullptr) {

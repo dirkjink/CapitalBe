@@ -193,7 +193,7 @@ void RegisterView::MessageReceived(BMessage* msg) {
 }
 
 void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
-  if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_account) != 0U) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
@@ -203,13 +203,13 @@ void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
       return;
     }
 
-    if ((value & WATCH_CREATE) != 0U) {
+    if ((value & watch_create) != 0U) {
       account_view_->AddItem(std::make_unique<AccountListItem>(acc));
       if (account_view_->CountItems() == 1) {
         account_view_->Select(0);
       }
       acc->add_observer(this);
-    } else if ((value & WATCH_DELETE) != 0U) {
+    } else if ((value & watch_delete) != 0U) {
       // NewGUI port: the account has left the database when the
       // notification arrives, so its item is found by the account
       // (Haiku: gDatabase.IndexOf(acc))
@@ -221,7 +221,7 @@ void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
         }
       }
       account_view_->Select(0);
-    } else if ((value & WATCH_CHANGE) != 0U) {
+    } else if ((value & watch_change) != 0U) {
       for (int32 i = 0; i < account_view_->CountItems(); i++) {
         auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
         if ((listitem != nullptr) && listitem->get_account() == acc) {
@@ -231,12 +231,12 @@ void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
       }
       check_view_->set_fields_enabled(!acc->is_closed());
     }
-  } else if ((value & WATCH_TRANSACTION) != 0U) {
-    if (((value & WATCH_CREATE) != 0U) || ((value & WATCH_DELETE) != 0U) ||
-        ((value & WATCH_CHANGE) != 0U)) {
+  } else if ((value & watch_transaction) != 0U) {
+    if (((value & watch_create) != 0U) || ((value & watch_delete) != 0U) ||
+        ((value & watch_change) != 0U)) {
       account_view_->Invalidate();
     }
-  } else if ((value & WATCH_LOCALE) != 0U) {
+  } else if ((value & watch_locale) != 0U) {
     for (int32 i = 0; i < account_view_->CountItems(); i++) {
       auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
       if (listitem != nullptr) {

@@ -132,7 +132,7 @@ const char* CppSQLite3Exception::error_code_as_string(int err_code) {
       return "SQLITE_ROW";
     case SQLITE_DONE:
       return "SQLITE_DONE";
-    case CPPSQLITE_ERROR:
+    case cppsqlite_error:
       return "CPPSQLITE_ERROR";
     default:
       return "UNKNOWN_ERROR";
@@ -190,7 +190,7 @@ void CppSQLite3Binary::set_encoded(const unsigned char* buf) {
   buf_ = (unsigned char*)malloc(static_cast<size_t>(buffer_len_));
 
   if (buf_ == nullptr) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Cannot allocate memory",
+    throw CppSQLite3Exception(cppsqlite_error, "Cannot allocate memory",
                               dont_delete_msg);
   }
 
@@ -216,7 +216,7 @@ const unsigned char* CppSQLite3Binary::get_binary() {
     binary_len_ = sqlite3_decode_binary(buf_, buf_);
 
     if (binary_len_ == -1) {
-      throw CppSQLite3Exception(CPPSQLITE_ERROR, "Cannot decode binary",
+      throw CppSQLite3Exception(cppsqlite_error, "Cannot decode binary",
                                 dont_delete_msg);
     }
 
@@ -243,7 +243,7 @@ unsigned char* CppSQLite3Binary::alloc_buffer(int len) {
   buf_ = (unsigned char*)malloc(static_cast<size_t>(buffer_len_));
 
   if (buf_ == nullptr) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Cannot allocate memory",
+    throw CppSQLite3Exception(cppsqlite_error, "Cannot allocate memory",
                               dont_delete_msg);
   }
 
@@ -321,7 +321,7 @@ const char* CppSQLite3Query::field_value(int field) {
   check_vm();
 
   if (field < 0 || field > cols_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid field index requested",
                               dont_delete_msg);
   }
 
@@ -391,7 +391,7 @@ const unsigned char* CppSQLite3Query::get_blob_field(int field, int& len) {
   check_vm();
 
   if (field < 0 || field > cols_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid field index requested",
                               dont_delete_msg);
   }
 
@@ -427,7 +427,7 @@ int CppSQLite3Query::field_index(const char* field) {
     }
   }
 
-  throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field name requested",
+  throw CppSQLite3Exception(cppsqlite_error, "Invalid field name requested",
                             dont_delete_msg);
 }
 
@@ -435,7 +435,7 @@ const char* CppSQLite3Query::field_name(int col) {
   check_vm();
 
   if (col < 0 || col > cols_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid field index requested",
                               dont_delete_msg);
   }
 
@@ -446,7 +446,7 @@ const char* CppSQLite3Query::field_decl_type(int col) {
   check_vm();
 
   if (col < 0 || col > cols_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid field index requested",
                               dont_delete_msg);
   }
 
@@ -461,7 +461,7 @@ int CppSQLite3Query::field_data_type(int col) {
   check_vm();
 
   if (col < 0 || col > cols_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid field index requested",
                               dont_delete_msg);
   }
 
@@ -514,7 +514,7 @@ void CppSQLite3Query::finalize() {
 
 void CppSQLite3Query::check_vm() {
   if (vm_ == nullptr) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Null Virtual Machine pointer",
+    throw CppSQLite3Exception(cppsqlite_error, "Null Virtual Machine pointer",
                               dont_delete_msg);
   }
 }
@@ -586,7 +586,7 @@ const char* CppSQLite3Table::field_value(int field) {
   check_results();
 
   if (field < 0 || field > cols_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid field index requested",
                               dont_delete_msg);
   }
 
@@ -606,7 +606,7 @@ const char* CppSQLite3Table::field_value(const char* field) {
     }
   }
 
-  throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field name requested",
+  throw CppSQLite3Exception(cppsqlite_error, "Invalid field name requested",
                             dont_delete_msg);
 }
 
@@ -670,7 +670,7 @@ const char* CppSQLite3Table::field_name(int col) {
   check_results();
 
   if (col < 0 || col > cols_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid field index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid field index requested",
                               dont_delete_msg);
   }
 
@@ -681,7 +681,7 @@ void CppSQLite3Table::set_row(int row) {
   check_results();
 
   if (row < 0 || row > rows_ - 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid row index requested",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid row index requested",
                               dont_delete_msg);
   }
 
@@ -690,7 +690,7 @@ void CppSQLite3Table::set_row(int row) {
 
 void CppSQLite3Table::check_results() {
   if (results_ == nullptr) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Null Results pointer",
+    throw CppSQLite3Exception(cppsqlite_error, "Null Results pointer",
                               dont_delete_msg);
   }
 }
@@ -831,7 +831,7 @@ int CppSQLite3Statement::bind_parameter_index(const char* param) {
   if (param_index == 0) {
     char buf[128];
     sprintf(buf, "Parameter '%s' is not valid for this statement", param);
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, buf, dont_delete_msg);
+    throw CppSQLite3Exception(cppsqlite_error, buf, dont_delete_msg);
   }
 
   return param_index;
@@ -888,14 +888,14 @@ void CppSQLite3Statement::finalize() {
 
 void CppSQLite3Statement::check_db() {
   if (db_ == nullptr) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Database not open",
+    throw CppSQLite3Exception(cppsqlite_error, "Database not open",
                               dont_delete_msg);
   }
 }
 
 void CppSQLite3Statement::check_vm() {
   if (vm_ == nullptr) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Null Virtual Machine pointer",
+    throw CppSQLite3Exception(cppsqlite_error, "Null Virtual Machine pointer",
                               dont_delete_msg);
   }
 }
@@ -944,7 +944,7 @@ void CppSQLite3DB::close() {
     if (sqlite3_close(db_) == SQLITE_OK) {
       db_ = nullptr;
     } else {
-      throw CppSQLite3Exception(CPPSQLITE_ERROR, "Unable to close database",
+      throw CppSQLite3Exception(cppsqlite_error, "Unable to close database",
                                 dont_delete_msg);
     }
   }
@@ -1003,7 +1003,7 @@ int CppSQLite3DB::exec_scalar(const char* sql, int null_value /*=0*/) {
   CppSQLite3Query q = exec_query(sql);
 
   if (q.eof() || q.num_fields() < 1) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Invalid scalar query",
+    throw CppSQLite3Exception(cppsqlite_error, "Invalid scalar query",
                               dont_delete_msg);
   }
 
@@ -1038,7 +1038,7 @@ void CppSQLite3DB::set_busy_timeout(int millisecs) {
 
 void CppSQLite3DB::check_db() {
   if (db_ == nullptr) {
-    throw CppSQLite3Exception(CPPSQLITE_ERROR, "Database not open",
+    throw CppSQLite3Exception(cppsqlite_error, "Database not open",
                               dont_delete_msg);
   }
 }

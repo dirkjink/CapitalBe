@@ -71,27 +71,27 @@ void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
         if(fIgnore)
             return;
     */
-  if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_account) != 0U) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
     auto* acc = static_cast<Account*>(
         const_cast<void*>(msg->GetPointer("item", nullptr)));
 
-    if ((value & WATCH_CREATE) != 0U) {
+    if ((value & watch_create) != 0U) {
       acc->add_observer(this);
       calculate();
-    } else if ((value & WATCH_DELETE) != 0U) {
+    } else if ((value & watch_delete) != 0U) {
       acc->remove_observer(this);
       if (database.count_accounts() >= 1) {
         calculate();
         return;
       }
-    } else if ((value & WATCH_LOCALE) != 0U) {
+    } else if ((value & watch_locale) != 0U) {
       calculate();
     }
   }
-  if ((value & WATCH_SELECT) != 0U) {
+  if ((value & watch_select) != 0U) {
     calculate();
   }
 }
@@ -226,16 +226,16 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
         if(fIgnore)
             return;
     */
-  if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_account) != 0U) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
     auto* acc = static_cast<Account*>(
         const_cast<void*>(msg->GetPointer("item", nullptr)));
 
-    if ((value & WATCH_CREATE) != 0U) {
+    if ((value & watch_create) != 0U) {
       acc->add_observer(this);
-    } else if ((value & WATCH_DELETE) != 0U) {
+    } else if ((value & watch_delete) != 0U) {
       acc->remove_observer(this);
       if (database.count_accounts() == 1) {
         std::string label;
@@ -249,7 +249,7 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
       }
     }
   }
-  if ((value & WATCH_SELECT) == 0U) {
+  if ((value & watch_select) == 0U) {
     calculate();
   }
 }

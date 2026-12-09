@@ -74,7 +74,7 @@ class SplitTotalView : public BStringView {
 SplitView::SplitView(const char* name, const TransactionData& trans,
                      const BViewFlags& flags)
     : BView(name, flags | BViewFlag::FrameEvents),
-      Observer(WATCH_SELECT | WATCH_TRANSACTION | WATCH_ACCOUNT),
+      Observer(watch_select | watch_transaction | watch_account),
 
       transaction_(trans) {
   // Date
@@ -189,9 +189,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
       std::make_unique<BMessage>(m_enter_transaction));
   enter_ = enter.get();
 
-#ifndef ENTER_NAVIGATION
   enter_->MakeDefault(true);
-#endif
 
   // Split category
   auto split_category_label = std::make_unique<BStringView>(
@@ -765,10 +763,10 @@ void SplitView::set_fields(const char* date, const char* /*type*/,
 }
 
 void SplitView::handle_notify(const uint64& value, const BMessage* msg) {
-  if ((value & WATCH_SELECT) != 0U) {
-    if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_select) != 0U) {
+    if ((value & watch_account) != 0U) {
       make_empty();
-    } else if ((value & WATCH_TRANSACTION) != 0U) {
+    } else if ((value & watch_transaction) != 0U) {
       // NewGUI port: the notification carries the transaction's ID
       // instead of a pointer to its data
       TransactionData trans;

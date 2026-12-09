@@ -26,25 +26,27 @@
 #include <mutex>
 #include <vector>
 
-#define WATCH_CREATE 0x1
-#define WATCH_DELETE 0x2
-#define WATCH_RENAME 0x4
-#define WATCH_CHANGE 0x8
-#define WATCH_SELECT 0x10
-#define WATCH_REDRAW 0x20
-#define WATCH_MASS_EDIT 0x40
-
-#define WATCH_ACCOUNT 0x0000000100000000LL
-#define WATCH_TRANSACTION 0x0000000200000000LL
-#define WATCH_BUDGET 0x0000000400000000LL
-#define WATCH_SCHED_TRANSACTION 0x0000000800000000LL
-#define WATCH_LOCALE 0x0000001000000000LL
-
-#define WATCH_EVENTS 0xFFFFFFFF00000000LL
-#define WATCH_ACTIONS 0xFFFFFFFF
-#define WATCH_ALL 0xFFFFFFFFFFFFFFFFLL
-
 namespace capitalbe_app {
+
+// What an observer watches: an action (low 32 bits) on a kind of object
+// (high 32 bits).
+inline constexpr std::uint64_t watch_create = 0x1;
+inline constexpr std::uint64_t watch_delete = 0x2;
+inline constexpr std::uint64_t watch_rename = 0x4;
+inline constexpr std::uint64_t watch_change = 0x8;
+inline constexpr std::uint64_t watch_select = 0x10;
+inline constexpr std::uint64_t watch_redraw = 0x20;
+inline constexpr std::uint64_t watch_mass_edit = 0x40;
+
+inline constexpr std::uint64_t watch_account = 0x0000000100000000;
+inline constexpr std::uint64_t watch_transaction = 0x0000000200000000;
+inline constexpr std::uint64_t watch_budget = 0x0000000400000000;
+inline constexpr std::uint64_t watch_sched_transaction = 0x0000000800000000;
+inline constexpr std::uint64_t watch_locale = 0x0000001000000000;
+
+inline constexpr std::uint64_t watch_events = 0xFFFFFFFF00000000;
+inline constexpr std::uint64_t watch_actions = 0xFFFFFFFF;
+inline constexpr std::uint64_t watch_all = 0xFFFFFFFFFFFFFFFF;
 
 // The message a notification travels in to an observer with a target.
 inline constexpr std::uint32_t m_observer_notify = ngui::FourCharCode("obnt");
@@ -53,7 +55,7 @@ void print_notification(const uint64& value, const ngui::BMessage* msg);
 
 class Observer {
  public:
-  Observer(const uint64& flags = WATCH_ALL) { add_watch(flags); }
+  Observer(const uint64& flags = watch_all) { add_watch(flags); }
 
   virtual ~Observer() = default;
 

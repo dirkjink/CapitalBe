@@ -35,7 +35,7 @@ bool Account::set_current_transaction(const uint32& id) {
     if (id != current_transaction_) {
       BMessage msg;
       (void)msg.AddInt32("id", static_cast<int32>(id));
-      notify(WATCH_TRANSACTION | WATCH_SELECT, &msg);
+      notify(watch_transaction | watch_select, &msg);
     }
     current_transaction_ = id;
     return true;
@@ -170,7 +170,7 @@ void Account::set_locale(const Locale& locale) {
 
     BMessage msg;
     (void)msg.AddPointer("item", this);
-    notify(WATCH_ACCOUNT | WATCH_LOCALE | WATCH_CHANGE, &msg);
+    notify(watch_account | watch_locale | watch_change, &msg);
   }
 }
 
@@ -292,7 +292,7 @@ void Account::use_default_locale(const bool& usedefault) {
 
   BMessage msg;
   (void)msg.AddPointer("item", this);
-  notify(WATCH_ACCOUNT | WATCH_LOCALE | WATCH_CHANGE, &msg);
+  notify(watch_account | watch_locale | watch_change, &msg);
 }
 
 }  // namespace capitalbe_app

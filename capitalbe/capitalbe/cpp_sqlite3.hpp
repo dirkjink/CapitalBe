@@ -46,9 +46,9 @@
 #define PRINTFLIKE(_format, _arguments)
 #endif
 
-#define CPPSQLITE_ERROR 1000
-
 namespace capitalbe_app {
+
+inline constexpr int cppsqlite_error = 1000;
 
 class CppSQLite3Exception {
  public:

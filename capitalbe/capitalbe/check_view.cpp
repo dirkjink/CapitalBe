@@ -102,13 +102,7 @@ CheckView::CheckView(const char* name, BViewFlags flags)
   enter_ = enter.get();
   enter_->SetExplicitMaxSize(gfx::Size{.w = kSizeUnset, .h = kSizeUnlimited});
 
-#ifndef ENTER_NAVIGATION
   enter_->MakeDefault(true);
-#endif
-
-  //  #ifndef ENTER_NAVIGATION
-  //  fEnter->MoveBy(0,-8);
-  //  #endif
 
   database.add_observer(this);
 
@@ -192,19 +186,6 @@ void CheckView::MessageReceived(BMessage* msg) {
       category_->TextView()->Select(start, static_cast<int32>(string.length()));
       break;
     }
-
-#ifdef ENTER_NAVIGATION
-
-    case M_ENTER_NAVIGATION: {
-      if (!memo_->TextView()->IsFocus()) {
-        DoNextField();
-        break;
-      }
-
-      // fall through to the next case
-    }
-
-#endif
 
     case m_enter_transaction: {
       // The text filter sends this message whenever the user hits Enter
@@ -312,8 +293,8 @@ void CheckView::set_fields(const char* date, const char* /*type*/,
 }
 
 void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
-  if ((value & WATCH_SELECT) != 0U) {
-    if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_select) != 0U) {
+    if ((value & watch_account) != 0U) {
       make_empty();
 
       Account* account = msg != nullptr
@@ -346,7 +327,7 @@ void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
       }
 
       date_->MakeFocus(true);
-    } else if ((value & WATCH_TRANSACTION) != 0U) {
+    } else if ((value & watch_transaction) != 0U) {
       if (auto id = msg->FindInt32("id"); id.has_value()) {
         if (database.current_account() != nullptr) {
           clear_all_fields();

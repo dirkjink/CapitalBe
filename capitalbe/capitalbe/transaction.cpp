@@ -14,13 +14,6 @@
 #include <cstdio>
 #include <cstdlib>
 
-// #define DEBUG_TRANS
-#ifdef DEBUG_TRANS
-#define STRACE(x) printf x
-#else
-#define STRACE(x) /* nothing */
-#endif
-
 namespace capitalbe_app {
 
 Transaction::Transaction() = default;

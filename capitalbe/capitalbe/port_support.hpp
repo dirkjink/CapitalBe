@@ -32,9 +32,6 @@ using ngui::uint8;
 // as CapitalBe uses them).
 enum class Status : std::int8_t { ok, error, bad_value, no_init, name_in_use };
 
-// Haiku's UTF-8 ellipsis for menu labels (NewGUI has no B_UTF8_ELLIPSIS).
-#define B_UTF8_ELLIPSIS "\xE2\x80\xA6"
-
 // Microseconds since the epoch (Haiku's real_time_clock_usecs()).
 std::int64_t real_time_clock_usecs();
 

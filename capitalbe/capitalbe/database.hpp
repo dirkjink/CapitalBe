@@ -9,8 +9,6 @@
  */
 #pragma once
 
-#include <ngui/Locker.h>
-
 #include <filesystem>
 #include <memory>
 #include <string>
@@ -155,7 +153,6 @@ class Database : public Notifier {
   // destroyed, as notifications carry their pointer to other threads.
   std::vector<std::unique_ptr<Account>> removed_accounts_;
 
-  ngui::BLocker locker_;
   std::string path_;
   CppSQLite3DB db_;
 };

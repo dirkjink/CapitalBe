@@ -13,11 +13,11 @@
 
 #include <time.h>
 
-#define SECONDS_PER_DAY 86400
-#define SECONDS_PER_WEEK 604800
-#define SECONDS_PER_YEAR 31557600
-
 namespace capitalbe_app {
+
+inline constexpr time_t seconds_per_day = 86400;
+inline constexpr time_t seconds_per_week = 604800;
+inline constexpr time_t seconds_per_year = 31557600;
 
 time_t increment_date_by_day(const time_t& t);
 time_t decrement_date_by_day(const time_t& t);

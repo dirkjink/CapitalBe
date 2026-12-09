@@ -48,13 +48,6 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
     return BFilterResult::Skip;
   }
 
-#ifdef ENTER_NAVIGATION
-  if (key == keys::kEnter) {
-    send_message(BMessage(M_ENTER_NAVIGATION));
-    return BFilterResult::Skip;
-  }
-#endif
-
   // Weed out navigation keys
   if (key < 32 && key != keys::kPageUp && key != keys::kPageDown &&
       key != keys::kUpArrow && key != keys::kDownArrow) {

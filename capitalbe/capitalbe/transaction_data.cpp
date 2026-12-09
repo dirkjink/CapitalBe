@@ -13,13 +13,6 @@
 #include <cstdio>
 #include <cstdlib>
 
-// #define DEBUG_TRANS
-#ifdef DEBUG_TRANS
-#define STRACE(x) printf x
-#else
-#define STRACE(x) /* nothing */
-#endif
-
 namespace capitalbe_app {
 
 TransactionData::TransactionData()
@@ -76,11 +69,6 @@ Status TransactionData::set(Account* account, const char* date,
                             const char* type, const char* payee,
                             const char* amount, const char* category,
                             const char* memo, TransactionStatus status) {
-  STRACE(("TransactionData(%s,%s,%s,%s,%s,%s,%s\n", date, type, payee, amount,
-          category, memo,
-          status == TransactionStatus::reconciled ? "reconciled"
-                                                  : "not reconciled"));
-
   account_ = account;
 
   type_.set_type(type);

@@ -142,17 +142,17 @@ CategoryView::CategoryView(const char* name, BViewFlags flags)
   // the buttons
   auto help_button = std::make_unique<HelpButton>("menus.html", "#categories");
 
-  auto edit_button = std::make_unique<BButton>(
-      "editbutton", B_TRANSLATE("Edit" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_show_edit_window));
+  auto edit_button =
+      std::make_unique<BButton>("editbutton", B_TRANSLATE("Edit…"),
+                                std::make_unique<BMessage>(m_show_edit_window));
   edit_button_ = edit_button.get();
   auto remove_button = std::make_unique<BButton>(
-      "removebutton", B_TRANSLATE("Remove" B_UTF8_ELLIPSIS),
+      "removebutton", B_TRANSLATE("Remove…"),
       std::make_unique<BMessage>(m_show_remove_window));
   remove_button_ = remove_button.get();
 
   auto add_button =
-      std::make_unique<BButton>("addbutton", B_TRANSLATE("Add" B_UTF8_ELLIPSIS),
+      std::make_unique<BButton>("addbutton", B_TRANSLATE("Add…"),
                                 std::make_unique<BMessage>(m_show_add_window));
   add_button_ = add_button.get();
 

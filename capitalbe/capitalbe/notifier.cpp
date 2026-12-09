@@ -16,33 +16,33 @@ namespace capitalbe_app {
 
 void print_notification(const uint64& value, const BMessage* msg) {
   std::string action;
-  if ((value & WATCH_CREATE) != 0U) {
+  if ((value & watch_create) != 0U) {
     action += "WATCH_CREATE ";
   }
 
-  if ((value & WATCH_DELETE) != 0U) {
+  if ((value & watch_delete) != 0U) {
     action += "WATCH_DELETE ";
   }
 
-  if ((value & WATCH_CHANGE) != 0U) {
+  if ((value & watch_change) != 0U) {
     action += "WATCH_CHANGE ";
   }
 
-  if ((value & WATCH_RENAME) != 0U) {
+  if ((value & watch_rename) != 0U) {
     action += "WATCH_RENAME ";
   }
 
-  if ((value & WATCH_SELECT) != 0U) {
+  if ((value & watch_select) != 0U) {
     action += "WATCH_SELECT ";
   }
 
   std::string target;
 
-  if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_account) != 0U) {
     target += "WATCH_ACCOUNT ";
   }
 
-  if ((value & WATCH_TRANSACTION) != 0U) {
+  if ((value & watch_transaction) != 0U) {
     target += "WATCH_TRANSACTION ";
   }
 

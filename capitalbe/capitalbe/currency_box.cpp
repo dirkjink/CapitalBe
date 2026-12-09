@@ -42,13 +42,6 @@ BFilterResult CurrencyBoxFilter::key_filter(const int32& key,
     return BFilterResult::Skip;
   }
 
-#ifdef ENTER_NAVIGATION
-  if (key == keys::kEnter) {
-    send_message(BMessage(M_ENTER_NAVIGATION));
-    return BFilterResult::Skip;
-  }
-#endif
-
   //  if(key == B_ESCAPE && !IsEscapeCancel())
   //      return B_SKIP_MESSAGE;
 

@@ -329,7 +329,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
       }
 
       const BMessage notify;
-      account_->notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
+      account_->notify(watch_redraw | watch_account, &notify);
       (void)PostMessage(kQuitRequested);
       break;
     }
@@ -450,7 +450,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     case m_autoreconcile: {
       auto_reconcile();
       const BMessage notify;
-      account_->notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
+      account_->notify(watch_redraw | watch_account, &notify);
 
       break;
     }
@@ -466,27 +466,27 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
   // This should prevent a rather spectacular slowdown if the user decides to
   // import some accounts while reconciling. Bizarre and unthinkable, but people
   // is people. :P
-  if ((value & WATCH_MASS_EDIT) != 0U) {
-    if (is_watching(WATCH_TRANSACTION)) {
-      remove_watch(WATCH_ALL);
-      add_watch(WATCH_MASS_EDIT);
+  if ((value & watch_mass_edit) != 0U) {
+    if (is_watching(watch_transaction)) {
+      remove_watch(watch_all);
+      add_watch(watch_mass_edit);
     } else {
-      add_watch(WATCH_ALL);
+      add_watch(watch_all);
     }
 
     return;
   }
 
   Account* acc = nullptr;
-  if (((value & WATCH_ACCOUNT) != 0U) && ((value & WATCH_DELETE) != 0U)) {
+  if (((value & watch_account) != 0U) && ((value & watch_delete) != 0U)) {
     if (auto item = msg->FindPointer("item"); item.has_value()) {
       acc = static_cast<Account*>(const_cast<void*>(*item));
       if (acc == account_) {
         (void)PostMessage(kQuitRequested);
       }
     }
-  } else if ((value & WATCH_TRANSACTION) != 0U) {
-    if ((value & WATCH_DELETE) != 0U) {
+  } else if ((value & watch_transaction) != 0U) {
+    if ((value & watch_delete) != 0U) {
       if (auto found_id = msg->FindInt32("id"); found_id.has_value()) {
         const auto id = static_cast<uint32>(*found_id);
         ReconcileItem* deleteditem = nullptr;
@@ -508,7 +508,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
         // the list gives the item back; dropping it deletes it
         (void)itemlist->RemoveItem(deleteditem);
       }
-    } else if ((value & WATCH_CREATE) != 0U) {
+    } else if ((value & watch_create) != 0U) {
       auto accountid = msg->FindInt32("accountid");
       if (!accountid.has_value() ||
           static_cast<uint32>(*accountid) != account_->get_id()) {

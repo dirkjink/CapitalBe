@@ -29,14 +29,6 @@
 #include <cstring>
 #include <ctime>
 
-#define DEBUG_IMPORT
-
-#ifdef DEBUG_IMPORT
-#define STRACE(x) printf x
-#else
-#define STRACE(x) /* */
-#endif
-
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Import"
 
@@ -91,7 +83,6 @@ bool import_qif(const std::filesystem::path& path) {
 // NewGUI port: from a stream, so that the fuzz target (import.fuzz.cpp)
 // can feed it without a file
 bool import_qif(std::istream& file) {
-  STRACE(("Importing QIF file\n"));
   std::vector<std::unique_ptr<Category>> catlist;
   const std::vector<Account*> accountlist;
   int32 accountindex = 0;
@@ -113,7 +104,6 @@ bool import_qif(std::istream& file) {
       string = read_categories(catlist, file);
       import_success = true;
     } else if (string.find("!Type:Bank") != std::string::npos) {
-      STRACE(("Bank Account\n"));
       accountindex++;
       accountname =
           format("<%s %i>", B_TRANSLATE("Bank account"), accountindex);
@@ -141,7 +131,6 @@ bool import_qif(std::istream& file) {
       string = read_transactions(currentaccount, file);
       import_success = true;
     } else {
-      //          STRACE(("Line %s\n",string.String()));
       string = read_line(file);
     }
   }
@@ -152,7 +141,6 @@ bool import_qif(std::istream& file) {
 std::string read_categories(
     [[maybe_unused]] std::vector<std::unique_ptr<Category>>& list,
     std::istream& file) {
-  STRACE(("Importing category list\n"));
   std::string catdata = read_line(file);
   remove_all(catdata, "\r");
 
@@ -182,7 +170,6 @@ std::string read_categories(
                     }
                     case '!':
                     {
-                        STRACE(("Added %ld categories\n",list.CountItems()));
                         delete cat;
                         return catdata;
                         break;
@@ -195,12 +182,10 @@ std::string read_categories(
     remove_all(catdata, "\r");
   }
   delete cat;
-  // STRACE(("Added %i categories\n", list.CountItems()));
   return catdata;
 }
 
 std::string read_accounts(std::vector<Account*>& list, std::istream& file) {
-  STRACE(("Importing accounts\n"));
   std::string accdata = read_line(file);
 
   std::string accname;
@@ -234,8 +219,6 @@ std::string read_accounts(std::vector<Account*>& list, std::istream& file) {
 std::string read_transactions(Account* account, std::istream& file) {
   database.set_notify(false);
   database.db_command("BEGIN EXCLUSIVE", "Import:Turn off autocommit");
-  STRACE(("Importing bank transactions to %s\n",
-          account ? account->name() : "<unnamed>"));
 
   TransactionData data;
   data.set_account(account);
@@ -349,7 +332,6 @@ std::string read_transactions(Account* account, std::istream& file) {
         }
 
         database.add_transaction(data);
-        STRACE(("Added transaction %s\n", data.payee()));
         data.make_empty();
         data.set_account(account);
         splitmode = false;

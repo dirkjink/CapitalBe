@@ -109,7 +109,6 @@ target_sources(capitalbe_objects
       capitalbe/auto_text_control.hpp
       capitalbe/budget.hpp
       capitalbe/budget_window.hpp
-      capitalbe/build_options.hpp
       capitalbe/calendar_button.hpp
       capitalbe/calendar_menu_window.hpp
       capitalbe/calendar_view.hpp

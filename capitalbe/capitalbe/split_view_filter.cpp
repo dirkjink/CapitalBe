@@ -90,18 +90,6 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
         (void)view_->messenger_.SendMessage(m_enter_transaction);
         return BFilterResult::Dispatch;
       }
-#ifdef ENTER_NAVIGATION
-
-      else if (button == view_->split_) {
-        view_->toggle_split();
-        (void)view_->messenger_.SendMessage(m_next_field);
-        return BFilterResult::Skip;
-      } else {
-        (void)view_->messenger_.SendMessage(m_next_field);
-        return BFilterResult::Skip;
-      }
-
-#endif
     }
 
     if (!view_->split_container_->IsHidden()) {
@@ -121,13 +109,6 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       if (text == view_->split_memo_) {
         (void)view_->messenger_.SendMessage(m_enter_transaction);
       }
-#ifdef ENTER_NAVIGATION
-
-      else {
-        (void)view_->messenger_.SendMessage(m_next_field);
-      }
-
-#endif
     }
     return BFilterResult::Dispatch;
   }

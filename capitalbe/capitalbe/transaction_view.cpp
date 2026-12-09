@@ -275,19 +275,19 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     return;
   }
 
-  if ((value & WATCH_MASS_EDIT) != 0U) {
-    if (is_watching(WATCH_TRANSACTION)) {
-      remove_watch(WATCH_ALL);
-      add_watch(WATCH_MASS_EDIT);
+  if ((value & watch_mass_edit) != 0U) {
+    if (is_watching(watch_transaction)) {
+      remove_watch(watch_all);
+      add_watch(watch_mass_edit);
     } else {
-      add_watch(WATCH_ALL);
+      add_watch(watch_all);
 
       // need to reset all transactions for the current account
       set_account(database.current_account());
     }
   }
 
-  if ((value & WATCH_TRANSACTION) != 0U) {
+  if ((value & watch_transaction) != 0U) {
     uint32 accountid = 0;
     if (auto id = msg->FindInt32("accountid"); id.has_value()) {
       accountid = static_cast<uint32>(*id);
@@ -306,7 +306,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
         return;
       }
 
-      if ((value & WATCH_CREATE) != 0U) {
+      if ((value & watch_create) != 0U) {
         TransactionData trans;
         if (!database.get_transaction(id, accountid, trans)) {
           return;
@@ -323,14 +323,14 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
         TransactionItem* item = add_transaction(trans);
         list_view_->Select(list_view_->IndexOf(item));
         list_view_->ScrollToSelection();
-      } else if ((value & WATCH_DELETE) != 0U) {
+      } else if ((value & watch_delete) != 0U) {
         const int32 index = find_item_for_id(id);
         if (index < 0) {
           return;
         }
 
         delete_transaction(index);
-      } else if ((value & WATCH_CHANGE) != 0U) {
+      } else if ((value & watch_change) != 0U) {
         TransactionData data;
         if (database.get_transaction(id, accountid, data)) {
           const int32 index = find_item_for_id(data.get_id());
@@ -348,8 +348,8 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
                         fListView->ScrollToSelection();
                     }
         */      }
-  } else if ((value & WATCH_ACCOUNT) != 0U) {
-    if ((value & WATCH_REDRAW) != 0U) {
+  } else if ((value & watch_account) != 0U) {
+    if ((value & watch_redraw) != 0U) {
       list_view_->Invalidate();
     }
 
@@ -359,16 +359,16 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     auto* acc = static_cast<Account*>(
         const_cast<void*>(msg->GetPointer("item", nullptr)));
 
-    if ((value & WATCH_SELECT) != 0U) {
+    if ((value & watch_select) != 0U) {
       set_account(database.current_account());
-    } else if ((value & WATCH_CREATE) != 0U) {
+    } else if ((value & watch_create) != 0U) {
       acc->add_observer(this);
-    } else if ((value & (WATCH_CHANGE | WATCH_LOCALE)) != 0U) {
+    } else if ((value & (watch_change | watch_locale)) != 0U) {
       if (acc == database.current_account()) {
         list_view_->Invalidate();
       }
     }
-  } else if ((value & (WATCH_CHANGE | WATCH_LOCALE)) != 0U) {
+  } else if ((value & (watch_change | watch_locale)) != 0U) {
     // this case handles updates to the default locale
     // when the default locale is updated
     if (msg != nullptr) {
@@ -511,8 +511,8 @@ void TransactionList::show_pop_up_menu(gfx::Point position) {
       std::make_unique<TransactionContext>("PopUpMenu", BMessenger(this));
 
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Edit" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_edit_transaction), 'E'));
+      B_TRANSLATE("Edit…"), std::make_unique<BMessage>(m_edit_transaction),
+      'E'));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Use as filter"),
       std::make_unique<BMessage>(m_use_for_filter), 'U'));
@@ -520,7 +520,7 @@ void TransactionList::show_pop_up_menu(gfx::Point position) {
       B_TRANSLATE("Use as new transaction"),
       std::make_unique<BMessage>(m_use_transaction), 'N'));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Schedule this transaction" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Schedule this transaction…"),
       std::make_unique<BMessage>(m_schedule_transaction)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(

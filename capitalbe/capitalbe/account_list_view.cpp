@@ -176,15 +176,14 @@ void AccountList::show_pop_up_menu(gfx::Point position) {
   auto menu = std::make_unique<AccountContext>("PopUpMenu", BMessenger(this));
 
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Reconcile" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Reconcile…"),
       std::make_unique<BMessage>(m_show_reconcile_window), 'R'));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("New" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_show_new_account), 'N'));
+      B_TRANSLATE("New…"), std::make_unique<BMessage>(m_show_new_account),
+      'N'));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Delete" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(m_delete_account)));
+      B_TRANSLATE("Delete…"), std::make_unique<BMessage>(m_delete_account)));
 
   auto* item = dynamic_cast<AccountListItem*>(ItemAt(IndexOf(position)));
   Account* acc = item->get_account();
@@ -194,7 +193,7 @@ void AccountList::show_pop_up_menu(gfx::Point position) {
       label, std::make_unique<BMessage>(m_close_account)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
+      B_TRANSLATE("Settings…"),
       std::make_unique<BMessage>(m_show_account_settings)));
 
   menu->SetTargetForItems(Window());

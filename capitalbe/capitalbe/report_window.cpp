@@ -329,7 +329,7 @@ void ReportWindow::handle_notify(const uint64& value, const BMessage* msg) {
   // NewGUI port: runs on this window's thread (dispatch_notification()), so
   // the window is not locked any more
 
-  if ((value & WATCH_ACCOUNT) != 0U) {
+  if ((value & watch_account) != 0U) {
     const void* pointer =
         msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
     auto* acc = static_cast<Account*>(const_cast<void*>(pointer));
@@ -339,10 +339,10 @@ void ReportWindow::handle_notify(const uint64& value, const BMessage* msg) {
 
     // a deleted, renamed or changed account changes nothing here, as in
     // Haiku's code
-    if ((value & WATCH_CREATE) != 0U) {
+    if ((value & watch_create) != 0U) {
       add_account(acc);
     }
-  } else if ((value & WATCH_TRANSACTION) != 0U) {
+  } else if ((value & watch_transaction) != 0U) {
   }
   render_report();
 }

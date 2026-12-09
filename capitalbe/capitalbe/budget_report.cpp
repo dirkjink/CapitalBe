@@ -327,7 +327,7 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
         case Subtotal::none: {
           // Budget = $/Week, Report = Whatever
           time_t span = end - start;
-          span /= SECONDS_PER_WEEK;
+          span /= seconds_per_week;
           fixed *= static_cast<double>(span);
           return MapStatus::changed;
         }
@@ -360,7 +360,7 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
           // basing calculations on a 30-day should work well enough
           // for our purposes
           time_t span = end - start;
-          span /= static_cast<time_t>(SECONDS_PER_DAY) * 30;
+          span /= static_cast<time_t>(seconds_per_day) * 30;
           fixed *= static_cast<double>((span < 1) ? 1 : span);
           break;
         }
@@ -399,7 +399,7 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
           // Q1 is 90 days, Q2 is 91, Q3 is 92, Q4 is 91, so we will
           // go with the average: 91
           time_t span = end - start;
-          span /= static_cast<time_t>(SECONDS_PER_DAY) * 91;
+          span /= static_cast<time_t>(seconds_per_day) * 91;
           fixed *= static_cast<double>((span < 1) ? 1 : span);
           break;
         }
@@ -426,7 +426,7 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
         }
         case Subtotal::none: {
           time_t span = end - start;
-          span /= SECONDS_PER_YEAR;
+          span /= seconds_per_year;
           fixed *= static_cast<double>((span < 1) ? 1 : span);
           break;
         }
