@@ -26,9 +26,9 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TransactionEdit"
 
-#define M_TOGGLE_SPLIT 'tspl'
-
 namespace capitalbe_app {
+
+constexpr std::uint32_t m_toggle_split = ngui::FourCharCode("tspl");
 
 TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
     : BWindow(gfx::Rect{}, B_TRANSLATE("Edit transaction"),
@@ -43,7 +43,7 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
 
   // NewGUI port: NewGUI's windows have neither AddShortcut() nor
   // B_CLOSE_ON_ESCAPE; a filter of the key messages does the same as
-  // Haiku's AddShortcut('S', B_COMMAND_KEY, M_TOGGLE_SPLIT), 'A' (M_ADD_SPLIT),
+  // Haiku's AddShortcut('S', B_COMMAND_KEY, m_toggle_split), 'A' (M_ADD_SPLIT),
   // 'R' (M_REMOVE_SPLIT), 'Q' and 'W' (B_QUIT_REQUESTED), B_UP_ARROW
   // (M_PREVIOUS_SPLIT) and B_DOWN_ARROW (M_NEXT_SPLIT), and Escape closes it.
   AddCommonFilter(std::make_unique<BMessageFilter>(
@@ -64,7 +64,7 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
           switch (bytes[0]) {
             case 's':
             case 'S':
-              command = M_TOGGLE_SPLIT;
+              command = m_toggle_split;
               break;
             case 'a':
             case 'A':
@@ -101,7 +101,7 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
 
 void TransactionEditWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
-    case M_TOGGLE_SPLIT: {
+    case m_toggle_split: {
       split_view_->toggle_split();
       break;
     }

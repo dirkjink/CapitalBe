@@ -22,7 +22,9 @@ namespace capitalbe_app {
 
 class ScheduledTransData;
 
-enum { m_remove_item = 'rmit', m_selection, m_close_context };
+inline constexpr std::uint32_t m_remove_item = ngui::FourCharCode("rmit");
+inline constexpr std::uint32_t m_selection = m_remove_item + 1;
+inline constexpr std::uint32_t m_close_context = m_selection + 1;
 
 class ScheduleContext : public ngui::BPopUpMenu {
  public:

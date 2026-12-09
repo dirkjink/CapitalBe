@@ -13,9 +13,9 @@
 #include <memory>
 #include <string>
 
-#define M_HELP 'help'
-
 namespace capitalbe_app {
+
+inline constexpr std::uint32_t m_help = ngui::FourCharCode("help");
 
 class HelpButton : public ngui::BButton {
  public:

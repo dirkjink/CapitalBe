@@ -99,7 +99,7 @@ void App::ArgvReceived(std::span<const std::string> arguments) {
 
 void App::MessageReceived(BMessage* msg) {
   switch (msg->what) {
-    case M_QUIT_NOW: {
+    case m_quit_now: {
       Quit();
     } break;
     case m_file_new: {

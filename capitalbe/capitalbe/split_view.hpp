@@ -27,21 +27,21 @@
 
 namespace capitalbe_app {
 
-enum {
-  m_add_split = 'mads',
-  m_remove_split,
-  m_enter_transaction = 'metr',
-  m_expander_changed,
-  m_select_split,
-  m_split_category_changed,
-  m_split_amount_changed,
-  m_split_memo_changed,
-  m_edit_key,
-  m_next_split,
-  m_previous_split,
-  m_show_calender,
-  m_set_date
-};
+inline constexpr std::uint32_t m_add_split = ngui::FourCharCode("mads");
+inline constexpr std::uint32_t m_remove_split = m_add_split + 1;
+inline constexpr std::uint32_t m_enter_transaction = ngui::FourCharCode("metr");
+inline constexpr std::uint32_t m_expander_changed = m_enter_transaction + 1;
+inline constexpr std::uint32_t m_select_split = m_expander_changed + 1;
+inline constexpr std::uint32_t m_split_category_changed = m_select_split + 1;
+inline constexpr std::uint32_t m_split_amount_changed =
+    m_split_category_changed + 1;
+inline constexpr std::uint32_t m_split_memo_changed =
+    m_split_amount_changed + 1;
+inline constexpr std::uint32_t m_edit_key = m_split_memo_changed + 1;
+inline constexpr std::uint32_t m_next_split = m_edit_key + 1;
+inline constexpr std::uint32_t m_previous_split = m_next_split + 1;
+inline constexpr std::uint32_t m_show_calender = m_previous_split + 1;
+inline constexpr std::uint32_t m_set_date = m_show_calender + 1;
 
 class SplitViewFilter;
 class Category;

@@ -177,7 +177,7 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
   menu->AddItem(std::move(clear_filter_item));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Help" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(M_HELP)));
+      B_TRANSLATE("Help" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(m_help)));
   menu->AddItem(
       std::make_unique<BMenuItem>(B_TRANSLATE("Report a bug" B_UTF8_ELLIPSIS),
                                   std::make_unique<BMessage>(m_report_bug)));
@@ -293,7 +293,7 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
   {
     auto help_icon = get_help_icon();
     help_bar->AddItem(
-        std::make_unique<IconMenuItem>("", std::make_unique<BMessage>(M_HELP),
+        std::make_unique<IconMenuItem>("", std::make_unique<BMessage>(m_help),
                                        help_icon.get(), mini_icon_size));
   }
 
@@ -433,7 +433,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       target->MakeFocus(true);
       break;
     }
-    case M_HELP: {
+    case m_help: {
       open_documentation("start.html", nullptr);
       break;
     }
@@ -775,7 +775,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       handle_scheduled_transactions();
       break;
     }
-    case M_CREATE_TRANSFER: {
+    case m_create_transfer: {
       create_transfer(msg);
       break;
     }

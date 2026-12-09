@@ -48,16 +48,14 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum {
-  m_show_add_window = 'shaw',
-  m_show_remove_window,
-  m_show_edit_window,
-  m_edit_category,
-  m_add_category,
-  m_remove_category,
-  m_name_changed,
-  m_select_item
-};
+constexpr std::uint32_t m_show_add_window = ngui::FourCharCode("shaw");
+constexpr std::uint32_t m_show_remove_window = m_show_add_window + 1;
+constexpr std::uint32_t m_show_edit_window = m_show_remove_window + 1;
+constexpr std::uint32_t m_edit_category = m_show_edit_window + 1;
+constexpr std::uint32_t m_add_category = m_edit_category + 1;
+constexpr std::uint32_t m_remove_category = m_add_category + 1;
+constexpr std::uint32_t m_name_changed = m_remove_category + 1;
+constexpr std::uint32_t m_select_item = m_name_changed + 1;
 
 class CategoryItem : public BStringItem {
  public:

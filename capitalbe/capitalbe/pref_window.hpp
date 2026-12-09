@@ -35,18 +35,18 @@ class CurrencyPrefView;
 class NegativeNumberView;
 
 // PrefWindow
-enum { m_edit_options = 'edop', m_neg_color_changed };
+inline constexpr std::uint32_t m_edit_options = ngui::FourCharCode("edop");
+inline constexpr std::uint32_t m_neg_color_changed = m_edit_options + 1;
 
 // CurrencyPrefView
-enum {
-  m_new_currency_symbol,
-  m_toggle_prefix,
-  m_currency_updated,
-  m_currency_decimal_place
-};
+inline constexpr std::uint32_t m_new_currency_symbol = 0;
+inline constexpr std::uint32_t m_toggle_prefix = m_new_currency_symbol + 1;
+inline constexpr std::uint32_t m_currency_updated = m_toggle_prefix + 1;
+inline constexpr std::uint32_t m_currency_decimal_place =
+    m_currency_updated + 1;
 
 // NegativeNumberView
-enum { m_update_color };
+inline constexpr std::uint32_t m_update_color = 0;
 
 // NewGUI port: M_NEG_COLOR_CHANGED to the target also carries the new color
 // in "color".

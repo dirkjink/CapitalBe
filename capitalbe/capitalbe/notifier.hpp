@@ -47,7 +47,7 @@
 namespace capitalbe_app {
 
 // The message a notification travels in to an observer with a target.
-enum { m_observer_notify = 'obnt' };
+inline constexpr std::uint32_t m_observer_notify = ngui::FourCharCode("obnt");
 
 void print_notification(const uint64& value, const ngui::BMessage* msg);
 

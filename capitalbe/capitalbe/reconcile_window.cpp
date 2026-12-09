@@ -46,15 +46,13 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum {
-  m_toggle_deposit = 'tgdp',
-  m_toggle_charge,
-  m_set_balances,
-  m_format_amount,
-  m_reconcile,
-  m_reset,
-  m_autoreconcile
-};
+constexpr std::uint32_t m_toggle_deposit = ngui::FourCharCode("tgdp");
+constexpr std::uint32_t m_toggle_charge = m_toggle_deposit + 1;
+constexpr std::uint32_t m_set_balances = m_toggle_charge + 1;
+constexpr std::uint32_t m_format_amount = m_set_balances + 1;
+constexpr std::uint32_t m_reconcile = m_format_amount + 1;
+constexpr std::uint32_t m_reset = m_reconcile + 1;
+constexpr std::uint32_t m_autoreconcile = m_reset + 1;
 
 ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
     : BWindow(frame, "", BWindowLook::Titled, BWindowFeel::Normal,

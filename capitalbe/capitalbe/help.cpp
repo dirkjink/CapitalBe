@@ -185,7 +185,7 @@ std::unique_ptr<BBitmap> get_help_icon() {
 }
 
 HelpButton::HelpButton(const char* helpfilename, const char* anchor = nullptr)
-    : BButton(helpfilename, "", std::make_unique<BMessage>(M_HELP)),
+    : BButton(helpfilename, "", std::make_unique<BMessage>(m_help)),
       helpfile_(helpfilename),
       anchor_(anchor != nullptr ? anchor : "") {
   std::unique_ptr<BBitmap> icon = get_help_icon();
@@ -209,7 +209,7 @@ void HelpButton::AttachedToWindow() {
 }
 
 void HelpButton::MessageReceived(BMessage* msg) {
-  if (msg->what == M_HELP) {
+  if (msg->what == m_help) {
     open_documentation(helpfile_.c_str(),
                        anchor_.empty() ? nullptr : anchor_.c_str());
   } else {

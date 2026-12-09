@@ -27,10 +27,8 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum {
-  // NewGUI port: the answer of the alert of ask_for_type()
-  m_category_type_chosen = 'catc'
-};
+// NewGUI port: the answer of the alert of ask_for_type()
+constexpr std::uint32_t m_category_type_chosen = ngui::FourCharCode("catc");
 
 CategoryBoxFilter::CategoryBoxFilter(CategoryBox* box)
     : AutoTextControlFilter(box) {}

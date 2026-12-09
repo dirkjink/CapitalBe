@@ -43,21 +43,16 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum {
-  m_categories_changed = 'mccc',
-
-  m_budget_categories,
-  m_budget_recalculate,
-  m_budget_zero,
-
-  m_set_period_month,
-  m_set_period_week,
-  m_set_period_quarter,
-  m_set_period_year,
-
-  m_amount_changed,
-  m_select_category
-};
+constexpr std::uint32_t m_categories_changed = ngui::FourCharCode("mccc");
+constexpr std::uint32_t m_budget_categories = m_categories_changed + 1;
+constexpr std::uint32_t m_budget_recalculate = m_budget_categories + 1;
+constexpr std::uint32_t m_budget_zero = m_budget_recalculate + 1;
+constexpr std::uint32_t m_set_period_month = m_budget_zero + 1;
+constexpr std::uint32_t m_set_period_week = m_set_period_month + 1;
+constexpr std::uint32_t m_set_period_quarter = m_set_period_week + 1;
+constexpr std::uint32_t m_set_period_year = m_set_period_quarter + 1;
+constexpr std::uint32_t m_amount_changed = m_set_period_year + 1;
+constexpr std::uint32_t m_select_category = m_amount_changed + 1;
 
 extern int compare_stringitem(const void* item1, const void* item2);
 
@@ -98,7 +93,7 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
   {
     auto help_icon = get_help_icon();
     help_bar->AddItem(
-        std::make_unique<IconMenuItem>("", std::make_unique<BMessage>(M_HELP),
+        std::make_unique<IconMenuItem>("", std::make_unique<BMessage>(m_help),
                                        help_icon.get(), mini_icon_size));
   }
 
@@ -166,7 +161,7 @@ BudgetWindow::~BudgetWindow() = default;
 
 void BudgetWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
-    case M_HELP: {
+    case m_help: {
       open_documentation("budget.html", nullptr);
       break;
     }

@@ -39,14 +39,10 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TransferWindow"
 
-#define M_SOURCE_SELECTED 'srsl'
-#define M_DEST_SELECTED 'dssl'
-#define M_DATE_CHANGED 'dtch'
-#define M_AMOUNT_CHANGED 'amch'
-#define M_SHOW_CALENDER 'shca'
-#define M_SET_DATE 'stdt'
-
 namespace capitalbe_app {
+
+constexpr std::uint32_t m_source_selected = ngui::FourCharCode("srsl");
+constexpr std::uint32_t m_dest_selected = ngui::FourCharCode("dssl");
 
 // NewGUI port: no B_NOT_MINIMIZABLE; B_CLOSE_ON_ESCAPE is a shortcut
 // (init_object())
@@ -56,7 +52,7 @@ TransferWindow::TransferWindow(BMessenger target)
               BWindowFeel::ModalApp,
               BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
       messenger_(std::move(target)),
-      message_(M_CREATE_TRANSFER) {
+      message_(m_create_transfer) {
   init_object(nullptr, nullptr, Fixed(0));
 }
 
@@ -96,7 +92,7 @@ void TransferWindow::init_object(Account* src, Account* dest,
 
   auto ok =
       std::make_unique<BButton>("okbutton", B_TRANSLATE("OK"),
-                                std::make_unique<BMessage>(M_CREATE_TRANSFER));
+                                std::make_unique<BMessage>(m_create_transfer));
   ok_ = ok.get();
   ok_->SetEnabled(false);
   ok_->MakeDefault(true);
@@ -146,13 +142,13 @@ void TransferWindow::init_object(Account* src, Account* dest,
   auto scrollsrc = std::make_unique<BScrollView>(
       "sourcescroll", std::move(source_list), BViewFlags{}, false, true);
   source_list_->SetSelectionMessage(
-      std::make_unique<BMessage>(M_SOURCE_SELECTED));
+      std::make_unique<BMessage>(m_source_selected));
 
   auto dest_list = std::make_unique<BListView>("destlist");
   dest_list_ = dest_list.get();
   auto scrolldest = std::make_unique<BScrollView>(
       "destscroll", std::move(dest_list), BViewFlags{}, false, true);
-  dest_list_->SetSelectionMessage(std::make_unique<BMessage>(M_DEST_SELECTED));
+  dest_list_->SetSelectionMessage(std::make_unique<BMessage>(m_dest_selected));
 
   int32 current = -1;
   for (int32 i = 0; i < database.count_accounts(); i++) {
@@ -235,7 +231,7 @@ void TransferWindow::set_message(BMessage msg) { message_ = std::move(msg); }
 
 void TransferWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
-    case M_SOURCE_SELECTED: {
+    case m_source_selected: {
       for (int32 i = 0; i < dest_list_->CountItems(); i++) {
         auto* item = (AccountListItem*)dest_list_->ItemAt(i);
         if ((item != nullptr) && !item->IsEnabled()) {
@@ -250,7 +246,7 @@ void TransferWindow::MessageReceived(BMessage* msg) {
       handle_ok_button();
       break;
     }
-    case M_DEST_SELECTED: {
+    case m_dest_selected: {
       handle_ok_button();
       break;
     }
@@ -281,7 +277,7 @@ void TransferWindow::MessageReceived(BMessage* msg) {
       handle_ok_button();
       break;
     }
-    case M_CREATE_TRANSFER: {
+    case m_create_transfer: {
       if (!date_->validate()) {
         break;
       }

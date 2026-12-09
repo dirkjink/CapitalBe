@@ -8,6 +8,7 @@
  *  dospuntos (Johan Wagenheim)
  */
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/msg_defs.hpp>
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/time_support.hpp>
 
@@ -39,9 +40,8 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-// NewGUI port: App.h's M_QUIT_NOW and MainWindow.h's issues_url, without
-// including the GUI's headers into the data core.
-static const uint32 quit_now_message = 'qnow';
+// NewGUI port: MainWindow.h's issues_url, without including the GUI's
+// headers into the data core.
 static const char issues_url[] =
     "https://github.com/HaikuArchives/CapitalBe/issues/";
 
@@ -585,7 +585,7 @@ void show_bug(const char* string) {
     if (which == 0) {
       (void)open_url(issues_url);
     }
-    (void)AppMessenger().SendMessage(BMessage(quit_now_message));
+    (void)AppMessenger().SendMessage(BMessage(m_quit_now));
   });
 }
 

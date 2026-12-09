@@ -41,12 +41,10 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum {
-  m_edit_account_settings = 'east',
-  m_data_changed = 'dtch',
-  m_negative_amount = 'nega',
-  m_toggle_use_default = 'tgud'
-};
+constexpr std::uint32_t m_edit_account_settings = ngui::FourCharCode("east");
+constexpr std::uint32_t m_data_changed = ngui::FourCharCode("dtch");
+constexpr std::uint32_t m_negative_amount = ngui::FourCharCode("nega");
+constexpr std::uint32_t m_toggle_use_default = ngui::FourCharCode("tgud");
 
 AccountSettingsWindow::AccountSettingsWindow(Account* account)
     : BWindow(gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 2, .y1 = 2},

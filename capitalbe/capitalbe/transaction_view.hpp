@@ -23,10 +23,12 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#define M_TRANSACTION_SELECTED 'trsl'
-#define M_TRANSACTION_INVOKED 'trin'
-
 namespace capitalbe_app {
+
+inline constexpr std::uint32_t m_transaction_selected =
+    ngui::FourCharCode("trsl");
+inline constexpr std::uint32_t m_transaction_invoked =
+    ngui::FourCharCode("trin");
 
 class TransactionItem;
 

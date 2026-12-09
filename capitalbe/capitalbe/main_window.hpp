@@ -34,58 +34,57 @@ static const char ledger_mime_type[] = "application/x-vnd.wgp-CapitalBe-ledger";
 static const char issues_url[] =
     "https://github.com/HaikuArchives/CapitalBe/issues/";
 
-enum {
-  m_file_new = 1000,
-  m_file_open,
-  m_file_backup,
-
-  m_report_bug,
-  m_focus_filter,
-
-  m_show_new_account,
-  m_import_account,
-  m_show_import_panel,
-  m_show_export_panel,
-  m_export_account,
-  m_delete_account,
-  m_hide_account,
-  m_show_reconcile_window,
-  m_show_budget_window,
-  m_show_category_window,
-  m_reconcile_account,
-  m_previous_account,
-  m_next_account,
-  m_close_account,
-
-  m_previous_transaction,
-  m_next_transaction,
-  m_first_transaction,
-  m_last_transaction,
-
-  m_split_transaction,
-  m_edit_transaction,
-  m_delete_transaction,
-  m_schedule_transaction,
-  m_enter_transfer,
-  m_context_close,
-  m_use_for_filter,
-  m_use_transaction,
-
-  m_show_reports_window,
-  m_show_options_window,
-  m_show_scheduled_window,
-  m_run_scheduled_transactions,
-  m_filter = 'filt',
-  m_set_filter,
-
-  // NewGUI port: App closes the ledger of the main window (and waits for
-  // the reply) before it opens another one
-  m_close_ledger = 'clld',
-  // the answer of the asynchronous "Really delete account?" alert
-  m_delete_account_confirmed = 'dacc',
-  // a ledger of the "Open recent" menu, in "paths"
-  m_open_recent = 'orec',
-};
+// NewGUI port: App closes the ledger of the main window (and waits for
+// the reply) before it opens another one
+// the answer of the asynchronous "Really delete account?" alert
+// a ledger of the "Open recent" menu, in "paths"
+inline constexpr std::uint32_t m_file_new = 1000;
+inline constexpr std::uint32_t m_file_open = m_file_new + 1;
+inline constexpr std::uint32_t m_file_backup = m_file_open + 1;
+inline constexpr std::uint32_t m_report_bug = m_file_backup + 1;
+inline constexpr std::uint32_t m_focus_filter = m_report_bug + 1;
+inline constexpr std::uint32_t m_show_new_account = m_focus_filter + 1;
+inline constexpr std::uint32_t m_import_account = m_show_new_account + 1;
+inline constexpr std::uint32_t m_show_import_panel = m_import_account + 1;
+inline constexpr std::uint32_t m_show_export_panel = m_show_import_panel + 1;
+inline constexpr std::uint32_t m_export_account = m_show_export_panel + 1;
+inline constexpr std::uint32_t m_delete_account = m_export_account + 1;
+inline constexpr std::uint32_t m_hide_account = m_delete_account + 1;
+inline constexpr std::uint32_t m_show_reconcile_window = m_hide_account + 1;
+inline constexpr std::uint32_t m_show_budget_window =
+    m_show_reconcile_window + 1;
+inline constexpr std::uint32_t m_show_category_window =
+    m_show_budget_window + 1;
+inline constexpr std::uint32_t m_reconcile_account = m_show_category_window + 1;
+inline constexpr std::uint32_t m_previous_account = m_reconcile_account + 1;
+inline constexpr std::uint32_t m_next_account = m_previous_account + 1;
+inline constexpr std::uint32_t m_close_account = m_next_account + 1;
+inline constexpr std::uint32_t m_previous_transaction = m_close_account + 1;
+inline constexpr std::uint32_t m_next_transaction = m_previous_transaction + 1;
+inline constexpr std::uint32_t m_first_transaction = m_next_transaction + 1;
+inline constexpr std::uint32_t m_last_transaction = m_first_transaction + 1;
+inline constexpr std::uint32_t m_split_transaction = m_last_transaction + 1;
+inline constexpr std::uint32_t m_edit_transaction = m_split_transaction + 1;
+inline constexpr std::uint32_t m_delete_transaction = m_edit_transaction + 1;
+inline constexpr std::uint32_t m_schedule_transaction =
+    m_delete_transaction + 1;
+inline constexpr std::uint32_t m_enter_transfer = m_schedule_transaction + 1;
+inline constexpr std::uint32_t m_context_close = m_enter_transfer + 1;
+inline constexpr std::uint32_t m_use_for_filter = m_context_close + 1;
+inline constexpr std::uint32_t m_use_transaction = m_use_for_filter + 1;
+inline constexpr std::uint32_t m_show_reports_window = m_use_transaction + 1;
+inline constexpr std::uint32_t m_show_options_window =
+    m_show_reports_window + 1;
+inline constexpr std::uint32_t m_show_scheduled_window =
+    m_show_options_window + 1;
+inline constexpr std::uint32_t m_run_scheduled_transactions =
+    m_show_scheduled_window + 1;
+inline constexpr std::uint32_t m_filter = ngui::FourCharCode("filt");
+inline constexpr std::uint32_t m_set_filter = m_filter + 1;
+inline constexpr std::uint32_t m_close_ledger = ngui::FourCharCode("clld");
+inline constexpr std::uint32_t m_delete_account_confirmed =
+    ngui::FourCharCode("dacc");
+inline constexpr std::uint32_t m_open_recent = ngui::FourCharCode("orec");
 
 // NewGUI port: the system's file dialogs have no BRefFilter, and other
 // systems no MIME type attribute; a ledger is recognized by its content, an

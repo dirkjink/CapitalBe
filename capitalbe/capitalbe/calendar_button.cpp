@@ -22,7 +22,8 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum { m_show_calender, m_set_date };
+constexpr std::uint32_t m_show_calender = 0;
+constexpr std::uint32_t m_set_date = m_show_calender + 1;
 
 CalendarButton::CalendarButton(DateBox* datebox)
     : BButton("calenderbutton", "",

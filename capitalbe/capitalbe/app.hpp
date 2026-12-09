@@ -18,8 +18,7 @@
 #include <string>
 
 #include <capitalbe/main_window.hpp>
-
-#define M_QUIT_NOW 'qnow'
+#include <capitalbe/msg_defs.hpp>
 
 namespace capitalbe_app {
 
@@ -38,7 +37,8 @@ class App : public ngui::BApplication {
 
  private:
   // The answers of the asynchronous alerts (NewGUI's Go() returns at once).
-  enum { m_welcome_answer = 'wlca', m_locked_answer = 'lcka' };
+  static constexpr std::uint32_t m_welcome_answer = ngui::FourCharCode("wlca");
+  static constexpr std::uint32_t m_locked_answer = ngui::FourCharCode("lcka");
 
   bool is_file_locked(const std::filesystem::path& path);
   void show_alert(const std::string& text);

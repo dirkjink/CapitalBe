@@ -44,24 +44,19 @@ namespace capitalbe_app {
 
 int compare_stringitem(const BListItem* item1, const BListItem* item2);
 
-enum {
-  m_report_cash_flow = 'csfl',
-  m_report_net_worth,
-  m_report_transactions,
-  m_report_budget,
-
-  m_start_date_changed,
-  m_end_date_changed,
-  m_categories_changed,
-
-  m_subtotal_none,
-  m_subtotal_month,
-  m_subtotal_quarter,
-  m_subtotal_year,
-
-  m_toggle_account,
-  m_toggle_graph
-};
+constexpr std::uint32_t m_report_cash_flow = ngui::FourCharCode("csfl");
+constexpr std::uint32_t m_report_net_worth = m_report_cash_flow + 1;
+constexpr std::uint32_t m_report_transactions = m_report_net_worth + 1;
+constexpr std::uint32_t m_report_budget = m_report_transactions + 1;
+constexpr std::uint32_t m_start_date_changed = m_report_budget + 1;
+constexpr std::uint32_t m_end_date_changed = m_start_date_changed + 1;
+constexpr std::uint32_t m_categories_changed = m_end_date_changed + 1;
+constexpr std::uint32_t m_subtotal_none = m_categories_changed + 1;
+constexpr std::uint32_t m_subtotal_month = m_subtotal_none + 1;
+constexpr std::uint32_t m_subtotal_quarter = m_subtotal_month + 1;
+constexpr std::uint32_t m_subtotal_year = m_subtotal_quarter + 1;
+constexpr std::uint32_t m_toggle_account = m_subtotal_year + 1;
+constexpr std::uint32_t m_toggle_graph = m_toggle_account + 1;
 
 ReportWindow::ReportWindow(gfx::Rect frame)
     // NewGUI port: B_ASYNCHRONOUS_CONTROLS is gone (NewGUI's controls always

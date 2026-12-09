@@ -7,8 +7,16 @@
  */
 #pragma once
 
+#include <ngui/Message.h>
+
+#include <cstdint>
+
 namespace capitalbe_app {
 
-enum { m_previous_field = 'mpvf', m_next_field = 'mnxf' };
+inline constexpr std::uint32_t m_previous_field = ngui::FourCharCode("mpvf");
+inline constexpr std::uint32_t m_next_field = ngui::FourCharCode("mnxf");
+
+// Asks the application to quit without asking again (App, Locale).
+inline constexpr std::uint32_t m_quit_now = ngui::FourCharCode("qnow");
 
 }  // namespace capitalbe_app

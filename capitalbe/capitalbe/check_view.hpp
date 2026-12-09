@@ -22,13 +22,11 @@
 
 namespace capitalbe_app {
 
-enum {
-  m_date_changed = 'dtch',
-  m_payee_changed = 'pych',
-  m_amount_changed = 'amch',
-  m_category_changed = 'ctch',
-  m_memo_changed = 'mmch'
-};
+inline constexpr std::uint32_t m_date_changed = ngui::FourCharCode("dtch");
+inline constexpr std::uint32_t m_payee_changed = ngui::FourCharCode("pych");
+inline constexpr std::uint32_t m_amount_changed = ngui::FourCharCode("amch");
+inline constexpr std::uint32_t m_category_changed = ngui::FourCharCode("ctch");
+inline constexpr std::uint32_t m_memo_changed = ngui::FourCharCode("mmch");
 
 class CheckViewFilter;
 class CategoryBox;

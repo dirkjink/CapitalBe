@@ -12,7 +12,8 @@
 
 namespace capitalbe_app {
 
-enum { m_payee_autocomplete = 'acpy' };
+inline constexpr std::uint32_t m_payee_autocomplete =
+    ngui::FourCharCode("acpy");
 
 class PayeeBox;
 

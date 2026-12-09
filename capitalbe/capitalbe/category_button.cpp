@@ -29,12 +29,10 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum {
-  m_show_popup,
-  m_close_popup,
-  m_category_chosen,
-  m_open_category_window,
-};
+constexpr std::uint32_t m_show_popup = 0;
+constexpr std::uint32_t m_close_popup = m_show_popup + 1;
+constexpr std::uint32_t m_category_chosen = m_close_popup + 1;
+constexpr std::uint32_t m_open_category_window = m_category_chosen + 1;
 
 CategoryButton::CategoryButton(CategoryBox* categorybox)
     : BButton("calenderbutton", "", std::make_unique<BMessage>(m_show_popup)),

@@ -25,11 +25,10 @@ namespace capitalbe_app {
 class CheckView;
 class FilterView;
 
-enum {
-  m_show_account_settings = 'acst',
-  m_select_account = 'slac',
-  m_select_current = 'slcu',
-};
+inline constexpr std::uint32_t m_show_account_settings =
+    ngui::FourCharCode("acst");
+inline constexpr std::uint32_t m_select_account = ngui::FourCharCode("slac");
+inline constexpr std::uint32_t m_select_current = ngui::FourCharCode("slcu");
 
 typedef enum {
   all_transactions = 0,

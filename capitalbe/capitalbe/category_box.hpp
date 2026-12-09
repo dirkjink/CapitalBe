@@ -18,7 +18,8 @@ namespace capitalbe_app {
 
 class CategoryBox;
 
-enum { m_category_autocomplete = 'cata' };
+inline constexpr std::uint32_t m_category_autocomplete =
+    ngui::FourCharCode("cata");
 
 class CategoryBoxFilter : public AutoTextControlFilter {
  public:

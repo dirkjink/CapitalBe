@@ -18,11 +18,9 @@
 
 namespace capitalbe_app {
 
-enum {
-  m_filter_changed = 'flch',
-  m_clear_filter = 'clar',
-  m_start_filter = 'strt',
-};
+inline constexpr std::uint32_t m_filter_changed = ngui::FourCharCode("flch");
+inline constexpr std::uint32_t m_clear_filter = ngui::FourCharCode("clar");
+inline constexpr std::uint32_t m_start_filter = ngui::FourCharCode("strt");
 
 class FilterView : public ngui::BView {
  public:

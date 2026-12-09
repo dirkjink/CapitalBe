@@ -47,9 +47,9 @@ TransactionView::TransactionView()
   auto list_view = std::make_unique<TransactionList>();
   list_view_ = list_view.get();
   list_view_->SetSelectionMessage(
-      std::make_unique<BMessage>(M_TRANSACTION_SELECTED));
+      std::make_unique<BMessage>(m_transaction_selected));
   list_view_->SetInvocationMessage(
-      std::make_unique<BMessage>(M_TRANSACTION_INVOKED));
+      std::make_unique<BMessage>(m_transaction_invoked));
   auto scroll_view = std::make_unique<BScrollView>(
       "scrollregister", std::move(list_view), BViewFlags(), false, true);
   scroll_view_ = scroll_view.get();
@@ -240,7 +240,7 @@ void TransactionView::MessageReceived(BMessage* message) {
   }
 
   switch (message->what) {
-    case M_TRANSACTION_SELECTED: {
+    case m_transaction_selected: {
       Account* acc = database.current_account();
       if (acc != nullptr) {
         auto* titem = (TransactionItem*)list_view_->ItemAt(
@@ -251,7 +251,7 @@ void TransactionView::MessageReceived(BMessage* message) {
       }
       break;
     }
-    case M_TRANSACTION_INVOKED: {
+    case m_transaction_invoked: {
       (void)Window()->PostMessage(m_edit_transaction);
       break;
     }

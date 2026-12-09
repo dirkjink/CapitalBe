@@ -23,10 +23,10 @@
 
 #include <time.h>
 
-#define M_CREATE_TRANSFER 'crtn'
-#define M_EDIT_TRANSFER 'edtn'
-
 namespace capitalbe_app {
+
+inline constexpr std::uint32_t m_create_transfer = ngui::FourCharCode("crtn");
+inline constexpr std::uint32_t m_edit_transfer = ngui::FourCharCode("edtn");
 
 class DateBox;
 class CurrencyBox;

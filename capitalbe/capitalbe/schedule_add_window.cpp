@@ -45,17 +45,15 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum {
-  m_scheduled_monthly = 'schm',
-  m_scheduled_weekly,
-  m_scheduled_quarterly,
-  m_scheduled_annually,
-  m_date_changed,
-  m_count_changed,
-  m_repeat_always,
-  m_repeat_limited,
-  m_schedule_transaction
-};
+constexpr std::uint32_t m_scheduled_monthly = ngui::FourCharCode("schm");
+constexpr std::uint32_t m_scheduled_weekly = m_scheduled_monthly + 1;
+constexpr std::uint32_t m_scheduled_quarterly = m_scheduled_weekly + 1;
+constexpr std::uint32_t m_scheduled_annually = m_scheduled_quarterly + 1;
+constexpr std::uint32_t m_date_changed = m_scheduled_annually + 1;
+constexpr std::uint32_t m_count_changed = m_date_changed + 1;
+constexpr std::uint32_t m_repeat_always = m_count_changed + 1;
+constexpr std::uint32_t m_repeat_limited = m_repeat_always + 1;
+constexpr std::uint32_t m_schedule_transaction = m_repeat_limited + 1;
 
 ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
                                      const TransactionData& data)

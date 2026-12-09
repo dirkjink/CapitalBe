@@ -44,7 +44,7 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-enum { m_enter_transaction = 'entr' };
+constexpr std::uint32_t m_enter_transaction = ngui::FourCharCode("entr");
 
 CheckView::CheckView(const char* name, BViewFlags flags)
     : BView(name, flags | BViewFlag::FrameEvents) {
