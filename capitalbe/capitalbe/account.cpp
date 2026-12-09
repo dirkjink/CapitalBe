@@ -219,11 +219,11 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
 
     std::string status = query.get_string_field(8);
     if (i_compare(status, "Reconciled") == 0) {
-      data.set_status(TRANS_RECONCILED);
+      data.set_status(TransactionStatus::reconciled);
     } else if (i_compare(status, "Cleared") == 0) {
-      data.set_status(TRANS_CLEARED);
+      data.set_status(TransactionStatus::cleared);
     } else {
-      data.set_status(TRANS_OPEN);
+      data.set_status(TransactionStatus::open);
     }
     query.next_row();
 
@@ -257,11 +257,11 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
 
       status = query.get_string_field(8);
       if (i_compare(status, "Reconciled") == 0) {
-        data.set_status(TRANS_RECONCILED);
+        data.set_status(TransactionStatus::reconciled);
       } else if (i_compare(status, "Cleared") == 0) {
-        data.set_status(TRANS_CLEARED);
+        data.set_status(TransactionStatus::cleared);
       } else {
-        data.set_status(TRANS_OPEN);
+        data.set_status(TransactionStatus::open);
       }
       query.next_row();
     }

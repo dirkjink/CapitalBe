@@ -169,7 +169,7 @@ void CategoryButton::show_pop_up_menu() {
       database.db_query("SELECT * FROM categorylist ORDER BY name ASC",
                         "CategoryView::CategoryView");
   while (!query.eof()) {
-    const int expense = query.get_int_field(1);
+    const auto expense = static_cast<CategoryType>(query.get_int_field(1));
     const std::string name =
         deescape_illegal_characters(query.get_string_field(0));
     if (is_internal_category(name.c_str())) {
@@ -179,9 +179,9 @@ void CategoryButton::show_pop_up_menu() {
     auto msg = std::make_unique<BMessage>(m_category_chosen);
     (void)msg->AddString("category", name);
 
-    if (expense == expenses) {
+    if (expense == CategoryType::expenses) {
       expenses_menu->AddItem(std::make_unique<BMenuItem>(name, std::move(msg)));
-    } else if (expense == income) {
+    } else if (expense == CategoryType::income) {
       income_menu->AddItem(std::make_unique<BMenuItem>(name, std::move(msg)));
     }
 

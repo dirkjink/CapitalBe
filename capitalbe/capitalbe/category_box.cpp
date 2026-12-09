@@ -185,7 +185,7 @@ bool CategoryBox::set_type_from_category(const std::string& category) {
         deescape_illegal_characters(query.get_string_field(0));
 
     if (i_compare(name, category) == 0) {
-      type == expenses ? type_ = "ATM" : type_ = "DEP";
+      type == CategoryType::expenses ? type_ = "ATM" : type_ = "DEP";
       category_exists = true;
       break;
     }

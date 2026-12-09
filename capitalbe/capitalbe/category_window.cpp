@@ -354,11 +354,11 @@ float CategoryView::refresh_category_list() {
       continue;
     }
 
-    const int expense = query.get_int_field(1);
-    if (expense == expenses) {
+    const auto expense = static_cast<CategoryType>(query.get_int_field(1));
+    if (expense == CategoryType::expenses) {
       list_view_->AddUnder(std::make_unique<CategoryItem>(name),
                            expenses_item_);
-    } else if (expense == income) {
+    } else if (expense == CategoryType::income) {
       list_view_->AddUnder(std::make_unique<CategoryItem>(name), income_item_);
     }
 
@@ -576,7 +576,7 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
                         "CategoryView::CategoryView");
 
   while (!query.eof()) {
-    const int expense = query.get_int_field(1);
+    const auto expense = static_cast<CategoryType>(query.get_int_field(1));
     const std::string name = query.get_string_field(0);
 
     if (name == from) {
@@ -584,10 +584,10 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
       continue;
     }
 
-    if (expense == expenses) {
+    if (expense == CategoryType::expenses) {
       list_view_->AddUnder(std::make_unique<CategoryItem>(name),
                            expenses_item_);
-    } else if (expense == income) {
+    } else if (expense == CategoryType::income) {
       list_view_->AddUnder(std::make_unique<CategoryItem>(name), income_item_);
     }
 

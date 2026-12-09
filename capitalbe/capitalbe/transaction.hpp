@@ -17,19 +17,19 @@ namespace capitalbe_app {
 
 class Account;
 
-#define TRANS_OPEN 0
-#define TRANS_CLEARED 1
-#define TRANS_RECONCILED 2
+// The status of a transaction, as the database keeps it (0, 1, 2).
+enum class TransactionStatus : std::uint8_t { open, cleared, reconciled };
 
-enum { trans_atm = 0, trans_xfer, trans_dep, trans_other, trans_init };
+enum class TransactionTypeCode : std::uint8_t { atm, xfer, dep, other, init };
 
-typedef enum {
-  scheduled_monthly = 0,
-  scheduled_weekly,
-  scheduled_quarterly,
-  scheduled_annually,
-  scheduled_unknown
-} TransactionInterval;
+// The interval of a scheduled transaction, as the database keeps it.
+enum class TransactionInterval : std::uint8_t {
+  monthly,
+  weekly,
+  quarterly,
+  annually,
+  unknown
+};
 
 class TransactionType {
  public:
@@ -37,10 +37,10 @@ class TransactionType {
 
   void set_type(const char* data);
   [[nodiscard]] const char* type() const { return type_data_.c_str(); }
-  [[nodiscard]] uint8 type_code() const { return type_code_; }
+  [[nodiscard]] TransactionTypeCode type_code() const { return type_code_; }
 
  private:
-  uint8 type_code_{};
+  TransactionTypeCode type_code_{};
   std::string type_data_;
 };
 

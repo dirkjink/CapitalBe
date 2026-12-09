@@ -297,8 +297,8 @@ void NegativeNumberView::update_color(gfx::Color color) {
   unselected_preview_->SetFontAndColor(&plain, kFontAll, &color);
   selected_preview_->SetFontAndColor(&plain, kFontAll, &color);
 
-  const float tint =
-      get_muted_tint(ui_color(BColorWhich::ListBackground), cb_muted_text);
+  const float tint = get_muted_tint(ui_color(BColorWhich::ListBackground),
+                                    CapitalBeMuted::text);
   const gfx::Color closed = TintColor(color, tint);
   closed_preview_->SetFontAndColor(&plain, kFontAll, &closed);
 }

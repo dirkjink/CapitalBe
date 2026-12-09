@@ -17,7 +17,7 @@
 
 namespace capitalbe_app {
 
-typedef enum { account_bank = 0, account_cash, account_credit } AccountType;
+enum class AccountType : std::uint8_t { bank, cash, credit };
 
 class Account : public Notifier {
  public:

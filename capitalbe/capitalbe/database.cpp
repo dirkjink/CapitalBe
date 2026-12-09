@@ -699,7 +699,7 @@ bool Database::add_transaction(const uint32& accountid, const uint32& id,
                                const time_t& date, const TransactionType& type,
                                const char* payee, const Fixed& amount,
                                const char* category, const char* memo,
-                               const uint8& status) {
+                               TransactionStatus status) {
   if ((payee == nullptr) || (category == nullptr)) {
     return false;
   }
@@ -717,9 +717,9 @@ bool Database::add_transaction(const uint32& accountid, const uint32& id,
   std::string status_text;
   std::string command;
 
-  if (status == TRANS_CLEARED) {
+  if (status == TransactionStatus::cleared) {
     status_text += "cleared";
-  } else if (status == TRANS_RECONCILED) {
+  } else if (status == TransactionStatus::reconciled) {
     status_text += "reconciled";
   } else {
     status_text += "open";
@@ -971,7 +971,7 @@ bool Database::get_transaction(const uint32& transid, TransactionData& data) {
 }
 
 void Database::set_transaction_status(const uint32& transid,
-                                      const uint8& status) {
+                                      TransactionStatus status) {
   LOCK;
 
   std::string command;
@@ -986,9 +986,9 @@ void Database::set_transaction_status(const uint32& transid,
   command = "UPDATE account_";
   command += std::to_string(accountid) + " SET status = ";
 
-  if (status == TRANS_OPEN) {
+  if (status == TransactionStatus::open) {
     command += "'Open' ";
-  } else if (status == TRANS_RECONCILED) {
+  } else if (status == TransactionStatus::reconciled) {
     command += "'Reconciled' ";
   } else {
     command += "'Cleared'";
@@ -1072,19 +1072,19 @@ void Database::add_scheduled_transaction(const ScheduledTransData& data,
   time_t nextdate = data.get_next_due_date();
   if (nextdate == 0) {
     switch (data.get_interval()) {
-      case scheduled_monthly: {
+      case TransactionInterval::monthly: {
         nextdate = increment_date_by_month(data.date());
         break;
       }
-      case scheduled_weekly: {
+      case TransactionInterval::weekly: {
         nextdate = increment_date_by_week(data.date());
         break;
       }
-      case scheduled_quarterly: {
+      case TransactionInterval::quarterly: {
         nextdate = increment_date_by_quarter(data.date());
         break;
       }
-      case scheduled_annually: {
+      case TransactionInterval::annually: {
         nextdate = increment_date_by_year(data.date());
         break;
       }
@@ -1179,13 +1179,15 @@ bool Database::get_scheduled_transaction(const uint32& transid,
   data.set_type(query.get_string_field(6));
   data.set_next_due_date(query.get_int64_field(7));
   data.set_count(query.get_int_field(8));
-  // NewGUI port: an interval the enum does not know is SCHEDULED_UNKNOWN
-  // (is_valid() is false), not a value outside the enum
+  // NewGUI port: an interval the enum does not know is
+  // TransactionInterval::unknown (is_valid() is false), not a value outside the
+  // enum
   const int interval = query.get_int_field(9);
-  data.set_interval(interval >= scheduled_monthly &&
-                            interval < scheduled_unknown
+  data.set_interval(interval >= 0 &&
+                            interval <
+                                std::to_underlying(TransactionInterval::unknown)
                         ? static_cast<TransactionInterval>(interval)
-                        : scheduled_unknown);
+                        : TransactionInterval::unknown);
   data.set_destination(static_cast<int32>(query.get_int64_field(10)));
   while (!query.eof()) {
     Fixed f;
@@ -1431,9 +1433,9 @@ void Database::recategorize_transactions(const char* from, const char* to) {
 
 std::string account_type_to_string(const AccountType& type) {
   switch (type) {
-    case account_bank:
+    case AccountType::bank:
       return std::string("Bank");
-    case account_credit:
+    case AccountType::credit:
       return std::string("Credit");
     default:
       return std::string("Unknown");

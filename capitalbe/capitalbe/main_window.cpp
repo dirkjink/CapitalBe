@@ -745,7 +745,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       TransactionData data;
       database.get_transaction(acc->current_transaction(), acc->get_id(), data);
 
-      if (data.type().type_code() == trans_xfer) {
+      if (data.type().type_code() == TransactionTypeCode::xfer) {
         int32 dest_account = -1;
         dest_account =
             database.get_transfer_destination(data.get_id(), acc->get_id());

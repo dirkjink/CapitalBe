@@ -76,14 +76,14 @@ void AccountListItem::DrawItem(BView* owner, DrawContext& context,
         ui_color(BColorWhich::ListSelectedItemText),
         account_->is_closed()
             ? get_muted_tint(ui_color(BColorWhich::ListSelectedBackground),
-                             cb_muted_text)
+                             CapitalBeMuted::text)
             : kNoTint);
   } else {
     high_color =
         TintColor(ui_color(BColorWhich::ListItemText),
                   account_->is_closed()
                       ? get_muted_tint(ui_color(BColorWhich::ListBackground),
-                                       cb_muted_text)
+                                       CapitalBeMuted::text)
                       : kNoTint);
   }
 

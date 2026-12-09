@@ -29,11 +29,13 @@ class ReconcileItem : public ngui::BStringItem {
   [[nodiscard]] bool is_reconciled() const;
 
   void sync_to_transaction();
-  void revert_transaction() { transaction_.set_status(TRANS_OPEN); }
+  void revert_transaction() {
+    transaction_.set_status(TransactionStatus::open);
+  }
 
  private:
   TransactionData transaction_;
-  uint8 value_;
+  TransactionStatus value_;
 };
 
 }  // namespace capitalbe_app

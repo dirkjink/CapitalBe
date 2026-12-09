@@ -225,19 +225,19 @@ void BudgetWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_set_period_month: {
-      set_period(budget_monthly);
+      set_period(BudgetPeriod::monthly);
       break;
     }
     case m_set_period_week: {
-      set_period(budget_weekly);
+      set_period(BudgetPeriod::weekly);
       break;
     }
     case m_set_period_quarter: {
-      set_period(budget_quarterly);
+      set_period(BudgetPeriod::quarterly);
       break;
     }
     case m_set_period_year: {
-      set_period(budget_annually);
+      set_period(BudgetPeriod::annually);
       break;
     }
     case m_next_field: {
@@ -282,15 +282,15 @@ void BudgetWindow::handle_category_selection() {
   cat_box_->SetLabel(label);
 
   switch (entry.period) {
-    case budget_weekly: {
+    case BudgetPeriod::weekly: {
       weekly_->SetValue(kControlOn);
       break;
     }
-    case budget_quarterly: {
+    case BudgetPeriod::quarterly: {
       quarterly_->SetValue(kControlOn);
       break;
     }
-    case budget_annually: {
+    case BudgetPeriod::annually: {
       annually_->SetValue(kControlOn);
       break;
     }
@@ -487,14 +487,14 @@ void BudgetWindow::refresh_budget_grid() {
 
     Fixed f(amount.absolute_value());
     switch (period) {
-      case budget_quarterly: {
+      case BudgetPeriod::quarterly: {
         f /= 3;
         Fixed qamt(amount);
         qamt *= 4;
         grid->set_value(12, static_cast<uint32>(index), qamt);
         break;
       }
-      case budget_annually: {
+      case BudgetPeriod::annually: {
         f /= 12;
         grid->set_value(12, static_cast<uint32>(index), amount);
         break;
@@ -584,8 +584,8 @@ void BudgetWindow::generate_budget(const bool& zero) {
       cattotal.round();
     }
     income.set_value(0, static_cast<uint32>(i), cattotal);
-    database.add_budget_entry(
-        BudgetEntry(income.row_title(i), cattotal, budget_monthly, false));
+    database.add_budget_entry(BudgetEntry(income.row_title(i), cattotal,
+                                          BudgetPeriod::monthly, false));
   }
 
   for (int32 i = 0; i < expenses.count_items(); i++) {
@@ -607,8 +607,8 @@ void BudgetWindow::generate_budget(const bool& zero) {
       cattotal.round();
     }
     expenses.set_value(0, static_cast<uint32>(i), cattotal);
-    database.add_budget_entry(
-        BudgetEntry(expenses.row_title(i), cattotal, budget_monthly, true));
+    database.add_budget_entry(BudgetEntry(expenses.row_title(i), cattotal,
+                                          BudgetPeriod::monthly, true));
   }
 }
 
@@ -685,15 +685,15 @@ void BudgetWindow::set_period(const BudgetPeriod& period) {
 
   // Convert the amount to reflect the change in period
   switch (entry.period) {
-    case budget_weekly: {
+    case BudgetPeriod::weekly: {
       entry.amount *= 52;
       break;
     }
-    case budget_quarterly: {
+    case BudgetPeriod::quarterly: {
       entry.amount *= 4;
       break;
     }
-    case budget_annually: {
+    case BudgetPeriod::annually: {
       break;
     }
     default: {
@@ -704,15 +704,15 @@ void BudgetWindow::set_period(const BudgetPeriod& period) {
   entry.period = period;
 
   switch (entry.period) {
-    case budget_weekly: {
+    case BudgetPeriod::weekly: {
       entry.amount /= 52;
       break;
     }
-    case budget_quarterly: {
+    case BudgetPeriod::quarterly: {
       entry.amount /= 4;
       break;
     }
-    case budget_annually: {
+    case BudgetPeriod::annually: {
       break;
     }
     default: {

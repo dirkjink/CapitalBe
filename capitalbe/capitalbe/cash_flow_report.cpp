@@ -38,15 +38,15 @@ void ReportWindow::compute_cash_flow() {
     timelist.push_back(t);
 
     switch (subtotal_mode_) {
-      case subtotal_month: {
+      case Subtotal::month: {
         t = increment_date_by_month(t);
         break;
       }
-      case subtotal_quarter: {
+      case Subtotal::quarter: {
         t = increment_date_by_quarter(t);
         break;
       }
-      case subtotal_year: {
+      case Subtotal::year: {
         t = increment_date_by_year(t);
         break;
       }
@@ -209,11 +209,11 @@ void ReportWindow::compute_cash_flow() {
     struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
     switch (subtotal_mode_) {
-      case subtotal_month: {
+      case Subtotal::month: {
         strftime(columntitle, 128, "%b %Y", timestruct);
         break;
       }
-      case subtotal_quarter: {
+      case Subtotal::quarter: {
         char year[10];
         const int quarternumber = (timestruct->tm_mon / 3) + 1;
         strftime(year, 10, "%Y", timestruct);
@@ -221,7 +221,7 @@ void ReportWindow::compute_cash_flow() {
                  year);
         break;
       }
-      case subtotal_year: {
+      case Subtotal::year: {
         strftime(columntitle, 128, "%Y", timestruct);
         break;
       }

@@ -524,7 +524,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
                                    static_cast<uint32>(*accountid), data)) {
         auto newitem = std::make_unique<ReconcileItem>(data);
 
-        if (data.type().type_code() == trans_dep) {
+        if (data.type().type_code() == TransactionTypeCode::dep) {
           insert_transaction_item(deposit_list_, std::move(newitem));
         } else {
           insert_transaction_item(charge_list_, std::move(newitem));
@@ -547,19 +547,21 @@ void ReconcileWindow::apply_charges_and_interest() {
   Fixed charge;
   if (!charges.empty() && current_locale.string_to_currency(
                               charges.c_str(), charge) == Status::ok) {
-    TransactionData chargetrans(
-        account_, date.c_str(), "ATM", B_TRANSLATE("Bank charge"),
-        charges.c_str(), B_TRANSLATE("Bank charge"), nullptr, TRANS_RECONCILED);
+    TransactionData chargetrans(account_, date.c_str(), "ATM",
+                                B_TRANSLATE("Bank charge"), charges.c_str(),
+                                B_TRANSLATE("Bank charge"), nullptr,
+                                TransactionStatus::reconciled);
     database.add_transaction(chargetrans);
   }
 
   Fixed interest;
   if (!interests.empty() && current_locale.string_to_currency(
                                 interests.c_str(), interest) == Status::ok) {
-    TransactionData interesttrans(
-        account_, date.c_str(), B_TRANSLATE("DEP"),
-        B_TRANSLATE("Account interest"), interests.c_str(),
-        B_TRANSLATE("Account interest"), nullptr, TRANS_RECONCILED);
+    TransactionData interesttrans(account_, date.c_str(), B_TRANSLATE("DEP"),
+                                  B_TRANSLATE("Account interest"),
+                                  interests.c_str(),
+                                  B_TRANSLATE("Account interest"), nullptr,
+                                  TransactionStatus::reconciled);
     database.add_transaction(interesttrans);
   }
 }
@@ -699,20 +701,20 @@ void ReconcileWindow::insert_transaction_item(
 }
 
 void add_reconcile_items(const TransactionData& data, void* ptr) {
-  if (data.status() == TRANS_RECONCILED) {
+  if (data.status() == TransactionStatus::reconciled) {
     return;
   }
 
   auto* win = (ReconcileWindow*)ptr;
 
   switch (data.type().type_code()) {
-    case trans_dep: {
+    case TransactionTypeCode::dep: {
       win->deposit_list_->AddItem(std::make_unique<ReconcileItem>(data));
       break;
     }
 
-    case trans_atm:
-    case trans_xfer:
+    case TransactionTypeCode::atm:
+    case TransactionTypeCode::xfer:
     default: {
       win->charge_list_->AddItem(std::make_unique<ReconcileItem>(data));
       break;

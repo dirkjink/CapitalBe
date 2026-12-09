@@ -106,23 +106,24 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
     context.canvas.StrokeRect(
         gfx::Rect{
             .x0 = frame.x0, .y0 = frame.y0, .x1 = frame.x1, .y1 = frame.y1 - 1},
-        gfx::Paint{.color = ui_color(status_ == TRANS_RECONCILED
+        gfx::Paint{.color = ui_color(status_ == TransactionStatus::reconciled
                                          ? BColorWhich::ToolTipBackground
                                          : BColorWhich::ControlHighlight)});
-  } else if (status_ == TRANS_RECONCILED) {
+  } else if (status_ == TransactionStatus::reconciled) {
     const gfx::Color menu_background = ui_color(BColorWhich::MenuBackground);
     context.canvas.FillRect(
         frame, gfx::Paint{.color = TintColor(
                               menu_background,
-                              get_muted_tint(menu_background, cb_muted_bg))});
+                              get_muted_tint(menu_background,
+                                             CapitalBeMuted::background))});
     stroke_line(context, {.x = r.left, .y = r.bottom},
                 {.x = r.right, .y = r.bottom},
                 ui_color(BColorWhich::ControlText));
   } else {
     gfx::Color background = ui_color(BColorWhich::ListBackground);
     if (index % 2 == 1) {  // darken odd row
-      background =
-          TintColor(background, get_muted_tint(background, cb_alt_row));
+      background = TintColor(
+          background, get_muted_tint(background, CapitalBeMuted::alt_row));
     }
 
     context.canvas.FillRect(frame, gfx::Paint{.color = background});
@@ -138,13 +139,13 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
     if (account_->is_closed()) {
       // Gray out all transactions from closed accounts
       text_tint = get_muted_tint(ui_color(BColorWhich::ListSelectedBackground),
-                                 cb_muted_text);
+                                 CapitalBeMuted::text);
     }
   } else {
     text_color = ui_color(BColorWhich::ListItemText);
     if (account_->is_closed()) {
-      text_tint =
-          get_muted_tint(ui_color(BColorWhich::ListBackground), cb_muted_text);
+      text_tint = get_muted_tint(ui_color(BColorWhich::ListBackground),
+                                 CapitalBeMuted::text);
     }
   }
 
@@ -250,10 +251,10 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
   } else {  // Always mute "No memo"
     if (IsSelected()) {
       text_tint = get_muted_tint(ui_color(BColorWhich::ListSelectedBackground),
-                                 cb_muted_text);
+                                 CapitalBeMuted::text);
     } else {
-      text_tint =
-          get_muted_tint(ui_color(BColorWhich::ListBackground), cb_muted_text);
+      text_tint = get_muted_tint(ui_color(BColorWhich::ListBackground),
+                                 CapitalBeMuted::text);
     }
     draw_string(owner, context, B_TRANSLATE("No memo"),
                 {.x = xpos + 5, .y = ypos - font_factor},

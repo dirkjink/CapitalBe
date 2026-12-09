@@ -94,13 +94,13 @@ Status load_preferences() {
 
 float get_muted_tint(const gfx::Color& color, const CapitalBeMuted& type) {
   switch (type) {
-    case cb_muted_text: {
+    case CapitalBeMuted::text: {
       return is_dark(color) ? kDarken2Tint : kLighten1Tint;
     }
-    case cb_muted_bg: {
+    case CapitalBeMuted::background: {
       return is_dark(color) ? kLighten2Tint : kDarken1Tint;
     }
-    case cb_alt_row: {
+    case CapitalBeMuted::alt_row: {
       return is_dark(color) ? 0.94F : 1.05F;
     }
     default:

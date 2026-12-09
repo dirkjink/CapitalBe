@@ -13,7 +13,7 @@
 namespace capitalbe_app {
 
 ScheduledTransData::ScheduledTransData()
-    : interval_(scheduled_unknown),
+    : interval_(TransactionInterval::unknown),
       count_(0),
       next_date_(0),
       destination_(-1) {}
@@ -25,7 +25,7 @@ ScheduledTransData::ScheduledTransData(Account* account, const char* date,
                                        const TransactionInterval& interval,
                                        const int32& count)
     : TransactionData(account, date, type, payee, amount, category, memo,
-                      TRANS_OPEN),
+                      TransactionStatus::open),
       interval_(interval),
       count_(count),
       next_date_(0),
@@ -33,7 +33,7 @@ ScheduledTransData::ScheduledTransData(Account* account, const char* date,
 
 ScheduledTransData::ScheduledTransData(const ScheduledTransData& trans)
     : TransactionData(trans),
-      interval_(scheduled_unknown),
+      interval_(TransactionInterval::unknown),
       count_(0),
       next_date_(trans.get_next_due_date()),
       destination_(-1) {
@@ -62,19 +62,19 @@ ScheduledTransData& ScheduledTransData::operator=(
 
 void ScheduledTransData::calculate_next_due_date() {
   switch (get_interval()) {
-    case scheduled_monthly: {
+    case TransactionInterval::monthly: {
       next_date_ = increment_date_by_month(date());
       break;
     }
-    case scheduled_weekly: {
+    case TransactionInterval::weekly: {
       next_date_ = increment_date_by_week(date());
       break;
     }
-    case scheduled_quarterly: {
+    case TransactionInterval::quarterly: {
       next_date_ = increment_date_by_quarter(date());
       break;
     }
-    case scheduled_annually: {
+    case TransactionInterval::annually: {
       next_date_ = increment_date_by_year(date());
       break;
     }
@@ -91,7 +91,7 @@ bool ScheduledTransData::is_valid() const {
     return false;
   }
 
-  if (interval_ == scheduled_unknown) {
+  if (interval_ == TransactionInterval::unknown) {
     return false;
   }
 
@@ -100,7 +100,7 @@ bool ScheduledTransData::is_valid() const {
 
 void ScheduledTransData::make_empty() {
   TransactionData::make_empty();
-  interval_ = scheduled_unknown;
+  interval_ = TransactionInterval::unknown;
   count_ = 0;
   destination_ = -1;
 }

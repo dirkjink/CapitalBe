@@ -51,8 +51,8 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
   } else {
     background = context.palette.Get(BColorWhich::ListBackground);
     if (index % 2 == 1) {  // darken odd row
-      background =
-          TintColor(background, get_muted_tint(background, cb_alt_row));
+      background = TintColor(
+          background, get_muted_tint(background, CapitalBeMuted::alt_row));
     }
 
     canvas.FillRect(frame, gfx::Paint{.color = background});
@@ -107,18 +107,21 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
 }
 
 void ReconcileItem::set_reconciled(bool value) {
-  transaction_.set_status(value ? TRANS_RECONCILED : TRANS_OPEN);
+  transaction_.set_status(value ? TransactionStatus::reconciled
+                                : TransactionStatus::open);
 }
 
 bool ReconcileItem::is_reconciled() const {
-  return (transaction_.status() == TRANS_RECONCILED);
+  return (transaction_.status() == TransactionStatus::reconciled);
 }
 
 void ReconcileItem::sync_to_transaction() {
-  if (transaction_.status() == TRANS_RECONCILED) {
-    database.set_transaction_status(transaction_.get_id(), TRANS_RECONCILED);
+  if (transaction_.status() == TransactionStatus::reconciled) {
+    database.set_transaction_status(transaction_.get_id(),
+                                    TransactionStatus::reconciled);
   } else {
-    database.set_transaction_status(transaction_.get_id(), TRANS_OPEN);
+    database.set_transaction_status(transaction_.get_id(),
+                                    TransactionStatus::open);
   }
 }
 

@@ -25,6 +25,17 @@
 
 namespace capitalbe_app {
 
+// The periods of the filter's period field, in the order of its menu.
+enum class FilterPeriodField : std::uint8_t {
+  all_transactions,
+  this_month,
+  last_month,
+  this_quarter,
+  last_quarter,
+  this_year,
+  last_year
+};
+
 inline constexpr std::uint32_t m_transaction_selected =
     ngui::FourCharCode("trsl");
 inline constexpr std::uint32_t m_transaction_invoked =
@@ -82,7 +93,7 @@ class TransactionView : public ngui::BView, public Observer {
  private:
   int32 find_item_for_id(const uint32& id);
   int32 find_index_for_date(const time_t& time, const char* payee);
-  void calculate_period(int32 period, time_t& start, time_t& end);
+  void calculate_period(FilterPeriodField period, time_t& start, time_t& end);
   std::string generate_query_command(int32 account_id,
                                      ngui::BMessage* message = nullptr);
 

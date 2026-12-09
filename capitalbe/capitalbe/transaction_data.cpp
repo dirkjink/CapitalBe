@@ -26,18 +26,18 @@ TransactionData::TransactionData()
     : date_(0),
       type_(""),
 
-      status_(TRANS_OPEN),
+      status_(TransactionStatus::open),
 
       time_stamp_(0) {}
 
 TransactionData::TransactionData(Account* account, const char* date,
                                  const char* type, const char* payee,
                                  const char* amount, const char* category,
-                                 const char* memo, uint8 status)
+                                 const char* memo, TransactionStatus status)
     : date_(0),
       type_(type),
 
-      status_(TRANS_OPEN),
+      status_(TransactionStatus::open),
 
       time_stamp_(0) {
   category_.make_empty();
@@ -45,7 +45,7 @@ TransactionData::TransactionData(Account* account, const char* date,
 }
 
 TransactionData::TransactionData(const TransactionData& trans)
-    : date_(0), type_(""), status_(TRANS_OPEN), time_stamp_(0) {
+    : date_(0), type_(""), status_(TransactionStatus::open), time_stamp_(0) {
   category_.make_empty();
   *this = trans;
 }
@@ -75,9 +75,11 @@ TransactionData& TransactionData::operator=(const TransactionData& from) {
 Status TransactionData::set(Account* account, const char* date,
                             const char* type, const char* payee,
                             const char* amount, const char* category,
-                            const char* memo, uint8 status) {
+                            const char* memo, TransactionStatus status) {
   STRACE(("TransactionData(%s,%s,%s,%s,%s,%s,%s\n", date, type, payee, amount,
-          category, memo, status ? "reconciled" : "not reconciled"));
+          category, memo,
+          status == TransactionStatus::reconciled ? "reconciled"
+                                                  : "not reconciled"));
 
   account_ = account;
 
@@ -89,7 +91,7 @@ Status TransactionData::set(Account* account, const char* date,
     amount_ = 0;
   }
 
-  if (type_.type_code() == trans_dep) {
+  if (type_.type_code() == TransactionTypeCode::dep) {
     if (amount_.is_negative()) {
       amount_.invert();
     }
@@ -130,9 +132,9 @@ void TransactionData::print_to_stream() {
 
   str = "";
   str += "  " + memo_ + "  ";
-  if (status_ == TRANS_CLEARED) {
+  if (status_ == TransactionStatus::cleared) {
     str += "cleared";
-  } else if (status_ == TRANS_RECONCILED) {
+  } else if (status_ == TransactionStatus::reconciled) {
     str += "reconciled";
   } else {
     str += "cpen";
@@ -187,11 +189,11 @@ void TransactionData::make_empty() {
   set_amount(Fixed());
   set_category("");
   set_memo("");
-  set_status(TRANS_OPEN);
+  set_status(TransactionStatus::open);
 }
 
 bool TransactionData::is_valid() const {
-  if (type_.type_code() == trans_init) {
+  if (type_.type_code() == TransactionTypeCode::init) {
     return false;
   }
 
@@ -199,7 +201,8 @@ bool TransactionData::is_valid() const {
     return false;
   }
 
-  if (count_categories() == 0 && type_.type_code() != trans_xfer) {
+  if (count_categories() == 0 &&
+      type_.type_code() != TransactionTypeCode::xfer) {
     return false;
   }
 

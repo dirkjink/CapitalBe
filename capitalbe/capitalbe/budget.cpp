@@ -16,7 +16,7 @@
 
 namespace capitalbe_app {
 
-BudgetEntry::BudgetEntry() { set("", 0, budget_monthly, true); }
+BudgetEntry::BudgetEntry() { set("", 0, BudgetPeriod::monthly, true); }
 
 BudgetEntry::BudgetEntry(const char* nm, const Fixed& amt,
                          const BudgetPeriod& per, const bool& isexp) {
@@ -42,19 +42,19 @@ void BudgetEntry::set(const char* nm, const Fixed& amt, const BudgetPeriod& per,
 
 std::string budget_period_to_string(const BudgetPeriod& period) {
   switch (period) {
-    case budget_monthly: {
+    case BudgetPeriod::monthly: {
       return std::string(B_TRANSLATE("Monthly"));
       break;
     }
-    case budget_weekly: {
+    case BudgetPeriod::weekly: {
       return std::string(B_TRANSLATE("Weekly"));
       break;
     }
-    case budget_quarterly: {
+    case BudgetPeriod::quarterly: {
       return std::string(B_TRANSLATE("Quarterly"));
       break;
     }
-    case budget_annually: {
+    case BudgetPeriod::annually: {
       return std::string(B_TRANSLATE("Annually"));
       break;
     }
@@ -69,23 +69,23 @@ BudgetPeriod string_to_budget_period(const char* string) {
   // TODO: Does this need translated?
   const std::string str(string != nullptr ? string : "");
   if (count_chars(str) < 1) {
-    return budget_unknown;
+    return BudgetPeriod::unknown;
   }
 
   if (i_compare(str, "monthly") == 0) {
-    return budget_monthly;
+    return BudgetPeriod::monthly;
   }
   if (i_compare(str, "weekly") == 0) {
-    return budget_weekly;
+    return BudgetPeriod::weekly;
   }
   if (i_compare(str, "quarterly") == 0) {
-    return budget_quarterly;
+    return BudgetPeriod::quarterly;
   }
   if (i_compare(str, "annually") == 0 || i_compare(str, "yearly") == 0) {
-    return budget_annually;
+    return BudgetPeriod::annually;
   }
 
-  return budget_unknown;
+  return BudgetPeriod::unknown;
 }
 
 }  // namespace capitalbe_app

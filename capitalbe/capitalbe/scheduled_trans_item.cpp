@@ -227,7 +227,7 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
                 &cliprect);
   } else {
     const gfx::Color muted =
-        TintColor(text_color, get_muted_tint(text_color, cb_muted_text));
+        TintColor(text_color, get_muted_tint(text_color, CapitalBeMuted::text));
     draw_string(B_TRANSLATE("No memo"),
                 gfx::Point{.x = xpos + 5, .y = ypos - 3}, muted, &cliprect);
   }

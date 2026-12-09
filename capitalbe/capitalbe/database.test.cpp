@@ -85,8 +85,8 @@ TEST_F(DatabaseTest, AddsAccounts) {
   // Why it matters: the account list and the register work through these calls;
   //   a lookup that found the wrong account would show or change another
   //   account's money.
-  Account* checking = database.add_account("Checking", account_bank);
-  Account* cash = database.add_account("Wallet", account_cash);
+  Account* checking = database.add_account("Checking", AccountType::bank);
+  Account* cash = database.add_account("Wallet", AccountType::cash);
   ASSERT_NE(checking, nullptr);
   ASSERT_NE(cash, nullptr);
 
@@ -117,7 +117,7 @@ TEST_F(DatabaseTest, AddsAndReadsTransactions) {
   // Why it matters: storing a transaction in SQLite without loss is the core of
   //   the ledger, and the register's autocompletion is fed from the stored
   //   data.
-  Account* account = database.add_account("Checking", account_bank);
+  Account* account = database.add_account("Checking", AccountType::bank);
   ASSERT_NE(account, nullptr);
 
   const uint32 id = database.next_transaction_id();
@@ -155,7 +155,7 @@ TEST_F(DatabaseTest, SplitsAndRemovesTransactions) {
   //   transactions.
   // Why it matters: a split's total must be the sum of its parts, and removing
   //   it must remove every part, so no orphaned line changes the balance.
-  Account* account = database.add_account("Checking", account_bank);
+  Account* account = database.add_account("Checking", AccountType::bank);
   ASSERT_NE(account, nullptr);
 
   TransactionData data = make_expense(account, "Store", -1000, "Food");
@@ -168,7 +168,7 @@ TEST_F(DatabaseTest, SplitsAndRemovesTransactions) {
   EXPECT_EQ(read.count_categories(), 2);
   EXPECT_EQ(read.amount(), Fixed(-1500L, true));
 
-  database.set_transaction_status(id, TRANS_RECONCILED);
+  database.set_transaction_status(id, TransactionStatus::reconciled);
   EXPECT_TRUE(database.remove_transaction(id));
   EXPECT_FALSE(database.has_transaction(id));
   EXPECT_EQ(account->count_transactions(), 0U);
@@ -185,8 +185,8 @@ TEST_F(DatabaseTest, KeepsRemovedAccountsAlive) {
   // Why it matters: windows can still get notifications about a removed
   //   account; a freed object would crash the app (AddressSanitizer reports a
   //   use after free).
-  Account* first = database.add_account("First", account_bank);
-  Account* second = database.add_account("Second", account_bank);
+  Account* first = database.add_account("First", AccountType::bank);
+  Account* second = database.add_account("Second", AccountType::bank);
   ASSERT_NE(first, nullptr);
   ASSERT_NE(second, nullptr);
   const uint32 id = first->get_id();
@@ -252,21 +252,21 @@ TEST_F(DatabaseTest, StoresBudgetEntries) {
   EXPECT_FALSE(database.has_budget_entry("Rent"));
 
   database.add_budget_entry(
-      BudgetEntry("Rent", Fixed(500), budget_monthly, true));
+      BudgetEntry("Rent", Fixed(500), BudgetPeriod::monthly, true));
   database.add_budget_entry(
-      BudgetEntry("Unknown", Fixed(1), budget_monthly, true));
+      BudgetEntry("Unknown", Fixed(1), BudgetPeriod::monthly, true));
   EXPECT_TRUE(database.has_budget_entry("Rent"));
   EXPECT_EQ(database.count_budget_entries(), 1);
 
   database.add_budget_entry(
-      BudgetEntry("Rent", Fixed(1500), budget_quarterly, true));
+      BudgetEntry("Rent", Fixed(1500), BudgetPeriod::quarterly, true));
   EXPECT_EQ(database.count_budget_entries(), 1);
 
   BudgetEntry entry;
   ASSERT_TRUE(database.get_budget_entry("Rent", entry));
   EXPECT_EQ(entry.name, "Rent");
   EXPECT_EQ(entry.amount, Fixed(1500));
-  EXPECT_EQ(entry.period, budget_quarterly);
+  EXPECT_EQ(entry.period, BudgetPeriod::quarterly);
   EXPECT_TRUE(entry.isexpense);
 
   EXPECT_TRUE(database.remove_budget_entry("Rent"));
@@ -282,7 +282,7 @@ TEST_F(DatabaseTest, ReopensAFile) {
   //   named Savings with the balance 250.00; opening the missing file fails.
   // Why it matters: the user's data must survive closing CapitalBe, and a
   //   missing file must be reported rather than opened.
-  Account* account = database.add_account("Savings", account_bank);
+  Account* account = database.add_account("Savings", AccountType::bank);
   ASSERT_NE(account, nullptr);
   TransactionData data = make_expense(account, "Bank", 25000, "Interest");
   data.set_type("DEP");
@@ -313,7 +313,7 @@ TEST_F(DatabaseTest, BacksUpTheOpenedLedgerBeforeMigrating) {
   //   default ledger it could not be opened at all.
   //
   // Given
-  ASSERT_NE(database.add_account("Checking", account_bank), nullptr);
+  ASSERT_NE(database.add_account("Checking", AccountType::bank), nullptr);
   database.close_file();
   sqlite3* db = nullptr;
   ASSERT_EQ(sqlite3_open(path_.string().c_str(), &db), SQLITE_OK);
@@ -390,7 +390,7 @@ TEST(DatabaseEscapeTest, EscapesAndDeescapes) {
   const std::string escaped = escape_illegal_characters(text);
   EXPECT_EQ(escaped.find('\''), std::string::npos);
   EXPECT_EQ(deescape_illegal_characters(escaped.c_str()), text);
-  EXPECT_EQ(account_type_to_string(account_credit), "Credit");
+  EXPECT_EQ(account_type_to_string(AccountType::credit), "Credit");
 }
 
 // What a bug report says about a failed statement: SQLite's message quotes

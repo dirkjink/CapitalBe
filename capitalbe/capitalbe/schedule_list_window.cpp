@@ -244,19 +244,19 @@ float ScheduleListView::refresh_schedule_list() {
     row->SetField(std::make_unique<BStringField>(string), 2);
 
     switch (sdata->get_interval()) {
-      case scheduled_weekly: {
+      case TransactionInterval::weekly: {
         string = B_TRANSLATE("Weekly");
         break;
       }
-      case scheduled_monthly: {
+      case TransactionInterval::monthly: {
         string = B_TRANSLATE("Monthly");
         break;
       }
-      case scheduled_quarterly: {
+      case TransactionInterval::quarterly: {
         string = B_TRANSLATE("Quarterly");
         break;
       }
-      case scheduled_annually: {
+      case TransactionInterval::annually: {
         string = B_TRANSLATE("Annually");
         break;
       }

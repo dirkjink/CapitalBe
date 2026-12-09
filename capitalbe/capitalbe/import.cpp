@@ -119,7 +119,7 @@ bool import_qif(std::istream& file) {
           format("<%s %i>", B_TRANSLATE("Bank account"), accountindex);
 
       currentaccount =
-          database.add_account(accountname.c_str(), account_bank, "Open");
+          database.add_account(accountname.c_str(), AccountType::bank, "Open");
       string = read_transactions(currentaccount, file);
       import_success = true;
     } else if (string.find("!Type:Cash") != std::string::npos) {
@@ -128,7 +128,7 @@ bool import_qif(std::istream& file) {
           format("<%s %i>", B_TRANSLATE("Cash account"), accountindex);
 
       currentaccount =
-          database.add_account(accountname.c_str(), account_cash, "Open");
+          database.add_account(accountname.c_str(), AccountType::cash, "Open");
       string = read_transactions(currentaccount, file);
       import_success = true;
     } else if (string.find("!Type:CCard") != std::string::npos) {
@@ -136,8 +136,8 @@ bool import_qif(std::istream& file) {
       accountname =
           format("<%s %i>", B_TRANSLATE("Credit card account"), accountindex);
 
-      currentaccount =
-          database.add_account(accountname.c_str(), account_credit, "Open");
+      currentaccount = database.add_account(accountname.c_str(),
+                                            AccountType::credit, "Open");
       string = read_transactions(currentaccount, file);
       import_success = true;
     } else {
@@ -217,7 +217,7 @@ std::string read_accounts(std::vector<Account*>& list, std::istream& file) {
           break;
         }
 
-        Account* acc = database.add_account(accname.c_str(), account_bank);
+        Account* acc = database.add_account(accname.c_str(), AccountType::bank);
         list.push_back(acc);
         accname = "";
         break;
@@ -262,7 +262,7 @@ std::string read_transactions(Account* account, std::istream& file) {
       case 'C': {
         // apparently a check can be cleared or not - no reconciliation
         // done :/
-        data.set_status(TRANS_RECONCILED);
+        data.set_status(TransactionStatus::reconciled);
         break;
       }
       case 'M': {
@@ -321,7 +321,7 @@ std::string read_transactions(Account* account, std::istream& file) {
 
         if (amount.is_positive()) {
           data.set_type("DEP");
-        } else if (data.type().type_code() == trans_init) {
+        } else if (data.type().type_code() == TransactionTypeCode::init) {
           data.set_type("ATM");
         }
         break;
@@ -527,19 +527,19 @@ std::string make_category_string(const std::vector<std::string>& list,
 
       [[maybe_unused]] bool error = false;
       switch (entry.period) {
-        case budget_weekly: {
+        case BudgetPeriod::weekly: {
           f *= 52;
           f /= 12;
           break;
         }
-        case budget_monthly: {
+        case BudgetPeriod::monthly: {
           break;
         }
-        case budget_quarterly: {
+        case BudgetPeriod::quarterly: {
           f /= 3;
           break;
         }
-        case budget_annually: {
+        case BudgetPeriod::annually: {
           f /= 12;
           break;
         }

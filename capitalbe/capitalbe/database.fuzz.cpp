@@ -92,9 +92,9 @@ const std::filesystem::path& template_ledger() {
   static const std::filesystem::path path = [] {
     const std::filesystem::path file = work_directory() / "template";
     database.create_file(file.string().c_str());
-    Account* checking = database.add_account("Checking", account_bank);
-    Account* card = database.add_account("Card", account_credit);
-    Account* wallet = database.add_account("Wallet", account_cash);
+    Account* checking = database.add_account("Checking", AccountType::bank);
+    Account* card = database.add_account("Card", AccountType::credit);
+    Account* wallet = database.add_account("Wallet", AccountType::cash);
 
     TransactionData groceries =
         make_transaction(checking, "Grocer", -1234, "Food", 1700000000);
@@ -112,11 +112,11 @@ const std::filesystem::path& template_ledger() {
     database.close_account(wallet);
 
     database.add_budget_entry(
-        BudgetEntry("Food", Fixed(300), budget_monthly, true));
+        BudgetEntry("Food", Fixed(300), BudgetPeriod::monthly, true));
 
     const TransactionData rent =
         make_transaction(checking, "Landlord", -80000, "Rent", 1700400000);
-    ScheduledTransData scheduled(rent, scheduled_monthly, 0);
+    ScheduledTransData scheduled(rent, TransactionInterval::monthly, 0);
     scheduled.set_next_due_date(
         4102444800);  // 2100-01-01: not due while fuzzing
     database.add_scheduled_transaction(scheduled);

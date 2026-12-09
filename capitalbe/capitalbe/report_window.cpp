@@ -370,43 +370,43 @@ void ReportWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_report_cash_flow: {
-      report_mode_ = report_cash_flow;
+      report_mode_ = ReportKind::cash_flow;
       render_report();
       break;
     }
     case m_report_net_worth: {
-      report_mode_ = report_net_worth;
+      report_mode_ = ReportKind::net_worth;
       render_report();
       break;
     }
     case m_report_transactions: {
-      report_mode_ = report_transactions;
+      report_mode_ = ReportKind::transactions;
       render_report();
       break;
     }
     case m_report_budget: {
-      report_mode_ = report_budget;
+      report_mode_ = ReportKind::budget;
       render_report();
       break;
     }
 
     case m_subtotal_none: {
-      subtotal_mode_ = subtotal_none;
+      subtotal_mode_ = Subtotal::none;
       render_report();
       break;
     }
     case m_subtotal_month: {
-      subtotal_mode_ = subtotal_month;
+      subtotal_mode_ = Subtotal::month;
       render_report();
       break;
     }
     case m_subtotal_quarter: {
-      subtotal_mode_ = subtotal_quarter;
+      subtotal_mode_ = Subtotal::quarter;
       render_report();
       break;
     }
     case m_subtotal_year: {
-      subtotal_mode_ = subtotal_year;
+      subtotal_mode_ = Subtotal::year;
       render_report();
       break;
     }
@@ -600,19 +600,19 @@ void ReportWindow::render_report() {
   }
 
   switch (report_mode_) {
-    case report_cash_flow: {
+    case ReportKind::cash_flow: {
       compute_cash_flow();
       break;
     }
-    case report_net_worth: {
+    case ReportKind::net_worth: {
       compute_net_worth();
       break;
     }
-    case report_transactions: {
+    case ReportKind::transactions: {
       compute_transactions();
       break;
     }
-    case report_budget: {
+    case ReportKind::budget: {
       compute_budget();
       break;
     }

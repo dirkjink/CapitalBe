@@ -16,13 +16,15 @@ namespace capitalbe_app {
 // This is ordered from smallest interval to largest for a reason. :^)
 // Note that if this is changed, you need to also change the SUBTOTAL_ enum in
 // ReportWindow.h. The BudgetReport code depends on them having the same values
-typedef enum {
-  budget_weekly = 0,
-  budget_monthly,
-  budget_quarterly,
-  budget_annually,
-  budget_unknown
-} BudgetPeriod;
+// The period of a budget entry, as the database keeps it. The order is
+// Subtotal's (report_window.hpp).
+enum class BudgetPeriod : std::uint8_t {
+  weekly,
+  monthly,
+  quarterly,
+  annually,
+  unknown
+};
 
 class BudgetEntry {
  public:

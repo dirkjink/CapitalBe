@@ -285,19 +285,19 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
 
       switch (interval_menu_->IndexOf(intervalitem)) {
         case 0: {
-          stdata.set_interval(scheduled_weekly);
+          stdata.set_interval(TransactionInterval::weekly);
           break;
         }
         case 1: {
-          stdata.set_interval(scheduled_monthly);
+          stdata.set_interval(TransactionInterval::monthly);
           break;
         }
         case 2: {
-          stdata.set_interval(scheduled_quarterly);
+          stdata.set_interval(TransactionInterval::quarterly);
           break;
         }
         case 3: {
-          stdata.set_interval(scheduled_annually);
+          stdata.set_interval(TransactionInterval::annually);
           break;
         }
         default: {
@@ -331,7 +331,7 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
       stdata.set_date(tempdate);
 
       // TODO: Show error message if transfer counterpart can't be found
-      if (trans_data_.type().type_code() == trans_xfer) {
+      if (trans_data_.type().type_code() == TransactionTypeCode::xfer) {
         stdata.set_destination(database.get_transfer_destination(
             stdata.get_id(), stdata.get_account()->get_id()));
       }

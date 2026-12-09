@@ -43,7 +43,7 @@ class TransactionItem : public ngui::BListItem {
 
   std::int64_t time_stamp_;
   time_t date_;
-  uint8 status_;
+  TransactionStatus status_;
   uint32 id_;
 };
 

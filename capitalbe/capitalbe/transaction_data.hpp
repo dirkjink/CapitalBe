@@ -23,14 +23,16 @@ class TransactionData {
   TransactionData();
   TransactionData(Account* account, const char* date, const char* type,
                   const char* payee, const char* amount, const char* category,
-                  const char* memo, uint8 status = TRANS_OPEN);
+                  const char* memo,
+                  TransactionStatus status = TransactionStatus::open);
   TransactionData(const TransactionData& trans);
   virtual ~TransactionData();
   TransactionData& operator=(const TransactionData& from);
 
   Status set(Account* account, const char* date, const char* type,
              const char* payee, const char* amount, const char* category,
-             const char* memo, uint8 status = TRANS_OPEN);
+             const char* memo,
+             TransactionStatus status = TransactionStatus::open);
 
   uint8 month();
   uint8 year();
@@ -94,8 +96,8 @@ class TransactionData {
   void set_id(const uint32 value) { id_ = value; }
 
   // Cleared, Reconciled, etc.
-  [[nodiscard]] uint8 status() const { return status_; }
-  void set_status(uint8 value) { status_ = value; }
+  [[nodiscard]] TransactionStatus status() const { return status_; }
+  void set_status(TransactionStatus value) { status_ = value; }
 
   void set_time_stamp(const std::int64_t& time) { time_stamp_ = time; }
   [[nodiscard]] std::int64_t get_time_stamp() const { return time_stamp_; }
@@ -114,7 +116,7 @@ class TransactionData {
   Fixed amount_;
   Category category_;
   std::string memo_;
-  uint8 status_;
+  TransactionStatus status_;
   uint32 id_{};
   std::int64_t time_stamp_;
 };

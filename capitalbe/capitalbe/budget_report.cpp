@@ -40,21 +40,21 @@ namespace capitalbe_app {
 // There also seems to be some bugs in the BudgetWindow editor code -- are
 // the items in the budget defaulting to a Weekly period?
 
-typedef enum {
-  map_unchanged = 0,
-  map_changed = 1,
-  map_bad_value = -1
-} MapStatus;
+enum class MapStatus : std::int8_t {
+  unchanged = 0,
+  changed = 1,
+  bad_value = -1
+};
 
-MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
-                                 const int& subtotal, const time_t& start,
+MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
+                                 Subtotal subtotal, const time_t& start,
                                  const time_t& end);
 
 void ReportWindow::compute_budget() {
   std::vector<time_t> timelist;
 
   // Calculate the number of columns and the starting date for each one
-  if (subtotal_mode_ == subtotal_none) {
+  if (subtotal_mode_ == Subtotal::none) {
     timelist.push_back(start_date_);
     timelist.push_back(end_date_);
   } else {
@@ -62,15 +62,15 @@ void ReportWindow::compute_budget() {
       timelist.push_back(t);
 
       switch (subtotal_mode_) {
-        case subtotal_month: {
+        case Subtotal::month: {
           t = increment_date_by_month(t);
           break;
         }
-        case subtotal_quarter: {
+        case Subtotal::quarter: {
           t = increment_date_by_quarter(t);
           break;
         }
-        case subtotal_year: {
+        case Subtotal::year: {
           t = increment_date_by_year(t);
           break;
         }
@@ -116,11 +116,11 @@ void ReportWindow::compute_budget() {
     struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
     switch (subtotal_mode_) {
-      case subtotal_month: {
+      case Subtotal::month: {
         strftime(columntitle, 128, "%b %Y", timestruct);
         break;
       }
-      case subtotal_quarter: {
+      case Subtotal::quarter: {
         char year[10];
         const int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
         strftime(year, 10, "%Y", timestruct);
@@ -128,7 +128,7 @@ void ReportWindow::compute_budget() {
                  year);
         break;
       }
-      case subtotal_year: {
+      case Subtotal::year: {
         strftime(columntitle, 128, "%Y", timestruct);
         break;
       }
@@ -231,10 +231,10 @@ void ReportWindow::compute_budget() {
         map_budget_to_subtotal(budamount, budgetentry.period, subtotal_mode_,
                                subtotal_start, subtotal_end);
 
-    if (mapstatus == map_unchanged) {
+    if (mapstatus == MapStatus::unchanged) {
       continue;
     }
-    if (mapstatus == map_bad_value) {
+    if (mapstatus == MapStatus::bad_value) {
       show_bug(
           "Passed bad value to ReportWindow::BudgetReport:MapBudgetToSubtotal");
       return;
@@ -285,8 +285,8 @@ void ReportWindow::compute_budget() {
   add_row();
 }
 
-MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
-                                 const int& subtotal, const time_t& start,
+MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
+                                 Subtotal subtotal, const time_t& start,
                                  const time_t& end) {
   // Converts a Fixed value into the proper period. When the value is actually
   // converted (Subtotal-Monthly + Budget-Weekly, etc.), MAP_CHANGED is returned
@@ -298,64 +298,64 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
   // periods.
 
   // This is currently unsupported
-  if (subtotal == subtotal_week) {
+  if (subtotal == Subtotal::week) {
     show_bug("Weekly Subtotal period in MapBudgetToSubtotal");
-    return map_bad_value;
+    return MapStatus::bad_value;
   }
 
   struct tm const timestruct = *localtime(&start);
 
   switch (budgetperiod) {
-    case budget_weekly: {
+    case BudgetPeriod::weekly: {
       switch (subtotal) {
-        case subtotal_month: {
+        case Subtotal::month: {
           // Budget = $/Week, Report = Monthly
           fixed *= 4;
           break;
         }
-        case subtotal_quarter: {
+        case Subtotal::quarter: {
           // Budget = $/Week, Report = Quarterly
           // We use the average # of weeks in a quarter for this: 13.
           fixed *= 13;
           break;
         }
-        case subtotal_year: {
+        case Subtotal::year: {
           // Budget = $/Week, Report = Yearly
           fixed *= 52;
           break;
         }
-        case subtotal_none: {
+        case Subtotal::none: {
           // Budget = $/Week, Report = Whatever
           time_t span = end - start;
           span /= SECONDS_PER_WEEK;
           fixed *= static_cast<double>(span);
-          return map_changed;
+          return MapStatus::changed;
         }
         default: {
-          return map_bad_value;
+          return MapStatus::bad_value;
         }
       }
       break;
     }
-    case budget_monthly: {
+    case BudgetPeriod::monthly: {
       switch (subtotal) {
-        case subtotal_month: {
+        case Subtotal::month: {
           // Budget = $/Month, Report = Monthly
           // We do nothing because we want the monthly amount (which is
           // what we were given) in the amount box.
           break;
         }
-        case subtotal_quarter: {
+        case Subtotal::quarter: {
           // Budget = $/Month, Report = Quarterly
           fixed *= 4;
           break;
         }
-        case subtotal_year: {
+        case Subtotal::year: {
           // Budget = $/Month, Report = Quarterly
           fixed *= 12;
           break;
         }
-        case subtotal_none: {
+        case Subtotal::none: {
           // Budget = $/Month, Report = Whatever
           // basing calculations on a 30-day should work well enough
           // for our purposes
@@ -365,19 +365,19 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
           break;
         }
         default: {
-          return map_bad_value;
+          return MapStatus::bad_value;
         }
       }
       break;
     }
-    case budget_quarterly: {
+    case BudgetPeriod::quarterly: {
       switch (subtotal) {
-        case subtotal_month: {
+        case Subtotal::month: {
           // Budget = $/Quarter, Report = Monthly
           // If it's not the beginning of the quarter, return MAP_UNCHANGED
           // so that the caller knows to skip this box in the grid
           if (get_quarter_month_for_date(start) != timestruct.tm_mon + 1) {
-            return map_unchanged;
+            return MapStatus::unchanged;
           }
 
           // Note that we don't do anything if it's the beginning of the
@@ -385,16 +385,16 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
           // for the beginning of the quarter
           break;
         }
-        case subtotal_quarter: {
+        case Subtotal::quarter: {
           // Budget = $/Quarter, Report = Quarterly
           break;
         }
-        case subtotal_year: {
+        case Subtotal::year: {
           // Budget = $/Quarter, Report = Yearly
           fixed *= 4;
           break;
         }
-        case subtotal_none: {
+        case Subtotal::none: {
           // Budget = $/Quarter, Report = Whatever
           // Q1 is 90 days, Q2 is 91, Q3 is 92, Q4 is 91, so we will
           // go with the average: 91
@@ -404,42 +404,42 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
           break;
         }
         default: {
-          return map_bad_value;
+          return MapStatus::bad_value;
         }
       }
       break;
     }
-    case budget_annually: {
+    case BudgetPeriod::annually: {
       switch (subtotal) {
-        case subtotal_month:
-        case subtotal_quarter: {
+        case Subtotal::month:
+        case Subtotal::quarter: {
           // Budget = $/Year, Report = Monthly, Quarterly
           // On yearly basis for a budget item, we only show the
           // amount in January
           if (timestruct.tm_mon != 0) {
-            return map_unchanged;
+            return MapStatus::unchanged;
           }
           break;
         }
-        case subtotal_year: {
+        case Subtotal::year: {
           break;
         }
-        case subtotal_none: {
+        case Subtotal::none: {
           time_t span = end - start;
           span /= SECONDS_PER_YEAR;
           fixed *= static_cast<double>((span < 1) ? 1 : span);
           break;
         }
         default: {
-          return map_bad_value;
+          return MapStatus::bad_value;
         }
       }
       break;
     }
     default:
-      return map_bad_value;
+      return MapStatus::bad_value;
   }
-  return map_changed;
+  return MapStatus::changed;
 }
 
 }  // namespace capitalbe_app

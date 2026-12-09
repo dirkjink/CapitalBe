@@ -30,16 +30,6 @@ inline constexpr std::uint32_t m_show_account_settings =
 inline constexpr std::uint32_t m_select_account = ngui::FourCharCode("slac");
 inline constexpr std::uint32_t m_select_current = ngui::FourCharCode("slcu");
 
-typedef enum {
-  all_transactions = 0,
-  this_month,
-  last_month,
-  this_quarter,
-  last_quarter,
-  this_year,
-  last_year
-} FilterPeriodField;
-
 class RegisterView : public ngui::BView, public Observer {
  public:
   RegisterView(const char* name, int32 select);

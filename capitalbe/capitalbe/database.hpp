@@ -31,7 +31,7 @@ class TransactionType;
 class TransactionData;
 class ScheduledTransData;
 
-enum CategoryType { expenses = 0, income };
+enum class CategoryType : std::uint8_t { expenses, income };
 
 std::string account_type_to_string(const AccountType& type);
 bool is_internal_category(const char* category);
@@ -99,7 +99,7 @@ class Database : public Notifier {
                        const time_t& date, const TransactionType& type,
                        const char* payee, const Fixed& amount,
                        const char* category, const char* memo,
-                       const uint8& status = TRANS_OPEN);
+                       TransactionStatus status = TransactionStatus::open);
   bool add_transaction(TransactionData& data, const bool& newid = true);
   bool remove_transaction(const uint32& transid);
   uint32 next_transaction_id();
@@ -107,7 +107,7 @@ class Database : public Notifier {
   bool get_transaction(const uint32& transid, TransactionData& data);
   bool get_transaction(const uint32& transid, const uint32& accountid,
                        TransactionData& data);
-  void set_transaction_status(const uint32& transid, const uint8& status);
+  void set_transaction_status(const uint32& transid, TransactionStatus status);
 
   bool get_transfer_counterpart(const uint32& transid, TransactionData& data);
   int32 get_transfer_destination(const uint32& transid,

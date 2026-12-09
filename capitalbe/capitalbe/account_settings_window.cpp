@@ -224,7 +224,7 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
       const std::string name(account_name_->Text());
       if (account_ == nullptr) {
         database.add_account(
-            name.c_str(), account_bank, "Open",
+            name.c_str(), AccountType::bank, "Open",
             use_default_->Value() == kControlOn ? nullptr : &custom_locale);
         account_ = database.account_by_name(name.c_str());
       } else {
@@ -337,11 +337,11 @@ bool AccountSettingsWindow::get_opening_transaction() {
 
     const std::string status = query.get_string_field(8);
     if (i_compare(status, "Reconciled") == 0) {
-      opening_transaction_.set_status(TRANS_RECONCILED);
+      opening_transaction_.set_status(TransactionStatus::reconciled);
     } else if (i_compare(status, "Cleared") == 0) {
-      opening_transaction_.set_status(TRANS_CLEARED);
+      opening_transaction_.set_status(TransactionStatus::cleared);
     } else {
-      opening_transaction_.set_status(TRANS_OPEN);
+      opening_transaction_.set_status(TransactionStatus::open);
     }
   }
   return found;

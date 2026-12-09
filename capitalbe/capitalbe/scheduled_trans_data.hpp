@@ -21,9 +21,10 @@ class ScheduledTransData : public TransactionData {
                      const TransactionInterval& interval,
                      const int32& count = 0);
   ScheduledTransData(const ScheduledTransData& trans);
-  ScheduledTransData(const TransactionData& data,
-                     const TransactionInterval& interval = scheduled_monthly,
-                     const int32& count = 0);
+  ScheduledTransData(
+      const TransactionData& data,
+      const TransactionInterval& interval = TransactionInterval::monthly,
+      const int32& count = 0);
   ~ScheduledTransData() override;
 
   ScheduledTransData& operator=(const ScheduledTransData& from);

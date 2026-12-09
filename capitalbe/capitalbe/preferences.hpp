@@ -33,7 +33,7 @@ Status load_preferences();
 // %APPDATA% under Windows, ~/Library/Application Support under macOS.
 std::filesystem::path user_settings_directory();
 
-typedef enum { cb_muted_text = 0, cb_muted_bg, cb_alt_row } CapitalBeMuted;
+enum class CapitalBeMuted : std::uint8_t { text, background, alt_row };
 
 float get_muted_tint(const ngui::gfx::Color& color, const CapitalBeMuted& type);
 

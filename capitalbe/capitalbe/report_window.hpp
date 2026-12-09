@@ -33,21 +33,15 @@ class StickyDrawButton;
 class DateBox;
 
 // This is ordered from smallest interval to largest for a reason. :^)
-// Note that if this is changed, you need to also change the BUDGET_ enum in
-// Budget.h. The BudgetReport code depends on them having the same values
-enum {
-  subtotal_week = 0,
-  subtotal_month,
-  subtotal_quarter,
-  subtotal_year,
-  subtotal_none
-};
+// Note that if this is changed, you need to also change BudgetPeriod in
+// budget.hpp. The budget report depends on them having the same values.
+enum class Subtotal : std::uint8_t { week, month, quarter, year, none };
 
-enum {
-  report_cash_flow = 0,
-  report_net_worth,
-  report_transactions,
-  report_budget
+enum class ReportKind : std::uint8_t {
+  cash_flow,
+  net_worth,
+  transactions,
+  budget
 };
 
 // NewGUI port: FrameResized() and _FixGridScrollbar() are gone. They set the
@@ -85,8 +79,8 @@ class ReportWindow : public ngui::BWindow, public Observer {
   DateBox *start_date_box_, *end_date_box_;
   StickyDrawButton* graph_button_{nullptr};
 
-  uint8 subtotal_mode_{subtotal_none};
-  uint8 report_mode_{report_cash_flow};
+  Subtotal subtotal_mode_{Subtotal::none};
+  ReportKind report_mode_{ReportKind::cash_flow};
   time_t start_date_, end_date_;
 
   ngui::BFont title_font_, header_font_;

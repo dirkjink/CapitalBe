@@ -131,11 +131,11 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
 
     std::string status = query.get_string_field(8);
     if (i_compare(status, "Reconciled") == 0) {
-      data.set_status(TRANS_RECONCILED);
+      data.set_status(TransactionStatus::reconciled);
     } else if (i_compare(status, "Cleared") == 0) {
-      data.set_status(TRANS_CLEARED);
+      data.set_status(TransactionStatus::cleared);
     } else {
-      data.set_status(TRANS_OPEN);
+      data.set_status(TransactionStatus::open);
     }
 
     query.next_row();
@@ -170,11 +170,11 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
 
       status = query.get_string_field(8);
       if (i_compare(status, "Reconciled") == 0) {
-        data.set_status(TRANS_RECONCILED);
+        data.set_status(TransactionStatus::reconciled);
       } else if (i_compare(status, "Cleared") == 0) {
-        data.set_status(TRANS_CLEARED);
+        data.set_status(TransactionStatus::cleared);
       } else {
-        data.set_status(TRANS_OPEN);
+        data.set_status(TransactionStatus::open);
       }
 
       query.next_row();
@@ -542,7 +542,7 @@ TransactionContext::~TransactionContext() {
   (void)target_.SendMessage(m_context_close);
 }
 
-void TransactionView::calculate_period(int32 period, time_t& start,
+void TransactionView::calculate_period(FilterPeriodField period, time_t& start,
                                        time_t& end) {
   const time_t now = time(nullptr);
   struct tm const tm_now = *localtime(&now);
@@ -555,7 +555,7 @@ void TransactionView::calculate_period(int32 period, time_t& start,
   struct tm tm_end = {};
 
   switch (period) {
-    case this_month:
+    case FilterPeriodField::this_month:
       tm_start.tm_year = year - 1900;
       tm_start.tm_mon = month - 1;
       tm_start.tm_mday = 1;
@@ -565,7 +565,7 @@ void TransactionView::calculate_period(int32 period, time_t& start,
       tm_end.tm_mday = 1;
       break;
 
-    case last_month:
+    case FilterPeriodField::last_month:
       if (month == 1) {
         tm_start.tm_year = year - 1900 - 1;
         tm_start.tm_mon = 11;
@@ -579,7 +579,7 @@ void TransactionView::calculate_period(int32 period, time_t& start,
       tm_end.tm_mon += 1;
       break;
 
-    case this_quarter:
+    case FilterPeriodField::this_quarter:
       tm_start.tm_year = year - 1900;
       tm_start.tm_mon = (month - 1) / 3 * 3;
       tm_start.tm_mday = 1;
@@ -588,7 +588,7 @@ void TransactionView::calculate_period(int32 period, time_t& start,
       tm_end.tm_mon += 3;
       break;
 
-    case last_quarter:
+    case FilterPeriodField::last_quarter:
       tm_start.tm_year = year - 1900;
       tm_start.tm_mon = ((month - 1) / 3 * 3) - 3;
       if (tm_start.tm_mon < 0) {
@@ -601,7 +601,7 @@ void TransactionView::calculate_period(int32 period, time_t& start,
       tm_end.tm_mon += 3;
       break;
 
-    case this_year:
+    case FilterPeriodField::this_year:
       tm_start.tm_year = year - 1900;
       tm_start.tm_mon = 0;
       tm_start.tm_mday = 1;
@@ -611,7 +611,7 @@ void TransactionView::calculate_period(int32 period, time_t& start,
       tm_end.tm_mday = 1;
       break;
 
-    case last_year:
+    case FilterPeriodField::last_year:
       tm_start.tm_year = year - 1900 - 1;
       tm_start.tm_mon = 0;
       tm_start.tm_mday = 1;
@@ -694,8 +694,9 @@ std::string TransactionView::generate_query_command(int32 account_id,
       has_conditions = true;
     }
 
-    const int32 period = message->GetInt32("period", 0);
-    if (period != 0) {
+    const auto period =
+        static_cast<FilterPeriodField>(message->GetInt32("period", 0));
+    if (period != FilterPeriodField::all_transactions) {
       time_t period_start = 0;
       time_t period_end = 0;
       // Calculate start and end timestamp for period

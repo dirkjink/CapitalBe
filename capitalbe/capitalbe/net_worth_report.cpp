@@ -33,20 +33,20 @@ void ReportWindow::compute_net_worth() {
   // Calculate the number of columns and the starting date for each one
   std::vector<time_t> timelist;
 
-  if (subtotal_mode_ != subtotal_none) {
+  if (subtotal_mode_ != Subtotal::none) {
     for (time_t t = start_date_; t < end_date_;) {
       timelist.push_back(t);
 
       switch (subtotal_mode_) {
-        case subtotal_month: {
+        case Subtotal::month: {
           t = increment_date_by_month(t);
           break;
         }
-        case subtotal_quarter: {
+        case Subtotal::quarter: {
           t = increment_date_by_quarter(t);
           break;
         }
-        case subtotal_year: {
+        case Subtotal::year: {
           t = increment_date_by_year(t);
           break;
         }
