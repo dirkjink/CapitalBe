@@ -44,6 +44,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "SplitView"
 
+namespace capitalbe_app {
+
 // NewGUI port: Haiku's BStringView drew in its high color, which the split
 // total set to the failure color when the splits don't add up. NewGUI's
 // BStringView has no text color, so this one draws its text itself.
@@ -972,3 +974,5 @@ Fixed SplitView::calculate_total() {
 
   return total;
 }
+
+}  // namespace capitalbe_app

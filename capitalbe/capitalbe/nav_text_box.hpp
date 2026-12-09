@@ -10,6 +10,8 @@
 
 #include <capitalbe/auto_text_control.hpp>
 
+namespace capitalbe_app {
+
 class NavTextBox;
 
 class NavTextBoxFilter : public AutoTextControlFilter {
@@ -34,3 +36,5 @@ class NavTextBox : public AutoTextControl {
   friend NavTextBoxFilter;
   bool filter_tab_{true};
 };
+
+}  // namespace capitalbe_app

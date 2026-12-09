@@ -13,6 +13,8 @@
 
 #include <capitalbe/split_view.hpp>
 
+namespace capitalbe_app {
+
 // NewGUI port: a common filter of the window, which owns it while the view is
 // in the window. NewGUI's key messages go to the window, which gives them to
 // its focus view: the filter looks at Window()->CurrentFocus() (Haiku: the
@@ -29,3 +31,5 @@ class SplitViewFilter : public ngui::BMessageFilter {
   SplitView* view_;
   std::string payee_text_;
 };
+
+}  // namespace capitalbe_app

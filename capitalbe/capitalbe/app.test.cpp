@@ -24,6 +24,8 @@
 using namespace ngui;
 using namespace ngui::test;
 
+namespace capitalbe_app {
+
 namespace {
 
 // A fresh settings folder and ledger in the temporary directory.
@@ -119,3 +121,5 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   EXPECT_EQ(count, 1);
   save_snapshot(main, "main-window");
 }
+
+}  // namespace capitalbe_app

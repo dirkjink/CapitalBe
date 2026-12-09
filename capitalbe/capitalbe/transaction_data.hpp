@@ -16,6 +16,8 @@
 #include <cstdio>
 #include <string>
 
+namespace capitalbe_app {
+
 class TransactionData {
  public:
   TransactionData();
@@ -116,3 +118,5 @@ class TransactionData {
   uint32 id_{};
   std::int64_t time_stamp_;
 };
+
+}  // namespace capitalbe_app

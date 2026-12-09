@@ -14,6 +14,8 @@
 #include <string>
 #include <string_view>
 
+namespace capitalbe_app {
+
 class CategoryBox;
 
 enum { m_category_autocomplete = 'cata' };
@@ -60,3 +62,5 @@ class CategoryBox : public AutoTextControl {
   std::unique_ptr<ngui::BMessage> retry_message_;
   bool asking_{false};
 };
+
+}  // namespace capitalbe_app

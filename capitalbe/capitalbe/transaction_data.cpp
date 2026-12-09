@@ -20,6 +20,8 @@
 #define STRACE(x) /* nothing */
 #endif
 
+namespace capitalbe_app {
+
 TransactionData::TransactionData()
     : date_(0),
       type_(""),
@@ -203,3 +205,5 @@ bool TransactionData::is_valid() const {
 
   return true;
 }
+
+}  // namespace capitalbe_app

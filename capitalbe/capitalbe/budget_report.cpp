@@ -28,6 +28,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "BudgetWindow"
 
+namespace capitalbe_app {
+
 // Status: different tack on the same task - go one row at a time by querying
 // once for all transactions in the category within the time range and
 // iterating over the row. Right now, it only acts on the first category in
@@ -439,3 +441,5 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
   }
   return map_changed;
 }
+
+}  // namespace capitalbe_app

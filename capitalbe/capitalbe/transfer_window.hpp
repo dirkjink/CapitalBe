@@ -26,6 +26,8 @@
 #define M_CREATE_TRANSFER 'crtn'
 #define M_EDIT_TRANSFER 'edtn'
 
+namespace capitalbe_app {
+
 class DateBox;
 class CurrencyBox;
 
@@ -58,3 +60,5 @@ class TransferWindow : public ngui::BWindow {
   ngui::BMessenger messenger_;
   ngui::BMessage message_;
 };
+
+}  // namespace capitalbe_app

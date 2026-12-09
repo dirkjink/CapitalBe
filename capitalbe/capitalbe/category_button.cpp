@@ -27,6 +27,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CategoryButton"
 
+namespace capitalbe_app {
+
 enum {
   m_show_popup,
   m_close_popup,
@@ -215,3 +217,5 @@ CategoryPopUp::CategoryPopUp(const char* name, BMessenger target)
 }
 
 CategoryPopUp::~CategoryPopUp() { (void)target_.SendMessage(m_close_popup); }
+
+}  // namespace capitalbe_app

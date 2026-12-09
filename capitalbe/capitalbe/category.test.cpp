@@ -8,6 +8,8 @@
 
 #include <string>
 
+namespace capitalbe_app {
+
 // A category holds names with amounts and memos; outside the list there is
 // nothing.
 TEST(CategoryTest, HoldsNamesAmountsAndMemos) {
@@ -116,3 +118,5 @@ TEST(CategoryTest, FlattensToXml) {
   EXPECT_NE(xml.find("Amount=\"150\""), std::string::npos);
   EXPECT_EQ(xml.find("Fun & Games"), std::string::npos);
 }
+
+}  // namespace capitalbe_app

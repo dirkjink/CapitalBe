@@ -10,6 +10,8 @@
 #include <capitalbe/scheduled_trans_data.hpp>
 #include <capitalbe/time_support.hpp>
 
+namespace capitalbe_app {
+
 ScheduledTransData::ScheduledTransData()
     : interval_(scheduled_unknown),
       count_(0),
@@ -102,3 +104,5 @@ void ScheduledTransData::make_empty() {
   count_ = 0;
   destination_ = -1;
 }
+
+}  // namespace capitalbe_app

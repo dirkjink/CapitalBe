@@ -18,6 +18,8 @@
 
 #include <filesystem>
 
+namespace capitalbe_app {
+
 extern ngui::BLocker prefs_lock;
 extern ngui::BMessage preferences;
 extern std::filesystem::path settings_path;
@@ -40,3 +42,5 @@ ngui::gfx::Color ui_color(ngui::BColorWhich which);
 bool is_dark(const ngui::gfx::Color& color);
 // Haiku's B_FAILURE_COLOR, which NewGUI's palette lacks.
 ngui::gfx::Color failure_color();
+
+}  // namespace capitalbe_app

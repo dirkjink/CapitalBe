@@ -21,6 +21,8 @@
 #define STRACE(x) /* nothing */
 #endif
 
+namespace capitalbe_app {
+
 Transaction::Transaction() = default;
 
 void TransactionType::set_type(const char* data) {
@@ -41,3 +43,5 @@ void TransactionType::set_type(const char* data) {
     type_code_ = trans_other;
   }
 }
+
+}  // namespace capitalbe_app

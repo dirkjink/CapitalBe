@@ -13,6 +13,8 @@
 
 #include <string>
 
+namespace capitalbe_app {
+
 void init_transaction_item_layout(ngui::BView* owner);
 
 class TransactionItem : public ngui::BListItem {
@@ -44,3 +46,5 @@ class TransactionItem : public ngui::BListItem {
   uint8 status_;
   uint32 id_;
 };
+
+}  // namespace capitalbe_app

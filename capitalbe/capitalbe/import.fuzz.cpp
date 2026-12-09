@@ -18,6 +18,8 @@
 #include <string>
 #include <string_view>
 
+namespace capitalbe_app {
+
 namespace {
 
 bool bug_reported = false;
@@ -61,6 +63,10 @@ void check(bool invariant,
 }
 
 }  // namespace
+
+}  // namespace capitalbe_app
+
+using namespace capitalbe_app;
 
 // libFuzzer's entry point; the name is fixed by libFuzzer.
 // NOLINTNEXTLINE(readability-identifier-naming)

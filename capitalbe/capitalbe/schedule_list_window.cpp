@@ -37,6 +37,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 // NewGUI port: Haiku's B_SECONDARY_MOUSE_BUTTON (the bits of "buttons"), which
 // NewGUI does not name
 static constexpr uint32 secondary_mouse_button = 2;
@@ -320,3 +322,5 @@ ScheduleContext::ScheduleContext(const char* name, BMessenger target)
 ScheduleContext::~ScheduleContext() {
   (void)target_.SendMessage(m_close_context);
 }
+
+}  // namespace capitalbe_app

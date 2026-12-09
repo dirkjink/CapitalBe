@@ -11,6 +11,8 @@
 
 #include <ngui/View.h>
 
+namespace capitalbe_app {
+
 // In pixels, as float for the coordinates they go into; the values are
 // whole pixels (init_transaction_item_layout()).
 float t_left_padding();
@@ -20,3 +22,5 @@ float t_date_width();
 float t_amount_width();
 
 void init_transaction_item_layout(ngui::BView* owner);
+
+}  // namespace capitalbe_app

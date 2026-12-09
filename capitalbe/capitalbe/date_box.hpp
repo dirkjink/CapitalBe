@@ -11,6 +11,8 @@
 
 #include <time.h>
 
+namespace capitalbe_app {
+
 class DateBox;
 
 class DateBoxFilter : public AutoTextControlFilter {
@@ -37,3 +39,5 @@ class DateBox : public AutoTextControl {
   time_t current_date_;
   bool filter_tab_{true};
 };
+
+}  // namespace capitalbe_app

@@ -33,6 +33,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TransactionEdit"
 
+namespace capitalbe_app {
+
 // NewGUI port: Haiku's StrokeLine() of a one pixel wide horizontal or vertical
 // line between the pixels \a a and \a b (both included, as in Haiku)
 static void stroke_line(DrawContext& context, gfx::Point a, gfx::Point b,
@@ -284,3 +286,5 @@ void TransactionItem::set_data(const TransactionData& trans) {
   status_ = trans.status();
   id_ = trans.get_id();
 }
+
+}  // namespace capitalbe_app

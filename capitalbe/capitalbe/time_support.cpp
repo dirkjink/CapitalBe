@@ -8,6 +8,8 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/time_support.hpp>
 
+namespace capitalbe_app {
+
 time_t increment_date_by_day(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_mday++;
@@ -314,3 +316,5 @@ int get_quarter_month_for_date(const time_t& t) {
   // also have to factor in that this number is indexed from 0, not 1.
   return (quarter * 3) - 2;
 }
+
+}  // namespace capitalbe_app

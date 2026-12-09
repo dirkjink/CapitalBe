@@ -18,6 +18,8 @@
 #include <memory>
 #include <vector>
 
+namespace capitalbe_app {
+
 class ScheduledTransData;
 
 enum { m_remove_item = 'rmit', m_selection, m_close_context };
@@ -57,3 +59,5 @@ class ScheduleListWindow : public ngui::BWindow {
  public:
   ScheduleListWindow(const ngui::gfx::Rect& frame);
 };
+
+}  // namespace capitalbe_app

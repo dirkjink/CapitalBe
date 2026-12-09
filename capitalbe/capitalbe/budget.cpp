@@ -14,6 +14,8 @@
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "BudgetWindow"
 
+namespace capitalbe_app {
+
 BudgetEntry::BudgetEntry() { set("", 0, budget_monthly, true); }
 
 BudgetEntry::BudgetEntry(const char* nm, const Fixed& amt,
@@ -85,3 +87,5 @@ BudgetPeriod string_to_budget_period(const char* string) {
 
   return budget_unknown;
 }
+
+}  // namespace capitalbe_app

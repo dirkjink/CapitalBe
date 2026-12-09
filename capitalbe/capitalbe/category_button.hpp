@@ -13,6 +13,8 @@
 
 #include <capitalbe/category_box.hpp>
 
+namespace capitalbe_app {
+
 class CategoryButton : public ngui::BButton {
  public:
   CategoryButton(CategoryBox* box);
@@ -38,3 +40,5 @@ class CategoryPopUp : public ngui::BPopUpMenu {
  private:
   ngui::BMessenger target_;
 };
+
+}  // namespace capitalbe_app

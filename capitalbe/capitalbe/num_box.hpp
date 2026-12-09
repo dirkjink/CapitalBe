@@ -10,6 +10,8 @@
 
 #include <capitalbe/auto_text_control.hpp>
 
+namespace capitalbe_app {
+
 class NumBox;
 
 class NumBoxFilter : public AutoTextControlFilter {
@@ -38,3 +40,5 @@ class NumBox : public AutoTextControl {
   bool filter_tab_{true};
   bool allow_negatives_{true};
 };
+
+}  // namespace capitalbe_app

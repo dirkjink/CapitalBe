@@ -14,6 +14,8 @@
 
 #include <capitalbe/date_box.hpp>
 
+namespace capitalbe_app {
+
 class CalendarButton : public ngui::BButton {
  public:
   CalendarButton(DateBox* box);
@@ -32,3 +34,5 @@ class CalendarButton : public ngui::BButton {
   ngui::BMessenger calendar_window_;
   std::string day_;
 };
+
+}  // namespace capitalbe_app

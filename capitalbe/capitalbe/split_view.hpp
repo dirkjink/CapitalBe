@@ -25,6 +25,8 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/transaction_data.hpp>
 
+namespace capitalbe_app {
+
 enum {
   m_add_split = 'mads',
   m_remove_split,
@@ -112,3 +114,5 @@ class SplitView : public ngui::BView, public Observer {
   bool start_expanded_{false};
   TransactionData transaction_;
 };
+
+}  // namespace capitalbe_app

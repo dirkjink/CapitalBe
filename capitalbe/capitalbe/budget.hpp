@@ -11,6 +11,8 @@
 
 #include <string>
 
+namespace capitalbe_app {
+
 // This is ordered from smallest interval to largest for a reason. :^)
 // Note that if this is changed, you need to also change the SUBTOTAL_ enum in
 // ReportWindow.h. The BudgetReport code depends on them having the same values
@@ -40,3 +42,5 @@ class BudgetEntry {
 
 std::string budget_period_to_string(const BudgetPeriod& period);
 BudgetPeriod string_to_budget_period(const char* string);
+
+}  // namespace capitalbe_app

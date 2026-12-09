@@ -20,6 +20,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 enum { m_show_calender, m_set_date };
 
 CalendarButton::CalendarButton(DateBox* datebox)
@@ -163,3 +165,5 @@ void CalendarButton::show_pop_up_calendar() {
     calendar_window_ = *messenger;
   }
 }
+
+}  // namespace capitalbe_app

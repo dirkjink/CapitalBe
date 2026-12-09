@@ -16,6 +16,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 BLocker prefs_lock;
 BMessage preferences;
 std::filesystem::path settings_path;
@@ -120,3 +122,5 @@ gfx::Color failure_color() {
   // Haiku's default B_FAILURE_COLOR, light and dark alike
   return gfx::Color::FromRgba8(255, 65, 54);
 }
+
+}  // namespace capitalbe_app

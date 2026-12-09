@@ -44,6 +44,8 @@
 #define WATCH_ACTIONS 0xFFFFFFFF
 #define WATCH_ALL 0xFFFFFFFFFFFFFFFFLL
 
+namespace capitalbe_app {
+
 // The message a notification travels in to an observer with a target.
 enum { m_observer_notify = 'obnt' };
 
@@ -140,3 +142,5 @@ class Notifier {
   std::vector<Observer*> observer_list_;
   bool enabled_{true};
 };
+
+}  // namespace capitalbe_app

@@ -10,6 +10,8 @@
 #include <algorithm>
 #include <cmath>
 
+namespace capitalbe_app {
+
 // NewGUI port: every value goes through these, so that a Fixed stays within
 // max_cents and no operation overflows (see Fixed.h). Found by the fuzz
 // targets (*.fuzz.cpp): amounts from QIF files and ledgers overflowed.
@@ -205,3 +207,5 @@ Fixed& Fixed::operator=(const int64& from) {
   value_ = cents(from);
   return *this;
 }
+
+}  // namespace capitalbe_app

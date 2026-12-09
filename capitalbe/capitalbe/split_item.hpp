@@ -13,6 +13,8 @@
 
 #include <string>
 
+namespace capitalbe_app {
+
 class SplitItem : public ngui::BStringItem {
  public:
   SplitItem();
@@ -34,3 +36,5 @@ class SplitItem : public ngui::BStringItem {
   Fixed amount_;
   std::string memo_;
 };
+
+}  // namespace capitalbe_app

@@ -14,6 +14,8 @@
 #include <string>
 #include <vector>
 
+namespace capitalbe_app {
+
 class ReportGrid {
  public:
   ReportGrid(const uint32& width, const uint32& height);
@@ -68,3 +70,5 @@ class ReportGrid {
   std::vector<std::unique_ptr<GridRecord>> list_;
   uint32 width_;
 };
+
+}  // namespace capitalbe_app

@@ -23,6 +23,8 @@
 #include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/notifier.hpp>
 
+namespace capitalbe_app {
+
 class Fixed;
 class BudgetEntry;
 class TransactionType;
@@ -171,3 +173,5 @@ std::string reportable_error(CppSQLite3Exception& exception);
 extern Locale default_locale;
 extern Locale current_locale;
 extern Database database;
+
+}  // namespace capitalbe_app

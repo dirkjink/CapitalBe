@@ -8,6 +8,8 @@
 
 #include <ctime>
 
+namespace capitalbe_app {
+
 namespace {
 
 // Local noon of a day, away from the hours a change of daylight saving time
@@ -152,3 +154,5 @@ TEST(TimeSupportTest, NamesMonths) {
   EXPECT_FALSE(get_short_month_name(0).empty());
   EXPECT_NE(get_short_month_name(0), get_short_month_name(1));
 }
+
+}  // namespace capitalbe_app

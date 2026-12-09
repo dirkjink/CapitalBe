@@ -38,6 +38,8 @@
 #include <capitalbe/cpp_sqlite3.hpp>
 #include <cstdlib>
 
+namespace capitalbe_app {
+
 // Named constant for passing to CppSQLite3Exception when passing it a string
 // that cannot be deleted.
 static const bool dont_delete_msg = false;
@@ -1269,3 +1271,5 @@ int sqlite3_decode_binary(const unsigned char* in, unsigned char* out) {
   }
   return i;
 }
+
+}  // namespace capitalbe_app

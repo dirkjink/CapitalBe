@@ -31,6 +31,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ScheduledTransItem"
 
+namespace capitalbe_app {
+
 namespace {
 
 // NewGUI port: Haiku's BRect with its inclusive right and bottom, to keep the
@@ -255,3 +257,5 @@ void ScheduledTransItem::set_data(const TransactionData& trans) {
   memo_ = trans.memo();
   id_ = trans.get_id();
 }
+
+}  // namespace capitalbe_app

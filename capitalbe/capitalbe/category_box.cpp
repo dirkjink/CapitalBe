@@ -25,6 +25,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CategoryWindow"
 
+namespace capitalbe_app {
+
 enum {
   // NewGUI port: the answer of the alert of ask_for_type()
   m_category_type_chosen = 'catc'
@@ -232,3 +234,5 @@ void CategoryBox::ask_for_type(const char* title, const std::string& text,
     retry_message_.reset();
   }
 }
+
+}  // namespace capitalbe_app

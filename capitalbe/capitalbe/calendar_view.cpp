@@ -37,6 +37,8 @@
 using namespace ngui;
 using namespace std::chrono;
 
+namespace capitalbe_app {
+
 namespace {
 
 // The number of day name styles _PopulateDayNames() knows (Haiku:
@@ -1081,3 +1083,5 @@ gfx::Rect CalendarView::rect_of_day(const Selection& selection) const {
 
   return frame;
 }
+
+}  // namespace capitalbe_app

@@ -12,6 +12,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 void print_notification(const uint64& value, const BMessage* msg) {
   std::string action;
   if ((value & WATCH_CREATE) != 0U) {
@@ -83,3 +85,5 @@ bool Observer::dispatch_notification(const BMessage* message) {
   }
   return true;
 }
+
+}  // namespace capitalbe_app

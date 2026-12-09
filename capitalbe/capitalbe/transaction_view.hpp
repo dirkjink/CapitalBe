@@ -26,6 +26,8 @@
 #define M_TRANSACTION_SELECTED 'trsl'
 #define M_TRANSACTION_INVOKED 'trin'
 
+namespace capitalbe_app {
+
 class TransactionItem;
 
 class TransactionList : public ngui::BListView {
@@ -87,3 +89,5 @@ class TransactionView : public ngui::BView, public Observer {
   TransactionList* list_view_;
   ngui::BScrollView* scroll_view_;
 };
+
+}  // namespace capitalbe_app

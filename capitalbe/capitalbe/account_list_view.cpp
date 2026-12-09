@@ -33,6 +33,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Account"
 
+namespace capitalbe_app {
+
 // NewGUI port: Haiku's B_SECONDARY_MOUSE_BUTTON, which NewGUI's public
 // headers lack (its sources use the value of the "buttons" field, 2)
 static constexpr int32 secondary_mouse_button = 2;
@@ -210,3 +212,5 @@ AccountContext::~AccountContext() {
 
 AccountContext::AccountContext(const char* name, BMessenger target)
     : BPopUpMenu(name, false, false), target_(std::move(target)) {}
+
+}  // namespace capitalbe_app

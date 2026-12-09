@@ -20,6 +20,8 @@ class BMessage;
 class BStringView;
 }  // namespace ngui
 
+namespace capitalbe_app {
+
 class CalendarView;
 
 /*! NewGUI port: a window of its own thread (BLooper::Run()); the date the
@@ -57,3 +59,5 @@ class CalendarMenuWindow : public ngui::BWindow {
   std::unique_ptr<ngui::BMessage> invocation_message_;
   bool suppress_first_close_{true};
 };
+
+}  // namespace capitalbe_app

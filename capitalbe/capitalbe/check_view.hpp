@@ -20,6 +20,8 @@
 #include <capitalbe/help.hpp>
 #include <capitalbe/notifier.hpp>
 
+namespace capitalbe_app {
+
 enum {
   m_date_changed = 'dtch',
   m_payee_changed = 'pych',
@@ -63,3 +65,5 @@ class CheckView : public ngui::BView, public Observer {
 
   ngui::BButton* enter_;
 };
+
+}  // namespace capitalbe_app

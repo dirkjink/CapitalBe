@@ -20,6 +20,8 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/transaction_view.hpp>
 
+namespace capitalbe_app {
+
 class CheckView;
 class FilterView;
 
@@ -67,3 +69,5 @@ class RegisterView : public ngui::BView, public Observer {
   TransactionView* transaction_view_;
   int32 selected_acc_;
 };
+
+}  // namespace capitalbe_app

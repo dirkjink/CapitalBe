@@ -48,6 +48,8 @@
 
 #define CPPSQLITE_ERROR 1000
 
+namespace capitalbe_app {
+
 class CppSQLite3Exception {
  public:
   CppSQLite3Exception(int err_code, const char* err_mess,
@@ -305,3 +307,5 @@ class CppSQLite3DB {
   sqlite3* db_{nullptr};
   int busy_timeout_ms_{60000};
 };
+
+}  // namespace capitalbe_app

@@ -16,6 +16,8 @@
 #include <ngui/TextControl.h>
 #include <ngui/View.h>
 
+namespace capitalbe_app {
+
 enum {
   m_filter_changed = 'flch',
   m_clear_filter = 'clar',
@@ -50,3 +52,5 @@ class FilterView : public ngui::BView {
 
   ngui::BMessenger messenger_;
 };
+
+}  // namespace capitalbe_app

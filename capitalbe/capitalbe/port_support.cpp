@@ -20,6 +20,8 @@
 #include <cstdarg>
 #include <vector>
 
+namespace capitalbe_app {
+
 std::int64_t real_time_clock_usecs() {
   return std::chrono::duration_cast<std::chrono::microseconds>(
              std::chrono::system_clock::now().time_since_epoch())
@@ -152,3 +154,5 @@ std::string format(const char* format, ...) {
   va_end(args);
   return result;
 }
+
+}  // namespace capitalbe_app

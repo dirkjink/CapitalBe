@@ -15,6 +15,8 @@
 
 #include <memory>
 
+namespace capitalbe_app {
+
 class StickyDrawButton : public ngui::BButton {
  public:
   StickyDrawButton(ngui::gfx::Rect frame, const char* name,
@@ -45,3 +47,5 @@ class StickyDrawButton : public ngui::BButton {
   // true if in state two
   int32 button_state_;
 };
+
+}  // namespace capitalbe_app

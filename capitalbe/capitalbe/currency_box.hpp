@@ -9,6 +9,8 @@
 
 #include <capitalbe/nav_text_box.hpp>
 
+namespace capitalbe_app {
+
 class CurrencyBox;
 
 class CurrencyBoxFilter : public NavTextBoxFilter {
@@ -30,3 +32,5 @@ class CurrencyBox : public NavTextBox {
  private:
   friend CurrencyBoxFilter;
 };
+
+}  // namespace capitalbe_app

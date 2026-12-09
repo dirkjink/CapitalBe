@@ -13,6 +13,8 @@
 #include <ngui/Message.h>
 #include <ngui/Window.h>
 
+namespace capitalbe_app {
+
 class TransactionData;
 
 class TransactionEditWindow : public ngui::BWindow {
@@ -23,3 +25,5 @@ class TransactionEditWindow : public ngui::BWindow {
  private:
   SplitView* split_view_;
 };
+
+}  // namespace capitalbe_app

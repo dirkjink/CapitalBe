@@ -18,6 +18,8 @@
 
 #include <time.h>
 
+namespace capitalbe_app {
+
 /*! A month as a grid of days, with the names of the weekdays above and the
     week numbers on the left (Haiku's BCalendarView).
 
@@ -198,3 +200,5 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   CalendarView(const CalendarView& view) = delete;
   CalendarView& operator=(const CalendarView& view) = delete;
 };
+
+}  // namespace capitalbe_app

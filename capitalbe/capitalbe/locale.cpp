@@ -37,6 +37,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 // NewGUI port: App.h's M_QUIT_NOW and MainWindow.h's issues_url, without
 // including the GUI's headers into the data core.
 static const uint32 quit_now_message = 'qnow';
@@ -655,3 +657,5 @@ void illegal_chars_to_entities(std::string* string) {
   replace_all(*string, "'", "&apos;");
   replace_all(*string, "\"", "&quot;");
 }
+
+}  // namespace capitalbe_app

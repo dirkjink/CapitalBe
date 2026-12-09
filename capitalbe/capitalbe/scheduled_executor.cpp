@@ -15,6 +15,8 @@
 #include <string>
 #include <vector>
 
+namespace capitalbe_app {
+
 void handle_scheduled_transactions() {
   // This function does one thing: enter any transactions which are
   // scheduled for entry
@@ -122,3 +124,5 @@ void handle_scheduled_transactions() {
     }
   }
 }
+
+}  // namespace capitalbe_app

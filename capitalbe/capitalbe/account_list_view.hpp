@@ -14,6 +14,8 @@
 #include <ngui/Messenger.h>
 #include <ngui/PopUpMenu.h>
 
+namespace capitalbe_app {
+
 class Account;
 
 class AccountList : public ngui::BListView {
@@ -57,3 +59,5 @@ class AccountListItem : public ngui::BListItem {
   Account* account_;
   bool enabled_{true};
 };
+
+}  // namespace capitalbe_app

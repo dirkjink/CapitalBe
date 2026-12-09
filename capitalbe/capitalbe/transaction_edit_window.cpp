@@ -28,6 +28,8 @@ using namespace ngui;
 
 #define M_TOGGLE_SPLIT 'tspl'
 
+namespace capitalbe_app {
+
 TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
     : BWindow(gfx::Rect{}, B_TRANSLATE("Edit transaction"),
               BWindowLook::Document, BWindowFeel::FloatingApp,
@@ -114,3 +116,5 @@ void TransactionEditWindow::MessageReceived(BMessage* msg) {
       BWindow::MessageReceived(msg);
   }
 }
+
+}  // namespace capitalbe_app

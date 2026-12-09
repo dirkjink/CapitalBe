@@ -23,6 +23,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 float compose_icon_size(int32 size) {
   const float scale = std::max(1.0F, BFont::Plain().Size() / 12.0F);
   return ceilf(static_cast<float>(size) * scale);
@@ -194,3 +196,5 @@ void IconMenuItem::set_icon_from_type(const char* icon_type) {
     device_icon_.reset();
   }
 }
+
+}  // namespace capitalbe_app

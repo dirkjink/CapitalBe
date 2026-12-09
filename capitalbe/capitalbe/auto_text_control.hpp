@@ -13,6 +13,8 @@
 
 #include <memory>
 
+namespace capitalbe_app {
+
 class AutoTextControlFilter;
 
 // NewGUI port: whether the modifiers \a mod of a key message include \a key
@@ -99,3 +101,5 @@ class AutoTextControlFilter : public ngui::BMessageFilter {
   ngui::BMessage* current_message_{nullptr};
   std::unique_ptr<ngui::BMessenger> messenger_;
 };
+
+}  // namespace capitalbe_app

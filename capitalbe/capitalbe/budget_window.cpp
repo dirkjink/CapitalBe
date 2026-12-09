@@ -41,6 +41,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "BudgetWindow"
 
+namespace capitalbe_app {
+
 enum {
   m_categories_changed = 'mccc',
 
@@ -946,3 +948,5 @@ void BudgetWindow::build_category_list() {
                               B_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
                           0);
 }
+
+}  // namespace capitalbe_app

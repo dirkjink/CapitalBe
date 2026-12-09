@@ -25,6 +25,8 @@
 #include <capitalbe/help.hpp>
 #include <capitalbe/notifier.hpp>
 
+namespace capitalbe_app {
+
 class DateBox;
 class CurrencyBox;
 class ReconcileItem;
@@ -70,3 +72,5 @@ class ReconcileWindow : public ngui::BWindow, public Observer {
   float date_multiplier_{}, opening_multiplier_{}, closing_multiplier_{};
   time_t current_date_;
 };
+
+}  // namespace capitalbe_app

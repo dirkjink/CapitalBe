@@ -13,6 +13,8 @@
 #include <capitalbe/scheduled_trans_data.hpp>
 #include <string>
 
+namespace capitalbe_app {
+
 class Account;
 
 // void InitTransactionItemLayout(BView *owner);
@@ -43,3 +45,5 @@ class ScheduledTransItem : public ngui::BListItem {
   std::string count_;
   uint32 id_;
 };
+
+}  // namespace capitalbe_app

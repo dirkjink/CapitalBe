@@ -25,6 +25,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TextInput"
 
+namespace capitalbe_app {
+
 PayeeBoxFilter::PayeeBoxFilter(PayeeBox* box) : AutoTextControlFilter(box) {}
 
 BFilterResult PayeeBoxFilter::key_filter(const int32& key, const int32& mod) {
@@ -105,3 +107,5 @@ bool PayeeBox::validate(const bool& showalert) {
 
   return true;
 }
+
+}  // namespace capitalbe_app

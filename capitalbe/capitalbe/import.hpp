@@ -10,6 +10,10 @@
 #include <filesystem>
 #include <istream>
 
+namespace capitalbe_app {
+
 bool import_qif(const std::filesystem::path& path);
 bool import_qif(std::istream& file);
 bool export_qif(const std::filesystem::path& path);
+
+}  // namespace capitalbe_app

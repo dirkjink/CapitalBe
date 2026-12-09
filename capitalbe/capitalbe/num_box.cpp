@@ -15,6 +15,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 NumBoxFilter::NumBoxFilter(NumBox* box) : AutoTextControlFilter(box) {}
 
 BFilterResult NumBoxFilter::key_filter(const int32& key, const int32& mod) {
@@ -78,3 +80,5 @@ void NumBox::allow_negatives(const bool& value) {
     }
   }
 }
+
+}  // namespace capitalbe_app

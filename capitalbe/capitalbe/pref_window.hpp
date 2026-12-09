@@ -28,6 +28,8 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/fixed.hpp>
 
+namespace capitalbe_app {
+
 class DatePrefView;
 class CurrencyPrefView;
 class NegativeNumberView;
@@ -95,3 +97,5 @@ class NegativeNumberView : public ngui::BView {
   ngui::BColorControl* color_picker_;
   ngui::BTextView *selected_preview_, *unselected_preview_, *closed_preview_;
 };
+
+}  // namespace capitalbe_app

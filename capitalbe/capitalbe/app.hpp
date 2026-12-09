@@ -21,6 +21,8 @@
 
 #define M_QUIT_NOW 'qnow'
 
+namespace capitalbe_app {
+
 class App : public ngui::BApplication {
  public:
   App(int argc = 0, char** argv = nullptr);
@@ -49,3 +51,5 @@ class App : public ngui::BApplication {
   // the ledger waiting for the answer to "already open"
   std::filesystem::path pending_file_;
 };
+
+}  // namespace capitalbe_app

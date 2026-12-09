@@ -39,6 +39,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Account"
 
+namespace capitalbe_app {
+
 enum {
   m_edit_account_settings = 'east',
   m_data_changed = 'dtch',
@@ -373,3 +375,5 @@ void AccountSettingsWindow::update_states() {
   ok_->SetEnabled((static_cast<int>(!name_empty) &
                    static_cast<int>((date_empty ^ amount_empty) == 0)) != 0);
 }
+
+}  // namespace capitalbe_app

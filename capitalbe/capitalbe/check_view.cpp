@@ -42,6 +42,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CheckView"
 
+namespace capitalbe_app {
+
 enum { m_enter_transaction = 'entr' };
 
 CheckView::CheckView(const char* name, BViewFlags flags)
@@ -413,3 +415,5 @@ void CheckView::set_fields_enabled(bool enabled) {
   memo_->SetEnabled(enabled);
   enter_->SetEnabled(enabled);
 }
+
+}  // namespace capitalbe_app

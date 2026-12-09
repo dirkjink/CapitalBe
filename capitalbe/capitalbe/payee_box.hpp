@@ -10,6 +10,8 @@
 
 #include <capitalbe/auto_text_control.hpp>
 
+namespace capitalbe_app {
+
 enum { m_payee_autocomplete = 'acpy' };
 
 class PayeeBox;
@@ -32,3 +34,5 @@ class PayeeBox : public AutoTextControl {
  private:
   friend PayeeBoxFilter;
 };
+
+}  // namespace capitalbe_app

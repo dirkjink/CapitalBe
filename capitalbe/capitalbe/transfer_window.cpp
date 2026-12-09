@@ -46,6 +46,8 @@ using namespace ngui;
 #define M_SHOW_CALENDER 'shca'
 #define M_SET_DATE 'stdt'
 
+namespace capitalbe_app {
+
 // NewGUI port: no B_NOT_MINIMIZABLE; B_CLOSE_ON_ESCAPE is a shortcut
 // (init_object())
 TransferWindow::TransferWindow(BMessenger target)
@@ -343,3 +345,5 @@ void TransferWindow::handle_ok_button() {
     ok_->SetEnabled(false);
   }
 }
+
+}  // namespace capitalbe_app

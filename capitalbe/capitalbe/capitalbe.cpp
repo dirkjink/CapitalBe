@@ -58,7 +58,7 @@ int main(int argc, char** argv) {
 
   int result = 1;
   {
-    App app(argc, argv);
+    capitalbe_app::App app(argc, argv);
     if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
       std::fprintf(stderr, "%s\n", used.error().message.c_str());
     } else {

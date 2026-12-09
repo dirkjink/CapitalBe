@@ -22,6 +22,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 //  #pragma mark - FlatButton
 
 class FlatButton : public BButton {
@@ -218,3 +220,5 @@ std::unique_ptr<BButton> CalendarMenuWindow::setup_button(const char* label,
 
   return button;
 }
+
+}  // namespace capitalbe_app

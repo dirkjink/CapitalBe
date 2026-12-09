@@ -30,6 +30,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TransactionReport"
 
+namespace capitalbe_app {
+
 void ReportWindow::compute_transactions() {
   // Total of all accounts
   // Calculate the number of columns and the starting date for each one
@@ -233,3 +235,5 @@ void ReportWindow::compute_transactions() {
   grid_view_->ColumnAt(5)->SetWidth(maxcategory + 15);
   grid_view_->ColumnAt(6)->SetWidth(maxmemo + 15);
 }
+
+}  // namespace capitalbe_app

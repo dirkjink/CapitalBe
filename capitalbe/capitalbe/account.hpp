@@ -15,6 +15,8 @@
 
 #include <string>
 
+namespace capitalbe_app {
+
 typedef enum { account_bank = 0, account_cash, account_credit } AccountType;
 
 class Account : public Notifier {
@@ -66,3 +68,5 @@ class Account : public Notifier {
   Locale locale_;
   bool use_default_locale_{true};
 };
+
+}  // namespace capitalbe_app

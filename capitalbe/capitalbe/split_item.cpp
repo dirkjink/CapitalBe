@@ -10,6 +10,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 SplitItem::SplitItem() : BStringItem(""), amount_(0L) {}
 
 SplitItem::~SplitItem() = default;
@@ -42,3 +44,5 @@ void SplitItem::update_label() {
   text += "    " + amount + "    " + memo_;
   SetText(text);
 }
+
+}  // namespace capitalbe_app

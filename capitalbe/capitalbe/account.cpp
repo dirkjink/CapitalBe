@@ -17,6 +17,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 Account::Account(const char* name, const bool& isclosed)
     : name_(name != nullptr ? name : ""),
 
@@ -292,3 +294,5 @@ void Account::use_default_locale(const bool& usedefault) {
   (void)msg.AddPointer("item", this);
   notify(WATCH_ACCOUNT | WATCH_LOCALE | WATCH_CHANGE, &msg);
 }
+
+}  // namespace capitalbe_app

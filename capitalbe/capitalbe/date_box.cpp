@@ -25,6 +25,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TextInput"
 
+namespace capitalbe_app {
+
 DateBoxFilter::DateBoxFilter(DateBox* box) : AutoTextControlFilter(box) {}
 
 BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
@@ -151,3 +153,5 @@ bool DateBox::validate(const bool& alert) {
 
   return true;
 }
+
+}  // namespace capitalbe_app

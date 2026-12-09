@@ -14,6 +14,8 @@
 
 #include <memory>
 
+namespace capitalbe_app {
+
 // NewGUI port: Haiku's icon_size, the size of an icon at the plain font of 12
 // pixels, which NewGUI lacks.
 constexpr int32 mini_icon_size = 16;   // B_MINI_ICON
@@ -53,3 +55,5 @@ class IconMenuItem : public ngui::BMenuItem {
 
   typedef BMenuItem Inherited;
 };
+
+}  // namespace capitalbe_app

@@ -15,6 +15,8 @@
 
 #define M_HELP 'help'
 
+namespace capitalbe_app {
+
 class HelpButton : public ngui::BButton {
  public:
   HelpButton(const char* helpfilename, const char* anchor);
@@ -35,3 +37,5 @@ void open_documentation(const char* helpfilename, const char* anchor);
 // The help icon at the size of a mini icon; nullptr without a vector icon
 // renderer (NewGUI's BIconUtils draws SVG only with one).
 std::unique_ptr<ngui::BBitmap> get_help_icon();
+
+}  // namespace capitalbe_app

@@ -28,6 +28,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 namespace {
 
 // NewGUI port: the help icon of CapitalBe's resources ("help-icon", HVIF),
@@ -214,3 +216,5 @@ void HelpButton::MessageReceived(BMessage* msg) {
     BButton::MessageReceived(msg);
   }
 }
+
+}  // namespace capitalbe_app

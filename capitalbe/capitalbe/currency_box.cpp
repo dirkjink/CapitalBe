@@ -25,6 +25,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TextInput"
 
+namespace capitalbe_app {
+
 CurrencyBoxFilter::CurrencyBoxFilter(CurrencyBox* box)
     : NavTextBoxFilter(box) {}
 
@@ -95,3 +97,5 @@ bool CurrencyBox::validate(const bool& alert) {
 
   return true;
 }
+
+}  // namespace capitalbe_app

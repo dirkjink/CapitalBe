@@ -12,6 +12,8 @@
 #include <ngui/ControlLook.h>
 #include <ngui/StringItem.h>
 
+namespace capitalbe_app {
+
 class ReconcileItem : public ngui::BStringItem {
  public:
   ReconcileItem(const TransactionData& trans);
@@ -33,3 +35,5 @@ class ReconcileItem : public ngui::BStringItem {
   TransactionData transaction_;
   uint8 value_;
 };
+
+}  // namespace capitalbe_app

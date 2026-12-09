@@ -26,6 +26,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "NetWorthReport"
 
+namespace capitalbe_app {
+
 void ReportWindow::compute_net_worth() {
   // Total of all accounts
   // Calculate the number of columns and the starting date for each one
@@ -127,3 +129,5 @@ void ReportWindow::compute_net_worth() {
     row->SetField(std::make_unique<BStringField>(temp), 1);
   }
 }
+
+}  // namespace capitalbe_app

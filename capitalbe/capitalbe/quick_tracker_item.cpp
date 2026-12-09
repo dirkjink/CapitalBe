@@ -25,6 +25,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "MainWindow"
 
+namespace capitalbe_app {
+
 // Calculates the user's net worth by adding up the balances of all accounts
 QTNetWorthItem::QTNetWorthItem(const char* name, BViewFlags flags)
     : QuickTrackerItem(name, flags) {
@@ -308,3 +310,5 @@ void QuickTrackerItem::handle_notify(const uint64& /*value*/,
 void QuickTrackerItem::configure() {
   // Does nothing by default - hook function for child classes
 }
+
+}  // namespace capitalbe_app

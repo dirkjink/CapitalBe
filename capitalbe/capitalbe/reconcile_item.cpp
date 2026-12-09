@@ -28,6 +28,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 ReconcileItem::ReconcileItem(const TransactionData& trans)
     : BStringItem(""), transaction_(trans), value_(transaction_.status()) {}
 
@@ -119,3 +121,5 @@ void ReconcileItem::sync_to_transaction() {
     database.set_transaction_status(transaction_.get_id(), TRANS_OPEN);
   }
 }
+
+}  // namespace capitalbe_app

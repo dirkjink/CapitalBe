@@ -23,6 +23,8 @@
 #include <capitalbe/budget.hpp>
 #include <capitalbe/report_grid.hpp>
 
+namespace capitalbe_app {
+
 class CurrencyBox;
 
 class BudgetWindow : public ngui::BWindow {
@@ -74,3 +76,5 @@ class BudgetWindow : public ngui::BWindow {
   ReportGrid income_grid_, expenses_grid_;
   std::string decimal_symbol_;
 };
+
+}  // namespace capitalbe_app

@@ -9,6 +9,8 @@
 #include <cmath>
 #include <cstdint>
 
+namespace capitalbe_app {
+
 // Fixed keeps two decimal places in an integer.
 TEST(FixedTest, KeepsTwoDecimalPlaces) {
   // What is tested: a Fixed made from the double 12.34.
@@ -80,3 +82,5 @@ TEST(FixedTest, KeepsLargeAmountsAndSaturates) {
   less.subtract_premultiplied(5);
   EXPECT_EQ(less.as_fixed(), 95);
 }
+
+}  // namespace capitalbe_app

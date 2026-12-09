@@ -34,6 +34,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 // NewGUI port: Haiku's B_SECONDARY_MOUSE_BUTTON, which NewGUI's public
 // headers lack (its sources use the value of the "buttons" field, 2)
 static constexpr int32 secondary_mouse_button = 2;
@@ -711,3 +713,5 @@ std::string TransactionView::generate_query_command(int32 account_id,
 
   return command;
 }
+
+}  // namespace capitalbe_app

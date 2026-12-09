@@ -16,6 +16,8 @@
 
 #include <time.h>
 
+namespace capitalbe_app {
+
 class Locale {
  public:
   Locale();
@@ -86,3 +88,5 @@ void get_version_string(std::string& string);
 void capitalize_each_word(std::string& string);
 const char* get_currency_only_mask();
 void illegal_chars_to_entities(std::string* string);
+
+}  // namespace capitalbe_app

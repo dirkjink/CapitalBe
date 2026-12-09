@@ -13,6 +13,8 @@
 
 #include <ngui/TextView.h>
 
+namespace capitalbe_app {
+
 class QuickTrackerItem : public ngui::BTextView, public Observer {
  public:
   QuickTrackerItem(const char* name,
@@ -57,3 +59,5 @@ class QTBudgetCategoryItem : public QuickTrackerItem {
   bool ignore_{false};
   BudgetEntry entry_;
 };
+
+}  // namespace capitalbe_app

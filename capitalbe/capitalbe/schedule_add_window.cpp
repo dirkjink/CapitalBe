@@ -43,6 +43,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ScheduleAddWindow"
 
+namespace capitalbe_app {
+
 enum {
   m_scheduled_monthly = 'schm',
   m_scheduled_weekly,
@@ -347,3 +349,5 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
       BWindow::MessageReceived(msg);
   }
 }
+
+}  // namespace capitalbe_app

@@ -10,6 +10,8 @@
 
 #include <capitalbe/transaction_data.hpp>
 
+namespace capitalbe_app {
+
 class ScheduledTransData : public TransactionData {
  public:
   ScheduledTransData();
@@ -55,3 +57,5 @@ class ScheduledTransData : public TransactionData {
   time_t next_date_;
   int32 destination_;
 };
+
+}  // namespace capitalbe_app

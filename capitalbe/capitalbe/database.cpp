@@ -43,6 +43,8 @@ using namespace ngui;
 
 #define DB_VERSION 1
 
+namespace capitalbe_app {
+
 // This is the default locale. It uses the system settings from the Haiku locale
 // kit for currency and date formatting.
 Locale default_locale;
@@ -1775,3 +1777,5 @@ bool is_internal_category(const char* category) {
   }
   return false;
 }
+
+}  // namespace capitalbe_app

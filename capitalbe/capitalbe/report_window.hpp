@@ -27,6 +27,8 @@
 
 #include <time.h>
 
+namespace capitalbe_app {
+
 class StickyDrawButton;
 class DateBox;
 
@@ -102,3 +104,5 @@ class AccountItem : public ngui::BStringItem {
 
   Account* account;
 };
+
+}  // namespace capitalbe_app

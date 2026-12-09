@@ -15,6 +15,8 @@
 
 #include <capitalbe/transaction_data.hpp>
 
+namespace capitalbe_app {
+
 class DateBox;
 class NumBox;
 
@@ -32,3 +34,5 @@ class ScheduleAddWindow : public ngui::BWindow {
 
   TransactionData trans_data_;
 };
+
+}  // namespace capitalbe_app

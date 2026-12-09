@@ -7,4 +7,8 @@
  */
 #pragma once
 
+namespace capitalbe_app {
+
 void handle_scheduled_transactions();
+
+}  // namespace capitalbe_app

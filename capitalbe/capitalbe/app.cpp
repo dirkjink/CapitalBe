@@ -32,6 +32,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 App::App(int argc, char** argv)
     : BApplication(application_signature, argc, argv) {
   open_panel_ = std::make_unique<BFilePanel>(
@@ -265,3 +267,5 @@ void App::show_main_window(const std::filesystem::path& path,
     main_window_ = *messenger;
   }
 }
+
+}  // namespace capitalbe_app

@@ -32,6 +32,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "FilterView"
 
+namespace capitalbe_app {
+
 FilterView::FilterView(const char* name, BViewFlags flags)
     : BView(name, flags | BViewFlag::FrameEvents) {
   auto period_menu = std::make_unique<BMenu>("timeperiod");
@@ -235,3 +237,5 @@ void FilterView::send_filter_message() {
 
   (void)messenger_.SendMessage(filter_msg);
 }
+
+}  // namespace capitalbe_app

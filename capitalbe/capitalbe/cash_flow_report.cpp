@@ -28,6 +28,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CashFlowReport"
 
+namespace capitalbe_app {
+
 void ReportWindow::compute_cash_flow() {
   // Calculate the number of columns and the starting date for each one
   std::vector<time_t> timelist;
@@ -319,3 +321,5 @@ void ReportWindow::compute_cash_flow() {
     // As such, what we need is a line graph view.
   }
 }
+
+}  // namespace capitalbe_app

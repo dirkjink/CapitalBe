@@ -46,6 +46,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 enum {
   m_show_add_window = 'shaw',
   m_show_remove_window,
@@ -732,3 +734,5 @@ void CategoryEditWindow::MessageReceived(BMessage* msg) {
     }
   }
 }
+
+}  // namespace capitalbe_app

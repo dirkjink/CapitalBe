@@ -17,6 +17,8 @@
 #define SECONDS_PER_WEEK 604800
 #define SECONDS_PER_YEAR 31557600
 
+namespace capitalbe_app {
+
 time_t increment_date_by_day(const time_t& t);
 time_t decrement_date_by_day(const time_t& t);
 
@@ -45,3 +47,5 @@ bool is_leap_year(int year);
 int days_in_month(int month, int year);
 int day_of_week(int day, int month, int year);
 int day_of_year(int day, int month, int year);
+
+}  // namespace capitalbe_app

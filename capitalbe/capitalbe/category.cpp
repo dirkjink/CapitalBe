@@ -14,6 +14,8 @@
 #include <cstdio>
 #include <cstdlib>
 
+namespace capitalbe_app {
+
 Category::Category(const char* string, const Fixed& fixed, const char* memo) {
   if (string != nullptr) {
     list_.push_back(std::make_unique<CatItem>(string, fixed, memo));
@@ -210,3 +212,5 @@ int Category::compare_cat_item(const CatItem* item1, const CatItem* item2) {
 
   return item1->string.compare(item2->string);
 }
+
+}  // namespace capitalbe_app

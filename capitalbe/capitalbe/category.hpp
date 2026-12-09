@@ -13,6 +13,8 @@
 #include <string>
 #include <vector>
 
+namespace capitalbe_app {
+
 class Category {
  public:
   Category(const char* string = nullptr, const Fixed& fixed = 0,
@@ -67,3 +69,5 @@ class Category {
   [[nodiscard]] CatItem* item_at(const int32& index) const;
   std::vector<std::unique_ptr<Category::CatItem>> list_;
 };
+
+}  // namespace capitalbe_app

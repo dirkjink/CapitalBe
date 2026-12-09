@@ -13,6 +13,8 @@
 
 #include <string>
 
+namespace capitalbe_app {
+
 class Account;
 
 #define TRANS_OPEN 0
@@ -52,3 +54,5 @@ class Transaction {
  private:
   std::int64_t id_{0};
 };
+
+}  // namespace capitalbe_app

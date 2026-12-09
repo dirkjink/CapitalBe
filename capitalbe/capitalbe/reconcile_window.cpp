@@ -44,6 +44,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 enum {
   m_toggle_deposit = 'tgdp',
   m_toggle_charge,
@@ -719,3 +721,5 @@ void add_reconcile_items(const TransactionData& data, void* ptr) {
     }
   }
 }
+
+}  // namespace capitalbe_app

@@ -9,6 +9,8 @@
 
 #include <capitalbe/port_support.hpp>
 
+namespace capitalbe_app {
+
 // Fixed point class accurate to 2 decimal places
 //
 // NewGUI port: the cents are an int64 (an int32 on Haiku, at most
@@ -70,3 +72,5 @@ class Fixed {
  private:
   int64 value_;
 };
+
+}  // namespace capitalbe_app

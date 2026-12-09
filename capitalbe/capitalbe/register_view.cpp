@@ -37,6 +37,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "RegisterView"
 
+namespace capitalbe_app {
+
 RegisterView::RegisterView(const char* name, int32 select)
     : BView(name, BViewFlag::WillDraw | BViewFlag::FrameEvents),
       selected_acc_(select) {
@@ -265,3 +267,5 @@ void RegisterView::set_check_fields(const TransactionData& data) {
   auto* date_box = (BTextControl*)check_view_->FindView("dateentry");
   date_box->TextView()->MakeFocus(true);
 }
+
+}  // namespace capitalbe_app

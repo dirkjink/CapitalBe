@@ -31,6 +31,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "PrefWindow"
 
+namespace capitalbe_app {
+
 PrefWindow::PrefWindow(const gfx::Rect& frame, BMessenger target)
     : BWindow(frame, B_TRANSLATE("Settings"), BWindowLook::Floating,
               BWindowFeel::ModalApp,
@@ -300,3 +302,5 @@ void NegativeNumberView::update_color(gfx::Color color) {
   const gfx::Color closed = TintColor(color, tint);
   closed_preview_->SetFontAndColor(&plain, kFontAll, &closed);
 }
+
+}  // namespace capitalbe_app

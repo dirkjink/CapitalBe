@@ -40,6 +40,8 @@
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Import"
 
+namespace capitalbe_app {
+
 bool debuggerflag = false;
 
 // These functions are called by the global database object to remove all the
@@ -563,3 +565,5 @@ std::string make_category_string(const std::vector<std::string>& list,
 
   return text;
 }
+
+}  // namespace capitalbe_app

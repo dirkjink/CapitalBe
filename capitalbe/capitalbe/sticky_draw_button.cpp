@@ -14,6 +14,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 namespace {
 
 // Haiku's DrawBitmap(bitmap, BPoint(0, 0))
@@ -117,3 +119,5 @@ void StickyDrawButton::Draw(DrawContext& context) {
     context.canvas.StrokeRect(Bounds(), frame);
   }
 }
+
+}  // namespace capitalbe_app

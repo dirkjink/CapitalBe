@@ -58,6 +58,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 // #define TEST
 // #define NOSAVE
 
@@ -1026,3 +1028,5 @@ void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
     }
   }
 }
+
+}  // namespace capitalbe_app

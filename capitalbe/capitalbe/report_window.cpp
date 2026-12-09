@@ -40,6 +40,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ReportWindow"
 
+namespace capitalbe_app {
+
 int compare_stringitem(const BListItem* item1, const BListItem* item2);
 
 enum {
@@ -659,3 +661,5 @@ int compare_stringitem(const BListItem* listitem1, const BListItem* listitem2) {
 
   return stritem1->Text().compare(stritem2->Text());
 }
+
+}  // namespace capitalbe_app

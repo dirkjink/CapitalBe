@@ -14,6 +14,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 NavTextBoxFilter::NavTextBoxFilter(NavTextBox* box)
     : AutoTextControlFilter(box) {}
 
@@ -45,3 +47,5 @@ NavTextBox::NavTextBox(const char* name, const char* label, const char* text,
 }
 
 bool NavTextBox::validate(const bool& /*alert*/) { return true; }
+
+}  // namespace capitalbe_app

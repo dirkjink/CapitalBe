@@ -18,6 +18,8 @@
 
 using namespace ngui;
 
+namespace capitalbe_app {
+
 namespace {
 
 // Whether menus of \a window are open: in NewGUI they are popups of the window
@@ -190,3 +192,5 @@ void AutoTextControlFilter::set_messenger(std::unique_ptr<BMessenger> msgr) {
 }
 
 BMessenger* AutoTextControlFilter::get_messenger() { return messenger_.get(); }
+
+}  // namespace capitalbe_app

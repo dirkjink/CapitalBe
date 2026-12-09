@@ -13,6 +13,8 @@
 #include <ctime>
 #include <string>
 
+namespace capitalbe_app {
+
 namespace {
 
 time_t make_date(int year, int month, int day) {
@@ -235,3 +237,5 @@ TEST(LocaleTest, CapitalizesWordsAndEscapesXml) {
   get_version_string(version);
   EXPECT_FALSE(version.empty());
 }
+
+}  // namespace capitalbe_app

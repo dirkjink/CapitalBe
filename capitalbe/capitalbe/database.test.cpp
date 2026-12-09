@@ -13,6 +13,8 @@
 #include <filesystem>
 #include <string>
 
+namespace capitalbe_app {
+
 namespace {
 
 // A new database file in its own temporary directory for each test, in the
@@ -417,3 +419,5 @@ TEST(DatabaseReportTest, ReportsTheErrorCodeButNoData) {
   EXPECT_NE(message.find("Lottery"), std::string::npos);
   EXPECT_EQ(reported, "SQLITE_ERROR[1]");
 }
+
+}  // namespace capitalbe_app

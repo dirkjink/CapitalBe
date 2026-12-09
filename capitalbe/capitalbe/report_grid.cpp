@@ -13,6 +13,8 @@
 
 #include <cstdio>
 
+namespace capitalbe_app {
+
 ReportGrid::ReportGrid(const uint32& width, const uint32& height)
     : width_(width) {
   list_.reserve(20);
@@ -157,3 +159,5 @@ Status ReportGrid::GridRecord::set_value(const uint32& index,
   list_[index] = fixed;
   return Status::ok;
 }
+
+}  // namespace capitalbe_app

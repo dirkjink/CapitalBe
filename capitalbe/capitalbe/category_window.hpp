@@ -9,7 +9,11 @@
 
 #include <ngui/Window.h>
 
+namespace capitalbe_app {
+
 class CategoryWindow : public ngui::BWindow {
  public:
   CategoryWindow(const ngui::gfx::Rect& frame);
 };
+
+}  // namespace capitalbe_app

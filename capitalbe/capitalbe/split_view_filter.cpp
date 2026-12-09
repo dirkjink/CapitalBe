@@ -31,6 +31,8 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "SplitFilterView"
 
+namespace capitalbe_app {
+
 SplitViewFilter::SplitViewFilter(SplitView* checkview)
     : BMessageFilter(BMessageDelivery::Programmed, BMessageSource::Any,
                      kKeyDown),
@@ -238,3 +240,5 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
 
   return BFilterResult::Dispatch;
 }
+
+}  // namespace capitalbe_app

@@ -18,6 +18,8 @@
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/transaction_data.hpp>
 
+namespace capitalbe_app {
+
 class AutoTextControl;
 class CurrencyPrefView;
 class Account;
@@ -44,3 +46,5 @@ class AccountSettingsWindow : public ngui::BWindow {
   TransactionData opening_transaction_;
   ngui::BCheckBox* use_default_;
 };
+
+}  // namespace capitalbe_app

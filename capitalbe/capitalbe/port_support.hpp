@@ -17,6 +17,8 @@
 #include <string>
 #include <string_view>
 
+namespace capitalbe_app {
+
 using ngui::int16;
 using ngui::int32;
 using ngui::int64;
@@ -62,3 +64,5 @@ std::string format(const char* format, ...)
     __attribute__((format(printf, 1, 2)))
 #endif
     ;
+
+}  // namespace capitalbe_app

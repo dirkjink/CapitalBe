@@ -25,6 +25,8 @@
 #include <memory>
 #include <string>
 
+namespace capitalbe_app {
+
 class RegisterView;
 
 static const char application_signature[] = "application/x-vnd.wgp-CapitalBe";
@@ -136,3 +138,5 @@ class MainWindow : public ngui::BWindow, public Observer {
   bool is_zoomed_{false};
   bool ledger_closed_{false};
 };
+
+}  // namespace capitalbe_app
