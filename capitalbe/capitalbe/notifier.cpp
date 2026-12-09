@@ -8,6 +8,7 @@
 #include <capitalbe/notifier.hpp>
 
 #include <cstdio>
+#include <iostream>
 #include <string>
 
 using namespace ngui;
@@ -46,7 +47,7 @@ void print_notification(const uint64& value, const BMessage* msg) {
     target += "WATCH_TRANSACTION ";
   }
 
-  printf("Notify: %s : %s\n", action.c_str(), target.c_str());
+  std::cout << "Notify: " << action << " : " << target << '\n';
   if (msg != nullptr) {
     msg->PrintToStream();
   }

@@ -22,6 +22,7 @@
 
 #include <cstdio>
 #include <filesystem>
+#include <iostream>
 #include <string>
 #include <string_view>
 
@@ -34,7 +35,7 @@ int main(int argc, char** argv) {
 
   auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
   if (!fonts.has_value()) {
-    std::fprintf(stderr, "%s\n", fonts.error().message.c_str());
+    std::cerr << fonts.error().message << '\n';
     return 1;
   }
   TextSystem::SetDefault(fonts->get());
@@ -60,7 +61,7 @@ int main(int argc, char** argv) {
   {
     capitalbe_app::App app(argc, argv);
     if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
-      std::fprintf(stderr, "%s\n", used.error().message.c_str());
+      std::cerr << used.error().message << '\n';
     } else {
       result = app.Run();
     }

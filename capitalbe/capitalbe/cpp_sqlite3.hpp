@@ -40,34 +40,34 @@
 #define SQLITE_UINT64_TYPE uint64_t
 #include <sqlite3.h>
 
-// Haiku's <sys/cdefs.h> macro for printf-like functions. Empty here: format()
-// takes SQLite's own conversions (%q, %Q), which GCC's format check rejects.
-#ifndef _PRINTFLIKE
-#define PRINTFLIKE(_format, _arguments)
-#endif
+#include <string>
+#include <type_traits>
 
 namespace capitalbe_app {
 
 inline constexpr int cppsqlite_error = 1000;
 
+// An argument that SQLite's printf takes: a number or a C string.
+template <typename T>
+concept SqlFormatArgument =
+    std::is_arithmetic_v<T> || std::is_same_v<T, const char*> ||
+    std::is_same_v<T, char*>;
+
 class CppSQLite3Exception {
  public:
+  // Frees err_mess with sqlite3_free() if delete_msg: SQLite's own messages.
   CppSQLite3Exception(int err_code, const char* err_mess,
                       bool delete_msg = true);
 
-  CppSQLite3Exception(const CppSQLite3Exception& e);
-
-  virtual ~CppSQLite3Exception();
-
   [[nodiscard]] int error_code() const { return err_code_; }
 
-  const char* error_message() { return err_mess_; }
+  [[nodiscard]] const char* error_message() const { return err_mess_.c_str(); }
 
   static const char* error_code_as_string(int err_code);
 
  private:
   int err_code_;
-  char* err_mess_{nullptr};
+  std::string err_mess_;
 };
 
 class CppSQLite3Buffer {
@@ -76,7 +76,16 @@ class CppSQLite3Buffer {
 
   ~CppSQLite3Buffer();
 
-  const char* format(const char* format, ...) PRINTFLIKE(2, 3);
+  // sqlite3_mprintf(): printf with SQLite's conversions %q and %Q, which
+  // quote a string for SQL.
+  template <SqlFormatArgument... Args>
+  const char* format(const char* format, Args... args) {
+    clear();
+    // The C API of SQLite is variadic; Args admits only what it can take.
+    // NOLINTNEXTLINE(cppcoreguidelines-pro-type-vararg)
+    buf_ = sqlite3_mprintf(format, args...);
+    return buf_;
+  }
 
   operator const char*() { return buf_; }
 

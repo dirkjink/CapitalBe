@@ -15,6 +15,8 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/report_window.hpp>
 #include <capitalbe/time_support.hpp>
+#include <format>
+#include <iostream>
 
 #include <ngui/Catalog.h>
 #include <ngui/ColumnListView.h>
@@ -112,29 +114,26 @@ void ReportWindow::compute_budget() {
 
   int32 i = 0;
   for (i = 0; i < count; i++) {
-    char columntitle[128];
-    struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
+    std::string columntitle;
+    const std::tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
     switch (subtotal_mode_) {
       case Subtotal::month: {
-        strftime(columntitle, 128, "%b %Y", timestruct);
+        columntitle = format_date(*timestruct, "%b %Y");
         break;
       }
       case Subtotal::quarter: {
-        char year[10];
         const int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
-        strftime(year, 10, "%Y", timestruct);
-        snprintf(columntitle, sizeof(columntitle), "Q%d %s", quarternumber,
-                 year);
+        columntitle = std::format("Q{} {}", quarternumber,
+                                  format_date(*timestruct, "%Y"));
         break;
       }
       case Subtotal::year: {
-        strftime(columntitle, 128, "%Y", timestruct);
+        columntitle = format_date(*timestruct, "%Y");
         break;
       }
       default: {
-        snprintf(columntitle, sizeof(columntitle), "%s",
-                 B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
+        columntitle = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
         break;
       }
     }
@@ -263,21 +262,20 @@ void ReportWindow::compute_budget() {
       transamount.set_premultiplied(query.get_int64_field(1));
     }
 
-    printf("Actual vs Budget for %s: (%" PRId64 ",%" PRId64 ")\n",
-           stringitem->Text().c_str(), transtotal.as_long(),
-           budamount.as_long());
+    std::cout << "Actual vs Budget for " << stringitem->Text() << ": ("
+              << transtotal.as_long() << ',' << budamount.as_long() << ")\n";
     // NewGUI port: BString's << of a float wrote two decimals
     std::string string;
 
-    string = format("%.2f", budamount.absolute_value().as_float());
+    string = std::format("{:.2f}", budamount.absolute_value().as_float());
     budrow->SetField(std::make_unique<BStringField>(string), i);
 
-    string = format("%.2f", transtotal.absolute_value().as_float());
+    string = std::format("{:.2f}", transtotal.absolute_value().as_float());
     amtrow->SetField(std::make_unique<BStringField>(string), i);
 
     transamount = budamount.absolute_value() - transtotal.absolute_value();
 
-    string = format("%.2f", transamount.as_float());
+    string = std::format("{:.2f}", transamount.as_float());
     diffrow->SetField(std::make_unique<BStringField>(string), i);
 
   }  // end for-each-subtotal-period row loop

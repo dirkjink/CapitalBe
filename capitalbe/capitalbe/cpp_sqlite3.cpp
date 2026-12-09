@@ -36,7 +36,10 @@
 //                      to CppSQLite3Statement.
 ////////////////////////////////////////////////////////////////////////////////
 #include <capitalbe/cpp_sqlite3.hpp>
+
 #include <cstdlib>
+#include <format>
+#include <string>
 
 namespace capitalbe_app {
 
@@ -59,18 +62,10 @@ CppSQLite3Exception::CppSQLite3Exception(const int err_code,
                                          const char* err_mess,
                                          bool delete_msg /*=true*/)
     : err_code_(err_code),
-      err_mess_(sqlite3_mprintf("%s[%d]: %s", error_code_as_string(err_code),
-                                err_code,
-                                (err_mess != nullptr) ? err_mess : "")) {
+      err_mess_(std::format("{}[{}]: {}", error_code_as_string(err_code),
+                            err_code, (err_mess != nullptr) ? err_mess : "")) {
   if (delete_msg && (err_mess != nullptr)) {
     sqlite3_free(const_cast<char*>(err_mess));
-  }
-}
-
-CppSQLite3Exception::CppSQLite3Exception(const CppSQLite3Exception& e)
-    : err_code_(e.err_code_) {
-  if (e.err_mess_ != nullptr) {
-    err_mess_ = sqlite3_mprintf("%s", e.err_mess_);
   }
 }
 
@@ -139,13 +134,6 @@ const char* CppSQLite3Exception::error_code_as_string(int err_code) {
   }
 }
 
-CppSQLite3Exception::~CppSQLite3Exception() {
-  if (err_mess_ != nullptr) {
-    sqlite3_free(err_mess_);
-    err_mess_ = nullptr;
-  }
-}
-
 ////////////////////////////////////////////////////////////////////////////////
 
 CppSQLite3Buffer::CppSQLite3Buffer() = default;
@@ -157,15 +145,6 @@ void CppSQLite3Buffer::clear() {
     sqlite3_free(buf_);
     buf_ = nullptr;
   }
-}
-
-const char* CppSQLite3Buffer::format(const char* format, ...) {
-  clear();
-  va_list va;
-  va_start(va, format);
-  buf_ = sqlite3_vmprintf(format, va);
-  va_end(va);
-  return buf_;
 }
 
 ////////////////////////////////////////////////////////////////////////////////
@@ -829,9 +808,10 @@ int CppSQLite3Statement::bind_parameter_index(const char* param) {
   const int param_index = sqlite3_bind_parameter_index(vm_, param);
 
   if (param_index == 0) {
-    char buf[128];
-    sprintf(buf, "Parameter '%s' is not valid for this statement", param);
-    throw CppSQLite3Exception(cppsqlite_error, buf, dont_delete_msg);
+    const std::string message =
+        std::format("Parameter '{}' is not valid for this statement", param);
+    throw CppSQLite3Exception(cppsqlite_error, message.c_str(),
+                              dont_delete_msg);
   }
 
   return param_index;
@@ -958,10 +938,10 @@ CppSQLite3Statement CppSQLite3DB::compile_statement(const char* sql) {
 }
 
 bool CppSQLite3DB::table_exists(const char* table) {
-  char sql[256];
-  sprintf(sql,
-          "select count(*) from sqlite_master where type='table' and name='%s'",
-          table);
+  CppSQLite3Buffer sql;
+  sql.format(
+      "select count(*) from sqlite_master where type='table' and name='%q'",
+      table);
   const int ret = exec_scalar(sql);
   return (ret > 0);
 }

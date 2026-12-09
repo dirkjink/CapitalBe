@@ -19,6 +19,7 @@
 #include <ngui/Catalog.h>
 
 #include <algorithm>
+#include <format>
 #include <fstream>
 #include <memory>
 #include <string>
@@ -106,7 +107,7 @@ bool import_qif(std::istream& file) {
     } else if (string.find("!Type:Bank") != std::string::npos) {
       accountindex++;
       accountname =
-          format("<%s %i>", B_TRANSLATE("Bank account"), accountindex);
+          std::format("<{} {}>", B_TRANSLATE("Bank account"), accountindex);
 
       currentaccount =
           database.add_account(accountname.c_str(), AccountType::bank, "Open");
@@ -115,7 +116,7 @@ bool import_qif(std::istream& file) {
     } else if (string.find("!Type:Cash") != std::string::npos) {
       accountindex++;
       accountname =
-          format("<%s %i>", B_TRANSLATE("Cash account"), accountindex);
+          std::format("<{} {}>", B_TRANSLATE("Cash account"), accountindex);
 
       currentaccount =
           database.add_account(accountname.c_str(), AccountType::cash, "Open");
@@ -123,8 +124,8 @@ bool import_qif(std::istream& file) {
       import_success = true;
     } else if (string.find("!Type:CCard") != std::string::npos) {
       accountindex++;
-      accountname =
-          format("<%s %i>", B_TRANSLATE("Credit card account"), accountindex);
+      accountname = std::format("<{} {}>", B_TRANSLATE("Credit card account"),
+                                accountindex);
 
       currentaccount = database.add_account(accountname.c_str(),
                                             AccountType::credit, "Open");

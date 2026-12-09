@@ -17,7 +17,6 @@
 #include <sys/wait.h>
 
 #endif
-#include <cstdarg>
 #include <vector>
 
 namespace capitalbe_app {
@@ -138,21 +137,13 @@ int32 count_chars(std::string_view string) {
   return count;
 }
 
-std::string format(const char* format, ...) {
-  va_list args;
-  va_start(args, format);
-  va_list copy;
-  va_copy(copy, args);
-  const int length = std::vsnprintf(nullptr, 0, format, copy);
-  va_end(copy);
-  std::string result;
-  if (length > 0) {
-    std::vector<char> buffer(static_cast<std::size_t>(length) + 1);
-    std::vsnprintf(buffer.data(), buffer.size(), format, args);
-    result.assign(buffer.data(), static_cast<std::size_t>(length));
+std::string replace_first(std::string string, std::string_view placeholder,
+                          std::string_view value) {
+  const std::size_t at = string.find(placeholder);
+  if (at != std::string::npos) {
+    string.replace(at, placeholder.size(), value);
   }
-  va_end(args);
-  return result;
+  return string;
 }
 
 }  // namespace capitalbe_app

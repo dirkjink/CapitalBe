@@ -55,11 +55,11 @@ bool i_starts_with(std::string_view string, std::string_view prefix);
 std::string trim(std::string_view string);
 // The number of UTF-8 characters (BString::CountChars()).
 int32 count_chars(std::string_view string);
-// sprintf into a std::string (BString::SetToFormat()).
-std::string format(const char* format, ...)
-#if defined(__GNUC__)
-    __attribute__((format(printf, 1, 2)))
-#endif
-    ;
+// The string with its first placeholder replaced by value
+// (BString::ReplaceFirst()); for translated texts, whose catalog keys keep
+// printf's placeholders ("%s", "%d").
+[[nodiscard]] std::string replace_first(std::string string,
+                                        std::string_view placeholder,
+                                        std::string_view value);
 
 }  // namespace capitalbe_app

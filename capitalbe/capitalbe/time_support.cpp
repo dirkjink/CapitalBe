@@ -8,6 +8,9 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/time_support.hpp>
 
+#include <array>
+#include <cstddef>
+
 namespace capitalbe_app {
 
 time_t increment_date_by_day(const time_t& t) {
@@ -187,15 +190,19 @@ time_t get_last_year() {
   return mktime(&timestruct);
 }
 
+std::string format_date(const std::tm& time, const char* format) {
+  std::array<char, 128> buffer{};
+  const std::size_t length =
+      std::strftime(buffer.data(), buffer.size(), format, &time);
+  return {buffer.data(), length};
+}
+
 std::string get_short_month_name(const uint8& number) {
   time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_mon = number;
-
-  char string[32];
-  strftime(string, 32, "%b", &timestruct);
-  return std::string(string);
+  return format_date(timestruct, "%b");
 }
 
 int day_of_week(int day, int month, int year) {

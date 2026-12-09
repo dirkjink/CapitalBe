@@ -12,6 +12,8 @@
 
 #include <cstdio>
 #include <cstdlib>
+#include <format>
+#include <iostream>
 
 namespace capitalbe_app {
 
@@ -113,8 +115,8 @@ void TransactionData::print_to_stream() {
   str.insert(0, "<TRANS>");
 
   str += std::string("  ") + type_.type() + "  " + payee_ + "  " +
-         format("%g", amount_.as_float()) + "  ";
-  printf("%s", str.c_str());
+         std::format("{:g}", amount_.as_float()) + "  ";
+  std::cout << str;
 
   category_.print_to_stream();
 
@@ -131,7 +133,7 @@ void TransactionData::print_to_stream() {
   str +=
       "  "
       "</TRANS>\n";
-  printf("%s", str.c_str());
+  std::cout << str;
 }
 
 void TransactionData::set_type(const TransactionType& type) { type_ = type; }

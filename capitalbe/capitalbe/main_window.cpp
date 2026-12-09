@@ -467,12 +467,13 @@ void MainWindow::MessageReceived(BMessage* msg) {
       std::string text;
       if (scheduled_transactions > 0) {
         // Haiku: BStringFormat with an ICU plural pattern
-        text = format(B_TRANSLATE_PLURAL("This account has %d scheduled "
-                                         "transaction that will be removed.",
-                                         "This account has %d scheduled "
-                                         "transactions that will be removed.",
-                                         scheduled_transactions),
-                      static_cast<int>(scheduled_transactions));
+        text = replace_first(
+            B_TRANSLATE_PLURAL("This account has %d scheduled "
+                               "transaction that will be removed.",
+                               "This account has %d scheduled "
+                               "transactions that will be removed.",
+                               scheduled_transactions),
+            "%d", std::to_string(scheduled_transactions));
         text += "\n\n";
       }
 

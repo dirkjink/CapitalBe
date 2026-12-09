@@ -10,6 +10,7 @@
 #include <capitalbe/category.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
+#include <iostream>
 
 #include <cstdio>
 #include <cstdlib>
@@ -169,7 +170,7 @@ void Category::print_to_stream() const {
     }
   }
   str += "</CAT>";
-  printf("%s", str.c_str());
+  std::cout << str;
 }
 
 Category& Category::operator=(const Category& from) {

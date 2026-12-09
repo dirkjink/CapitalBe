@@ -7,6 +7,8 @@
  */
 #include <algorithm>
 #include <capitalbe/report_grid.hpp>
+#include <format>
+#include <iostream>
 
 #include <cinttypes>
 #include <cstring>
@@ -117,21 +119,21 @@ void ReportGrid::sort() { std::ranges::stable_sort(list_, compare_gridrecord); }
 
 void ReportGrid::print_to_stream() {
   if (count_items() == 0) {
-    printf("Grid is empty\n");
+    std::cout << "Grid is empty\n";
   } else {
     for (int32 i = 0; i < count_items(); i++) {
       ReportGrid::GridRecord* item = list_[static_cast<size_t>(i)].get();
 
-      printf("Row %" PRId32 ": %s ", i, item->title());
+      std::cout << "Row " << i << ": " << item->title() << ' ';
       for (uint32 j = 0; j < width_; j++) {
         Fixed f;
         item->value_at(j, f);
-        printf("%.2f ", f.as_float());
+        std::cout << std::format("{:.2f} ", f.as_float());
       }
-      printf("\n");
+      std::cout << '\n';
     }
   }
-  printf("\n");
+  std::cout << '\n';
 }
 
 //------------------------------------------------------------------------------

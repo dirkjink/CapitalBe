@@ -11,7 +11,7 @@
 
 #include <string>
 
-#include <time.h>
+#include <ctime>
 
 namespace capitalbe_app {
 
@@ -37,6 +37,9 @@ time_t get_current_year();
 time_t get_last_month();
 time_t get_last_quarter();
 time_t get_last_year();
+
+// strftime() into a std::string.
+[[nodiscard]] std::string format_date(const std::tm& time, const char* format);
 
 std::string get_short_month_name(const uint8& number);
 

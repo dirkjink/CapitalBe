@@ -11,8 +11,8 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
+#include <iostream>
 #include <source_location>
 #include <sstream>
 #include <string>
@@ -56,8 +56,8 @@ int count_account_headers(std::string_view text) {
 void check(bool invariant,
            std::source_location where = std::source_location::current()) {
   if (!invariant) {
-    std::fprintf(stderr, "%s:%u: fuzz invariant failed\n", where.file_name(),
-                 static_cast<unsigned>(where.line()));
+    std::cerr << where.file_name() << ':' << where.line()
+              << ": fuzz invariant failed\n";
     std::abort();
   }
 }

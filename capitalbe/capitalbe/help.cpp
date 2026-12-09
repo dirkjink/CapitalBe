@@ -15,6 +15,7 @@
 #include <ngui/Message.h>
 
 #include <filesystem>
+#include <format>
 #include <span>
 #include <string_view>
 #include <system_error>
@@ -109,7 +110,7 @@ std::string file_url(const std::filesystem::path& path) {
         byte == '_' || byte == '~' || byte == '/' || byte == ':') {
       url += static_cast<char>(byte);
     } else {
-      url += format("%%%02X", byte);
+      url += std::format("%{:02X}", byte);
     }
   }
   return url;

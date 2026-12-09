@@ -14,6 +14,7 @@
 
 #include <cstdlib>
 #include <cstring>
+#include <format>
 
 using namespace ngui;
 
@@ -45,7 +46,7 @@ bool Account::set_current_transaction(const uint32& id) {
 
 Fixed Account::balance() const {
   std::string command;
-  command = format("SELECT SUM(amount) FROM account_%u;", id_);
+  command = std::format("SELECT SUM(amount) FROM account_{};", id_);
   CppSQLite3Query query =
       database.db_query(command.c_str(), "Account::Balance");
 
@@ -61,8 +62,8 @@ Fixed Account::balance() const {
 
 Fixed Account::balance_at(const time_t& date) const {
   std::string command;
-  command = format(
-      "SELECT SUM(amount) FROM account_%u WHERE date <= %lld ORDER BY payee;",
+  command = std::format(
+      "SELECT SUM(amount) FROM account_{} WHERE date <= {} ORDER BY payee;",
       id_, static_cast<long long>(date));
   CppSQLite3Query query =
       database.db_query(command.c_str(), "Account::BalanceAt");
@@ -86,8 +87,8 @@ Fixed Account::balance_at_transaction(const time_t& time,
   }
 
   std::string command;
-  command = format(
-      "SELECT date,payee,amount FROM account_%u WHERE date <= %lld ORDER BY "
+  command = std::format(
+      "SELECT date,payee,amount FROM account_{} WHERE date <= {} ORDER BY "
       "date,payee;",
       id_, static_cast<long long>(time));
   CppSQLite3Query query =

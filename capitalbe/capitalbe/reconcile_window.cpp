@@ -193,7 +193,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
   help_button_ = help_button.get();
 
   account_->get_locale().currency_to_string(total_ + difference_, total);
-  temp = format(B_TRANSLATE("Unreconciled total: %s"), total.c_str());
+  temp = replace_first(B_TRANSLATE("Unreconciled total: %s"), "%s", total);
   auto total_label = std::make_unique<BStringView>("totallabel", temp);
   total_label_ = total_label.get();
   total_label_->SetAlignment(BHorizontalAlignment::Center);
@@ -369,11 +369,12 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
         deposit_list_->InvalidateItem(index);
 
         account_->get_locale().currency_to_string(deposit_total_, label);
-        temp = format(B_TRANSLATE("Total deposits: %s"), label.c_str());
+        temp = replace_first(B_TRANSLATE("Total deposits: %s"), "%s", label);
         dep_label_->SetText(temp);
 
         account_->get_locale().currency_to_string(total_ + difference_, label);
-        temp = format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
+        temp =
+            replace_first(B_TRANSLATE("Unreconciled total: %s"), "%s", label);
         total_label_->SetText(temp);
 
         if ((total_ + difference_) == 0) {
@@ -400,11 +401,12 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
         charge_list_->InvalidateItem(index);
 
         account_->get_locale().currency_to_string(charge_total_, label);
-        temp = format(B_TRANSLATE("Total charges: %s"), label.c_str());
+        temp = replace_first(B_TRANSLATE("Total charges: %s"), "%s", label);
         charge_label_->SetText(temp);
 
         account_->get_locale().currency_to_string(total_ + difference_, label);
-        temp = format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
+        temp =
+            replace_first(B_TRANSLATE("Unreconciled total: %s"), "%s", label);
         total_label_->SetText(temp);
 
         if ((total_ + difference_) == 0) {

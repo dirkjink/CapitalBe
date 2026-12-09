@@ -21,6 +21,7 @@
 
 #include <cinttypes>
 #include <cmath>
+#include <format>
 #include <vector>
 
 using namespace ngui;
@@ -205,29 +206,26 @@ void ReportWindow::compute_cash_flow() {
 
   int32 i = 0;
   for (i = 0; i < timecount - 1; i++) {
-    char columntitle[128];
-    struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
+    std::string columntitle;
+    const std::tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
     switch (subtotal_mode_) {
       case Subtotal::month: {
-        strftime(columntitle, 128, "%b %Y", timestruct);
+        columntitle = format_date(*timestruct, "%b %Y");
         break;
       }
       case Subtotal::quarter: {
-        char year[10];
         const int quarternumber = (timestruct->tm_mon / 3) + 1;
-        strftime(year, 10, "%Y", timestruct);
-        snprintf(columntitle, sizeof(columntitle), "Q%d %s", quarternumber,
-                 year);
+        columntitle = std::format("Q{} {}", quarternumber,
+                                  format_date(*timestruct, "%Y"));
         break;
       }
       case Subtotal::year: {
-        strftime(columntitle, 128, "%Y", timestruct);
+        columntitle = format_date(*timestruct, "%Y");
         break;
       }
       default: {
-        snprintf(columntitle, sizeof(columntitle), "%s",
-                 B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
+        columntitle = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
         break;
       }
     }

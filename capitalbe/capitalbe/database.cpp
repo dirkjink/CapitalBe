@@ -10,6 +10,8 @@
  */
 #include <algorithm>
 #include <capitalbe/database.hpp>
+#include <format>
+#include <iostream>
 
 #include <ngui/Catalog.h>
 
@@ -373,8 +375,8 @@ Account* Database::add_account(const char* name, const AccountType& type,
 
 bool Database::remove_account(const int& accountid) {
   std::string command;
-  command = format("SELECT accountid FROM accountlist WHERE accountid = %i;",
-                   accountid);
+  command = std::format(
+      "SELECT accountid FROM accountlist WHERE accountid = {};", accountid);
   CppSQLite3Query query =
       db_query(command.c_str(), "Database::RemoveAccount:accountid check");
 
@@ -389,27 +391,27 @@ bool Database::remove_account(const int& accountid) {
     }
 
     command =
-        format("DELETE FROM accountlist WHERE accountid = %i;", accountid);
+        std::format("DELETE FROM accountlist WHERE accountid = {};", accountid);
     db_command(command.c_str(),
                "Database::RemoveAccount:delete accountlist item");
 
-    command =
-        format("DELETE FROM accountlocale WHERE accountid = %i;", accountid);
+    command = std::format("DELETE FROM accountlocale WHERE accountid = {};",
+                          accountid);
     db_command(command.c_str(),
                "Database::RemoveAccount:delete accountlocale item");
 
-    command = format(
-        "DELETE FROM scheduledlist WHERE accountid = %i OR destination = %i;",
+    command = std::format(
+        "DELETE FROM scheduledlist WHERE accountid = {} OR destination = {};",
         accountid, accountid);
     db_command(command.c_str(),
                "Database::RemoveAccount:delete scheduled items");
 
-    command =
-        format("DELETE FROM transactionlist WHERE accountid = %i;", accountid);
+    command = std::format("DELETE FROM transactionlist WHERE accountid = {};",
+                          accountid);
     db_command(command.c_str(),
                "Database::RemoveAccount:delete transactionlist items");
 
-    command = format("DROP TABLE account_%i;", accountid);
+    command = std::format("DROP TABLE account_{};", accountid);
     db_command(command.c_str(), "Database::RemoveAccount:drop account table");
 
     // NewGUI port: the account stays alive (removed_accounts_) for the
@@ -949,9 +951,9 @@ bool Database::get_transfer_counterpart(const uint32& transid,
 int32 Database::get_transfer_destination(const uint32& transid,
                                          const uint32& accountid) {
   std::string command;
-  command = format(
-      "SELECT accountid FROM transactionlist WHERE transid = %i AND "
-      "accountid != %i;",
+  command = std::format(
+      "SELECT accountid FROM transactionlist WHERE transid = {} AND "
+      "accountid != {};",
       transid, accountid);
   CppSQLite3Query query = db_query(
       command.c_str(), "Database::GetTransferDestination:get accountid");
@@ -1125,9 +1127,9 @@ uint32 Database::count_scheduled_transactions() {
 
 uint32 Database::count_scheduled_transactions(int accountid) {
   std::string command;
-  command = format(
-      "SELECT COUNT(*) FROM scheduledlist WHERE accountid = %i OR destination "
-      "= %i;",
+  command = std::format(
+      "SELECT COUNT(*) FROM scheduledlist WHERE accountid = {} OR destination "
+      "= {};",
       accountid, accountid);
   CppSQLite3Query query = database.db_query(
       command.c_str(), "Database::CountScheduledTransactions");
@@ -1436,9 +1438,9 @@ void Database::db_command(const char* command, const char* functionname) {
   } catch (CppSQLite3Exception& e) {
     // NewGUI port: the message and the command only on the terminal, see
     // reportable_error()
-    printf(
-        "Database Exception in %s.\n\n%s\n\nDatabase Exception Command: %s\n\n",
-        functionname, e.error_message(), command);
+    std::cout << "Database Exception in " << functionname << ".\n\n"
+              << e.error_message()
+              << "\n\nDatabase Exception Command: " << command << "\n\n";
     const std::string msg = std::string("Database Exception in ") +
                             functionname + ": " + reportable_error(e) + "\n";
     show_bug(msg.c_str());
@@ -1459,9 +1461,9 @@ CppSQLite3Query Database::db_query(const char* query,
   } catch (CppSQLite3Exception& e) {
     // NewGUI port: the message and the query only on the terminal, see
     // reportable_error()
-    printf(
-        "Database Exception in %s.\n\n%s\n\nDatabase Exception Query: %s\n\n",
-        functionname, e.error_message(), query);
+    std::cout << "Database Exception in " << functionname << ".\n\n"
+              << e.error_message() << "\n\nDatabase Exception Query: " << query
+              << "\n\n";
     const std::string msg = std::string("Database Exception in ") +
                             functionname + ": " + reportable_error(e) + "\n";
     show_bug(msg.c_str());

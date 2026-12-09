@@ -867,14 +867,8 @@ void BudgetWindow::build_budget_summary() {
       std::make_unique<BStringField>(B_TRANSLATE("Total")), 0);
 
   // Add all the calendar stuff
-  time_t rawtime = 0;
-  time(&rawtime);
-  struct tm timestruct = *localtime(&rawtime);
-
   for (int i = 0; i < 12; i++) {
-    char month[32];
-    timestruct.tm_mon = i;
-    strftime(month, 32, "%b", &timestruct);
+    const std::string month = get_short_month_name(static_cast<uint8>(i));
     budget_summary_->AddColumn(
         std::make_unique<BStringColumn>(
             month, budget_summary_->StringWidth(month) + 25, 10, 300,

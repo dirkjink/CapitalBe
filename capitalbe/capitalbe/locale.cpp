@@ -22,7 +22,9 @@
 #include <clocale>
 #include <cmath>
 #include <filesystem>
+#include <format>
 #include <fstream>
+#include <iostream>
 #include <memory>
 #include <optional>
 #include <vector>
@@ -562,13 +564,12 @@ void show_bug(const char* string) {
       user_settings_directory() / "CapitalBe";
   std::filesystem::create_directories(directory, error);
   const std::filesystem::path path =
-      directory / format("CapitalBe Bug Report %lld.txt",
-                         static_cast<long long>(time(nullptr)));
+      directory / std::format("CapitalBe Bug Report {}.txt", time(nullptr));
   {
     std::ofstream file(path, std::ios::binary | std::ios::trunc);
     file.write(report.data(), static_cast<std::streamsize>(report.size()));
   }
-  fprintf(stderr, "%s", report.c_str());
+  std::cerr << report;
 
   std::string message = B_TRANSLATE(
       "CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
