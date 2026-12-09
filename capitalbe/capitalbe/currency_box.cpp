@@ -70,8 +70,8 @@ bool CurrencyBox::validate(const bool& alert) {
   }
 
   Fixed amount;
-  if (current_locale.string_to_currency(std::string(Text()).c_str(), amount) !=
-      Status::ok) {
+  if (current_locale().string_to_currency(std::string(Text()).c_str(),
+                                          amount) != Status::ok) {
     if (alert) {
       show_alert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount",
                                      "TextInput"),
@@ -85,7 +85,7 @@ bool CurrencyBox::validate(const bool& alert) {
   }
 
   std::string string;
-  current_locale.currency_to_string(amount, string);
+  current_locale().currency_to_string(amount, string);
   SetText(string);
   return true;
 }

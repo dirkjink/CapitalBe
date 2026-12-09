@@ -163,7 +163,7 @@ void ReportWindow::compute_transactions() {
       accountcount++;
     }
     command += " ORDER BY date,transid;";
-    CppSQLite3Query query = database.db_query(
+    CppSQLite3Query query = database().db_query(
         command.c_str(), "ReportWindow::ComputeTransactions()");
 
     if (query.eof()) {
@@ -203,7 +203,7 @@ void ReportWindow::compute_transactions() {
 
         // amount
         const Fixed f(query.get_int64_field(3), true);
-        current_locale.currency_to_string(f.absolute_value(), tempstr);
+        current_locale().currency_to_string(f.absolute_value(), tempstr);
         row->SetField(std::make_unique<BStringField>(tempstr), 4);
 
         // category

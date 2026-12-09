@@ -138,8 +138,8 @@ void ReportWindow::compute_cash_flow() {
       expcommand += ";";
 
       // query for income in this category
-      query = database.db_query(command.c_str(),
-                                "ReportWindow::ComputeCashFlow:income");
+      query = database().db_query(command.c_str(),
+                                  "ReportWindow::ComputeCashFlow:income");
 
       if (!query.eof()) {
         Fixed inctotal;
@@ -164,8 +164,8 @@ void ReportWindow::compute_cash_flow() {
       }
 
       // query for expenses in this category
-      query = database.db_query(expcommand.c_str(),
-                                "ReportWindow::ComputeCashFlow:expense");
+      query = database().db_query(expcommand.c_str(),
+                                  "ReportWindow::ComputeCashFlow:expense");
 
       if (!query.eof()) {
         Fixed exptotal;
@@ -266,7 +266,7 @@ void ReportWindow::compute_cash_flow() {
         if (f == 0) {
           temp = "-";
         } else {
-          current_locale.currency_to_string(f, temp);
+          current_locale().currency_to_string(f, temp);
         }
 
         row->SetField(std::make_unique<BStringField>(temp), columnindex + 1);
@@ -301,7 +301,7 @@ void ReportWindow::compute_cash_flow() {
         if (f == 0) {
           temp = "-";
         } else {
-          current_locale.currency_to_string(f, temp);
+          current_locale().currency_to_string(f, temp);
         }
 
         row->SetField(std::make_unique<BStringField>(temp), columnindex + 1);

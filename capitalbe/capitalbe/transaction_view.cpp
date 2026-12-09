@@ -77,15 +77,15 @@ void TransactionView::AttachedToWindow() {
       static_cast<int32>(scroll_view_->Frame().Height() * .9));
   bar->SetSteps(small, big);
 
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     account->add_observer(this);
   }
 }
 
 void TransactionView::DetachedFromWindow() {
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     account->remove_observer(this);
   }
 }
@@ -105,7 +105,7 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
   command = generate_query_command(static_cast<int32>(acc->get_id()), msg);
 
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "TransactionView::SetAccount");
+      database().db_query(command.c_str(), "TransactionView::SetAccount");
 
   const Locale locale = acc->get_locale();
 
@@ -239,7 +239,7 @@ void TransactionView::MessageReceived(BMessage* message) {
 
   switch (message->what) {
     case m_transaction_selected: {
-      Account* acc = database.current_account();
+      Account* acc = database().current_account();
       if (acc != nullptr) {
         auto* titem = dynamic_cast<TransactionItem*>(
             list_view_->ItemAt(list_view_->CurrentSelection()));
@@ -254,7 +254,7 @@ void TransactionView::MessageReceived(BMessage* message) {
       break;
     }
     case m_filter: {
-      set_account(database.current_account(), message);
+      set_account(database().current_account(), message);
       list_view_->Invalidate();
       break;
     }
@@ -281,7 +281,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
       add_watch(watch_all);
 
       // need to reset all transactions for the current account
-      set_account(database.current_account());
+      set_account(database().current_account());
     }
   }
 
@@ -293,8 +293,8 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
       return;
     }
 
-    if (database.current_account() != nullptr &&
-        accountid == database.current_account()->get_id()) {
+    if (database().current_account() != nullptr &&
+        accountid == database().current_account()->get_id()) {
       // NewGUI port: the notifications carry the transaction's ID
       // instead of a pointer to its data, which is read here
       uint32 id = 0;
@@ -306,7 +306,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
 
       if ((value & watch_create) != 0U) {
         TransactionData trans;
-        if (!database.get_transaction(id, accountid, trans)) {
+        if (!database().get_transaction(id, accountid, trans)) {
           return;
         }
 
@@ -331,7 +331,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
         delete_transaction(index);
       } else if ((value & watch_change) != 0U) {
         TransactionData data;
-        if (database.get_transaction(id, accountid, data)) {
+        if (database().get_transaction(id, accountid, data)) {
           const int32 index = find_item_for_id(data.get_id());
           auto* item =
               dynamic_cast<TransactionItem*>(list_view_->ItemAt(index));
@@ -359,11 +359,11 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
 
     if ((value & watch_select) != 0U) {
-      set_account(database.current_account());
+      set_account(database().current_account());
     } else if ((value & watch_create) != 0U) {
       acc->add_observer(this);
     } else if ((value & (watch_change | watch_locale)) != 0U) {
-      if (acc == database.current_account()) {
+      if (acc == database().current_account()) {
         list_view_->Invalidate();
       }
     }
@@ -372,7 +372,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     // when the default locale is updated
     if (msg != nullptr) {
       const void* locale = msg->GetPointer("locale", nullptr);
-      if (locale == &default_locale) {
+      if (locale == &default_locale()) {
         list_view_->Invalidate();
       }
     }
@@ -678,7 +678,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     amount = message->GetString("amount", "");
     if (!amount.empty()) {
       Fixed converted_amount;  // To match how numbers are stored in DB
-      current_locale.string_to_currency(amount.c_str(), converted_amount);
+      current_locale().string_to_currency(amount.c_str(), converted_amount);
       command += (!has_conditions ? " WHERE " : " AND ");
       std::string comp_symbol = "<=";
       const int32 moreless = message->GetInt32("moreless", 0);

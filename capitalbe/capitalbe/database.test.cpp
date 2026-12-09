@@ -29,11 +29,11 @@ class DatabaseTest : public testing::Test {
                   std::to_string(real_time_clock_usecs()));
     std::filesystem::create_directories(directory_);
     path_ = directory_ / "MyAccountData";
-    database.create_file(path_.string().c_str());
+    database().create_file(path_.string().c_str());
   }
 
   void TearDown() override {
-    database.close_file();
+    database().close_file();
     std::error_code error;
     std::filesystem::remove_all(directory_, error);
   }
@@ -67,9 +67,9 @@ TEST_F(DatabaseTest, CreatesAnEmptyFile) {
   // Why it matters: a new ledger is an SQLite file that starts empty; it is
   //   where every new user starts.
   EXPECT_TRUE(std::filesystem::exists(path_));
-  EXPECT_EQ(database.count_accounts(), 0);
-  EXPECT_EQ(database.current_account(), nullptr);
-  EXPECT_EQ(database.account_at(0), nullptr);
+  EXPECT_EQ(database().count_accounts(), 0);
+  EXPECT_EQ(database().current_account(), nullptr);
+  EXPECT_EQ(database().account_at(0), nullptr);
 }
 
 // An added account gets an ID, is found by name and ID and becomes the current
@@ -85,24 +85,24 @@ TEST_F(DatabaseTest, AddsAccounts) {
   // Why it matters: the account list and the register work through these calls;
   //   a lookup that found the wrong account would show or change another
   //   account's money.
-  Account* checking = database.add_account("Checking", AccountType::bank);
-  Account* cash = database.add_account("Wallet", AccountType::cash);
+  Account* checking = database().add_account("Checking", AccountType::bank);
+  Account* cash = database().add_account("Wallet", AccountType::cash);
   ASSERT_NE(checking, nullptr);
   ASSERT_NE(cash, nullptr);
 
-  EXPECT_EQ(database.count_accounts(), 2);
-  EXPECT_EQ(database.current_account(), checking);
-  EXPECT_EQ(database.account_by_name("Wallet"), cash);
-  EXPECT_EQ(database.account_by_id(checking->get_id()), checking);
-  EXPECT_EQ(database.index_of(cash), 1);
+  EXPECT_EQ(database().count_accounts(), 2);
+  EXPECT_EQ(database().current_account(), checking);
+  EXPECT_EQ(database().account_by_name("Wallet"), cash);
+  EXPECT_EQ(database().account_by_id(checking->get_id()), checking);
+  EXPECT_EQ(database().index_of(cash), 1);
   EXPECT_NE(checking->get_id(), cash->get_id());
 
-  EXPECT_EQ(database.set_current_account(cash), 1);
-  EXPECT_EQ(database.current_account(), cash);
+  EXPECT_EQ(database().set_current_account(cash), 1);
+  EXPECT_EQ(database().current_account(), cash);
 
-  database.rename_account(cash, "Purse");
+  database().rename_account(cash, "Purse");
   EXPECT_STREQ(cash->name(), "Purse");
-  database.close_account(cash);
+  database().close_account(cash);
   EXPECT_TRUE(cash->is_closed());
 }
 
@@ -117,17 +117,17 @@ TEST_F(DatabaseTest, AddsAndReadsTransactions) {
   // Why it matters: storing a transaction in SQLite without loss is the core of
   //   the ledger, and the register's autocompletion is fed from the stored
   //   data.
-  Account* account = database.add_account("Checking", AccountType::bank);
+  Account* account = database().add_account("Checking", AccountType::bank);
   ASSERT_NE(account, nullptr);
 
-  const uint32 id = database.next_transaction_id();
+  const uint32 id = database().next_transaction_id();
   TransactionData data = make_expense(account, "Grocer", -1234, "Groceries");
-  ASSERT_TRUE(database.add_transaction(data));
-  EXPECT_TRUE(database.has_transaction(id));
-  EXPECT_TRUE(database.has_category("Groceries"));
+  ASSERT_TRUE(database().add_transaction(data));
+  EXPECT_TRUE(database().has_transaction(id));
+  EXPECT_TRUE(database().has_category("Groceries"));
 
   TransactionData read;
-  ASSERT_TRUE(database.get_transaction(id, read));
+  ASSERT_TRUE(database().get_transaction(id, read));
   EXPECT_EQ(read.get_account(), account);
   EXPECT_EQ(read.get_id(), id);
   EXPECT_EQ(read.date(), 1700000000);
@@ -155,22 +155,22 @@ TEST_F(DatabaseTest, SplitsAndRemovesTransactions) {
   //   transactions.
   // Why it matters: a split's total must be the sum of its parts, and removing
   //   it must remove every part, so no orphaned line changes the balance.
-  Account* account = database.add_account("Checking", AccountType::bank);
+  Account* account = database().add_account("Checking", AccountType::bank);
   ASSERT_NE(account, nullptr);
 
   TransactionData data = make_expense(account, "Store", -1000, "Food");
   data.add_category("Garden", Fixed(-500L, true), true);
-  const uint32 id = database.next_transaction_id();
-  ASSERT_TRUE(database.add_transaction(data));
+  const uint32 id = database().next_transaction_id();
+  ASSERT_TRUE(database().add_transaction(data));
 
   TransactionData read;
-  ASSERT_TRUE(database.get_transaction(id, read));
+  ASSERT_TRUE(database().get_transaction(id, read));
   EXPECT_EQ(read.count_categories(), 2);
   EXPECT_EQ(read.amount(), Fixed(-1500L, true));
 
-  database.set_transaction_status(id, TransactionStatus::reconciled);
-  EXPECT_TRUE(database.remove_transaction(id));
-  EXPECT_FALSE(database.has_transaction(id));
+  database().set_transaction_status(id, TransactionStatus::reconciled);
+  EXPECT_TRUE(database().remove_transaction(id));
+  EXPECT_FALSE(database().has_transaction(id));
   EXPECT_EQ(account->count_transactions(), 0U);
 }
 
@@ -185,25 +185,25 @@ TEST_F(DatabaseTest, KeepsRemovedAccountsAlive) {
   // Why it matters: windows can still get notifications about a removed
   //   account; a freed object would crash the app (AddressSanitizer reports a
   //   use after free).
-  Account* first = database.add_account("First", AccountType::bank);
-  Account* second = database.add_account("Second", AccountType::bank);
+  Account* first = database().add_account("First", AccountType::bank);
+  Account* second = database().add_account("Second", AccountType::bank);
   ASSERT_NE(first, nullptr);
   ASSERT_NE(second, nullptr);
   const uint32 id = first->get_id();
   TransactionData data = make_expense(first, "Payee", -100, "Misc");
-  ASSERT_TRUE(database.add_transaction(data));
+  ASSERT_TRUE(database().add_transaction(data));
 
-  database.remove_account(first);
-  EXPECT_EQ(database.count_accounts(), 1);
-  EXPECT_EQ(database.account_by_id(id), nullptr);
-  EXPECT_EQ(database.index_of(first), -1);
-  EXPECT_EQ(database.current_account(), second);
+  database().remove_account(first);
+  EXPECT_EQ(database().count_accounts(), 1);
+  EXPECT_EQ(database().account_by_id(id), nullptr);
+  EXPECT_EQ(database().index_of(first), -1);
+  EXPECT_EQ(database().current_account(), second);
 
   // still a valid object (AddressSanitizer would report a use after free)
   EXPECT_STREQ(first->name(), "First");
   EXPECT_EQ(first->get_id(), id);
 
-  EXPECT_FALSE(database.remove_account(static_cast<int>(id)));
+  EXPECT_FALSE(database().remove_account(static_cast<int>(id)));
 }
 
 // Categories can be added, renamed, switched between income and expense, and
@@ -217,22 +217,22 @@ TEST_F(DatabaseTest, ManagesCategories) {
   // Why it matters: categories classify every transaction for budgets and
   //   reports; a rename onto an existing name would merge two categories, and
   //   built-in names are reserved.
-  database.add_category("Salary", false);
-  database.add_category("Rent", true);
-  EXPECT_TRUE(database.has_category("Salary"));
-  EXPECT_FALSE(database.is_category_expense("Salary"));
-  EXPECT_TRUE(database.is_category_expense("Rent"));
+  database().add_category("Salary", false);
+  database().add_category("Rent", true);
+  EXPECT_TRUE(database().has_category("Salary"));
+  EXPECT_FALSE(database().is_category_expense("Salary"));
+  EXPECT_TRUE(database().is_category_expense("Rent"));
 
-  EXPECT_TRUE(database.rename_category("Rent", "Housing"));
-  EXPECT_FALSE(database.has_category("Rent"));
-  EXPECT_TRUE(database.has_category("Housing"));
-  EXPECT_FALSE(database.rename_category("Housing", "Salary"));
+  EXPECT_TRUE(database().rename_category("Rent", "Housing"));
+  EXPECT_FALSE(database().has_category("Rent"));
+  EXPECT_TRUE(database().has_category("Housing"));
+  EXPECT_FALSE(database().rename_category("Housing", "Salary"));
 
-  database.set_category_expense("Housing", false);
-  EXPECT_FALSE(database.is_category_expense("Housing"));
+  database().set_category_expense("Housing", false);
+  EXPECT_FALSE(database().is_category_expense("Housing"));
 
-  database.remove_category("Housing");
-  EXPECT_FALSE(database.has_category("Housing"));
+  database().remove_category("Housing");
+  EXPECT_FALSE(database().has_category("Housing"));
 
   EXPECT_TRUE(is_internal_category("Split"));
   EXPECT_FALSE(is_internal_category("Salary"));
@@ -248,30 +248,30 @@ TEST_F(DatabaseTest, StoresBudgetEntries) {
   //   expense; after removal there is none.
   // Why it matters: the budget holds one entry per category; a second entry
   //   would count the same budget twice.
-  database.add_category("Rent", true);
-  EXPECT_FALSE(database.has_budget_entry("Rent"));
+  database().add_category("Rent", true);
+  EXPECT_FALSE(database().has_budget_entry("Rent"));
 
-  database.add_budget_entry(
+  database().add_budget_entry(
       BudgetEntry("Rent", Fixed(500), BudgetPeriod::monthly, true));
-  database.add_budget_entry(
+  database().add_budget_entry(
       BudgetEntry("Unknown", Fixed(1), BudgetPeriod::monthly, true));
-  EXPECT_TRUE(database.has_budget_entry("Rent"));
-  EXPECT_EQ(database.count_budget_entries(), 1);
+  EXPECT_TRUE(database().has_budget_entry("Rent"));
+  EXPECT_EQ(database().count_budget_entries(), 1);
 
-  database.add_budget_entry(
+  database().add_budget_entry(
       BudgetEntry("Rent", Fixed(1500), BudgetPeriod::quarterly, true));
-  EXPECT_EQ(database.count_budget_entries(), 1);
+  EXPECT_EQ(database().count_budget_entries(), 1);
 
   BudgetEntry entry;
-  ASSERT_TRUE(database.get_budget_entry("Rent", entry));
+  ASSERT_TRUE(database().get_budget_entry("Rent", entry));
   EXPECT_EQ(entry.name, "Rent");
   EXPECT_EQ(entry.amount, Fixed(1500));
   EXPECT_EQ(entry.period, BudgetPeriod::quarterly);
   EXPECT_TRUE(entry.isexpense);
 
-  EXPECT_TRUE(database.remove_budget_entry("Rent"));
-  EXPECT_FALSE(database.has_budget_entry("Rent"));
-  EXPECT_EQ(database.count_budget_entries(), 0);
+  EXPECT_TRUE(database().remove_budget_entry("Rent"));
+  EXPECT_FALSE(database().has_budget_entry("Rent"));
+  EXPECT_EQ(database().count_budget_entries(), 0);
 }
 
 // A file written by one database opens again with its accounts.
@@ -282,19 +282,19 @@ TEST_F(DatabaseTest, ReopensAFile) {
   //   named Savings with the balance 250.00; opening the missing file fails.
   // Why it matters: the user's data must survive closing CapitalBe, and a
   //   missing file must be reported rather than opened.
-  Account* account = database.add_account("Savings", AccountType::bank);
+  Account* account = database().add_account("Savings", AccountType::bank);
   ASSERT_NE(account, nullptr);
   TransactionData data = make_expense(account, "Bank", 25000, "Interest");
   data.set_type("DEP");
-  ASSERT_TRUE(database.add_transaction(data));
-  database.close_file();
+  ASSERT_TRUE(database().add_transaction(data));
+  database().close_file();
 
-  ASSERT_EQ(database.open_file(path_.string().c_str()), Status::ok);
-  ASSERT_EQ(database.count_accounts(), 1);
-  EXPECT_STREQ(database.account_at(0)->name(), "Savings");
-  EXPECT_EQ(database.account_at(0)->balance(), Fixed(25000L, true));
+  ASSERT_EQ(database().open_file(path_.string().c_str()), Status::ok);
+  ASSERT_EQ(database().count_accounts(), 1);
+  EXPECT_STREQ(database().account_at(0)->name(), "Savings");
+  EXPECT_EQ(database().account_at(0)->balance(), Fixed(25000L, true));
 
-  EXPECT_NE(database.open_file((directory_ / "missing").string().c_str()),
+  EXPECT_NE(database().open_file((directory_ / "missing").string().c_str()),
             Status::ok);
 }
 
@@ -313,8 +313,8 @@ TEST_F(DatabaseTest, BacksUpTheOpenedLedgerBeforeMigrating) {
   //   default ledger it could not be opened at all.
   //
   // Given
-  ASSERT_NE(database.add_account("Checking", AccountType::bank), nullptr);
-  database.close_file();
+  ASSERT_NE(database().add_account("Checking", AccountType::bank), nullptr);
+  database().close_file();
   sqlite3* db = nullptr;
   ASSERT_EQ(sqlite3_open(path_.string().c_str(), &db), SQLITE_OK);
   for (const char* statement :
@@ -332,7 +332,7 @@ TEST_F(DatabaseTest, BacksUpTheOpenedLedgerBeforeMigrating) {
   set_bug_handler([](const char*) { bug_reported = true; });
 
   // When
-  const Status status = database.open_file(path_.string().c_str());
+  const Status status = database().open_file(path_.string().c_str());
   set_bug_handler(nullptr);
 
   // Then
@@ -341,7 +341,7 @@ TEST_F(DatabaseTest, BacksUpTheOpenedLedgerBeforeMigrating) {
   std::filesystem::path backup = path_;
   backup += "_backup_0";
   EXPECT_TRUE(std::filesystem::is_regular_file(backup));
-  EXPECT_EQ(database.count_accounts(), 1);
+  EXPECT_EQ(database().count_accounts(), 1);
 }
 
 // A query that fails is reported and then reads as an empty result.
@@ -361,7 +361,7 @@ TEST_F(DatabaseTest, AFailedQueryIsReportedAndEmpty) {
   set_bug_handler([](const char*) { bugs++; });
 
   CppSQLite3Query query =
-      database.db_query("SELECT amount FROM nowhere;", "test");
+      database().db_query("SELECT amount FROM nowhere;", "test");
   set_bug_handler(nullptr);
 
   EXPECT_EQ(bugs, 1);

@@ -104,7 +104,7 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
     opening_date_->validate();
     std::string tempstr;
     const bool negative = opening_transaction_.amount() < 0;
-    current_locale.currency_to_string(
+    current_locale().currency_to_string(
         negative ? opening_transaction_.amount().invert_as_copy()
                  : opening_transaction_.amount(),
         tempstr);
@@ -224,13 +224,13 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
 
       const std::string name(account_name_->Text());
       if (account_ == nullptr) {
-        database.add_account(
+        database().add_account(
             name.c_str(), AccountType::bank, "Open",
             use_default_->Value() == kControlOn ? nullptr : &custom_locale);
-        account_ = database.account_by_name(name.c_str());
+        account_ = database().account_by_name(name.c_str());
       } else {
         if (name != account_->name()) {
-          database.rename_account(account_, name.c_str());
+          database().rename_account(account_, name.c_str());
         }
 
         if (use_default_->Value() != kControlOn) {
@@ -252,10 +252,10 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
             opening_transaction_.status());
         try {
           if (opening_transaction_exists_) {
-            database.remove_transaction(opening_transaction_.get_id());
+            database().remove_transaction(opening_transaction_.get_id());
           }
 
-          database.add_transaction(opening_transaction_);
+          database().add_transaction(opening_transaction_);
         } catch (CppSQLite3Exception& e) {
           // NewGUI port: not the message, which may quote the
           // opening transaction (see reportable_error())
@@ -287,7 +287,7 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
     case m_negative_amount: {
       const gfx::Color color = negative_button_->Value() == kControlOff
                                    ? ui_color(BColorWhich::ControlText)
-                                   : negative_color;
+                                   : negative_color();
       const BFont plain = BFont::Plain();
       opening_amount_->TextView()->SetFontAndColor(&plain, kFontAll, &color);
       break;
@@ -313,7 +313,7 @@ bool AccountSettingsWindow::get_opening_transaction() {
             ")" + " ORDER BY date, payee;";
 
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "Find opening transaction");
+      database().db_query(command.c_str(), "Find opening transaction");
 
   bool found = false;
   uint32 currentid = 0;

@@ -20,10 +20,14 @@
 
 namespace capitalbe_app {
 
-extern ngui::BLocker prefs_lock;
-extern ngui::BMessage preferences;
-extern std::filesystem::path settings_path;
-extern ngui::gfx::Color negative_color;
+// The program's preferences, guarded by prefs_lock(), and where they are
+// kept. Function-local statics instead of globals (I.2): each is made on
+// first use.
+ngui::BLocker& prefs_lock();
+ngui::BMessage& preferences();
+std::filesystem::path& settings_path();
+// The color of negative amounts.
+ngui::gfx::Color& negative_color();
 
 Status save_preferences();
 Status load_preferences();

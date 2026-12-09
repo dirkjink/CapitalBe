@@ -133,7 +133,7 @@ void ScheduleListView::MessageReceived(BMessage* msg) {
 
       ScheduledTransData* data =
           trans_list_[static_cast<size_t>(selection)].get();
-      database.remove_scheduled_transaction(data->get_id());
+      database().remove_scheduled_transaction(data->get_id());
 
       trans_list_.erase(trans_list_.begin() + selection);
 
@@ -167,7 +167,7 @@ float ScheduleListView::refresh_schedule_list() {
   trans_list_.clear();
   list_view_->Clear();
 
-  CppSQLite3Query query = database.db_query(
+  CppSQLite3Query query = database().db_query(
       "SELECT COUNT(*) FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
       "a.accountid = "
       "b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
@@ -186,7 +186,7 @@ float ScheduleListView::refresh_schedule_list() {
 
   std::vector<uint32> idlist(static_cast<size_t>(transcount));
 
-  query = database.db_query(
+  query = database().db_query(
       "SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
       "a.accountid = "
       "b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
@@ -212,7 +212,7 @@ float ScheduleListView::refresh_schedule_list() {
 
   for (uint32 i = 0; i <= count; i++) {
     auto sdata = std::make_unique<ScheduledTransData>();
-    if (!database.get_scheduled_transaction(idlist[i], *sdata)) {
+    if (!database().get_scheduled_transaction(idlist[i], *sdata)) {
       continue;
     }
 

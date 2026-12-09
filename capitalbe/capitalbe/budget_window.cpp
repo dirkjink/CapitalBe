@@ -116,7 +116,7 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
   // NewGUI port: the box sends M_NEXT_FIELD … to itself (its
   // AttachedToWindow()), which passes them on to its parents and this window
 
-  if (database.count_budget_entries() == 0) {
+  if (database().count_budget_entries() == 0) {
     generate_budget(false);
   }
 
@@ -175,13 +175,13 @@ void BudgetWindow::MessageReceived(BMessage* msg) {
       }
 
       Fixed f;
-      if (default_locale.string_to_currency(str.c_str(), f) != Status::ok) {
+      if (default_locale().string_to_currency(str.c_str(), f) != Status::ok) {
         break;
       }
       f.round();
-      default_locale.currency_to_string(f, str);
+      default_locale().currency_to_string(f, str);
       truncate_at_decimal(str, decimal_symbol_);
-      remove_first(str, default_locale.currency_symbol());
+      remove_first(str, default_locale().currency_symbol());
 
       BRow* row = category_list_->CurrentSelection();
       if (row == nullptr) {
@@ -192,14 +192,14 @@ void BudgetWindow::MessageReceived(BMessage* msg) {
       category_list_->UpdateRow(row);
 
       BudgetEntry entry;
-      database.get_budget_entry(
+      database().get_budget_entry(
           dynamic_cast<BStringField*>(row->GetField(0))->String().c_str(),
           entry);
       entry.amount = f;
       if (entry.isexpense) {
         entry.amount.invert();
       }
-      database.add_budget_entry(entry);
+      database().add_budget_entry(entry);
 
       refresh_budget_grid();
       refresh_budget_summary();
@@ -269,7 +269,7 @@ void BudgetWindow::handle_category_selection() {
   BudgetEntry entry;
   auto* strfield = dynamic_cast<BStringField*>(row->GetField(0));
   if (strfield == nullptr ||
-      !database.get_budget_entry(strfield->String().c_str(), entry)) {
+      !database().get_budget_entry(strfield->String().c_str(), entry)) {
     return;
   }
 
@@ -299,9 +299,9 @@ void BudgetWindow::handle_category_selection() {
   }
 
   std::string str;
-  default_locale.currency_to_string(entry.amount.absolute_value(), str);
+  default_locale().currency_to_string(entry.amount.absolute_value(), str);
   truncate_at_decimal(str, decimal_symbol_);
-  remove_first(str, default_locale.currency_symbol());
+  remove_first(str, default_locale().currency_symbol());
   amount_box_->SetText(str);
 
   Fixed high;
@@ -309,16 +309,16 @@ void BudgetWindow::handle_category_selection() {
   Fixed avg;
   calc_stats(entry.name.c_str(), high, low, avg);
 
-  default_locale.currency_to_string(avg.absolute_value(), str);
-  remove_first(str, default_locale.currency_symbol());
+  default_locale().currency_to_string(avg.absolute_value(), str);
+  remove_first(str, default_locale().currency_symbol());
   stat_average_row_->SetField(std::make_unique<BStringField>(str), 1);
 
-  default_locale.currency_to_string(high.absolute_value(), str);
-  remove_first(str, default_locale.currency_symbol());
+  default_locale().currency_to_string(high.absolute_value(), str);
+  remove_first(str, default_locale().currency_symbol());
   stat_highest_row_->SetField(std::make_unique<BStringField>(str), 1);
 
-  default_locale.currency_to_string(low.absolute_value(), str);
-  remove_first(str, default_locale.currency_symbol());
+  default_locale().currency_to_string(low.absolute_value(), str);
+  remove_first(str, default_locale().currency_symbol());
   stat_lowest_row_->SetField(std::make_unique<BStringField>(str), 1);
 
   cat_stat_->Invalidate();
@@ -339,7 +339,7 @@ void BudgetWindow::refresh_categories() {
                               B_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
                           0);
 
-  CppSQLite3Query query = database.db_query(
+  CppSQLite3Query query = database().db_query(
       "SELECT category,amount,period,isexpense FROM budgetlist ORDER BY "
       "category",
       "BudgetWindow::RefreshCategories");
@@ -366,9 +366,9 @@ void BudgetWindow::refresh_categories() {
     row->SetField(std::make_unique<BStringField>(cat), 0);
 
     std::string amountstr;
-    default_locale.currency_to_string(amount.absolute_value(), amountstr);
+    default_locale().currency_to_string(amount.absolute_value(), amountstr);
     truncate_at_decimal(amountstr, decimal_symbol_);
-    remove_first(amountstr, default_locale.currency_symbol());
+    remove_first(amountstr, default_locale().currency_symbol());
 
     row->SetField(std::make_unique<BStringField>(amountstr), 1);
 
@@ -419,17 +419,17 @@ void BudgetWindow::refresh_budget_summary() {
     std::string itemp;
     std::string stemp;
     std::string mtemp;
-    default_locale.currency_to_string(itotal, itemp);
-    default_locale.currency_to_string(stotal, stemp);
-    default_locale.currency_to_string(mtotal, mtemp);
+    default_locale().currency_to_string(itotal, itemp);
+    default_locale().currency_to_string(stotal, stemp);
+    default_locale().currency_to_string(mtotal, mtemp);
 
     truncate_at_decimal(itemp, decimal_symbol_);
     truncate_at_decimal(stemp, decimal_symbol_);
     truncate_at_decimal(mtemp, decimal_symbol_);
 
-    remove_first(itemp, default_locale.currency_symbol());
-    remove_first(stemp, default_locale.currency_symbol());
-    remove_first(mtemp, default_locale.currency_symbol());
+    remove_first(itemp, default_locale().currency_symbol());
+    remove_first(stemp, default_locale().currency_symbol());
+    remove_first(mtemp, default_locale().currency_symbol());
 
     BRow* irow = budget_summary_->RowAt(0);
     BRow* srow = budget_summary_->RowAt(1);
@@ -442,21 +442,21 @@ void BudgetWindow::refresh_budget_summary() {
 
   std::string ttemp;
 
-  default_locale.currency_to_string(irowtotal, ttemp);
+  default_locale().currency_to_string(irowtotal, ttemp);
   truncate_at_decimal(ttemp, decimal_symbol_);
-  remove_first(ttemp, default_locale.currency_symbol());
+  remove_first(ttemp, default_locale().currency_symbol());
   budget_summary_->RowAt(0)->SetField(std::make_unique<BStringField>(ttemp),
                                       13);
 
-  default_locale.currency_to_string(srowtotal, ttemp);
+  default_locale().currency_to_string(srowtotal, ttemp);
   truncate_at_decimal(ttemp, decimal_symbol_);
-  remove_first(ttemp, default_locale.currency_symbol());
+  remove_first(ttemp, default_locale().currency_symbol());
   budget_summary_->RowAt(1)->SetField(std::make_unique<BStringField>(ttemp),
                                       13);
 
-  default_locale.currency_to_string(ttotal, ttemp);
+  default_locale().currency_to_string(ttotal, ttemp);
   truncate_at_decimal(ttemp, decimal_symbol_);
-  remove_first(ttemp, default_locale.currency_symbol());
+  remove_first(ttemp, default_locale().currency_symbol());
   budget_summary_->RowAt(2)->SetField(std::make_unique<BStringField>(ttemp),
                                       13);
 
@@ -468,7 +468,7 @@ void BudgetWindow::refresh_budget_grid() {
   income_grid_.make_empty();
   expenses_grid_.make_empty();
 
-  CppSQLite3Query query = database.db_query(
+  CppSQLite3Query query = database().db_query(
       "SELECT category,amount,period FROM budgetlist ORDER BY category",
       "BudgetWindow::RefreshCategories");
   while (!query.eof()) {
@@ -518,12 +518,12 @@ void BudgetWindow::generate_budget(const bool& zero) {
   ReportGrid income(1, 0);
   ReportGrid expenses(1, 0);
 
-  database.db_command("DELETE FROM budgetlist",
-                      "BudgetWindow::GenerateBudget:empty budget");
+  database().db_command("DELETE FROM budgetlist",
+                        "BudgetWindow::GenerateBudget:empty budget");
 
   CppSQLite3Query query;
-  query = database.db_query("SELECT * FROM categorylist ORDER BY name",
-                            "BudgetWindow::GenerateBudget:get categories");
+  query = database().db_query("SELECT * FROM categorylist ORDER BY name",
+                              "BudgetWindow::GenerateBudget:get categories");
 
   if (query.eof()) {
     return;
@@ -565,16 +565,16 @@ void BudgetWindow::generate_budget(const bool& zero) {
     cattotal = 0;
 
     if (!zero) {
-      for (int32 j = 0; j < database.count_accounts(); j++) {
-        Account* acc = database.account_at(j);
+      for (int32 j = 0; j < database().count_accounts(); j++) {
+        Account* acc = database().account_at(j);
         account_name = "account_" + std::to_string(acc->get_id());
         buf_sql.format(
             "SELECT SUM(amount) FROM %s WHERE category = %Q AND date > %lld;",
             account_name.c_str(), income.row_title(i),
             static_cast<long long>(decrement_date_by_year(get_current_date())));
 
-        query = database.db_query(buf_sql,
-                                  "BudgetWindow::GenerateBudget:get category");
+        query = database().db_query(
+            buf_sql, "BudgetWindow::GenerateBudget:get category");
         cattotal.add_premultiplied(query.get_int64_field(0));
         query.finalize();
       }
@@ -582,22 +582,22 @@ void BudgetWindow::generate_budget(const bool& zero) {
       cattotal.round();
     }
     income.set_value(0, static_cast<uint32>(i), cattotal);
-    database.add_budget_entry(BudgetEntry(income.row_title(i), cattotal,
-                                          BudgetPeriod::monthly, false));
+    database().add_budget_entry(BudgetEntry(income.row_title(i), cattotal,
+                                            BudgetPeriod::monthly, false));
   }
 
   for (int32 i = 0; i < expenses.count_items(); i++) {
     cattotal = 0;
 
     if (!zero) {
-      for (int32 j = 0; j < database.count_accounts(); j++) {
-        Account* acc = database.account_at(j);
+      for (int32 j = 0; j < database().count_accounts(); j++) {
+        Account* acc = database().account_at(j);
         account_name = "account_" + std::to_string(acc->get_id());
         buf_sql.format("SELECT SUM(amount) FROM %s WHERE category = %Q;",
                        account_name.c_str(), expenses.row_title(i));
 
-        query = database.db_query(buf_sql,
-                                  "BudgetWindow::GenerateBudget:get category");
+        query = database().db_query(
+            buf_sql, "BudgetWindow::GenerateBudget:get category");
         cattotal.add_premultiplied(query.get_int64_field(0));
         query.finalize();
       }
@@ -605,8 +605,8 @@ void BudgetWindow::generate_budget(const bool& zero) {
       cattotal.round();
     }
     expenses.set_value(0, static_cast<uint32>(i), cattotal);
-    database.add_budget_entry(BudgetEntry(expenses.row_title(i), cattotal,
-                                          BudgetPeriod::monthly, true));
+    database().add_budget_entry(BudgetEntry(expenses.row_title(i), cattotal,
+                                            BudgetPeriod::monthly, true));
   }
 }
 
@@ -622,13 +622,13 @@ void BudgetWindow::calc_stats(const char* cat, Fixed& high, Fixed& low,
   CppSQLite3Query query;
 
   // find the average amount
-  for (int32 j = 0; j < database.count_accounts(); j++) {
-    Account* acc = database.account_at(j);
+  for (int32 j = 0; j < database().count_accounts(); j++) {
+    Account* acc = database().account_at(j);
     account_name = "account_" + std::to_string(acc->get_id());
     buf_sql.format("SELECT SUM(amount) FROM %s WHERE category = %Q;",
                    account_name.c_str(), cat);
 
-    query = database.db_query(buf_sql, "BudgetWindow::CalcStats:get average");
+    query = database().db_query(buf_sql, "BudgetWindow::CalcStats:get average");
     cattotal.add_premultiplied(query.get_int64_field(0));
     query.finalize();
   }
@@ -637,13 +637,13 @@ void BudgetWindow::calc_stats(const char* cat, Fixed& high, Fixed& low,
 
   // find the highest amount
   cattotal = 0;
-  for (int32 j = 0; j < database.count_accounts(); j++) {
-    Account* acc = database.account_at(j);
+  for (int32 j = 0; j < database().count_accounts(); j++) {
+    Account* acc = database().account_at(j);
     account_name = "account_" + std::to_string(acc->get_id());
     buf_sql.format("SELECT MAX(amount) FROM %s WHERE category = %Q;",
                    account_name.c_str(), cat);
 
-    query = database.db_query(buf_sql, "BudgetWindow::CalcStats:get highest");
+    query = database().db_query(buf_sql, "BudgetWindow::CalcStats:get highest");
     Fixed value;
     value.set_premultiplied(query.get_int64_field(0));
     cattotal = std::max(cattotal, value);
@@ -653,13 +653,13 @@ void BudgetWindow::calc_stats(const char* cat, Fixed& high, Fixed& low,
 
   // find the lowest amount
   cattotal = 0;
-  for (int32 j = 0; j < database.count_accounts(); j++) {
-    Account* acc = database.account_at(j);
+  for (int32 j = 0; j < database().count_accounts(); j++) {
+    Account* acc = database().account_at(j);
     account_name = "account_" + std::to_string(acc->get_id());
     buf_sql.format("SELECT MIN(amount) FROM %s WHERE category = %Q;",
                    account_name.c_str(), cat);
 
-    query = database.db_query(buf_sql, "BudgetWindow::CalcStats:get highest");
+    query = database().db_query(buf_sql, "BudgetWindow::CalcStats:get highest");
     Fixed value;
     value.set_premultiplied(query.get_int64_field(0));
     cattotal = std::min(cattotal, value);
@@ -677,7 +677,7 @@ void BudgetWindow::set_period(const BudgetPeriod& period) {
   BudgetEntry entry;
   auto* strfield = dynamic_cast<BStringField*>(row->GetField(0));
   if (strfield == nullptr ||
-      !database.get_budget_entry(strfield->String().c_str(), entry)) {
+      !database().get_budget_entry(strfield->String().c_str(), entry)) {
     return;
   }
 
@@ -722,14 +722,14 @@ void BudgetWindow::set_period(const BudgetPeriod& period) {
   // so deal with it. *famous last words*
   entry.amount.round();
 
-  database.add_budget_entry(entry);
+  database().add_budget_entry(entry);
   refresh_budget_grid();
   refresh_budget_summary();
 
   std::string str;
-  default_locale.currency_to_string(entry.amount, str);
+  default_locale().currency_to_string(entry.amount, str);
   truncate_at_decimal(str, decimal_symbol_);
-  remove_first(str, default_locale.currency_symbol());
+  remove_first(str, default_locale().currency_symbol());
 
   row->SetField(std::make_unique<BStringField>(str), 1);
   amount_box_->SetText(str);

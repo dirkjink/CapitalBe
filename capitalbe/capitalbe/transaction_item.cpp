@@ -168,7 +168,7 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
   Locale::date_to_string(date_, string);
 
   if (date_ > get_current_date()) {
-    high_color = negative_color;
+    high_color = negative_color();
   }
 
   draw_string(owner, context, string, {.x = xpos, .y = ypos - font_factor},
@@ -194,9 +194,9 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
   const Fixed balance = account_->balance_at_transaction(date_, payee_.c_str());
   if (balance.as_fixed() < 0) {
     if (IsSelected()) {
-      high_color = negative_color;
+      high_color = negative_color();
     } else {
-      high_color = TintColor(negative_color, text_tint);
+      high_color = TintColor(negative_color(), text_tint);
     }
   }
   locale.currency_to_string(balance, string);

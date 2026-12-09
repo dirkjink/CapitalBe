@@ -41,16 +41,22 @@ namespace capitalbe_app {
 
 constexpr int db_version = 1;
 
-// This is the default locale. It uses the system settings from the Haiku locale
-// kit for currency and date formatting.
-Locale default_locale;
+// Function-local statics instead of globals (I.2): each is made on first
+// use, so none depends on the order in which other files initialize.
+Locale& default_locale() {
+  static Locale locale;
+  return locale;
+}
 
-// This is the locale is set to whatever is used by the active account in the
-// database
-Locale current_locale;
+Locale& current_locale() {
+  static Locale locale;
+  return locale;
+}
 
-// This global is used to hold all financial data for CapitalBe.
-Database database;
+Database& database() {
+  static Database value;
+  return value;
+}
 
 Database::Database(const char* path) : path_(path != nullptr ? path : "") {}
 
@@ -295,7 +301,7 @@ Account* Database::set_current_account(const int32& index) {
     Account* acc = account_at(index);
     current_ = acc;
     if (acc != nullptr) {
-      current_locale = acc->get_locale();
+      current_locale() = acc->get_locale();
     }
   }
   BMessage msg;
@@ -318,7 +324,7 @@ int32 Database::set_current_account(Account* account) {
   }
 
   current_ = account;
-  current_locale = account->get_locale();
+  current_locale() = account->get_locale();
 
   BMessage msg;
   std::ignore = msg.AddPointer("item", (void*)account);
@@ -572,11 +578,11 @@ int32 Database::count_budget_entries() {
 
 void Database::set_account_locale(const uint32& accountid, const Locale& data) {
   // Check if there are any changes, return early if not
-  if (current_locale == data) {
+  if (current_locale() == data) {
     return;
   }
 
-  current_locale = data;
+  current_locale() = data;
 
   std::string command;
   command += "SELECT accountid FROM accountlocale WHERE accountid = " +

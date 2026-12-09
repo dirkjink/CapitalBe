@@ -23,9 +23,13 @@ namespace capitalbe_app {
 
 namespace {
 
-bool bug_reported = false;
+// Whether the code under test reported a bug (show_bug()).
+bool& bug_reported() {
+  static bool reported = false;
+  return reported;
+}
 
-void record_bug(const char* /*unused*/) { bug_reported = true; }
+void record_bug(const char* /*unused*/) { bug_reported() = true; }
 
 // The account sections the import knows: it creates an account for each line
 // that contains one of these once its carriage returns are removed (as the
@@ -85,28 +89,28 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
   //   CapitalBe; the import parses them line by line and writes what it
   //   reads into the user's ledger.
   set_bug_handler(&record_bug);
-  bug_reported = false;
-  database.create_file(":memory:");
+  bug_reported() = false;
+  database().create_file(":memory:");
 
   // libFuzzer's bytes, read as the text of a QIF file.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   const std::string text(reinterpret_cast<const char*>(data), size);
   std::istringstream stream(text);
   std::ignore = import_qif(stream);
-  check(!bug_reported);
+  check(!bug_reported());
 
-  check(database.count_accounts() <= count_account_headers(text));
+  check(database().count_accounts() <= count_account_headers(text));
 
-  const uint32 next = database.next_transaction_id();
+  const uint32 next = database().next_transaction_id();
   for (uint32 id = 0; id < next; id++) {
-    if (!database.has_transaction(id)) {
+    if (!database().has_transaction(id)) {
       continue;
     }
     TransactionData transaction;
-    check(database.get_transaction(id, transaction));
+    check(database().get_transaction(id, transaction));
   }
 
-  database.close_file();
+  database().close_file();
   set_bug_handler(nullptr);
   return 0;
 }

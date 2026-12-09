@@ -18,10 +18,25 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-BLocker prefs_lock;
-BMessage preferences;
-std::filesystem::path settings_path;
-gfx::Color negative_color;
+BLocker& prefs_lock() {
+  static BLocker lock;
+  return lock;
+}
+
+BMessage& preferences() {
+  static BMessage message;
+  return message;
+}
+
+std::filesystem::path& settings_path() {
+  static std::filesystem::path path;
+  return path;
+}
+
+gfx::Color& negative_color() {
+  static gfx::Color color;
+  return color;
+}
 
 std::filesystem::path user_settings_directory() {
 #if defined(_WIN32)
@@ -48,18 +63,18 @@ std::filesystem::path user_settings_directory() {
 }
 
 Status save_preferences() {
-  prefs_lock.Lock();
-  const std::filesystem::path path = settings_path / "CapitalBeSettings";
+  prefs_lock().Lock();
+  const std::filesystem::path path = settings_path() / "CapitalBeSettings";
 
-  auto flat = preferences.Flatten();
+  auto flat = preferences().Flatten();
   if (!flat.has_value()) {
-    prefs_lock.Unlock();
+    prefs_lock().Unlock();
     return Status::error;
   }
 
   std::ofstream file(path, std::ios::binary | std::ios::trunc);
   if (!file) {
-    prefs_lock.Unlock();
+    prefs_lock().Unlock();
     return Status::error;
   }
   // std::ostream writes bytes as char.
@@ -67,17 +82,17 @@ Status save_preferences() {
   file.write(reinterpret_cast<const char*>(flat->data()),
              static_cast<std::streamsize>(flat->size()));
   const Status status = file ? Status::ok : Status::error;
-  prefs_lock.Unlock();
+  prefs_lock().Unlock();
   return status;
 }
 
 Status load_preferences() {
-  prefs_lock.Lock();
-  const std::filesystem::path path = settings_path / "CapitalBeSettings";
+  prefs_lock().Lock();
+  const std::filesystem::path path = settings_path() / "CapitalBeSettings";
 
   std::ifstream file(path, std::ios::binary);
   if (!file) {
-    prefs_lock.Unlock();
+    prefs_lock().Unlock();
     return Status::error;
   }
   const std::vector<char> bytes((std::istreambuf_iterator<char>(file)),
@@ -87,10 +102,10 @@ Status load_preferences() {
   Status status = Status::error;
   if (msg.Unflatten(std::as_bytes(std::span(bytes.data(), bytes.size())))
           .has_value()) {
-    preferences = msg;
+    preferences() = msg;
     status = Status::ok;
   }
-  prefs_lock.Unlock();
+  prefs_lock().Unlock();
   return status;
 }
 

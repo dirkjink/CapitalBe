@@ -117,7 +117,7 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   ASSERT_TRUE(driver.WaitForIdle().has_value());
 
   // Then
-  EXPECT_NE(database.account_by_name("Checking"), nullptr);
+  EXPECT_NE(database().account_by_name("Checking"), nullptr);
   const auto count =
       main.Find<BListView>("AccountList").With<BListView>([](BListView& list) {
         return list.CountItems();

@@ -51,7 +51,7 @@ BFilterResult PayeeBoxFilter::key_filter(const int32& key, const int32& mod) {
     return BFilterResult::Dispatch;
   }
 
-  Account* acc = database.current_account();
+  Account* acc = database().current_account();
   if (acc == nullptr) {
     return BFilterResult::Dispatch;
   }

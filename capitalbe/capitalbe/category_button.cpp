@@ -168,8 +168,8 @@ void CategoryButton::show_pop_up_menu() {
       std::make_unique<BMessage>(m_open_category_window));
 
   CppSQLite3Query query =
-      database.db_query("SELECT * FROM categorylist ORDER BY name ASC",
-                        "CategoryView::CategoryView");
+      database().db_query("SELECT * FROM categorylist ORDER BY name ASC",
+                          "CategoryView::CategoryView");
   while (!query.eof()) {
     const auto expense = static_cast<CategoryType>(query.get_int_field(1));
     const std::string name =

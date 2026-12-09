@@ -30,15 +30,15 @@ namespace capitalbe_app {
 // Calculates the user's net worth by adding up the balances of all accounts
 QTNetWorthItem::QTNetWorthItem(const char* name, BViewFlags flags)
     : QuickTrackerItem(name, flags) {
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     account->add_observer(this);
   }
 }
 
 QTNetWorthItem::~QTNetWorthItem() {
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     account->remove_observer(this);
   }
 }
@@ -82,7 +82,7 @@ void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
       calculate();
     } else if ((value & watch_delete) != 0U) {
       acc->remove_observer(this);
-      if (database.count_accounts() >= 1) {
+      if (database().count_accounts() >= 1) {
         calculate();
         return;
       }
@@ -100,7 +100,7 @@ void QTNetWorthItem::calculate() {
   std::string balance_label;
   Fixed balance;
 
-  if (database.count_accounts() == 0) {  // No accounts
+  if (database().count_accounts() == 0) {  // No accounts
     SetText(B_TRANSLATE("<No accounts>"));
     return;
   }
@@ -112,7 +112,7 @@ void QTNetWorthItem::calculate() {
 
   // Get list of currencies
   command = "SELECT DISTINCT currencysymbol FROM accountlocale";
-  query = database.db_query(command.c_str(), "Database::Calculate");
+  query = database().db_query(command.c_str(), "Database::Calculate");
 
   while (!query.eof()) {
     currency = query.get_string_field(0);
@@ -127,20 +127,20 @@ void QTNetWorthItem::calculate() {
       "a.accountid = al.accountid WHERE al.accountid IS NULL AND a.status = "
       "\"Open\" "
       "OR a.status = \"open\";";
-  query = database.db_query(command.c_str(), "Database::Calculate");
+  query = database().db_query(command.c_str(), "Database::Calculate");
 
   balance = 0;
   bool accounts_found = false;
   while (!query.eof()) {
     accounts_found = true;
     Account* account =
-        database.account_by_id(static_cast<uint32>(query.get_int_field(0)));
+        database().account_by_id(static_cast<uint32>(query.get_int_field(0)));
     balance += account->balance();
     query.next_row();
   }
 
-  if (accounts_found &&
-      default_locale.currency_to_string(balance, balance_text) == Status::ok) {
+  if (accounts_found && default_locale().currency_to_string(
+                            balance, balance_text) == Status::ok) {
     balance_label +=
         std::string(B_TRANSLATE("Balance")) + ": " + balance_text + "\n";
   }
@@ -152,14 +152,14 @@ void QTNetWorthItem::calculate() {
         "ON "
         "a1.accountid=a2.accountid WHERE a2.currencysymbol = \"";
     command += currencie + R"(" AND a1.status = "Open";)";
-    query = database.db_query(command.c_str(), "Database::Calculate");
+    query = database().db_query(command.c_str(), "Database::Calculate");
 
     balance = 0;
     Locale acc_locale;
 
     while (!query.eof()) {
       Account* account =
-          database.account_by_id(static_cast<uint32>(query.get_int_field(0)));
+          database().account_by_id(static_cast<uint32>(query.get_int_field(0)));
       balance += account->balance();
       acc_locale = account->get_locale();
       query.next_row();
@@ -181,17 +181,17 @@ void QTNetWorthItem::calculate() {
 QTBudgetCategoryItem::QTBudgetCategoryItem(const char* category,
                                            const char* name, BViewFlags flags)
     : QuickTrackerItem(name, flags) {
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     account->add_observer(this);
   }
 
-  database.get_budget_entry(category, entry_);
+  database().get_budget_entry(category, entry_);
 }
 
 QTBudgetCategoryItem::~QTBudgetCategoryItem() {
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     account->remove_observer(this);
   }
 }
@@ -235,11 +235,11 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
       acc->add_observer(this);
     } else if ((value & watch_delete) != 0U) {
       acc->remove_observer(this);
-      if (database.count_accounts() == 1) {
+      if (database().count_accounts() == 1) {
         std::string label;
         std::string temp;
         temp += std::string(B_TRANSLATE("Account total")) + ": ";
-        if (current_locale.currency_to_string(Fixed(), label) == Status::ok) {
+        if (current_locale().currency_to_string(Fixed(), label) == Status::ok) {
           temp += label;
         }
         SetText(temp);
@@ -259,7 +259,7 @@ void QTBudgetCategoryItem::calculate() {
 
   temp += std::string(B_TRANSLATE("Budget")) + ": " + entry_.name;
 
-  if (default_locale.currency_to_string(variance, label) == Status::ok) {
+  if (default_locale().currency_to_string(variance, label) == Status::ok) {
     temp += " \n" + label;
 
     if (Window() != nullptr) {
@@ -273,10 +273,10 @@ QuickTrackerItem::QuickTrackerItem(const char* name, BViewFlags flags)
     : BTextView(name, flags) {
   MakeEditable(false);
   MakeSelectable(false);
-  database.add_observer(this);
+  database().add_observer(this);
 }
 
-QuickTrackerItem::~QuickTrackerItem() { database.remove_observer(this); }
+QuickTrackerItem::~QuickTrackerItem() { database().remove_observer(this); }
 
 void QuickTrackerItem::AttachedToWindow() {
   BTextView::AttachedToWindow();

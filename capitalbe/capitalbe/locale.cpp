@@ -556,15 +556,18 @@ namespace {
 // issue tracker" opens it in the browser (the original's "Save bugreport"
 // saved and then opened it), and either button quits the application, as in
 // the original.
-BugHandler bug_handler = nullptr;
+BugHandler& bug_handler() {
+  static BugHandler handler = nullptr;
+  return handler;
+}
 
 }  // namespace
 
-void set_bug_handler(BugHandler handler) { bug_handler = handler; }
+void set_bug_handler(BugHandler handler) { bug_handler() = handler; }
 
 void show_bug(const char* string) {
-  if (bug_handler != nullptr) {
-    bug_handler(string != nullptr ? string : "");
+  if (bug_handler() != nullptr) {
+    bug_handler()(string != nullptr ? string : "");
     return;
   }
 

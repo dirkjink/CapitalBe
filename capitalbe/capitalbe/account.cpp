@@ -31,7 +31,7 @@ void Account::set_name(const char* name) {
 }
 
 bool Account::set_current_transaction(const uint32& id) {
-  if (database.has_transaction(id)) {
+  if (database().has_transaction(id)) {
     if (id != current_transaction_) {
       BMessage msg;
       std::ignore = msg.AddInt32("id", static_cast<int32>(id));
@@ -47,7 +47,7 @@ Fixed Account::balance() const {
   std::string command;
   command = std::format("SELECT SUM(amount) FROM account_{};", id_);
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "Account::Balance");
+      database().db_query(command.c_str(), "Account::Balance");
 
   int64 amount = 0;
   if (!query.eof()) {
@@ -65,7 +65,7 @@ Fixed Account::balance_at(const time_t& date) const {
       "SELECT SUM(amount) FROM account_{} WHERE date <= {} ORDER BY payee;",
       id_, static_cast<long long>(date));
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "Account::BalanceAt");
+      database().db_query(command.c_str(), "Account::BalanceAt");
 
   int64 amount = 0;
   if (query.eof()) {
@@ -91,7 +91,7 @@ Fixed Account::balance_at_transaction(const time_t& time,
       "date,payee;",
       id_, static_cast<long long>(time));
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "Account::BalanceAt");
+      database().db_query(command.c_str(), "Account::BalanceAt");
 
   // NewGUI port: summed as a Fixed, which saturates; the int64 sum of the
   // amounts of a ledger changed elsewhere overflowed
@@ -125,7 +125,7 @@ std::string Account::autocomplete_category(const char* input) {
   buf_sql.format("SELECT name FROM categorylist WHERE name LIKE %Q",
                  search_string.c_str());
   CppSQLite3Query query =
-      database.db_query(buf_sql, "Account::AutocompleteCategory");
+      database().db_query(buf_sql, "Account::AutocompleteCategory");
 
   if (query.eof()) {
     return {};
@@ -145,7 +145,7 @@ std::string Account::autocomplete_payee(const char* input) const {
   buf_sql.format("SELECT payee FROM account_%i WHERE payee LIKE %Q", id_,
                  search_string.c_str());
   CppSQLite3Query query =
-      database.db_query(buf_sql, "Account::AutocompletePayee");
+      database().db_query(buf_sql, "Account::AutocompletePayee");
 
   if (query.eof()) {
     return {};
@@ -155,7 +155,7 @@ std::string Account::autocomplete_payee(const char* input) const {
 }
 
 Locale Account::get_locale() const {
-  return use_default_locale_ ? default_locale : locale_;
+  return use_default_locale_ ? default_locale() : locale_;
 }
 
 void Account::set_locale(const Locale& locale) {
@@ -166,7 +166,7 @@ void Account::set_locale(const Locale& locale) {
 
   if (locale != locale_) {
     locale_ = locale;
-    database.set_account_locale(id_, locale_);
+    database().set_account_locale(id_, locale_);
 
     BMessage msg;
     std::ignore = msg.AddPointer("item", this);
@@ -178,7 +178,7 @@ uint32 Account::count_transactions() const {
   std::string command;
   command += "SELECT COUNT(*) FROM account_" + std::to_string(get_id());
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "Account::CountTransactions");
+      database().db_query(command.c_str(), "Account::CountTransactions");
 
   if (query.eof()) {
     return 0;
@@ -194,7 +194,7 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
   command += "SELECT * FROM account_" + std::to_string(get_id()) +
              " ORDER BY date,transid";
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "Account::DoForEachTransaction");
+      database().db_query(command.c_str(), "Account::DoForEachTransaction");
 
   uint32 currentid = 0;
   if (!query.eof()) {
@@ -279,12 +279,12 @@ void Account::use_default_locale(const bool& usedefault) {
     command +=
         "DELETE FROM accountlocale WHERE accountid = " + std::to_string(id_) +
         ";";
-    database.db_command(command.c_str(), "Account::UseDefaultLocale");
-    current_locale = default_locale;
+    database().db_command(command.c_str(), "Account::UseDefaultLocale");
+    current_locale() = default_locale();
   } else {
     // update the local copy in case it changed since the program was opened
-    locale_ = current_locale;
-    database.set_account_locale(id_, locale_);
+    locale_ = current_locale();
+    database().set_account_locale(id_, locale_);
   }
 
   BMessage msg;

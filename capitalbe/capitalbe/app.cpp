@@ -171,7 +171,7 @@ void App::ReadyToRun() {
   std::error_code error;
   std::filesystem::create_directories(path, error);
 
-  settings_path = path;
+  settings_path() = path;
   load_preferences();
 
   if (!file_.empty()) {
@@ -180,7 +180,7 @@ void App::ReadyToRun() {
   }
 
   std::string alert_text;
-  if (auto last_file = preferences.FindString("lastfile");
+  if (auto last_file = preferences().FindString("lastfile");
       last_file.has_value()) {
     const std::filesystem::path last(
         std::u8string(last_file->begin(), last_file->end()));
@@ -257,7 +257,7 @@ void App::show_main_window(const std::filesystem::path& path,
     main_window_ = BMessenger();
   }
 
-  const gfx::Rect win_frame = preferences.GetRect(
+  const gfx::Rect win_frame = preferences().GetRect(
       "mainframe", gfx::Rect{.x0 = 100, .y0 = 100, .x1 = 721, .y1 = 661});
 
   auto window = std::make_unique<MainWindow>(win_frame, path);

@@ -104,7 +104,7 @@ CheckView::CheckView(const char* name, BViewFlags flags)
 
   enter_->MakeDefault(true);
 
-  database.add_observer(this);
+  database().add_observer(this);
 
   auto calendar_widget =
       std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
@@ -138,9 +138,9 @@ CheckView::CheckView(const char* name, BViewFlags flags)
 }
 
 CheckView::~CheckView() {
-  database.remove_observer(this);
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  database().remove_observer(this);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     account->remove_observer(this);
   }
 }
@@ -200,7 +200,7 @@ void CheckView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      Account* acc = database.current_account();
+      Account* acc = database().current_account();
       if (acc == nullptr) {
         break;
       }
@@ -216,12 +216,12 @@ void CheckView::MessageReceived(BMessage* msg) {
                             std::string(memo_->Text()).c_str());
       trans.set_time_stamp(real_time_clock_usecs());
 
-      database.add_transaction(trans);
+      database().add_transaction(trans);
       acc->set_current_transaction(trans.get_id());
 
       make_empty();
 
-      database.get_transaction(trans.get_id(), trans);
+      database().get_transaction(trans.get_id(), trans);
       date_->set_date(trans.date());
 
       std::string str;
@@ -233,7 +233,7 @@ void CheckView::MessageReceived(BMessage* msg) {
     case m_previous_field: {
       if (date_->TextView()->IsFocus()) {
         if (date_->validate(false)) {
-          if ((database.current_account() != nullptr) &&
+          if ((database().current_account() != nullptr) &&
               !date_->Text().empty()) {
             time_t date = 0;
             Locale::string_to_date(std::string(date_->Text()).c_str(), date);
@@ -313,7 +313,7 @@ void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
 
       if (account->count_transactions() > 0) {
         TransactionData data;
-        database.get_transaction(account->get_id(), data);
+        database().get_transaction(account->get_id(), data);
         date_->set_date(data.date());
 
         std::string text;
@@ -328,11 +328,11 @@ void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
       date_->MakeFocus(true);
     } else if ((value & watch_transaction) != 0U) {
       if (auto id = msg->FindInt32("id"); id.has_value()) {
-        if (database.current_account() != nullptr) {
+        if (database().current_account() != nullptr) {
           clear_all_fields();
 
           TransactionData data;
-          database.get_transaction(static_cast<uint32>(*id), data);
+          database().get_transaction(static_cast<uint32>(*id), data);
           date_->set_date(data.date());
 
           std::string text;
@@ -359,7 +359,7 @@ void CheckView::FrameResized(float /*width*/, float /*height*/) {}
 void CheckView::do_next_field() {
   if (date_->TextView()->IsFocus()) {
     if (date_->validate(false)) {
-      if ((database.current_account() != nullptr) && !date_->Text().empty()) {
+      if ((database().current_account() != nullptr) && !date_->Text().empty()) {
         time_t date = 0;
         Locale::string_to_date(std::string(date_->Text()).c_str(), date);
         date_->set_date(date);

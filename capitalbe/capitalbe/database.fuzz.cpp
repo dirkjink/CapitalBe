@@ -35,9 +35,13 @@ namespace capitalbe_app {
 
 namespace {
 
-bool bug_reported = false;
+// Whether the code under test reported a bug (show_bug()).
+bool& bug_reported() {
+  static bool reported = false;
+  return reported;
+}
 
-void record_bug(const char* /*unused*/) { bug_reported = true; }
+void record_bug(const char* /*unused*/) { bug_reported() = true; }
 
 // A directory of this process for the ledgers, removed when it ends.
 struct WorkDirectoryHolder {
@@ -96,27 +100,27 @@ TransactionData make_transaction(Account* account, const char* payee,
 const std::filesystem::path& template_ledger() {
   static const std::filesystem::path path = [] {
     const std::filesystem::path file = work_directory() / "template";
-    database.create_file(file.string().c_str());
-    Account* checking = database.add_account("Checking", AccountType::bank);
-    Account* card = database.add_account("Card", AccountType::credit);
-    Account* wallet = database.add_account("Wallet", AccountType::cash);
+    database().create_file(file.string().c_str());
+    Account* checking = database().add_account("Checking", AccountType::bank);
+    Account* card = database().add_account("Card", AccountType::credit);
+    Account* wallet = database().add_account("Wallet", AccountType::cash);
 
     TransactionData groceries =
         make_transaction(checking, "Grocer", -1234, "Food", 1700000000);
-    database.add_transaction(groceries);
+    database().add_transaction(groceries);
     TransactionData salary =
         make_transaction(checking, "Employer", 250000, "Salary", 1700100000);
-    database.add_transaction(salary);
+    database().add_transaction(salary);
     TransactionData split =
         make_transaction(card, "Store", -1000, "Garden", 1700200000);
     split.add_category("Home", Fixed(-500L, true), true);
-    database.add_transaction(split);
+    database().add_transaction(split);
     TransactionData coffee =
         make_transaction(wallet, "Cafe", -350, "Food", 1700300000);
-    database.add_transaction(coffee);
-    database.close_account(wallet);
+    database().add_transaction(coffee);
+    database().close_account(wallet);
 
-    database.add_budget_entry(
+    database().add_budget_entry(
         BudgetEntry("Food", Fixed(300), BudgetPeriod::monthly, true));
 
     const TransactionData rent =
@@ -124,8 +128,8 @@ const std::filesystem::path& template_ledger() {
     ScheduledTransData scheduled(rent, TransactionInterval::monthly, 0);
     scheduled.set_next_due_date(
         4102444800);  // 2100-01-01: not due while fuzzing
-    database.add_scheduled_transaction(scheduled);
-    database.close_file();
+    database().add_scheduled_transaction(scheduled);
+    database().close_file();
     return file;
   }();
   return path;
@@ -190,9 +194,9 @@ void prepare(const std::filesystem::path& path, std::string_view text) {
 
 void visit_transaction(const TransactionData& data, void* /*unused*/) {
   TransactionData copy;
-  std::ignore = database.get_transaction(data.get_id(), copy);
+  std::ignore = database().get_transaction(data.get_id(), copy);
   if (data.get_account() != nullptr) {
-    std::ignore = database.get_transfer_destination(
+    std::ignore = database().get_transfer_destination(
         data.get_id(), data.get_account()->get_id());
   }
 }
@@ -204,8 +208,8 @@ void read_ledger() {
   handle_scheduled_transactions();
 
   const time_t now = 1750000000;
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     std::ignore = account->balance();
     std::ignore = account->balance_at(now);
     std::ignore = account->balance_at_transaction(now, "Grocer");
@@ -214,35 +218,36 @@ void read_ledger() {
     std::ignore = Account::autocomplete_category("F");
     std::ignore = account->get_locale();
     account->do_for_each_transaction(&visit_transaction, nullptr);
-    std::ignore = database.count_scheduled_transactions(
+    std::ignore = database().count_scheduled_transactions(
         static_cast<int>(account->get_id()));
   }
 
   CppSQLite3Query categories =
-      database.db_query("SELECT name FROM categorylist", "fuzz");
+      database().db_query("SELECT name FROM categorylist", "fuzz");
   while (!categories.eof()) {
     const std::string name = categories.get_string_field(0);
-    std::ignore = database.is_category_expense(name.c_str());
+    std::ignore = database().is_category_expense(name.c_str());
     categories.next_row();
   }
   categories.finalize();
 
-  std::ignore = database.count_budget_entries();
+  std::ignore = database().count_budget_entries();
   CppSQLite3Query budget =
-      database.db_query("SELECT category FROM budgetlist", "fuzz");
+      database().db_query("SELECT category FROM budgetlist", "fuzz");
   while (!budget.eof()) {
     BudgetEntry entry;
-    std::ignore = database.get_budget_entry(budget.get_string_field(0), entry);
+    std::ignore =
+        database().get_budget_entry(budget.get_string_field(0), entry);
     budget.next_row();
   }
   budget.finalize();
 
-  std::ignore = database.count_scheduled_transactions();
+  std::ignore = database().count_scheduled_transactions();
   CppSQLite3Query scheduled =
-      database.db_query("SELECT transid FROM scheduledlist", "fuzz");
+      database().db_query("SELECT transid FROM scheduledlist", "fuzz");
   while (!scheduled.eof()) {
     ScheduledTransData data;
-    std::ignore = database.get_scheduled_transaction(
+    std::ignore = database().get_scheduled_transaction(
         static_cast<uint32>(scheduled.get_int64_field(0)), data);
     scheduled.next_row();
   }
@@ -296,17 +301,17 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
   prepare(ledger, std::string_view(reinterpret_cast<const char*>(data), size));
 
-  bug_reported = false;
-  if (database.open_file(ledger.string().c_str()) == Status::ok) {
+  bug_reported() = false;
+  if (database().open_file(ledger.string().c_str()) == Status::ok) {
     // speed only: no waiting for the disk while due transactions are booked
-    database.db_command("PRAGMA synchronous = OFF;", "fuzz");
+    database().db_command("PRAGMA synchronous = OFF;", "fuzz");
     read_ledger();
   }
   if (size == 0) {
-    check(!bug_reported);
+    check(!bug_reported());
   }
 
-  database.close_file();
+  database().close_file();
   set_bug_handler(nullptr);
   return 0;
 }

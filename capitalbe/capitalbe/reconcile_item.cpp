@@ -84,10 +84,10 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
   std::string string;
 
   if (transaction_.amount().is_negative()) {
-    current_locale.currency_to_string(transaction_.amount().invert_as_copy(),
-                                      string);
+    current_locale().currency_to_string(transaction_.amount().invert_as_copy(),
+                                        string);
   } else {
-    current_locale.currency_to_string(transaction_.amount(), string);
+    current_locale().currency_to_string(transaction_.amount(), string);
   }
 
   const float width = font.StringWidth(string);
@@ -118,11 +118,11 @@ bool ReconcileItem::is_reconciled() const {
 
 void ReconcileItem::sync_to_transaction() {
   if (transaction_.status() == TransactionStatus::reconciled) {
-    database.set_transaction_status(transaction_.get_id(),
-                                    TransactionStatus::reconciled);
+    database().set_transaction_status(transaction_.get_id(),
+                                      TransactionStatus::reconciled);
   } else {
-    database.set_transaction_status(transaction_.get_id(),
-                                    TransactionStatus::open);
+    database().set_transaction_status(transaction_.get_id(),
+                                      TransactionStatus::open);
   }
 }
 

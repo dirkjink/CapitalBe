@@ -38,7 +38,7 @@ const char* SplitItem::get_memo() const { return memo_.c_str(); }
 void SplitItem::update_label() {
   std::string text = name_;
   std::string amount;
-  current_locale.currency_to_string(amount_.absolute_value(), amount);
+  current_locale().currency_to_string(amount_.absolute_value(), amount);
   text += "    " + amount + "    " + memo_;
   SetText(text);
 }

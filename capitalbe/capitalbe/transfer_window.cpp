@@ -110,7 +110,7 @@ void TransferWindow::init_object(Account* src, Account* dest,
   std::string amt;
   std::string temp = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
   temp += ":";
-  current_locale.currency_to_string(amount, amt);
+  current_locale().currency_to_string(amount, amt);
   auto amount_box = std::make_unique<CurrencyBox>("amountbox", temp.c_str(),
                                                   amt.c_str(), nullptr);
   amount_ = amount_box.get();
@@ -152,12 +152,12 @@ void TransferWindow::init_object(Account* src, Account* dest,
   dest_list_->SetSelectionMessage(std::make_unique<BMessage>(m_dest_selected));
 
   int32 current = -1;
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* acc = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* acc = database().account_at(i);
     if ((acc != nullptr) && !acc->is_closed()) {
       source_list_->AddItem(std::make_unique<AccountListItem>(acc));
       dest_list_->AddItem(std::make_unique<AccountListItem>(acc));
-      if (acc == database.current_account()) {
+      if (acc == database().current_account()) {
         current = i;
       }
     }
@@ -168,7 +168,7 @@ void TransferWindow::init_object(Account* src, Account* dest,
     dest_list_->ItemAt(current)->SetEnabled(false);
   }
 
-  if (database.count_accounts() == 2) {
+  if (database().count_accounts() == 2) {
     // When there are just 2 accounts, automatically select the other account
     // and set focus to the amount box
     if (source_list_->CurrentSelection() == 0) {
@@ -300,8 +300,8 @@ void TransferWindow::MessageReceived(BMessage* msg) {
       }
 
       Fixed amount;
-      current_locale.string_to_currency(std::string(amount_->Text()).c_str(),
-                                        amount);
+      current_locale().string_to_currency(std::string(amount_->Text()).c_str(),
+                                          amount);
       if (amount == 0) {
         show_alert(
             B_TRANSLATE("Not transferring any money"),

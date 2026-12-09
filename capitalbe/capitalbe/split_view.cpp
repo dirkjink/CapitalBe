@@ -116,10 +116,10 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   auto amount = std::make_unique<CurrencyBox>(
       "amountentry", "", nullptr, std::make_unique<BMessage>(m_amount_changed));
   amount_ = amount.get();
-  current_locale.currency_to_string((transaction_.amount() < 0)
-                                        ? transaction_.amount().invert_as_copy()
-                                        : transaction_.amount(),
-                                    tempstr);
+  current_locale().currency_to_string(
+      (transaction_.amount() < 0) ? transaction_.amount().invert_as_copy()
+                                  : transaction_.amount(),
+      tempstr);
   amount_->SetText(tempstr);
 
   // Category
@@ -175,7 +175,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
 
   std::string total_label(B_TRANSLATE("Total:"));
   std::string temp_total;
-  current_locale.currency_to_string(
+  current_locale().currency_to_string(
       transaction_.amount().absolute_value().as_float(), temp_total);
   total_label += " " + temp_total;
 
@@ -451,11 +451,11 @@ void SplitView::MessageReceived(BMessage* msg) {
       transaction_.set_category(*cat);
 
       try {
-        database.remove_transaction(transaction_.get_id());
+        database().remove_transaction(transaction_.get_id());
 
         // This adds the transaction data without generating a new transaction
         // id
-        database.add_transaction(transaction_, false);
+        database().add_transaction(transaction_, false);
       } catch (CppSQLite3Exception& e) {
         show_bug(e.error_message());
       }
@@ -620,8 +620,8 @@ void SplitView::MessageReceived(BMessage* msg) {
       split_category_->SetText(item->get_category());
 
       std::string amount;
-      current_locale.currency_to_string(item->get_amount().absolute_value(),
-                                        amount);
+      current_locale().currency_to_string(item->get_amount().absolute_value(),
+                                          amount);
       split_amount_->SetText(amount);
 
       split_memo_->SetText(item->get_memo());
@@ -669,7 +669,7 @@ void SplitView::MessageReceived(BMessage* msg) {
         // Reset split_total_ if last split item is removed
         std::string total_label(B_TRANSLATE("Total:"));
         std::string temp_total;
-        current_locale.currency_to_string(
+        current_locale().currency_to_string(
             transaction_.amount().absolute_value().as_float(), temp_total);
         total_label += " " + temp_total;
         split_total_->set_high_color(ui_color(BColorWhich::PanelText));
@@ -681,7 +681,7 @@ void SplitView::MessageReceived(BMessage* msg) {
       }
 
       Fixed fixed;
-      if (current_locale.string_to_currency(
+      if (current_locale().string_to_currency(
               std::string(split_amount_->Text()).c_str(), fixed) !=
           Status::ok) {
         break;
@@ -695,7 +695,7 @@ void SplitView::MessageReceived(BMessage* msg) {
       std::string total_label(B_TRANSLATE("Total:"));
       std::string temp_total;
       const Fixed total_fixed(calculate_total().absolute_value());
-      current_locale.currency_to_string(total_fixed, temp_total);
+      current_locale().currency_to_string(total_fixed, temp_total);
       total_label += " " + temp_total;
       split_total_->SetText(total_label);
 
@@ -774,7 +774,7 @@ void SplitView::handle_notify(const uint64& value, const BMessage* msg) {
       TransactionData trans;
       if (auto id = msg->FindInt32("id");
           id.has_value() &&
-          database.get_transaction(static_cast<uint32>(*id), trans)) {
+          database().get_transaction(static_cast<uint32>(*id), trans)) {
         current_date_ = trans.date();
       }
     }
@@ -799,7 +799,7 @@ bool SplitView::validate_split_amount_field() {
   }
 
   Fixed amount;
-  if (current_locale.string_to_currency(
+  if (current_locale().string_to_currency(
           std::string(split_amount_->Text()).c_str(), amount) != Status::ok) {
     show_alert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount",
                                    "TextInput"),
@@ -812,7 +812,7 @@ bool SplitView::validate_split_amount_field() {
   }
 
   std::string string;
-  current_locale.currency_to_string(amount, string);
+  current_locale().currency_to_string(amount, string);
   split_amount_->SetText(string);
   return true;
 }
@@ -829,8 +829,8 @@ bool SplitView::validate_split_items() {
   }
 
   Fixed amount;
-  if (current_locale.string_to_currency(std::string(amount_->Text()).c_str(),
-                                        amount) != Status::ok) {
+  if (current_locale().string_to_currency(std::string(amount_->Text()).c_str(),
+                                          amount) != Status::ok) {
     amount_->MakeFocus(true);
     show_alert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount",
                                    "TextInput"),
@@ -845,7 +845,7 @@ bool SplitView::validate_split_items() {
   if (total != amount.absolute_value()) {
     std::string errormsg;
     std::string totalstr;
-    current_locale.currency_to_string(total, totalstr);
+    current_locale().currency_to_string(total, totalstr);
 
     errormsg = B_TRANSLATE(
         "When the split items are added together, they need to add up "

@@ -295,9 +295,9 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   grid_view_->SetSortingEnabled(false);
 
   set_notify_target(this);
-  database.add_observer(this);
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* acc = database.account_at(i);
+  database().add_observer(this);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* acc = database().account_at(i);
     if (acc == nullptr) {
       continue;
     }
@@ -314,7 +314,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
       continue;
     }
 
-    Account* itemaccount = database.account_by_name(item->Text().c_str());
+    Account* itemaccount = database().account_by_name(item->Text().c_str());
     if ((itemaccount != nullptr) && (!itemaccount->is_closed())) {
       account_list_->Select(i, true);
     }
@@ -512,7 +512,7 @@ void ReportWindow::add_account(Account* acc) {
   const std::string command =
       "SELECT category FROM account_" + std::to_string(acc->get_id()) + ";";
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "ReportWindow::AddAccount");
+      database().db_query(command.c_str(), "ReportWindow::AddAccount");
 
   while (!query.eof()) {
     const std::string catstr = query.get_string_field(0);
@@ -630,15 +630,15 @@ bool ReportWindow::QuitRequested() {
   // notifier, or else we will crash the app after closing the window and
   // selecting an account
 
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* acc = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* acc = database().account_at(i);
     if (acc == nullptr) {
       continue;
     }
 
     acc->remove_observer(this);
   }
-  database.remove_observer(this);
+  database().remove_observer(this);
   return true;
 }
 

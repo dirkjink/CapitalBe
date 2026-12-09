@@ -166,8 +166,11 @@ std::string deescape_illegal_characters(const char* instr);
 // uploaded to a public issue tracker.
 std::string reportable_error(CppSQLite3Exception& exception);
 
-extern Locale default_locale;
-extern Locale current_locale;
-extern Database database;
+// The locale of the system, for currency and date formatting.
+Locale& default_locale();
+// The locale of the active account.
+Locale& current_locale();
+// All financial data of CapitalBe.
+Database& database();
 
 }  // namespace capitalbe_app

@@ -69,10 +69,10 @@ RegisterView::RegisterView(const char* name, int32 select)
   auto check_view =
       std::make_unique<CheckView>("checkview", BViewFlag::WillDraw);
   check_view_ = check_view.get();
-  database.add_observer(check_view_);
+  database().add_observer(check_view_);
 
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* acc = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* acc = database().account_at(i);
     account_view_->AddItem(std::make_unique<AccountListItem>(acc));
     acc->add_observer(this);
   }
@@ -87,8 +87,8 @@ RegisterView::RegisterView(const char* name, int32 select)
 
   auto transaction_view = std::make_unique<TransactionView>();
   transaction_view_ = transaction_view.get();
-  database.add_observer(transaction_view_);
-  database.add_observer(this);
+  database().add_observer(transaction_view_);
+  database().add_observer(this);
 
   // Filter
   auto filter_box = std::make_unique<BBox>("filterbox");
@@ -133,13 +133,13 @@ RegisterView::RegisterView(const char* name, int32 select)
 }
 
 RegisterView::~RegisterView() {
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* acc = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* acc = database().account_at(i);
     acc->remove_observer(this);
   }
-  database.remove_observer(check_view_);
-  database.remove_observer(transaction_view_);
-  database.remove_observer(this);
+  database().remove_observer(check_view_);
+  database().remove_observer(transaction_view_);
+  database().remove_observer(this);
 }
 
 void RegisterView::AttachedToWindow() {
@@ -166,8 +166,9 @@ void RegisterView::MessageReceived(BMessage* msg) {
       if (account_view_->CurrentSelection() < 0) {
         break;
       }
-      database.set_current_account(account_view_->CurrentSelection());
-      check_view_->set_fields_enabled(!database.current_account()->is_closed());
+      database().set_current_account(account_view_->CurrentSelection());
+      check_view_->set_fields_enabled(
+          !database().current_account()->is_closed());
 
       break;
     }
@@ -258,7 +259,7 @@ void RegisterView::select_account(const int32& index) {
 
 void RegisterView::set_check_fields(const TransactionData& data) {
   std::string amount;
-  current_locale.currency_to_string(data.amount().absolute_value(), amount);
+  current_locale().currency_to_string(data.amount().absolute_value(), amount);
 
   std::string date;
   Locale::date_to_string(get_current_date(), date);

@@ -95,7 +95,7 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
   amount_label->SetExplicitSize(gfx::Size{
       .w = plain_font.StringWidth("$10,000,000,000.00"), .h = kSizeUnset});
   std::string temp;
-  current_locale.currency_to_string(data.amount().absolute_value(), temp);
+  current_locale().currency_to_string(data.amount().absolute_value(), temp);
   auto amount = std::make_unique<BTextControl>("amount", "", temp, nullptr);
   amount->SetEnabled(false);
 
@@ -332,11 +332,11 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
 
       // TODO: Show error message if transfer counterpart can't be found
       if (trans_data_.type().type_code() == TransactionTypeCode::xfer) {
-        stdata.set_destination(database.get_transfer_destination(
+        stdata.set_destination(database().get_transfer_destination(
             stdata.get_id(), stdata.get_account()->get_id()));
       }
 
-      database.add_scheduled_transaction(stdata);
+      database().add_scheduled_transaction(stdata);
 
       handle_scheduled_transactions();
 

@@ -49,7 +49,7 @@ PrefWindow::PrefWindow(const gfx::Rect& frame, BMessenger target)
               std::make_unique<BMessage>(kQuitRequested));
 
   auto neg_number_view =
-      std::make_unique<NegativeNumberView>("negcolor", negative_color);
+      std::make_unique<NegativeNumberView>("negcolor", negative_color());
   neg_number_view_ = neg_number_view.get();
 
   auto help_button =
@@ -80,13 +80,13 @@ PrefWindow::PrefWindow(const gfx::Rect& frame, BMessenger target)
 void PrefWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_edit_options: {
-      neg_number_view_->get_color(negative_color);
-      prefs_lock.Lock();
-      std::ignore = preferences.SetColor("negativecolor", negative_color);
-      prefs_lock.Unlock();
+      neg_number_view_->get_color(negative_color());
+      prefs_lock().Lock();
+      std::ignore = preferences().SetColor("negativecolor", negative_color());
+      prefs_lock().Unlock();
 
       BMessage changed(m_neg_color_changed);
-      std::ignore = changed.AddColor("color", negative_color);
+      std::ignore = changed.AddColor("color", negative_color());
       std::ignore = target_.SendMessage(changed);
       std::ignore = PostMessage(kQuitRequested);
       break;
@@ -102,7 +102,7 @@ CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale,
   if (locale != nullptr) {
     locale_ = *locale;
   } else {
-    locale_ = default_locale;
+    locale_ = default_locale();
   }
 
   auto currency_box = std::make_unique<BBox>("CurrencyBox");
@@ -222,7 +222,7 @@ NegativeNumberView::NegativeNumberView(const char* name, gfx::Color neg_color)
   // Preview of the colored text on different background colors
   const Fixed sample((long)-12345678, true);
   std::string negative_amount;
-  default_locale.currency_to_string(sample, negative_amount);
+  default_locale().currency_to_string(sample, negative_amount);
 
   auto label = std::make_unique<BStringView>("label", B_TRANSLATE("Preview:"));
   label->SetFont(BFont::Bold());

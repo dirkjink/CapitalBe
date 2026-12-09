@@ -141,7 +141,7 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
   title += path_string(last_file.filename());
   SetTitle(title);
 
-  negative_color = preferences.GetColor("negativecolor", failure_color());
+  negative_color() = preferences().GetColor("negativecolor", failure_color());
 
   int32 select_acc = 0;
   get_file_settings(&frame_before_zoom_, &select_acc);
@@ -328,7 +328,7 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
   export_panel_->SetTitle(temp + B_TRANSLATE("Export"));
 
   set_notify_target(this);
-  database.add_observer(this);
+  database().add_observer(this);
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseSmallSpacing)
       .SetInsets(0)
@@ -367,16 +367,16 @@ void MainWindow::close_ledger() {
   set_file_settings();
   set_file_lock(false);
 
-  database.remove_observer(this);
+  database().remove_observer(this);
 }
 
 bool MainWindow::QuitRequested() {
-  prefs_lock.Lock();
-  std::ignore = preferences.RemoveName("mainframe");
-  std::ignore = preferences.AddRect("mainframe", Frame());
-  std::ignore = preferences.RemoveName("lastfile");
-  std::ignore = preferences.AddString("lastfile", path_string(last_file_));
-  prefs_lock.Unlock();
+  prefs_lock().Lock();
+  std::ignore = preferences().RemoveName("mainframe");
+  std::ignore = preferences().AddRect("mainframe", Frame());
+  std::ignore = preferences().RemoveName("lastfile");
+  std::ignore = preferences().AddString("lastfile", path_string(last_file_));
+  prefs_lock().Unlock();
 
   std::ignore = AppMessenger().SendMessage(kQuitRequested);
   return true;
@@ -387,7 +387,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
     return;
   }
 
-  Account* acc = database.current_account();
+  Account* acc = database().current_account();
 
   switch (msg->what) {
     case m_close_ledger: {
@@ -404,21 +404,21 @@ void MainWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      const int32 index = database.index_of(acc);
+      const int32 index = database().index_of(acc);
 
-      if (database.count_accounts() < 2) {  // deleting the last account
-        database.set_current_account(-1);
-        if (database.current_account() != nullptr) {
-          database.current_account()->set_current_transaction(
+      if (database().count_accounts() < 2) {  // deleting the last account
+        database().set_current_account(-1);
+        if (database().current_account() != nullptr) {
+          database().current_account()->set_current_transaction(
               static_cast<uint32>(-1));
         }
       } else if (index == 0) {
-        database.set_current_account(1);
+        database().set_current_account(1);
       } else if (index > 0) {
-        database.set_current_account(index - 1);
+        database().set_current_account(index - 1);
       }
 
-      database.remove_account(acc);
+      database().remove_account(acc);
       break;
     }
     case m_focus_filter: {
@@ -464,7 +464,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
 
       const uint32 scheduled_transactions =
-          database.count_scheduled_transactions(
+          database().count_scheduled_transactions(
               static_cast<int>(acc->get_id()));
       std::string text;
       if (scheduled_transactions > 0) {
@@ -495,12 +495,12 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_previous_account: {
-      if (database.count_accounts() < 2) {
+      if (database().count_accounts() < 2) {
         break;
       }
 
-      const int32 index = database.index_of(acc);
-      if (index < 1 || index > database.count_accounts() - 1) {
+      const int32 index = database().index_of(acc);
+      if (index < 1 || index > database().count_accounts() - 1) {
         break;
       }
 
@@ -513,12 +513,12 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_next_account: {
-      if (database.count_accounts() < 2) {
+      if (database().count_accounts() < 2) {
         break;
       }
 
-      const int32 index = database.index_of(acc);
-      if (index < 0 || index >= database.count_accounts() - 1) {
+      const int32 index = database().index_of(acc);
+      if (index < 0 || index >= database().count_accounts() - 1) {
         break;
       }
 
@@ -561,7 +561,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
       const std::filesystem::path path = path_from_string(*found);
 
-      if (!database.import_file(path)) {
+      if (!database().import_file(path)) {
         std::string errmsg(B_TRANSLATE(
             "Could not import the data in the file '%%FILENAME%%'"));
         replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
@@ -605,9 +605,9 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
 
       if (acc->is_closed()) {
-        database.reopen_account(acc);
+        database().reopen_account(acc);
       } else {
-        database.close_account(acc);
+        database().close_account(acc);
       }
       break;
     }
@@ -642,11 +642,11 @@ void MainWindow::MessageReceived(BMessage* msg) {
       if (!register_view_->select_previous_transaction()) {
         register_view_->select_next_transaction();
       }
-      database.remove_transaction(item);
+      database().remove_transaction(item);
       break;
     }
     case m_enter_transfer: {
-      if (database.count_accounts() < 2) {
+      if (database().count_accounts() < 2) {
         show_alert(
             B_TRANSLATE("Not enough accounts for a transfer"),
             B_TRANSLATE(
@@ -681,7 +681,8 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
 
       TransactionData data;
-      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
+      database().get_transaction(acc->current_transaction(), acc->get_id(),
+                                 data);
 
       // If category is empty it's the initial balance transaction.
       // Edit in account settings.
@@ -706,7 +707,8 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
 
       TransactionData data;
-      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
+      database().get_transaction(acc->current_transaction(), acc->get_id(),
+                                 data);
       register_view_->set_check_fields(data);
       break;
     }
@@ -738,12 +740,13 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
 
       TransactionData data;
-      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
+      database().get_transaction(acc->current_transaction(), acc->get_id(),
+                                 data);
 
       if (data.type().type_code() == TransactionTypeCode::xfer) {
         int32 dest_account = -1;
         dest_account =
-            database.get_transfer_destination(data.get_id(), acc->get_id());
+            database().get_transfer_destination(data.get_id(), acc->get_id());
         if (dest_account < 0) {
           show_alert(B_TRANSLATE("Scheduling error"),
                      B_TRANSLATE("Transfers generated by scheduling cannot be "
@@ -754,8 +757,8 @@ void MainWindow::MessageReceived(BMessage* msg) {
         // Scheduling from destination, get the corresponding transaction before
         // scheduling
         if (data.amount().is_positive()) {
-          database.get_transaction(acc->current_transaction(),
-                                   static_cast<uint32>(dest_account), data);
+          database().get_transaction(acc->current_transaction(),
+                                     static_cast<uint32>(dest_account), data);
         }
       }
 
@@ -787,7 +790,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
     }
     case m_show_reconcile_window: {
       if (acc == nullptr) {
-        if (database.count_accounts() < 1) {
+        if (database().count_accounts() < 1) {
           show_alert(B_TRANSLATE("Oops!"),
                      B_TRANSLATE("You need to have an account created in order "
                                  "to reconcile it."));
@@ -866,7 +869,7 @@ std::string MainWindow::generate_file_name() {
 
 std::unique_ptr<BMenu> MainWindow::recent_ledgers_menu() {
   auto menu = std::make_unique<BMenu>(B_TRANSLATE("Open recent"));
-  auto recent = preferences.FindStrings("recentledgers");
+  auto recent = preferences().FindStrings("recentledgers");
   if (recent.has_value()) {
     for (const std::string& ledger : *recent) {
       auto message = std::make_unique<BMessage>(m_open_recent);
@@ -882,8 +885,8 @@ std::unique_ptr<BMenu> MainWindow::recent_ledgers_menu() {
 void MainWindow::add_recent_ledger() {
   const std::string ledger = path_string(last_file_);
   std::vector<std::string> recent;
-  prefs_lock.Lock();
-  if (auto found = preferences.FindStrings("recentledgers");
+  prefs_lock().Lock();
+  if (auto found = preferences().FindStrings("recentledgers");
       found.has_value()) {
     recent = *found;
   }
@@ -892,25 +895,26 @@ void MainWindow::add_recent_ledger() {
   if (recent.size() > static_cast<size_t>(max_recent_ledgers)) {
     recent.resize(max_recent_ledgers);
   }
-  std::ignore = preferences.RemoveName("recentledgers");
-  std::ignore = preferences.AddStrings("recentledgers", recent);
-  prefs_lock.Unlock();
+  std::ignore = preferences().RemoveName("recentledgers");
+  std::ignore = preferences().AddStrings("recentledgers", recent);
+  prefs_lock().Unlock();
 }
 
 void MainWindow::get_file_settings(gfx::Rect* win_frame, int32* select_acc) {
-  prefs_lock.Lock();
+  prefs_lock().Lock();
   is_zoomed_ =
-      preferences.GetBool(ledger_key("window_zoom", last_file_), false);
-  if (auto frame = preferences.FindRect(ledger_key("window_frame", last_file_));
+      preferences().GetBool(ledger_key("window_zoom", last_file_), false);
+  if (auto frame =
+          preferences().FindRect(ledger_key("window_frame", last_file_));
       frame.has_value()) {
     *win_frame = *frame;
   }
   if (auto select =
-          preferences.FindInt32(ledger_key("select_account", last_file_));
+          preferences().FindInt32(ledger_key("select_account", last_file_));
       select.has_value()) {
     *select_acc = *select;
   }
-  prefs_lock.Unlock();
+  prefs_lock().Unlock();
 }
 
 void MainWindow::set_file_settings() {
@@ -928,21 +932,21 @@ void MainWindow::set_file_settings() {
     frame = Frame();
   }
 
-  prefs_lock.Lock();
+  prefs_lock().Lock();
   std::ignore =
-      preferences.SetBool(ledger_key("window_zoom", last_file_), is_zoomed_);
+      preferences().SetBool(ledger_key("window_zoom", last_file_), is_zoomed_);
   std::ignore =
-      preferences.SetRect(ledger_key("window_frame", last_file_), frame);
+      preferences().SetRect(ledger_key("window_frame", last_file_), frame);
   std::ignore =
-      preferences.SetInt32(ledger_key("select_account", last_file_), select);
-  prefs_lock.Unlock();
+      preferences().SetInt32(ledger_key("select_account", last_file_), select);
+  prefs_lock().Unlock();
 }
 
 void MainWindow::load_data() {
-  if (database.open_file(path_string(last_file_).c_str()) != Status::ok) {
+  if (database().open_file(path_string(last_file_).c_str()) != Status::ok) {
     std::error_code error;
     if (!std::filesystem::exists(last_file_, error)) {
-      database.create_file(path_string(last_file_).c_str());
+      database().create_file(path_string(last_file_).c_str());
       std::ignore = PostMessage(m_show_new_account);
     }
   }
@@ -970,8 +974,8 @@ void MainWindow::create_transfer(BMessage* msg) {
   auto datestr = msg->FindString("date");
   if (!from_pointer.has_value() || !to_pointer.has_value() ||
       !amount.has_value() || !datestr.has_value() ||
-      current_locale.string_to_currency(std::string(*amount).c_str(), fixed) !=
-          Status::ok ||
+      current_locale().string_to_currency(std::string(*amount).c_str(),
+                                          fixed) != Status::ok ||
       Locale::string_to_date(std::string(*datestr).c_str(), date) !=
           Status::ok) {
     return;
@@ -986,16 +990,16 @@ void MainWindow::create_transfer(BMessage* msg) {
   std::string payee = B_TRANSLATE("Transfer to '%%PAYEE%%'");
   replace_all(payee, "%%PAYEE%%", to->name());
 
-  const uint32 transid = database.next_transaction_id();
+  const uint32 transid = database().next_transaction_id();
   const TransactionType type("XFER");
-  database.add_transaction(from->get_id(), transid, date, type, payee.c_str(),
-                           fixed.invert_as_copy(),
-                           B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"),
-                           memo.c_str());
+  database().add_transaction(from->get_id(), transid, date, type, payee.c_str(),
+                             fixed.invert_as_copy(),
+                             B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"),
+                             memo.c_str());
 
   payee = B_TRANSLATE("Transfer from '%%PAYEE%%'");
   replace_all(payee, "%%PAYEE%%", from->name());
-  database.add_transaction(
+  database().add_transaction(
       to->get_id(), transid, date, type, payee.c_str(), fixed,
       B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"), memo.c_str());
 }

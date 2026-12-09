@@ -49,7 +49,7 @@ Status TransactionData::set(Account* account, const char* date,
   Locale::string_to_date(date, date_);
 
   payee_ = payee != nullptr ? payee : "";
-  if (current_locale.string_to_currency(amount, amount_) != Status::ok) {
+  if (current_locale().string_to_currency(amount, amount_) != Status::ok) {
     amount_ = 0;
   }
 

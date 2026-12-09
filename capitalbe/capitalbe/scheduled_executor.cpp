@@ -23,7 +23,7 @@ void handle_scheduled_transactions() {
   // This function does one thing: enter any transactions which are
   // scheduled for entry
 
-  CppSQLite3Query query = database.db_query(
+  CppSQLite3Query query = database().db_query(
       "SELECT COUNT(*) FROM scheduledlist",
       "ScheduleListView::RefreshScheduleList: count transactions");
 
@@ -40,7 +40,7 @@ void handle_scheduled_transactions() {
 
   std::vector<uint32> idlist(static_cast<size_t>(transcount));
 
-  query = database.db_query(
+  query = database().db_query(
       "SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
       "a.accountid = "
       "b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
@@ -71,7 +71,7 @@ void handle_scheduled_transactions() {
   for (uint32 i = 0; i <= count; i++) {
     ScheduledTransData sdata;
 
-    if (!database.get_scheduled_transaction(idlist[i], sdata)) {
+    if (!database().get_scheduled_transaction(idlist[i], sdata)) {
       continue;
     }
     // NewGUI port: found by database.fuzz.cpp in ledgers changed
@@ -83,8 +83,8 @@ void handle_scheduled_transactions() {
     }
     int32 dest_account = -1;
     dest_account = sdata.get_destination();
-    if (dest_account >= 0 &&
-        database.account_by_id(static_cast<uint32>(dest_account)) == nullptr) {
+    if (dest_account >= 0 && database().account_by_id(static_cast<uint32>(
+                                 dest_account)) == nullptr) {
       continue;
     }
 
@@ -93,14 +93,14 @@ void handle_scheduled_transactions() {
     while (sdata.get_next_due_date() < current) {
       updated = true;
       sdata.set_date(sdata.get_next_due_date());
-      database.add_transaction(sdata);
+      database().add_transaction(sdata);
 
       // If this is a transfer between accounts, duplicate the transaction
       // object and modify account ID, payee and amount
       if (dest_account >= 0) {
         ScheduledTransData ddata = sdata;
         ddata.set_account(
-            database.account_by_id(static_cast<uint32>(dest_account)));
+            database().account_by_id(static_cast<uint32>(dest_account)));
         std::string payee =
             B_TRANSLATE_CONTEXT("Transfer from '%%PAYEE%%'", "MainWindow");
         if (const auto at = payee.find("%%PAYEE%%"); at != std::string::npos) {
@@ -108,7 +108,7 @@ void handle_scheduled_transactions() {
         }
         ddata.set_payee(payee.c_str());
         ddata.set_amount(sdata.amount().invert_as_copy());
-        database.add_transaction(ddata);
+        database().add_transaction(ddata);
       }
 
       // NewGUI port: a due date that does not move on would book without end
@@ -120,9 +120,9 @@ void handle_scheduled_transactions() {
     }
 
     if (updated) {
-      database.remove_scheduled_transaction(sdata.get_id());
+      database().remove_scheduled_transaction(sdata.get_id());
       sdata.set_date(saved_date);
-      database.add_scheduled_transaction(sdata, false);
+      database().add_scheduled_transaction(sdata, false);
     }
   }
 }

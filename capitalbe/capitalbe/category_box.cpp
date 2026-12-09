@@ -56,7 +56,7 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
     return BFilterResult::Dispatch;
   }
 
-  Account* acc = database.current_account();
+  Account* acc = database().current_account();
   if (acc == nullptr) {
     return BFilterResult::Dispatch;
   }
@@ -170,8 +170,8 @@ void CategoryBox::MessageReceived(BMessage* message) {
 
 bool CategoryBox::set_type_from_category(const std::string& category) {
   CppSQLite3Query query =
-      database.db_query("SELECT * FROM categorylist ORDER BY name ASC",
-                        "CategoryView::CategoryView");
+      database().db_query("SELECT * FROM categorylist ORDER BY name ASC",
+                          "CategoryView::CategoryView");
 
   bool category_exists = false;
   while (!query.eof()) {

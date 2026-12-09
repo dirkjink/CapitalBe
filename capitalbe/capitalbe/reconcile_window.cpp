@@ -69,7 +69,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
     temp += " ";
     temp += account->name();
     SetTitle(temp);
-    database.add_observer(this);
+    database().add_observer(this);
   }
   account_ = account;
 
@@ -151,7 +151,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
 
   std::string total;
 
-  current_locale.currency_to_string(deposit_total_, total);
+  current_locale().currency_to_string(deposit_total_, total);
   temp = B_TRANSLATE("Total deposits:");
   temp += " " + total;
 
@@ -163,7 +163,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
                      plain_font.StringWidth("100.00.000,00"),
                 .h = kSizeUnset});
 
-  current_locale.currency_to_string(charge_total_, total);
+  current_locale().currency_to_string(charge_total_, total);
   temp = B_TRANSLATE("Total charges:");
   temp += " " + total;
   auto charge_label = std::make_unique<BStringView>("chargelabel", temp);
@@ -263,11 +263,11 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
 
 ReconcileWindow::~ReconcileWindow() {
   // NewGUI port: also here, in case the window goes without QuitRequested()
-  database.remove_observer(this);
+  database().remove_observer(this);
 
-  prefs_lock.Lock();
-  std::ignore = preferences.SetRect("reconcileframe", Frame());
-  prefs_lock.Unlock();
+  prefs_lock().Lock();
+  std::ignore = preferences().SetRect("reconcileframe", Frame());
+  prefs_lock().Unlock();
 }
 
 void ReconcileWindow::MessageReceived(BMessage* msg) {
@@ -421,16 +421,16 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     case m_set_balances: {
       Fixed fixed;
       Fixed fixed2;
-      if (current_locale.string_to_currency(
+      if (current_locale().string_to_currency(
               std::string(opening_->Text()).c_str(), fixed) != Status::ok ||
-          current_locale.string_to_currency(
+          current_locale().string_to_currency(
               std::string(closing_->Text()).c_str(), fixed2) != Status::ok) {
         break;
       }
 
       difference_ = fixed - fixed2;
 
-      current_locale.currency_to_string(total_ + difference_, label);
+      current_locale().currency_to_string(total_ + difference_, label);
       label.insert(0, " ");
       label.insert(0, "Unreconciled total:");
       total_label_->SetText(label);
@@ -523,8 +523,8 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
       TransactionData data;
       if (auto id = msg->FindInt32("id");
           id.has_value() &&
-          database.get_transaction(static_cast<uint32>(*id),
-                                   static_cast<uint32>(*accountid), data)) {
+          database().get_transaction(static_cast<uint32>(*id),
+                                     static_cast<uint32>(*accountid), data)) {
         auto newitem = std::make_unique<ReconcileItem>(data);
 
         if (data.type().type_code() == TransactionTypeCode::dep) {
@@ -538,7 +538,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
 }
 
 bool ReconcileWindow::QuitRequested() {
-  database.remove_observer(this);
+  database().remove_observer(this);
   return true;
 }
 
@@ -548,24 +548,24 @@ void ReconcileWindow::apply_charges_and_interest() {
   const std::string interests(interest_->Text());
 
   Fixed charge;
-  if (!charges.empty() && current_locale.string_to_currency(
+  if (!charges.empty() && current_locale().string_to_currency(
                               charges.c_str(), charge) == Status::ok) {
     TransactionData chargetrans(account_, date.c_str(), "ATM",
                                 B_TRANSLATE("Bank charge"), charges.c_str(),
                                 B_TRANSLATE("Bank charge"), nullptr,
                                 TransactionStatus::reconciled);
-    database.add_transaction(chargetrans);
+    database().add_transaction(chargetrans);
   }
 
   Fixed interest;
-  if (!interests.empty() && current_locale.string_to_currency(
+  if (!interests.empty() && current_locale().string_to_currency(
                                 interests.c_str(), interest) == Status::ok) {
     TransactionData interesttrans(account_, date.c_str(), B_TRANSLATE("DEP"),
                                   B_TRANSLATE("Account interest"),
                                   interests.c_str(),
                                   B_TRANSLATE("Account interest"), nullptr,
                                   TransactionStatus::reconciled);
-    database.add_transaction(interesttrans);
+    database().add_transaction(interesttrans);
   }
 }
 
@@ -601,7 +601,7 @@ bool ReconcileWindow::auto_reconcile() {
   std::vector<ReconcileItem*> list;
 
   if (!charges.empty()) {
-    if (current_locale.string_to_currency(charges.c_str(), bankchrg) ==
+    if (current_locale().string_to_currency(charges.c_str(), bankchrg) ==
         Status::ok) {
       bankchrg.invert();
     } else {
@@ -616,7 +616,7 @@ bool ReconcileWindow::auto_reconcile() {
   }
 
   if (!interests.empty()) {
-    if (current_locale.string_to_currency(interests.c_str(), interest) !=
+    if (current_locale().string_to_currency(interests.c_str(), interest) !=
         Status::ok) {
       show_alert(
           B_TRANSLATE(

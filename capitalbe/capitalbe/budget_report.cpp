@@ -159,7 +159,7 @@ void ReportWindow::compute_budget() {
   BudgetEntry budgetentry;
 
   // Remove this line when moving to code which loops over all categories
-  database.get_budget_entry(stringitem->Text().c_str(), budgetentry);
+  database().get_budget_entry(stringitem->Text().c_str(), budgetentry);
 
   // TODO: Operate only on selected categories which are in the budget. For now,
   // only fight with the first entry
@@ -199,7 +199,7 @@ void ReportWindow::compute_budget() {
   }
   command += " ORDER BY date;";
   CppSQLite3Query query =
-      database.db_query(command.c_str(), "ComputeBudget::Get amounts");
+      database().db_query(command.c_str(), "ComputeBudget::Get amounts");
   if (query.eof()) {
     return;
   }

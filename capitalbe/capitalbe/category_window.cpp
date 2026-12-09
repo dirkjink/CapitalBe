@@ -269,7 +269,7 @@ void CategoryView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      database.add_category(name.c_str(), expense);
+      database().add_category(name.c_str(), expense);
       refresh_category_list();
       break;
     }
@@ -287,8 +287,9 @@ void CategoryView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      database.recategorize_transactions(item->Text().c_str(), newcat.c_str());
-      database.remove_category(item->Text().c_str());
+      database().recategorize_transactions(item->Text().c_str(),
+                                           newcat.c_str());
+      database().remove_category(item->Text().c_str());
       refresh_category_list();
 
       break;
@@ -307,8 +308,9 @@ void CategoryView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      database.recategorize_transactions(item->Text().c_str(), newname.c_str());
-      database.remove_category(item->Text().c_str());
+      database().recategorize_transactions(item->Text().c_str(),
+                                           newname.c_str());
+      database().remove_category(item->Text().c_str());
       refresh_category_list();
       break;
     }
@@ -346,8 +348,8 @@ float CategoryView::refresh_category_list() {
   }
 
   CppSQLite3Query query =
-      database.db_query("SELECT * FROM categorylist ORDER BY name DESC",
-                        "CategoryView::CategoryView");
+      database().db_query("SELECT * FROM categorylist ORDER BY name DESC",
+                          "CategoryView::CategoryView");
   while (!query.eof()) {
     const std::string name = query.get_string_field(0);
     if (is_internal_category(name.c_str())) {
@@ -573,8 +575,8 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
   list_view_->AddItem(std::move(expenses_item));
 
   CppSQLite3Query query =
-      database.db_query("SELECT * FROM categorylist ORDER BY name DESC",
-                        "CategoryView::CategoryView");
+      database().db_query("SELECT * FROM categorylist ORDER BY name DESC",
+                          "CategoryView::CategoryView");
 
   while (!query.eof()) {
     const auto expense = static_cast<CategoryType>(query.get_int_field(1));

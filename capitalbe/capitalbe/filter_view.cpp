@@ -174,15 +174,17 @@ void FilterView::AttachedToWindow() {
 void FilterView::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_set_filter: {
-      Account* acc = database.current_account();
+      Account* acc = database().current_account();
       if (acc == nullptr) {
         break;
       }
       TransactionData data;
-      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
+      database().get_transaction(acc->current_transaction(), acc->get_id(),
+                                 data);
 
       std::string amount;
-      current_locale.currency_to_string(data.amount().absolute_value(), amount);
+      current_locale().currency_to_string(data.amount().absolute_value(),
+                                          amount);
       payee_->SetText(data.payee());
       category_->SetText(data.name_at(0));
       memo_->SetText(data.memo_at(0));

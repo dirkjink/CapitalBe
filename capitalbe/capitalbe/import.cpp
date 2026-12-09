@@ -111,8 +111,8 @@ bool import_qif(std::istream& file) {
       accountname =
           std::format("<{} {}>", B_TRANSLATE("Bank account"), accountindex);
 
-      currentaccount =
-          database.add_account(accountname.c_str(), AccountType::bank, "Open");
+      currentaccount = database().add_account(accountname.c_str(),
+                                              AccountType::bank, "Open");
       string = read_transactions(currentaccount, file);
       import_success = true;
     } else if (string.find("!Type:Cash") != std::string::npos) {
@@ -120,8 +120,8 @@ bool import_qif(std::istream& file) {
       accountname =
           std::format("<{} {}>", B_TRANSLATE("Cash account"), accountindex);
 
-      currentaccount =
-          database.add_account(accountname.c_str(), AccountType::cash, "Open");
+      currentaccount = database().add_account(accountname.c_str(),
+                                              AccountType::cash, "Open");
       string = read_transactions(currentaccount, file);
       import_success = true;
     } else if (string.find("!Type:CCard") != std::string::npos) {
@@ -129,8 +129,8 @@ bool import_qif(std::istream& file) {
       accountname = std::format("<{} {}>", B_TRANSLATE("Credit card account"),
                                 accountindex);
 
-      currentaccount = database.add_account(accountname.c_str(),
-                                            AccountType::credit, "Open");
+      currentaccount = database().add_account(accountname.c_str(),
+                                              AccountType::credit, "Open");
       string = read_transactions(currentaccount, file);
       import_success = true;
     } else {
@@ -156,8 +156,8 @@ std::string read_categories(std::istream& file) {
 }
 
 std::string read_transactions(Account* account, std::istream& file) {
-  database.set_notify(false);
-  database.db_command("BEGIN EXCLUSIVE", "Import:Turn off autocommit");
+  database().set_notify(false);
+  database().db_command("BEGIN EXCLUSIVE", "Import:Turn off autocommit");
 
   TransactionData data;
   data.set_account(account);
@@ -221,8 +221,8 @@ std::string read_transactions(Account* account, std::istream& file) {
         }
 
         Fixed splitfixed;
-        if (current_locale.string_to_currency(field_text(splitamount).c_str(),
-                                              splitfixed) != Status::ok) {
+        if (current_locale().string_to_currency(field_text(splitamount).c_str(),
+                                                splitfixed) != Status::ok) {
           break;
         }
 
@@ -236,8 +236,8 @@ std::string read_transactions(Account* account, std::istream& file) {
       case 'U':
       case 'T': {
         Fixed amount;
-        if (current_locale.string_to_currency(field_text(transdata).c_str(),
-                                              amount) == Status::ok) {
+        if (current_locale().string_to_currency(field_text(transdata).c_str(),
+                                                amount) == Status::ok) {
           data.set_amount(amount);
         }
 
@@ -270,7 +270,7 @@ std::string read_transactions(Account* account, std::istream& file) {
               B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
         }
 
-        database.add_transaction(data);
+        database().add_transaction(data);
         data.make_empty();
         data.set_account(account);
         splitmode = false;
@@ -281,8 +281,8 @@ std::string read_transactions(Account* account, std::istream& file) {
     }
     transdata = read_line(file);
   }
-  database.set_notify(true);
-  database.db_command("COMMIT", "turn on autocommit");
+  database().set_notify(true);
+  database().db_command("COMMIT", "turn on autocommit");
   return transdata;
 }
 
@@ -301,8 +301,8 @@ bool export_qif(const std::filesystem::path& path) {
   // Export categories and budget
   std::vector<std::string> incomelist;
   std::vector<std::string> expenselist;
-  query = database.db_query("SELECT * FROM categorylist ORDER BY name",
-                            "ExportQIF:get category list");
+  query = database().db_query("SELECT * FROM categorylist ORDER BY name",
+                              "ExportQIF:get category list");
   while (!query.eof()) {
     if (query.get_int_field(1) == 1) {
       incomelist.emplace_back(query.get_string_field(0));
@@ -327,8 +327,8 @@ bool export_qif(const std::filesystem::path& path) {
 
   // Export account list
   text += "!Account\n";
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     text += std::string("N") + account->name() + "\nBank\n^\n";
   }
 
@@ -336,15 +336,15 @@ bool export_qif(const std::filesystem::path& path) {
   text = "";
 
   // Export accounts
-  for (int32 i = 0; i < database.count_accounts(); i++) {
-    Account* account = database.account_at(i);
+  for (int32 i = 0; i < database().count_accounts(); i++) {
+    Account* account = database().account_at(i);
     text += std::string("!Account\n") + "N" + account->name() +
             "\nTBank\n^\n!Type:Bank\n";
 
     command = "SELECT * FROM account_";
     command += std::to_string(account->get_id()) + " ORDER BY date;";
-    query = database.db_query(command.c_str(),
-                              "ExportQIF:get transactions from accounts");
+    query = database().db_query(command.c_str(),
+                                "ExportQIF:get transactions from accounts");
 
     while (!query.eof()) {
       const time_t date = query.get_int64_field(2);
@@ -353,8 +353,8 @@ bool export_qif(const std::filesystem::path& path) {
       const int64 amount = query.get_int64_field(5);
       const Fixed fixed(amount, true);
       std::string temp;
-      default_locale.currency_to_string(fixed, temp);
-      remove_first(temp, default_locale.currency_symbol());
+      default_locale().currency_to_string(fixed, temp);
+      remove_first(temp, default_locale().currency_symbol());
       text.append("U").append(temp).append("\nT").append(temp).append("\n");
 
       text += std::string("N") + query.get_string_field(3) + "\n";
@@ -447,7 +447,7 @@ std::string make_category_string(const std::vector<std::string>& list,
     // See if the category is in the budget and, if so, write it to disk if
     // nonzero
     BudgetEntry entry;
-    if (database.get_budget_entry(unescaped.c_str(), entry)) {
+    if (database().get_budget_entry(unescaped.c_str(), entry)) {
       Fixed f = entry.amount;
 
       [[maybe_unused]] bool error = false;
@@ -475,8 +475,8 @@ std::string make_category_string(const std::vector<std::string>& list,
       }
 
       std::string temp;
-      default_locale.currency_to_string(f, temp);
-      remove_first(temp, default_locale.currency_symbol());
+      default_locale().currency_to_string(f, temp);
+      remove_first(temp, default_locale().currency_symbol());
       temp.insert(0, "B");
       temp += "\n";
 

@@ -124,7 +124,7 @@ void ReportWindow::compute_net_worth() {
     Fixed f;
 
     accountgrid.value_at(0, static_cast<uint32>(rowindex), f);
-    current_locale.currency_to_string(f, temp);
+    current_locale().currency_to_string(f, temp);
 
     row->SetField(std::make_unique<BStringField>(temp), 1);
   }
