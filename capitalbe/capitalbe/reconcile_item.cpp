@@ -29,8 +29,8 @@
 using namespace ngui;
 
 ReconcileItem::ReconcileItem(const TransactionData& trans)
-    : BStringItem(""), fTransaction(trans) {
-  fValue = fTransaction.Status();
+    : BStringItem(""), transaction_(trans) {
+  value_ = transaction_.status();
 }
 
 ReconcileItem::~ReconcileItem() {}
@@ -51,24 +51,25 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
   } else {
     background = context.palette.Get(BColorWhich::ListBackground);
     if (index % 2 == 1) {  // darken odd row
-      background = TintColor(background, GetMutedTint(background, CB_ALT_ROW));
+      background =
+          TintColor(background, get_muted_tint(background, cb_alt_row));
     }
 
     canvas.FillRect(frame, gfx::Paint{.color = background});
   }
 
   // NewGUI port: no drawing state; the font goes with a DrawContext of its own
-  BFont font = IsReconciled() ? BFont::Bold() : BFont::Plain();
-  DrawContext textContext{context.canvas, context.caps,  context.palette,
-                          context.text,   context.scale, &font};
-  const gfx::Color textColor =
+  BFont font = is_reconciled() ? BFont::Bold() : BFont::Plain();
+  DrawContext text_context{context.canvas, context.caps,  context.palette,
+                           context.text,   context.scale, &font};
+  const gfx::Color text_color =
       context.palette.Get(IsSelected() ? BColorWhich::ListSelectedItemText
                                        : BColorWhich::ListItemText);
 
   // Compute vertical alignment factor
   FontHeight fh;
   font.GetHeight(&fh);
-  float fontFactor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
+  float font_factor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
   // Haiku's frame.bottom and frame.right are inside the frame
   const float bottom = frame.y1 - 1;
   const float right = frame.x1 - 1;
@@ -76,41 +77,41 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
   // Draw amount first
   std::string string;
 
-  if (fTransaction.Amount().IsNegative()) {
-    gCurrentLocale.CurrencyToString(fTransaction.Amount().InvertAsCopy(),
-                                    string);
+  if (transaction_.amount().is_negative()) {
+    current_locale.currency_to_string(transaction_.amount().invert_as_copy(),
+                                      string);
   } else {
-    gCurrentLocale.CurrencyToString(fTransaction.Amount(), string);
+    current_locale.currency_to_string(transaction_.amount(), string);
   }
 
   float width = font.StringWidth(string);
-  owner->Look().DrawLabel(textContext, string, background, {},
-                          gfx::Point{right - width - 5, bottom - fontFactor},
-                          &textColor);
+  owner->Look().DrawLabel(text_context, string, background, {},
+                          gfx::Point{right - width - 5, bottom - font_factor},
+                          &text_color);
 
   // Draw Payee next
   gfx::Rect r(frame);
   r.x1 -= width + 5;
   canvas.Save();
   canvas.ClipRect(r);
-  owner->Look().DrawLabel(textContext, fTransaction.Payee(), background, {},
-                          gfx::Point{frame.x0 + 5, bottom - fontFactor},
-                          &textColor);
+  owner->Look().DrawLabel(text_context, transaction_.payee(), background, {},
+                          gfx::Point{frame.x0 + 5, bottom - font_factor},
+                          &text_color);
   canvas.Restore();
 }
 
-void ReconcileItem::SetReconciled(bool value) {
-  fTransaction.SetStatus(value ? TRANS_RECONCILED : TRANS_OPEN);
+void ReconcileItem::set_reconciled(bool value) {
+  transaction_.set_status(value ? TRANS_RECONCILED : TRANS_OPEN);
 }
 
-bool ReconcileItem::IsReconciled() const {
-  return (fTransaction.Status() == TRANS_RECONCILED);
+bool ReconcileItem::is_reconciled() const {
+  return (transaction_.status() == TRANS_RECONCILED);
 }
 
-void ReconcileItem::SyncToTransaction() {
-  if (fTransaction.Status() == TRANS_RECONCILED) {
-    gDatabase.SetTransactionStatus(fTransaction.GetID(), TRANS_RECONCILED);
+void ReconcileItem::sync_to_transaction() {
+  if (transaction_.status() == TRANS_RECONCILED) {
+    database.set_transaction_status(transaction_.get_id(), TRANS_RECONCILED);
   } else {
-    gDatabase.SetTransactionStatus(fTransaction.GetID(), TRANS_OPEN);
+    database.set_transaction_status(transaction_.get_id(), TRANS_OPEN);
   }
 }

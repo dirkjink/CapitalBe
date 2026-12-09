@@ -26,6 +26,6 @@ class SplitViewFilter : public ngui::BMessageFilter {
                                      ngui::BHandler** target) override;
 
  private:
-  SplitView* fView;
-  std::string fPayeeText;
+  SplitView* view_;
+  std::string payee_text_;
 };

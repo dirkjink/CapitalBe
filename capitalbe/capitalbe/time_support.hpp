@@ -17,31 +17,31 @@
 #define SECONDS_PER_WEEK 604800
 #define SECONDS_PER_YEAR 31557600
 
-time_t IncrementDateByDay(const time_t& t);
-time_t DecrementDateByDay(const time_t& t);
+time_t increment_date_by_day(const time_t& t);
+time_t decrement_date_by_day(const time_t& t);
 
-time_t IncrementDateByWeek(const time_t& t);
-time_t IncrementDateByMonth(const time_t& t);
-time_t DecrementDateByMonth(const time_t& t);
-time_t IncrementDateByQuarter(const time_t& t);
-time_t IncrementDateByYear(const time_t& t);
-time_t DecrementDateByYear(const time_t& t);
+time_t increment_date_by_week(const time_t& t);
+time_t increment_date_by_month(const time_t& t);
+time_t decrement_date_by_month(const time_t& t);
+time_t increment_date_by_quarter(const time_t& t);
+time_t increment_date_by_year(const time_t& t);
+time_t decrement_date_by_year(const time_t& t);
 
-time_t GetCurrentDate();
-time_t GetCurrentMonth();
-time_t GetCurrentQuarter();
-time_t GetCurrentYear();
+time_t get_current_date();
+time_t get_current_month();
+time_t get_current_quarter();
+time_t get_current_year();
 
-time_t GetLastMonth();
-time_t GetLastQuarter();
-time_t GetLastYear();
+time_t get_last_month();
+time_t get_last_quarter();
+time_t get_last_year();
 
-std::string GetShortMonthName(const uint8& number);
+std::string get_short_month_name(const uint8& number);
 
-int GetQuarterForDate(const time_t& t);
-int GetQuarterMonthForDate(const time_t& t);
+int get_quarter_for_date(const time_t& t);
+int get_quarter_month_for_date(const time_t& t);
 
-bool IsLeapYear(int year);
-int DaysInMonth(int month, int year);
-int DayOfWeek(int day, int month, int year);
-int DayOfYear(int day, int month, int year);
+bool is_leap_year(int year);
+int days_in_month(int month, int year);
+int day_of_week(int day, int month, int year);
+int day_of_year(int day, int month, int year);

@@ -50,10 +50,10 @@ using namespace ngui;
 class SplitTotalView : public BStringView {
  public:
   SplitTotalView(const char* name, const char* text)
-      : BStringView(name, text), fColor(ui_color(BColorWhich::PanelText)) {}
+      : BStringView(name, text), color_(ui_color(BColorWhich::PanelText)) {}
 
-  void SetHighColor(const gfx::Color& color) {
-    fColor = color;
+  void set_high_color(const gfx::Color& color) {
+    color_ = color;
     Invalidate();
   }
 
@@ -61,239 +61,241 @@ class SplitTotalView : public BStringView {
     Look().DrawLabel(
         context, Text(), Bounds(), ui_color(BColorWhich::PanelBackground), {},
         BAlignment{BHorizontalAlignment::Left, BVerticalAlignment::Middle},
-        &fColor);
+        &color_);
   }
 
  private:
-  gfx::Color fColor;
+  gfx::Color color_;
 };
 
 SplitView::SplitView(const char* name, const TransactionData& trans,
                      const BViewFlags& flags)
     : BView(name, flags | BViewFlag::FrameEvents),
       Observer(WATCH_SELECT | WATCH_TRANSACTION | WATCH_ACCOUNT),
-      fKeyFilter(NULL) {
-  fTransaction = trans;
+      key_filter_(NULL) {
+  transaction_ = trans;
 
-  fStartExpanded = false;
+  start_expanded_ = false;
 
   // Date
-  auto dateLabel = std::make_unique<BStringView>(
+  auto date_label = std::make_unique<BStringView>(
       "datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
-  dateLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  date_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
   auto date = std::make_unique<DateBox>(
-      "dateentry", "", "text", std::make_unique<BMessage>(M_DATE_CHANGED));
-  fDate = date.get();
-  fDate->SetDate(trans.Date());
+      "dateentry", "", "text", std::make_unique<BMessage>(m_date_changed));
+  date_ = date.get();
+  date_->set_date(trans.date());
   std::string tempstr;
-  gDefaultLocale.DateToString(fTransaction.Date(), tempstr);
-  fDate->SetText(tempstr);
+  default_locale.date_to_string(transaction_.date(), tempstr);
+  date_->SetText(tempstr);
 
-  auto calendarButton = std::make_unique<CalendarButton>(fDate);
+  auto calendar_button = std::make_unique<CalendarButton>(date_);
 
   // Payee
-  auto payeeLabel = std::make_unique<BStringView>(
+  auto payee_label = std::make_unique<BStringView>(
       "payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-  payeeLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  payee_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
   auto payee =
-      std::make_unique<PayeeBox>("payeeentry", "", fTransaction.Payee(),
-                                 std::make_unique<BMessage>(M_PAYEE_CHANGED));
-  fPayee = payee.get();
-  fPayee->SetExplicitMinSize(
+      std::make_unique<PayeeBox>("payeeentry", "", transaction_.payee(),
+                                 std::make_unique<BMessage>(m_payee_changed));
+  payee_ = payee.get();
+  payee_->SetExplicitMinSize(
       gfx::Size{StringWidth("QuiteLongPayeesName"), kSizeUnset});
 
   // Amount
-  auto amountLabel = std::make_unique<BStringView>(
+  auto amount_label = std::make_unique<BStringView>(
       "amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
-  amountLabel->SetExplicitSize(
+  amount_label->SetExplicitSize(
       gfx::Size{StringWidth("$10,000,000,000.00"), kSizeUnset});
 
   auto amount = std::make_unique<CurrencyBox>(
-      "amountentry", "", nullptr, std::make_unique<BMessage>(M_AMOUNT_CHANGED));
-  fAmount = amount.get();
-  gCurrentLocale.CurrencyToString((fTransaction.Amount() < 0)
-                                      ? fTransaction.Amount().InvertAsCopy()
-                                      : fTransaction.Amount(),
-                                  tempstr);
-  fAmount->SetText(tempstr);
+      "amountentry", "", nullptr, std::make_unique<BMessage>(m_amount_changed));
+  amount_ = amount.get();
+  current_locale.currency_to_string((transaction_.amount() < 0)
+                                        ? transaction_.amount().invert_as_copy()
+                                        : transaction_.amount(),
+                                    tempstr);
+  amount_->SetText(tempstr);
 
   // Category
-  auto categoryLabel = std::make_unique<BStringView>(
+  auto category_label = std::make_unique<BStringView>(
       "categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
-  categoryLabel->SetExplicitSize(
+  category_label->SetExplicitSize(
       gfx::Size{StringWidth("aVeryLongCategoryName"), kSizeUnset});
 
   auto category = std::make_unique<CategoryBox>(
-      "categoryentry", "", fTransaction.NameAt(0),
-      std::make_unique<BMessage>(M_CATEGORY_CHANGED));
-  fCategory = category.get();
-  fCategory->SetType(fTransaction.Type().Type());
-  auto categoryButton = std::make_unique<CategoryButton>(fCategory);
-  fCategoryButton = categoryButton.get();
+      "categoryentry", "", transaction_.name_at(0),
+      std::make_unique<BMessage>(m_category_changed));
+  category_ = category.get();
+  category_->set_type(transaction_.type().type());
+  auto category_button = std::make_unique<CategoryButton>(category_);
+  category_button_ = category_button.get();
 
   // Memo
-  auto memoLabel = std::make_unique<BStringView>(
+  auto memo_label = std::make_unique<BStringView>(
       "memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  memoLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  memo_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
   auto memo =
-      std::make_unique<NavTextBox>("memoentry", "", fTransaction.Memo(),
-                                   std::make_unique<BMessage>(M_MEMO_CHANGED));
-  fMemo = memo.get();
+      std::make_unique<NavTextBox>("memoentry", "", transaction_.memo(),
+                                   std::make_unique<BMessage>(m_memo_changed));
+  memo_ = memo.get();
 
   // Controls
   auto split = std::make_unique<BCheckBox>(
       "expander", B_TRANSLATE("Show split"),
-      std::make_unique<BMessage>(M_EXPANDER_CHANGED), BViewFlag::WillDraw);
-  fSplit = split.get();
-  fSplit->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+      std::make_unique<BMessage>(m_expander_changed), BViewFlag::WillDraw);
+  split_ = split.get();
+  split_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
-  auto helpButton = std::make_unique<HelpButton>("start.html", "#transaction");
+  auto help_button = std::make_unique<HelpButton>("start.html", "#transaction");
 
   // SplitContainer
-  auto splitContainer =
+  auto split_container =
       std::make_unique<BView>("splitcontainer", BViewFlag::WillDraw);
-  fSplitContainer = splitContainer.get();
-  fSplitContainer->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
-  fSplitContainer->Hide();
+  split_container_ = split_container.get();
+  split_container_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  split_container_->Hide();
 
-  auto addSplit =
+  auto add_split =
       std::make_unique<BButton>("addsplit", B_TRANSLATE("Add item"),
-                                std::make_unique<BMessage>(M_ADD_SPLIT));
-  fAddSplit = addSplit.get();
-  auto removeSplit =
+                                std::make_unique<BMessage>(m_add_split));
+  add_split_ = add_split.get();
+  auto remove_split =
       std::make_unique<BButton>("removesplit", B_TRANSLATE("Remove item"),
-                                std::make_unique<BMessage>(M_REMOVE_SPLIT));
-  fRemoveSplit = removeSplit.get();
+                                std::make_unique<BMessage>(m_remove_split));
+  remove_split_ = remove_split.get();
 
-  std::string totalLabel(B_TRANSLATE("Total:"));
-  std::string tempTotal;
-  gCurrentLocale.CurrencyToString(
-      fTransaction.Amount().AbsoluteValue().AsFloat(), tempTotal);
-  totalLabel += " " + tempTotal;
+  std::string total_label(B_TRANSLATE("Total:"));
+  std::string temp_total;
+  current_locale.currency_to_string(
+      transaction_.amount().absolute_value().as_float(), temp_total);
+  total_label += " " + temp_total;
 
-  auto splitTotal =
-      std::make_unique<SplitTotalView>("splittotal", totalLabel.c_str());
-  fSplitTotal = splitTotal.get();
-  fSplitTotal->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  auto split_total =
+      std::make_unique<SplitTotalView>("splittotal", total_label.c_str());
+  split_total_ = split_total.get();
+  split_total_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
   auto enter = std::make_unique<BButton>(
       "enterbutton", B_TRANSLATE("Enter"),
-      std::make_unique<BMessage>(M_ENTER_TRANSACTION));
-  fEnter = enter.get();
+      std::make_unique<BMessage>(m_enter_transaction));
+  enter_ = enter.get();
 
 #ifndef ENTER_NAVIGATION
-  fEnter->MakeDefault(true);
+  enter_->MakeDefault(true);
 #endif
 
   // Split category
-  auto splitCategoryLabel = std::make_unique<BStringView>(
+  auto split_category_label = std::make_unique<BStringView>(
       "categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
-  splitCategoryLabel->SetExplicitSize(
+  split_category_label->SetExplicitSize(
       gfx::Size{StringWidth("aVeryLongCategoryName"), kSizeUnset});
-  auto splitCategory = std::make_unique<CategoryBox>(
-      "splitcategory", "", fTransaction.NameAt(0), nullptr);
-  fSplitCategory = splitCategory.get();
+  auto split_category = std::make_unique<CategoryBox>(
+      "splitcategory", "", transaction_.name_at(0), nullptr);
+  split_category_ = split_category.get();
   // fSplitCategory = new BTextControl("splitcategory", NULL, NULL, NULL,
   // B_WILL_DRAW);
-  auto splitCategoryButton = std::make_unique<CategoryButton>(fSplitCategory);
+  auto split_category_button =
+      std::make_unique<CategoryButton>(split_category_);
 
   // Split amount
-  auto splitAmountLabel = std::make_unique<BStringView>(
+  auto split_amount_label = std::make_unique<BStringView>(
       "amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
-  splitAmountLabel->SetExplicitSize(
+  split_amount_label->SetExplicitSize(
       gfx::Size{StringWidth("$10,000,000,000.00"), kSizeUnset});
-  auto splitAmount =
+  auto split_amount =
       std::make_unique<BTextControl>("splitamount", "", "", nullptr);
-  fSplitAmount = splitAmount.get();
+  split_amount_ = split_amount.get();
 
   // Split memo
-  auto splitMemoLabel = std::make_unique<BStringView>(
+  auto split_memo_label = std::make_unique<BStringView>(
       "memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  splitMemoLabel->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
-  auto splitMemo = std::make_unique<BTextControl>("splitmemo", "", "", nullptr);
-  fSplitMemo = splitMemo.get();
+  split_memo_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  auto split_memo =
+      std::make_unique<BTextControl>("splitmemo", "", "", nullptr);
+  split_memo_ = split_memo.get();
 
   // Split list
-  auto splitItems = std::make_unique<BListView>("splititems");
-  fSplitItems = splitItems.get();
-  fSplitItems->SetSelectionMessage(std::make_unique<BMessage>(M_SELECT_SPLIT));
-  auto splitScroller = std::make_unique<BScrollView>(
-      "split scroller", std::move(splitItems), BViewFlags(), false, true);
-  fSplitScroller = splitScroller.get();
-  fSplitScroller->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  auto split_items = std::make_unique<BListView>("splititems");
+  split_items_ = split_items.get();
+  split_items_->SetSelectionMessage(std::make_unique<BMessage>(m_select_split));
+  auto split_scroller = std::make_unique<BScrollView>(
+      "split scroller", std::move(split_items), BViewFlags(), false, true);
+  split_scroller_ = split_scroller.get();
+  split_scroller_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
 
   // NewGUI port: the key filter is made when the view comes into a window
   // (AttachedToWindow()), which then owns it
 
-  fCurrentDate = fTransaction.Date();
+  current_date_ = transaction_.date();
 
-  Locale locale = fTransaction.GetAccount()->GetLocale();
+  Locale locale = transaction_.get_account()->get_locale();
 
-  int32 count = fTransaction.CountCategories();
+  int32 count = transaction_.count_categories();
   for (int32 i = 0; i < count; i++) {
     auto item = std::make_unique<SplitItem>();
-    item->SetCategory(fTransaction.NameAt(i));
-    item->SetAmount(fTransaction.AmountAt(i));
-    item->SetMemo(fTransaction.MemoAt(i));
+    item->set_category(transaction_.name_at(i));
+    item->set_amount(transaction_.amount_at(i));
+    item->set_memo(transaction_.memo_at(i));
 
-    fSplitItems->AddItem(std::move(item));
+    split_items_->AddItem(std::move(item));
   }
 
-  if (fTransaction.CountCategories() > 1 ||
-      strcmp(fTransaction.NameAt(0),
+  if (transaction_.count_categories() > 1 ||
+      strcmp(transaction_.name_at(0),
              B_TRANSLATE_ALL("Split", "CommonTerms",
                              "The noun 'split', as in 'a split-category'")) ==
           0) {
-    fCategory->SetText(B_TRANSLATE_ALL(
+    category_->SetText(B_TRANSLATE_ALL(
         "Split", "CommonTerms", "The noun 'split', as in 'a split-category'"));
-    fStartExpanded = true;
+    start_expanded_ = true;
   }
 
-  auto calendarWidget =
+  auto calendar_widget =
       std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
+  BLayoutBuilder::Group<>(calendar_widget.get(), BOrientation::Horizontal, -2)
       .Add(std::move(date))
-      .Add(std::move(calendarButton));
+      .Add(std::move(calendar_button));
 
-  auto categoryWidget =
+  auto category_widget =
       std::make_unique<BView>("categorywidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(categoryWidget.get(), BOrientation::Horizontal, -2)
+  BLayoutBuilder::Group<>(category_widget.get(), BOrientation::Horizontal, -2)
       .Add(std::move(category))
-      .Add(std::move(categoryButton));
+      .Add(std::move(category_button));
 
-  auto splitCategoryWidget =
+  auto split_category_widget =
       std::make_unique<BView>("splitcategorywidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(splitCategoryWidget.get(), BOrientation::Horizontal,
+  BLayoutBuilder::Group<>(split_category_widget.get(), BOrientation::Horizontal,
                           -2)
-      .Add(std::move(splitCategory))
-      .Add(std::move(splitCategoryButton));
+      .Add(std::move(split_category))
+      .Add(std::move(split_category_button));
 
-  BLayoutBuilder::Group<>(fSplitContainer, BOrientation::Vertical, 0)
+  BLayoutBuilder::Group<>(split_container_, BOrientation::Vertical, 0)
       .SetInsets(0)
       .Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal,
                                             BBorderStyle::Plain))
       .AddStrut(kUseSmallSpacing)
       .AddGrid(1.0f, 0.0f)
-      .Add(std::move(addSplit), 0, 0)
-      .Add(std::move(removeSplit), 1, 0)
+      .Add(std::move(add_split), 0, 0)
+      .Add(std::move(remove_split), 1, 0)
       .AddGlue(2, 0)
-      .Add(std::move(splitTotal), 3, 0)
+      .Add(std::move(split_total), 3, 0)
       .AddGlue(4, 0)
       .End()
       .AddStrut(kUseSmallSpacing)
       .AddGrid(1.0f, 0.0f)
       .SetColumnWeight(2, 2.0f)
-      .Add(std::move(splitCategoryLabel), 0, 0)
-      .Add(std::move(splitCategoryWidget), 0, 1)
-      .Add(std::move(splitAmountLabel), 1, 0)
-      .Add(std::move(splitAmount), 1, 1)
-      .Add(std::move(splitMemoLabel), 2, 0)
-      .Add(std::move(splitMemo), 2, 1)
+      .Add(std::move(split_category_label), 0, 0)
+      .Add(std::move(split_category_widget), 0, 1)
+      .Add(std::move(split_amount_label), 1, 0)
+      .Add(std::move(split_amount), 1, 1)
+      .Add(std::move(split_memo_label), 2, 0)
+      .Add(std::move(split_memo), 2, 1)
       .End()
-      .Add(std::move(splitScroller));
+      .Add(std::move(split_scroller));
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
       .SetInsets(kUseWindowSpacing)
@@ -301,25 +303,25 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
       // .SetColumnWeight(1, 0.5f)
       .SetColumnWeight(2, 2.0f)
       .SetColumnWeight(3, 1.0f)
-      .Add(std::move(dateLabel), 0, 0)
-      .Add(std::move(calendarWidget), 0, 1)
-      .Add(std::move(payeeLabel), 1, 0)
+      .Add(std::move(date_label), 0, 0)
+      .Add(std::move(calendar_widget), 0, 1)
+      .Add(std::move(payee_label), 1, 0)
       .Add(std::move(payee), 1, 1)
-      .Add(std::move(amountLabel), 2, 0)
+      .Add(std::move(amount_label), 2, 0)
       .Add(std::move(amount), 2, 1)
-      .Add(std::move(categoryLabel), 0, 2)
-      .Add(std::move(categoryWidget), 0, 3)
-      .Add(std::move(memoLabel), 1, 2, 2)
+      .Add(std::move(category_label), 0, 2)
+      .Add(std::move(category_widget), 0, 3)
+      .Add(std::move(memo_label), 1, 2, 2)
       .Add(std::move(memo), 1, 3, 2)
       .End()
       .AddGroup(BOrientation::Horizontal)
       .Add(std::move(split))
       .AddGlue()
-      .Add(std::move(helpButton))
+      .Add(std::move(help_button))
       .Add(std::move(enter))
       .End()
       .AddGroup(BOrientation::Vertical, 0.0f)
-      .Add(std::move(splitContainer))
+      .Add(std::move(split_container))
       .End();
 }
 
@@ -327,16 +329,16 @@ SplitView::~SplitView() {}
 
 void SplitView::AttachedToWindow() {
   SetViewUIColor(BColorWhich::PanelBackground);
-  fKeyFilter = static_cast<SplitViewFilter*>(
+  key_filter_ = static_cast<SplitViewFilter*>(
       Window()->AddCommonFilter(std::make_unique<SplitViewFilter>(this)));
-  fMessenger = BMessenger(this);
-  SetNotifyTarget(this);
+  messenger_ = BMessenger(this);
+  set_notify_target(this);
 
-  fEnter->SetTarget(this);
-  fSplit->SetTarget(this);
-  fAddSplit->SetTarget(this);
-  fRemoveSplit->SetTarget(this);
-  fSplitItems->SetTarget(this);
+  enter_->SetTarget(this);
+  split_->SetTarget(this);
+  add_split_->SetTarget(this);
+  remove_split_->SetTarget(this);
+  split_items_->SetTarget(this);
 }
 
 void SplitView::AllAttached() {
@@ -345,397 +347,398 @@ void SplitView::AllAttached() {
   // NewGUI port: here, after the boxes set their own messengers in their
   // AttachedToWindow(), and the focus once all views are in the window
   // (Haiku: in AttachedToWindow())
-  fDate->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
-  fPayee->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
-  fAmount->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
-  fCategory->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
-  fMemo->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+  date_->get_filter()->set_messenger(std::make_unique<BMessenger>(this));
+  payee_->get_filter()->set_messenger(std::make_unique<BMessenger>(this));
+  amount_->get_filter()->set_messenger(std::make_unique<BMessenger>(this));
+  category_->get_filter()->set_messenger(std::make_unique<BMessenger>(this));
+  memo_->get_filter()->set_messenger(std::make_unique<BMessenger>(this));
 
-  fDate->MakeFocus(true);
+  date_->MakeFocus(true);
 
-  if (fStartExpanded) {
+  if (start_expanded_) {
     //  fSplit->Invoke();
-    ToggleSplit();
-    fSplitCategory->MakeFocus(true);
+    toggle_split();
+    split_category_->MakeFocus(true);
   }
 
-  if (fSplitItems->CountItems() > 0) {
-    fSplitItems->Select(0);
+  if (split_items_->CountItems() > 0) {
+    split_items_->Select(0);
   }
 }
 
 void SplitView::DetachedFromWindow() {
   // the window gives the filter back, which destroys it
-  (void)Window()->RemoveCommonFilter(fKeyFilter);
-  fKeyFilter = NULL;
+  (void)Window()->RemoveCommonFilter(key_filter_);
+  key_filter_ = NULL;
 }
 
 void SplitView::MessageReceived(BMessage* msg) {
-  if (DispatchNotification(msg)) {
+  if (dispatch_notification(msg)) {
     return;
   }
 
   int32 start;
   std::string string;
   switch (msg->what) {
-    case M_EXPANDER_CHANGED: {
-      ToggleSplit();
+    case m_expander_changed: {
+      toggle_split();
       break;
     }
-    case M_PAYEE_AUTOCOMPLETE: {
+    case m_payee_autocomplete: {
       start = msg->GetInt32("start", 0);
       string = msg->GetString("string", "");
-      fPayee->SetText(string);
-      fPayee->TextView()->Select(start, static_cast<int32>(string.length()));
+      payee_->SetText(string);
+      payee_->TextView()->Select(start, static_cast<int32>(string.length()));
       break;
     }
-    case M_CATEGORY_AUTOCOMPLETE: {
+    case m_category_autocomplete: {
       start = msg->GetInt32("start", 0);
       string = msg->GetString("string", "");
-      if (fSplitContainer->IsHidden()) {
-        fCategory->SetText(string);
-        fCategory->TextView()->Select(start,
+      if (split_container_->IsHidden()) {
+        category_->SetText(string);
+        category_->TextView()->Select(start,
                                       static_cast<int32>(string.length()));
       } else {
-        fSplitCategory->SetText(string);
-        fSplitCategory->TextView()->Select(start,
-                                           static_cast<int32>(string.length()));
+        split_category_->SetText(string);
+        split_category_->TextView()->Select(
+            start, static_cast<int32>(string.length()));
       }
       break;
     }
-    case M_ENTER_TRANSACTION: {
+    case m_enter_transaction: {
       // The text filter sends this message whenever the user hits Enter
       // from the Memo field. The SplitView instance should do whatever is
       // needed to post the transaction into the register
-      if (!fDate->Validate()) {
+      if (!date_->validate()) {
         break;
       }
 
-      if (!fPayee->Validate()) {
+      if (!payee_->validate()) {
         break;
       }
 
-      if (!fAmount->Validate()) {
+      if (!amount_->validate()) {
         break;
       }
 
-      if (fSplitContainer->IsHidden()) {
-        // NewGUI port: CategoryBox::Validate() may have to ask for the
+      if (split_container_->IsHidden()) {
+        // NewGUI port: CategoryBox::validate() may have to ask for the
         // type; then it sends this message again once the user answered
-        if (!fCategory->Validate(
-                std::make_unique<BMessage>(M_ENTER_TRANSACTION))) {
+        if (!category_->validate(
+                std::make_unique<BMessage>(m_enter_transaction))) {
           break;
         }
       } else {
-        if (!_ValidateSplitItems()) {
+        if (!validate_split_items()) {
           break;
         }
       }
-      Account* account = fTransaction.GetAccount();
+      Account* account = transaction_.get_account();
       if (!account) {
-        ShowBug("NULL transaction account in SplitView::M_ENTER_TRANSACTION");
+        show_bug("NULL transaction account in SplitView::M_ENTER_TRANSACTION");
       }
 
-      std::unique_ptr<Category> cat = _MakeCategory();
-      fTransaction.Set(
-          account, std::string(fDate->Text()).c_str(),
-          fCategory->GetType().c_str(), std::string(fPayee->Text()).c_str(),
-          std::string(fAmount->Text()).c_str(), NULL,
-          std::string(fMemo->Text()).c_str(), fTransaction.Status());
-      fTransaction.SetCategory(*cat);
+      std::unique_ptr<Category> cat = make_category();
+      transaction_.set(
+          account, std::string(date_->Text()).c_str(),
+          category_->get_type().c_str(), std::string(payee_->Text()).c_str(),
+          std::string(amount_->Text()).c_str(), NULL,
+          std::string(memo_->Text()).c_str(), transaction_.status());
+      transaction_.set_category(*cat);
 
       try {
-        gDatabase.RemoveTransaction(fTransaction.GetID());
+        database.remove_transaction(transaction_.get_id());
 
         // This adds the transaction data without generating a new transaction
         // id
-        gDatabase.AddTransaction(fTransaction, false);
+        database.add_transaction(transaction_, false);
       } catch (CppSQLite3Exception& e) {
-        ShowBug(e.errorMessage());
+        show_bug(e.error_message());
       }
       (void)Window()->PostMessage(kQuitRequested);
       break;
     }
-    case M_PREVIOUS_FIELD: {
-      if (fDate->TextView()->IsFocus()) {
-        if (fDate->Validate()) {
-          fEnter->MakeFocus(true);
+    case m_previous_field: {
+      if (date_->TextView()->IsFocus()) {
+        if (date_->validate()) {
+          enter_->MakeFocus(true);
         }
-      } else if (fPayee->TextView()->IsFocus()) {
-        if (fPayee->Validate()) {
-          fDate->MakeFocus(true);
+      } else if (payee_->TextView()->IsFocus()) {
+        if (payee_->validate()) {
+          date_->MakeFocus(true);
         }
-      } else if (fAmount->TextView()->IsFocus()) {
-        if (fAmount->Validate()) {
-          fPayee->MakeFocus(true);
+      } else if (amount_->TextView()->IsFocus()) {
+        if (amount_->validate()) {
+          payee_->MakeFocus(true);
         }
-      } else if (fCategory->TextView()->IsFocus()) {
+      } else if (category_->TextView()->IsFocus()) {
         // NewGUI port: sent again once the user chose the type
-        if (fCategory->Validate(std::make_unique<BMessage>(M_PREVIOUS_FIELD))) {
-          fAmount->MakeFocus(true);
+        if (category_->validate(std::make_unique<BMessage>(m_previous_field))) {
+          amount_->MakeFocus(true);
         }
-      } else if (fMemo->TextView()->IsFocus()) {
-        if (fSplitContainer->IsHidden()) {
-          fCategory->MakeFocus(true);
+      } else if (memo_->TextView()->IsFocus()) {
+        if (split_container_->IsHidden()) {
+          category_->MakeFocus(true);
         } else {
-          fAmount->MakeFocus(true);
+          amount_->MakeFocus(true);
         }
-      } else if (fSplit->IsFocus()) {
-        fMemo->MakeFocus(true);
-      } else if (fAddSplit->IsFocus()) {
-        fSplit->MakeFocus(true);
-      } else if (fRemoveSplit->IsFocus()) {
-        fAddSplit->MakeFocus(true);
-      } else if (fSplitCategory->TextView()->IsFocus()) {
-        fRemoveSplit->MakeFocus(true);
-      } else if (fSplitAmount->TextView()->IsFocus()) {
-        if (_ValidateSplitAmountField()) {
-          fSplitCategory->MakeFocus(true);
+      } else if (split_->IsFocus()) {
+        memo_->MakeFocus(true);
+      } else if (add_split_->IsFocus()) {
+        split_->MakeFocus(true);
+      } else if (remove_split_->IsFocus()) {
+        add_split_->MakeFocus(true);
+      } else if (split_category_->TextView()->IsFocus()) {
+        remove_split_->MakeFocus(true);
+      } else if (split_amount_->TextView()->IsFocus()) {
+        if (validate_split_amount_field()) {
+          split_category_->MakeFocus(true);
         }
-      } else if (fSplitMemo->TextView()->IsFocus()) {
-        fSplitAmount->MakeFocus(true);
-      } else if (fSplitScroller->IsFocus()) {
-        fSplitMemo->MakeFocus();
-      } else if (fEnter->IsFocus()) {
-        if (fSplitContainer->IsHidden()) {
-          fSplit->MakeFocus(true);
+      } else if (split_memo_->TextView()->IsFocus()) {
+        split_amount_->MakeFocus(true);
+      } else if (split_scroller_->IsFocus()) {
+        split_memo_->MakeFocus();
+      } else if (enter_->IsFocus()) {
+        if (split_container_->IsHidden()) {
+          split_->MakeFocus(true);
         } else {
-          fSplitItems->MakeFocus(true);
+          split_items_->MakeFocus(true);
         }
       } else {
         // We should *never* be here
-        ShowBug("M_PREVIOUS_FIELD received for unrecognized view");
+        show_bug("M_PREVIOUS_FIELD received for unrecognized view");
       }
       break;
     }
-    case M_NEXT_FIELD: {
+    case m_next_field: {
       // This message is received from the text filter in order to
       // use the Enter key to change from one entry field to another
-      if (fDate->TextView()->IsFocus()) {
-        if (fDate->Validate()) {
-          fPayee->MakeFocus(true);
+      if (date_->TextView()->IsFocus()) {
+        if (date_->validate()) {
+          payee_->MakeFocus(true);
         }
-      } else if (fPayee->TextView()->IsFocus()) {
-        if (fPayee->Validate()) {
-          fAmount->MakeFocus(true);
+      } else if (payee_->TextView()->IsFocus()) {
+        if (payee_->validate()) {
+          amount_->MakeFocus(true);
         }
-      } else if (fAmount->TextView()->IsFocus()) {
-        if (fAmount->Validate()) {
-          if (fSplitContainer->IsHidden()) {
-            fCategory->MakeFocus(true);
+      } else if (amount_->TextView()->IsFocus()) {
+        if (amount_->validate()) {
+          if (split_container_->IsHidden()) {
+            category_->MakeFocus(true);
           } else {
-            fMemo->MakeFocus(true);
+            memo_->MakeFocus(true);
           }
         }
-      } else if (fCategory->TextView()->IsFocus()) {
+      } else if (category_->TextView()->IsFocus()) {
         // NewGUI port: sent again once the user chose the type
-        if (fCategory->Validate(std::make_unique<BMessage>(M_NEXT_FIELD))) {
-          fMemo->MakeFocus(true);
+        if (category_->validate(std::make_unique<BMessage>(m_next_field))) {
+          memo_->MakeFocus(true);
         }
-      } else if (fMemo->TextView()->IsFocus()) {
-        fSplit->MakeFocus(true);
-      } else if (fSplit->IsFocus()) {
-        if (fSplitContainer->IsHidden()) {
-          fEnter->MakeFocus(true);
+      } else if (memo_->TextView()->IsFocus()) {
+        split_->MakeFocus(true);
+      } else if (split_->IsFocus()) {
+        if (split_container_->IsHidden()) {
+          enter_->MakeFocus(true);
         } else {
-          fAddSplit->MakeFocus(true);
+          add_split_->MakeFocus(true);
         }
-      } else if (fAddSplit->IsFocus()) {
-        fRemoveSplit->MakeFocus(true);
-      } else if (fRemoveSplit->IsFocus()) {
-        fSplitCategory->MakeFocus(true);
-      } else if (fSplitCategory->TextView()->IsFocus()) {
-        fSplitAmount->MakeFocus(true);
-      } else if (fSplitAmount->TextView()->IsFocus()) {
-        if (_ValidateSplitAmountField()) {
-          fSplitMemo->MakeFocus(true);
+      } else if (add_split_->IsFocus()) {
+        remove_split_->MakeFocus(true);
+      } else if (remove_split_->IsFocus()) {
+        split_category_->MakeFocus(true);
+      } else if (split_category_->TextView()->IsFocus()) {
+        split_amount_->MakeFocus(true);
+      } else if (split_amount_->TextView()->IsFocus()) {
+        if (validate_split_amount_field()) {
+          split_memo_->MakeFocus(true);
         }
-      } else if (fSplitMemo->TextView()->IsFocus()) {
-        fSplitItems->MakeFocus(true);
-      } else if (fSplitItems->IsFocus()) {
-        fEnter->MakeFocus(true);
-      } else if (fEnter->IsFocus()) {
-        fDate->MakeFocus(true);
+      } else if (split_memo_->TextView()->IsFocus()) {
+        split_items_->MakeFocus(true);
+      } else if (split_items_->IsFocus()) {
+        enter_->MakeFocus(true);
+      } else if (enter_->IsFocus()) {
+        date_->MakeFocus(true);
       } else {
         // We should *never* be here
-        ShowBug("M_NEXT_FIELD received for unrecognized view");
+        show_bug("M_NEXT_FIELD received for unrecognized view");
       }
       break;
     }
-    case M_ADD_SPLIT: {
-      if (fSplitContainer->IsHidden()) {
-        ToggleSplit();
+    case m_add_split: {
+      if (split_container_->IsHidden()) {
+        toggle_split();
       }
 
-      auto newItem = std::make_unique<SplitItem>();
-      SplitItem* item = newItem.get();
-      item->SetCategory(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
-      item->SetAmount(fTransaction.Amount().AbsoluteValue() -
-                      _CalculateTotal().AbsoluteValue());
-      fSplitItems->AddItem(std::move(newItem));
-      fSplitItems->Select(fSplitItems->IndexOf(item));
-      fSplitCategory->MakeFocus(true);
-      fSplitCategory->TextView()->SelectAll();
-      (void)fMessenger.SendMessage(M_SPLIT_AMOUNT_CHANGED);
+      auto new_item = std::make_unique<SplitItem>();
+      SplitItem* item = new_item.get();
+      item->set_category(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
+      item->set_amount(transaction_.amount().absolute_value() -
+                       calculate_total().absolute_value());
+      split_items_->AddItem(std::move(new_item));
+      split_items_->Select(split_items_->IndexOf(item));
+      split_category_->MakeFocus(true);
+      split_category_->TextView()->SelectAll();
+      (void)messenger_.SendMessage(m_split_amount_changed);
       break;
     }
-    case M_REMOVE_SPLIT: {
-      if (fSplitContainer->IsHidden()) {
+    case m_remove_split: {
+      if (split_container_->IsHidden()) {
         break;
       }
 
-      int32 selection = fSplitItems->CurrentSelection();
+      int32 selection = split_items_->CurrentSelection();
       if (selection < 0) {
         break;
       }
 
       int32 newselection;
-      if (fSplitItems->CountItems() == 1) {
+      if (split_items_->CountItems() == 1) {
         newselection = -1;
       } else {
         newselection = (selection == 0) ? 0 : selection - 1;
       }
 
-      // NewGUI port: RemoveItem() gives the item back, dropping it destroys it
-      fSplitItems->RemoveItem(selection);
-      fSplitItems->Select(newselection);
-      fSplitCategory->TextView()->SelectAll();
+      // NewGUI port: remove_item() gives the item back, dropping it destroys it
+      split_items_->RemoveItem(selection);
+      split_items_->Select(newselection);
+      split_category_->TextView()->SelectAll();
 
-      (void)fMessenger.SendMessage(M_SPLIT_AMOUNT_CHANGED);
+      (void)messenger_.SendMessage(m_split_amount_changed);
       break;
     }
-    case M_SELECT_SPLIT: {
-      int32 selection = fSplitItems->CurrentSelection();
+    case m_select_split: {
+      int32 selection = split_items_->CurrentSelection();
       if (selection < 0) {
         break;
       }
 
-      SplitItem* item = (SplitItem*)fSplitItems->ItemAt(selection);
-      fSplitCategory->SetText(item->GetCategory());
+      SplitItem* item = (SplitItem*)split_items_->ItemAt(selection);
+      split_category_->SetText(item->get_category());
 
       std::string amount;
-      gCurrentLocale.CurrencyToString(item->GetAmount().AbsoluteValue(),
-                                      amount);
-      fSplitAmount->SetText(amount);
+      current_locale.currency_to_string(item->get_amount().absolute_value(),
+                                        amount);
+      split_amount_->SetText(amount);
 
-      fSplitMemo->SetText(item->GetMemo());
-      fSplitCategory->TextView()->SelectAll();
+      split_memo_->SetText(item->get_memo());
+      split_category_->TextView()->SelectAll();
       break;
     }
-    case M_EDIT_KEY: {
+    case m_edit_key: {
       // we receive this message when the user uses an editing key, such as
       // backspace or delete. The reason we do this is to allow the textbox
       // filter to let the editing key pass through and still save the changes
       // to disk
       if (auto command = msg->FindInt32("command"); command.has_value()) {
-        (void)fMessenger.SendMessage(static_cast<uint32>(*command));
+        (void)messenger_.SendMessage(static_cast<uint32>(*command));
       }
       break;
     }
     // These shouldn't even be necessary, but I guess for performance
     // reasons, BTextControls don't send update messages with every keystroke,
     // which, unfortunately, is what we want.
-    case M_SPLIT_CATEGORY_CHANGED: {
-      int32 selection = fSplitItems->CurrentSelection();
-      SplitItem* splititem = (SplitItem*)fSplitItems->ItemAt(selection);
+    case m_split_category_changed: {
+      int32 selection = split_items_->CurrentSelection();
+      SplitItem* splititem = (SplitItem*)split_items_->ItemAt(selection);
       if (!splititem) {
         break;
       }
 
-      const std::string categoryText(fSplitCategory->Text());
-      splititem->SetCategory(categoryText.c_str());
-      fSplitItems->InvalidateItem(selection);
+      const std::string category_text(split_category_->Text());
+      splititem->set_category(category_text.c_str());
+      split_items_->InvalidateItem(selection);
 
-      if (categoryText.empty()) {
-        fTransaction.SetNameAt(
+      if (category_text.empty()) {
+        transaction_.set_name_at(
             selection, B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
       } else {
-        fTransaction.SetNameAt(selection, categoryText.c_str());
+        transaction_.set_name_at(selection, category_text.c_str());
       }
       break;
     }
-    case M_SPLIT_AMOUNT_CHANGED: {
-      int32 selection = fSplitItems->CurrentSelection();
-      SplitItem* splititem = (SplitItem*)fSplitItems->ItemAt(selection);
+    case m_split_amount_changed: {
+      int32 selection = split_items_->CurrentSelection();
+      SplitItem* splititem = (SplitItem*)split_items_->ItemAt(selection);
       if (!splititem) {
-        // Reset fSplitTotal if last split item is removed
-        std::string totalLabel(B_TRANSLATE("Total:"));
-        std::string tempTotal;
-        gCurrentLocale.CurrencyToString(
-            fTransaction.Amount().AbsoluteValue().AsFloat(), tempTotal);
-        totalLabel += " " + tempTotal;
-        fSplitTotal->SetHighColor(ui_color(BColorWhich::PanelText));
-        fSplitTotal->SetText(totalLabel);
-        fSplitAmount->SetText(tempTotal);
-        fMemo->SetText(fSplitMemo->Text());
-        fCategory->SetText(fSplitCategory->Text());
+        // Reset split_total_ if last split item is removed
+        std::string total_label(B_TRANSLATE("Total:"));
+        std::string temp_total;
+        current_locale.currency_to_string(
+            transaction_.amount().absolute_value().as_float(), temp_total);
+        total_label += " " + temp_total;
+        split_total_->set_high_color(ui_color(BColorWhich::PanelText));
+        split_total_->SetText(total_label);
+        split_amount_->SetText(temp_total);
+        memo_->SetText(split_memo_->Text());
+        category_->SetText(split_category_->Text());
         break;
       }
 
       Fixed fixed;
-      if (gCurrentLocale.StringToCurrency(
-              std::string(fSplitAmount->Text()).c_str(), fixed) != B_OK) {
+      if (current_locale.string_to_currency(
+              std::string(split_amount_->Text()).c_str(), fixed) !=
+          Status::ok) {
         break;
       }
 
-      splititem->SetAmount(fixed);
-      fSplitItems->InvalidateItem(selection);
+      splititem->set_amount(fixed);
+      split_items_->InvalidateItem(selection);
 
-      fTransaction.SetAmountAt(selection, fixed);
+      transaction_.set_amount_at(selection, fixed);
 
-      std::string totalLabel(B_TRANSLATE("Total:"));
-      std::string tempTotal;
-      Fixed totalFixed(_CalculateTotal().AbsoluteValue());
-      gCurrentLocale.CurrencyToString(totalFixed, tempTotal);
-      totalLabel += " " + tempTotal;
-      fSplitTotal->SetText(totalLabel);
+      std::string total_label(B_TRANSLATE("Total:"));
+      std::string temp_total;
+      Fixed total_fixed(calculate_total().absolute_value());
+      current_locale.currency_to_string(total_fixed, temp_total);
+      total_label += " " + temp_total;
+      split_total_->SetText(total_label);
 
       // Color total if the splits don't add up to the transaction amount
-      gfx::Color totalColor =
-          (totalFixed == fTransaction.Amount().AbsoluteValue())
+      gfx::Color total_color =
+          (total_fixed == transaction_.amount().absolute_value())
               ? ui_color(BColorWhich::PanelText)
-              : FailureColor();
-      fSplitTotal->SetHighColor(totalColor);
+              : failure_color();
+      split_total_->set_high_color(total_color);
       break;
     }
-    case M_SPLIT_MEMO_CHANGED: {
-      int32 selection = fSplitItems->CurrentSelection();
-      SplitItem* splititem = (SplitItem*)fSplitItems->ItemAt(selection);
+    case m_split_memo_changed: {
+      int32 selection = split_items_->CurrentSelection();
+      SplitItem* splititem = (SplitItem*)split_items_->ItemAt(selection);
       if (!splititem) {
         break;
       }
 
-      const std::string memoText(fSplitMemo->Text());
-      splititem->SetMemo(memoText.c_str());
-      fSplitItems->InvalidateItem(selection);
+      const std::string memo_text(split_memo_->Text());
+      splititem->set_memo(memo_text.c_str());
+      split_items_->InvalidateItem(selection);
 
-      fTransaction.SetMemoAt(selection, memoText.c_str());
+      transaction_.set_memo_at(selection, memo_text.c_str());
       break;
     }
-    case M_NEXT_SPLIT: {
-      if (fSplitContainer->IsHidden()) {
+    case m_next_split: {
+      if (split_container_->IsHidden()) {
         break;
       }
 
-      int32 selection = fSplitItems->CurrentSelection();
-      if (selection == fSplitItems->CountItems() - 1 || selection < 0) {
+      int32 selection = split_items_->CurrentSelection();
+      if (selection == split_items_->CountItems() - 1 || selection < 0) {
         break;
       }
 
-      fSplitItems->Select(selection + 1);
+      split_items_->Select(selection + 1);
       break;
     }
-    case M_PREVIOUS_SPLIT: {
-      if (fSplitContainer->IsHidden()) {
+    case m_previous_split: {
+      if (split_container_->IsHidden()) {
         break;
       }
 
-      int32 selection = fSplitItems->CurrentSelection();
+      int32 selection = split_items_->CurrentSelection();
       if (selection < 1) {
         break;
       }
 
-      fSplitItems->Select(selection - 1);
+      split_items_->Select(selection - 1);
       break;
     }
     default: {
@@ -744,221 +747,221 @@ void SplitView::MessageReceived(BMessage* msg) {
   }
 }
 
-void SplitView::SetFields(const char* date, const char* /*type*/,
-                          const char* payee, const char* amount,
-                          const char* category, const char* memo) {
-  fDate->SetText(date);
-  fPayee->SetText(payee);
-  fAmount->SetText(amount);
-  fCategory->SetText(category);
-  fMemo->SetText(memo);
+void SplitView::set_fields(const char* date, const char* /*type*/,
+                           const char* payee, const char* amount,
+                           const char* category, const char* memo) {
+  date_->SetText(date);
+  payee_->SetText(payee);
+  amount_->SetText(amount);
+  category_->SetText(category);
+  memo_->SetText(memo);
 }
 
-void SplitView::HandleNotify(const uint64& value, const BMessage* msg) {
+void SplitView::handle_notify(const uint64& value, const BMessage* msg) {
   if (value & WATCH_SELECT) {
     if (value & WATCH_ACCOUNT) {
-      MakeEmpty();
+      make_empty();
     } else if (value & WATCH_TRANSACTION) {
       // NewGUI port: the notification carries the transaction's ID
       // instead of a pointer to its data
       TransactionData trans;
       if (auto id = msg->FindInt32("id");
           id.has_value() &&
-          gDatabase.GetTransaction(static_cast<uint32>(*id), trans)) {
-        fCurrentDate = trans.Date();
+          database.get_transaction(static_cast<uint32>(*id), trans)) {
+        current_date_ = trans.date();
       }
     }
   }
 }
 
-void SplitView::MakeEmpty() {
-  fDate->SetText("");
-  fPayee->SetText("");
-  fAmount->SetText("");
-  fCategory->SetText("");
-  fMemo->SetText("");
+void SplitView::make_empty() {
+  date_->SetText("");
+  payee_->SetText("");
+  amount_->SetText("");
+  category_->SetText("");
+  memo_->SetText("");
 }
 
-void SplitView::MakeFocus(bool value) { fDate->MakeFocus(value); }
+void SplitView::MakeFocus(bool value) { date_->MakeFocus(value); }
 
 void SplitView::FrameResized(float /*width*/, float /*height*/) {}
 
-bool SplitView::_ValidateSplitAmountField() {
-  if (fSplitAmount->Text().empty()) {
-    fSplitAmount->SetText("0");
+bool SplitView::validate_split_amount_field() {
+  if (split_amount_->Text().empty()) {
+    split_amount_->SetText("0");
   }
 
   Fixed amount;
-  if (gCurrentLocale.StringToCurrency(std::string(fSplitAmount->Text()).c_str(),
-                                      amount) != B_OK) {
-    ShowAlert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount",
-                                  "TextInput"),
-              B_TRANSLATE_CONTEXT(
-                  "There may be a typo or the wrong kind of currency symbol "
-                  "for this account.",
-                  "TextInput"));
-    fSplitAmount->MakeFocus(true);
+  if (current_locale.string_to_currency(
+          std::string(split_amount_->Text()).c_str(), amount) != Status::ok) {
+    show_alert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount",
+                                   "TextInput"),
+               B_TRANSLATE_CONTEXT(
+                   "There may be a typo or the wrong kind of currency symbol "
+                   "for this account.",
+                   "TextInput"));
+    split_amount_->MakeFocus(true);
     return false;
   } else {
     std::string string;
-    gCurrentLocale.CurrencyToString(amount, string);
-    fSplitAmount->SetText(string);
+    current_locale.currency_to_string(amount, string);
+    split_amount_->SetText(string);
   }
 
   return true;
 }
 
-bool SplitView::_ValidateSplitItems() {
-  if (fSplitItems->CountItems() == 0) {
+bool SplitView::validate_split_items() {
+  if (split_items_->CountItems() == 0) {
     return true;
   }
 
   Fixed total;
-  for (int32 i = 0; i < fSplitItems->CountItems(); i++) {
-    SplitItem* item = (SplitItem*)fSplitItems->ItemAt(i);
-    total += item->GetAmount().AbsoluteValue();
+  for (int32 i = 0; i < split_items_->CountItems(); i++) {
+    SplitItem* item = (SplitItem*)split_items_->ItemAt(i);
+    total += item->get_amount().absolute_value();
   }
 
   Fixed amount;
-  if (gCurrentLocale.StringToCurrency(std::string(fAmount->Text()).c_str(),
-                                      amount) != B_OK) {
-    fAmount->MakeFocus(true);
-    ShowAlert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount",
-                                  "TextInput"),
-              B_TRANSLATE_CONTEXT(
-                  "There may be a typo or the wrong kind of currency symbol "
-                  "for this account.",
-                  "TextInput"));
+  if (current_locale.string_to_currency(std::string(amount_->Text()).c_str(),
+                                        amount) != Status::ok) {
+    amount_->MakeFocus(true);
+    show_alert(B_TRANSLATE_CONTEXT("CapitalBe didn't understand the amount",
+                                   "TextInput"),
+               B_TRANSLATE_CONTEXT(
+                   "There may be a typo or the wrong kind of currency symbol "
+                   "for this account.",
+                   "TextInput"));
 
     return false;
   }
 
-  if (total != amount.AbsoluteValue()) {
+  if (total != amount.absolute_value()) {
     std::string errormsg, totalstr;
-    gCurrentLocale.CurrencyToString(total, totalstr);
+    current_locale.currency_to_string(total, totalstr);
 
     errormsg = B_TRANSLATE(
         "When the split items are added together, they need to add up "
         "to %%ENTERED_AMOUNT%%. Currently, they add up to %%TOTAL_AMOUNT%%");
     // NewGUI port: ReplaceAll() for BString::ReplaceFirst(); each occurs once
-    ReplaceAll(errormsg, "%%ENTERED_AMOUNT%%", fAmount->Text());
-    ReplaceAll(errormsg, "%%TOTAL_AMOUNT%%", totalstr);
+    replace_all(errormsg, "%%ENTERED_AMOUNT%%", amount_->Text());
+    replace_all(errormsg, "%%TOTAL_AMOUNT%%", totalstr);
 
-    ShowAlert(B_TRANSLATE("The split total must match the amount box"),
-              errormsg.c_str());
-    fSplitAmount->MakeFocus(true);
+    show_alert(B_TRANSLATE("The split total must match the amount box"),
+               errormsg.c_str());
+    split_amount_->MakeFocus(true);
     return false;
   }
   return true;
 }
 
-bool SplitView::_ValidateAllFields() {
+bool SplitView::validate_all_fields() {
   std::string date;
-  if (fDate->Text().empty()) {
-    gDefaultLocale.DateToString(fCurrentDate, date);
-    fDate->SetText(date);
-  } else if (!fDate->Validate()) {
+  if (date_->Text().empty()) {
+    default_locale.date_to_string(current_date_, date);
+    date_->SetText(date);
+  } else if (!date_->validate()) {
     return false;
   }
 
-  if (!fPayee->Validate()) {
+  if (!payee_->validate()) {
     return false;
   }
 
-  if (fSplitContainer->IsHidden()) {
-    if (!fCategory->Validate()) {
+  if (split_container_->IsHidden()) {
+    if (!category_->validate()) {
       return false;
     }
   }
 
-  if (!fAmount->Validate()) {
+  if (!amount_->validate()) {
     return false;
   }
 
-  if (!(_ValidateSplitItems())) {
+  if (!(validate_split_items())) {
     return false;
   }
 
   return true;
 }
 
-void SplitView::ToggleSplit() {
-  if (fSplitContainer->IsHidden()) {
-    fSplit->SetValue(kControlOn);
+void SplitView::toggle_split() {
+  if (split_container_->IsHidden()) {
+    split_->SetValue(kControlOn);
 
-    fSplitContainer->Show();
-    fCategory->SetEnabled(false);
-    fCategory->SetText(B_TRANSLATE_ALL(
+    split_container_->Show();
+    category_->SetEnabled(false);
+    category_->SetText(B_TRANSLATE_ALL(
         "Split", "CommonTerms", "The noun 'split', as in 'a split-category'"));
-    fCategoryButton->SetEnabled(false);
-    fAmount->SetEnabled(false);
-    fMemo->SetEnabled(false);
-    if (fCategory->TextView()->IsFocus()) {
-      fMemo->MakeFocus();
+    category_button_->SetEnabled(false);
+    amount_->SetEnabled(false);
+    memo_->SetEnabled(false);
+    if (category_->TextView()->IsFocus()) {
+      memo_->MakeFocus();
     }
   } else {
-    fSplit->SetValue(kControlOff);
+    split_->SetValue(kControlOff);
 
-    fSplitContainer->Hide();
+    split_container_->Hide();
     Window()->ResizeToPreferred();
 
-    fCategory->SetEnabled(true);
-    fCategory->SetText(fTransaction.NameAt(0));
-    fCategoryButton->SetEnabled(true);
-    fAmount->SetEnabled(true);
-    fMemo->SetEnabled(true);
+    category_->SetEnabled(true);
+    category_->SetText(transaction_.name_at(0));
+    category_button_->SetEnabled(true);
+    amount_->SetEnabled(true);
+    memo_->SetEnabled(true);
   }
 }
 
-std::unique_ptr<Category> SplitView::_MakeCategory() {
+std::unique_ptr<Category> SplitView::make_category() {
   // This makes a category object from the existing data
   auto cat = std::make_unique<Category>();
-  Locale locale = fTransaction.GetAccount()->GetLocale();
-  if (fSplitContainer->IsHidden() || fSplitItems->CountItems() <= 1) {
-    const std::string categoryText(fCategory->Text());
-    if (!categoryText.empty() && !fAmount->Text().empty()) {
+  Locale locale = transaction_.get_account()->get_locale();
+  if (split_container_->IsHidden() || split_items_->CountItems() <= 1) {
+    const std::string category_text(category_->Text());
+    if (!category_text.empty() && !amount_->Text().empty()) {
       Fixed amt;
-      if (locale.StringToCurrency(std::string(fAmount->Text()).c_str(), amt) ==
-          B_OK) {
-        std::string typestr(fCategory->GetType());
-        if (CountChars(typestr) < 1 ||
-            (ICompare(typestr, "dep") != 0 && amt.IsPositive())) {
-          amt.Invert();
+      if (locale.string_to_currency(std::string(amount_->Text()).c_str(),
+                                    amt) == Status::ok) {
+        std::string typestr(category_->get_type());
+        if (count_chars(typestr) < 1 ||
+            (i_compare(typestr, "dep") != 0 && amt.is_positive())) {
+          amt.invert();
         }
 
-        cat->AddItem(categoryText.c_str(), amt);
+        cat->add_item(category_text.c_str(), amt);
       }
     }
     return cat;
   }
 
-  for (int32 i = 0; i < fSplitItems->CountItems(); i++) {
-    SplitItem* item = (SplitItem*)fSplitItems->ItemAt(i);
-    if (!item || strlen(item->GetCategory()) < 1 ||
-        item->GetAmount().IsZero()) {
+  for (int32 i = 0; i < split_items_->CountItems(); i++) {
+    SplitItem* item = (SplitItem*)split_items_->ItemAt(i);
+    if (!item || strlen(item->get_category()) < 1 ||
+        item->get_amount().is_zero()) {
       continue;
     }
 
-    Fixed fixed = item->GetAmount();
+    Fixed fixed = item->get_amount();
 
-    std::string typestr(fCategory->GetType());
-    if (CountChars(typestr) < 1 ||
-        (ICompare(typestr, "dep") != 0 && fixed.IsPositive())) {
-      fixed.Invert();
+    std::string typestr(category_->get_type());
+    if (count_chars(typestr) < 1 ||
+        (i_compare(typestr, "dep") != 0 && fixed.is_positive())) {
+      fixed.invert();
     }
 
-    cat->AddItem(item->GetCategory(), fixed, item->GetMemo());
+    cat->add_item(item->get_category(), fixed, item->get_memo());
   }
 
   return cat;
 }
 
-Fixed SplitView::_CalculateTotal() {
+Fixed SplitView::calculate_total() {
   Fixed total;
 
-  for (int32 i = 0; i < fSplitItems->CountItems(); i++) {
-    SplitItem* item = (SplitItem*)fSplitItems->ItemAt(i);
-    total += item->GetAmount().AbsoluteValue();
+  for (int32 i = 0; i < split_items_->CountItems(); i++) {
+    SplitItem* item = (SplitItem*)split_items_->ItemAt(i);
+    total += item->get_amount().absolute_value();
   }
 
   return total;

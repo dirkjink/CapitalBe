@@ -12,7 +12,7 @@
 
 using namespace ngui;
 
-void PrintNotification(const uint64& value, const BMessage* msg) {
+void print_notification(const uint64& value, const BMessage* msg) {
   std::string action;
   if (value & WATCH_CREATE) {
     action += "WATCH_CREATE ";
@@ -50,23 +50,23 @@ void PrintNotification(const uint64& value, const BMessage* msg) {
   }
 }
 
-void Observer::Deliver(const uint64& value, const BMessage* msg) {
-  if (!fTarget.IsValid()) {
-    HandleNotify(value, msg);
+void Observer::deliver(const uint64& value, const BMessage* msg) {
+  if (!target_.IsValid()) {
+    handle_notify(value, msg);
     return;
   }
 
-  BMessage notification(M_OBSERVER_NOTIFY);
+  BMessage notification(m_observer_notify);
   (void)notification.AddPointer("observer", this);
   (void)notification.AddUInt64("value", value);
   if (msg != NULL) {
     (void)notification.AddMessage("message", *msg);
   }
-  (void)fTarget.SendMessage(notification);
+  (void)target_.SendMessage(notification);
 }
 
-bool Observer::DispatchNotification(const BMessage* message) {
-  if (message == NULL || message->what != M_OBSERVER_NOTIFY) {
+bool Observer::dispatch_notification(const BMessage* message) {
+  if (message == NULL || message->what != m_observer_notify) {
     return false;
   }
 
@@ -77,9 +77,9 @@ bool Observer::DispatchNotification(const BMessage* message) {
 
   const uint64 value = message->GetUInt64("value", 0);
   if (auto inner = message->FindMessage("message"); inner.has_value()) {
-    HandleNotify(value, &*inner);
+    handle_notify(value, &*inner);
   } else {
-    HandleNotify(value, NULL);
+    handle_notify(value, NULL);
   }
   return true;
 }

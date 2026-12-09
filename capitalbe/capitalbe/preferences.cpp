@@ -16,12 +16,12 @@
 
 using namespace ngui;
 
-BLocker prefsLock;
-BMessage gPreferences;
-std::filesystem::path gSettingsPath;
-gfx::Color gNegativeColor;
+BLocker prefs_lock;
+BMessage preferences;
+std::filesystem::path settings_path;
+gfx::Color negative_color;
 
-std::filesystem::path UserSettingsDirectory() {
+std::filesystem::path user_settings_directory() {
 #if defined(_WIN32)
   if (const char* appData = std::getenv("APPDATA");
       appData != nullptr && *appData != '\0') {
@@ -45,61 +45,61 @@ std::filesystem::path UserSettingsDirectory() {
   return std::filesystem::current_path();
 }
 
-status_t SavePreferences() {
-  prefsLock.Lock();
-  const std::filesystem::path path = gSettingsPath / "CapitalBeSettings";
+Status save_preferences() {
+  prefs_lock.Lock();
+  const std::filesystem::path path = settings_path / "CapitalBeSettings";
 
-  auto flat = gPreferences.Flatten();
+  auto flat = preferences.Flatten();
   if (!flat.has_value()) {
-    prefsLock.Unlock();
-    return B_ERROR;
+    prefs_lock.Unlock();
+    return Status::error;
   }
 
   std::ofstream file(path, std::ios::binary | std::ios::trunc);
   if (!file) {
-    prefsLock.Unlock();
-    return B_ERROR;
+    prefs_lock.Unlock();
+    return Status::error;
   }
   file.write(reinterpret_cast<const char*>(flat->data()),
              static_cast<std::streamsize>(flat->size()));
-  const status_t status = file ? B_OK : B_ERROR;
-  prefsLock.Unlock();
+  const Status status = file ? Status::ok : Status::error;
+  prefs_lock.Unlock();
   return status;
 }
 
-status_t LoadPreferences() {
-  prefsLock.Lock();
-  const std::filesystem::path path = gSettingsPath / "CapitalBeSettings";
+Status load_preferences() {
+  prefs_lock.Lock();
+  const std::filesystem::path path = settings_path / "CapitalBeSettings";
 
   std::ifstream file(path, std::ios::binary);
   if (!file) {
-    prefsLock.Unlock();
-    return B_ERROR;
+    prefs_lock.Unlock();
+    return Status::error;
   }
   const std::vector<char> bytes((std::istreambuf_iterator<char>(file)),
                                 std::istreambuf_iterator<char>());
 
   BMessage msg;
-  status_t status = B_ERROR;
+  Status status = Status::error;
   if (msg.Unflatten(std::as_bytes(std::span(bytes.data(), bytes.size())))
           .has_value()) {
-    gPreferences = msg;
-    status = B_OK;
+    preferences = msg;
+    status = Status::ok;
   }
-  prefsLock.Unlock();
+  prefs_lock.Unlock();
   return status;
 }
 
-float GetMutedTint(const gfx::Color& color, const CapitalBeMuted& type) {
+float get_muted_tint(const gfx::Color& color, const CapitalBeMuted& type) {
   switch (type) {
-    case CB_MUTED_TEXT: {
-      return IsDark(color) ? kDarken2Tint : kLighten1Tint;
+    case cb_muted_text: {
+      return is_dark(color) ? kDarken2Tint : kLighten1Tint;
     }
-    case CB_MUTED_BG: {
-      return IsDark(color) ? kLighten2Tint : kDarken1Tint;
+    case cb_muted_bg: {
+      return is_dark(color) ? kLighten2Tint : kDarken1Tint;
     }
-    case CB_ALT_ROW: {
-      return IsDark(color) ? 0.94f : 1.05f;
+    case cb_alt_row: {
+      return is_dark(color) ? 0.94f : 1.05f;
     }
     default:
       return kNoTint;
@@ -108,7 +108,7 @@ float GetMutedTint(const gfx::Color& color, const CapitalBeMuted& type) {
 
 gfx::Color ui_color(BColorWhich which) { return Palette::Current().Get(which); }
 
-bool IsDark(const gfx::Color& color) {
+bool is_dark(const gfx::Color& color) {
   // Haiku's rgb_color::Brightness() on 8-bit components
   const float brightness =
       (color.r * 255.0f * 41 + color.g * 255.0f * 187 + color.b * 255.0f * 28) /
@@ -116,7 +116,7 @@ bool IsDark(const gfx::Color& color) {
   return brightness <= 127.0f;
 }
 
-gfx::Color FailureColor() {
+gfx::Color failure_color() {
   // Haiku's default B_FAILURE_COLOR, light and dark alike
   return gfx::Color::FromRgba8(255, 65, 54);
 }

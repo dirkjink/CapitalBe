@@ -15,11 +15,11 @@
 #include <string>
 #include <vector>
 
-void HandleScheduledTransactions() {
+void handle_scheduled_transactions() {
   // This function does one thing: enter any transactions which are
   // scheduled for entry
 
-  CppSQLite3Query query = gDatabase.DBQuery(
+  CppSQLite3Query query = database.db_query(
       "SELECT COUNT(*) FROM scheduledlist",
       "ScheduleListView::RefreshScheduleList: count transactions");
 
@@ -27,7 +27,7 @@ void HandleScheduledTransactions() {
     return;
   }
 
-  int transcount = query.getIntField(0);
+  int transcount = query.get_int_field(0);
   query.finalize();
 
   if (transcount < 1) {
@@ -36,7 +36,7 @@ void HandleScheduledTransactions() {
 
   std::vector<uint32> idlist(static_cast<size_t>(transcount));
 
-  query = gDatabase.DBQuery(
+  query = database.db_query(
       "SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
       "a.accountid = "
       "b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
@@ -47,78 +47,78 @@ void HandleScheduledTransactions() {
   }
 
   uint32 count = 0;
-  idlist[count] = static_cast<uint32>(query.getInt64Field(0));
-  query.nextRow();
+  idlist[count] = static_cast<uint32>(query.get_int64_field(0));
+  query.next_row();
 
   while (!query.eof()) {
-    uint32 value = static_cast<uint32>(query.getInt64Field(0));
+    uint32 value = static_cast<uint32>(query.get_int64_field(0));
     if (value != idlist[count] && count + 1 < idlist.size()) {
       count++;
       idlist[count] = value;
     }
-    query.nextRow();
+    query.next_row();
   }
   query.finalize();
 
   // Now that we have obtained the transaction IDs of all the scheduled
   // transactions, we need to actually get them from the database and add them
   // to the list.
-  time_t current = GetCurrentDate();
+  time_t current = get_current_date();
   for (uint32 i = 0; i <= count; i++) {
     ScheduledTransData sdata;
 
-    if (!gDatabase.GetScheduledTransaction(idlist[i], sdata)) {
+    if (!database.get_scheduled_transaction(idlist[i], sdata)) {
       continue;
     }
     // NewGUI port: found by database.fuzz.cpp in ledgers changed
     // elsewhere. An unknown interval never moved the due date on, and the
     // loop below booked without end; a transfer to an account that does
     // not exist was booked without an account and crashed.
-    if (!sdata.IsValid()) {
+    if (!sdata.is_valid()) {
       continue;
     }
-    int32 destAccount = -1;
-    destAccount = sdata.GetDestination();
-    if (destAccount >= 0 &&
-        gDatabase.AccountByID(static_cast<uint32>(destAccount)) == NULL) {
+    int32 dest_account = -1;
+    dest_account = sdata.get_destination();
+    if (dest_account >= 0 &&
+        database.account_by_id(static_cast<uint32>(dest_account)) == NULL) {
       continue;
     }
 
-    time_t saved_date = sdata.Date();
+    time_t saved_date = sdata.date();
     bool updated = false;
-    while (sdata.GetNextDueDate() < current) {
+    while (sdata.get_next_due_date() < current) {
       updated = true;
-      sdata.SetDate(sdata.GetNextDueDate());
-      gDatabase.AddTransaction(sdata);
+      sdata.set_date(sdata.get_next_due_date());
+      database.add_transaction(sdata);
 
       // If this is a transfer between accounts, duplicate the transaction
       // object and modify account ID, payee and amount
-      if (destAccount >= 0) {
+      if (dest_account >= 0) {
         ScheduledTransData ddata = sdata;
-        ddata.SetAccount(
-            gDatabase.AccountByID(static_cast<uint32>(destAccount)));
+        ddata.set_account(
+            database.account_by_id(static_cast<uint32>(dest_account)));
         std::string payee =
             B_TRANSLATE_CONTEXT("Transfer from '%%PAYEE%%'", "MainWindow");
         if (const auto at = payee.find("%%PAYEE%%"); at != std::string::npos) {
-          payee.replace(at, 9, sdata.GetAccount()->Name());
+          payee.replace(at, 9, sdata.get_account()->name());
         }
-        ddata.SetPayee(payee.c_str());
-        ddata.SetAmount(sdata.Amount().InvertAsCopy());
-        gDatabase.AddTransaction(ddata);
+        ddata.set_payee(payee.c_str());
+        ddata.set_amount(sdata.amount().invert_as_copy());
+        database.add_transaction(ddata);
       }
 
       // NewGUI port: a due date that does not move on would book without end
-      const time_t previous = sdata.GetNextDueDate();
-      sdata.CalculateNextDueDate();
-      if (sdata.GetNextDueDate() <= previous) {
+      const time_t previous = sdata.get_next_due_date();
+      sdata.calculate_next_due_date();
+      if (sdata.get_next_due_date() <= previous) {
         break;
       }
     }
 
     if (updated) {
-      gDatabase.RemoveScheduledTransaction(sdata.GetID());
-      sdata.SetDate(saved_date);
-      gDatabase.AddScheduledTransaction(sdata, false);
+      database.remove_scheduled_transaction(sdata.get_id());
+      sdata.set_date(saved_date);
+      database.add_scheduled_transaction(sdata, false);
     }
   }
 }

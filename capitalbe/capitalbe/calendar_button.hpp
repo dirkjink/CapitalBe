@@ -24,11 +24,11 @@ class CalendarButton : public ngui::BButton {
   virtual void Draw(ngui::DrawContext& context) override;
 
  private:
-  void _ShowPopUpCalendar();
-  void _UpdateIcon();
-  void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
+  void show_pop_up_calendar();
+  void update_icon();
+  void draw_icon(ngui::DrawContext& context, ngui::gfx::Rect rect);
 
-  DateBox* fDateBox;
-  ngui::BMessenger fCalendarWindow;
-  std::string fDay;
+  DateBox* date_box_;
+  ngui::BMessenger calendar_window_;
+  std::string day_;
 };

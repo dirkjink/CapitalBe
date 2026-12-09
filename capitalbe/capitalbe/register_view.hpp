@@ -24,20 +24,20 @@ class CheckView;
 class FilterView;
 
 enum {
-  M_SHOW_ACCOUNT_SETTINGS = 'acst',
-  M_SELECT_ACCOUNT = 'slac',
-  M_SELECT_CURRENT = 'slcu',
+  m_show_account_settings = 'acst',
+  m_select_account = 'slac',
+  m_select_current = 'slcu',
 };
 
 typedef enum {
-  ALL_TRANSACTIONS = 0,
-  THIS_MONTH,
-  LAST_MONTH,
-  THIS_QUARTER,
-  LAST_QUARTER,
-  THIS_YEAR,
-  LAST_YEAR
-} filter_period_field;
+  all_transactions = 0,
+  this_month,
+  last_month,
+  this_quarter,
+  last_quarter,
+  this_year,
+  last_year
+} FilterPeriodField;
 
 class RegisterView : public ngui::BView, public Observer {
  public:
@@ -47,23 +47,23 @@ class RegisterView : public ngui::BView, public Observer {
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;
 
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-  void SelectAccount(const int32& index);
-  void SetCheckFields(const TransactionData& data);
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void select_account(const int32& index);
+  void set_check_fields(const TransactionData& data);
 
-  bool SelectNextTransaction() { return fTransactionView->SelectNext(); }
-  bool SelectPreviousTransaction() {
-    return fTransactionView->SelectPrevious();
+  bool select_next_transaction() { return transaction_view_->select_next(); }
+  bool select_previous_transaction() {
+    return transaction_view_->select_previous();
   }
-  bool SelectFirstTransaction() { return fTransactionView->SelectFirst(); }
-  bool SelectLastTransaction() { return fTransactionView->SelectLast(); }
+  bool select_first_transaction() { return transaction_view_->select_first(); }
+  bool select_last_transaction() { return transaction_view_->select_last(); }
 
  private:
-  CheckView* fCheckView;
-  AccountList* fAccountView;
-  FilterView* fFilterView;
-  ngui::BScrollView* fAccountScroller;
-  ngui::BStringView* fTransactionlabel;
-  TransactionView* fTransactionView;
-  int32 fSelectedAcc;
+  CheckView* check_view_;
+  AccountList* account_view_;
+  FilterView* filter_view_;
+  ngui::BScrollView* account_scroller_;
+  ngui::BStringView* transactionlabel_;
+  TransactionView* transaction_view_;
+  int32 selected_acc_;
 };

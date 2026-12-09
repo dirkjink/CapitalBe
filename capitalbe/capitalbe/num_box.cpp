@@ -17,24 +17,24 @@ using namespace ngui;
 
 NumBoxFilter::NumBoxFilter(NumBox* box) : AutoTextControlFilter(box) {}
 
-BFilterResult NumBoxFilter::KeyFilter(const int32& key, const int32& mod) {
+BFilterResult NumBoxFilter::key_filter(const int32& key, const int32& mod) {
   // Here is where all the *real* work for a date box is done.
   if (key == keys::kTab) {
-    if (!((NumBox*)TextControl())->IsTabFiltering()) {
+    if (!((NumBox*)text_control())->is_tab_filtering()) {
       return BFilterResult::Dispatch;
     }
 
-    if (HasModifier(mod, BModifier::Shift)) {
-      SendMessage(BMessage(M_PREVIOUS_FIELD));
+    if (has_modifier(mod, BModifier::Shift)) {
+      send_message(BMessage(m_previous_field));
     } else {
-      SendMessage(BMessage(M_NEXT_FIELD));
+      send_message(BMessage(m_next_field));
     }
     return BFilterResult::Skip;
   }
 
 #ifdef ENTER_NAVIGATION
   if (key == keys::kEnter) {
-    SendMessage(BMessage(M_ENTER_NAVIGATION));
+    send_message(BMessage(M_ENTER_NAVIGATION));
     return BFilterResult::Skip;
   }
 #endif
@@ -48,9 +48,9 @@ BFilterResult NumBoxFilter::KeyFilter(const int32& key, const int32& mod) {
 NumBox::NumBox(const char* name, const char* label, const char* text,
                std::unique_ptr<BMessage> msg, BViewFlags flags)
     : AutoTextControl(name, label, text, std::move(msg), flags),
-      fFilterTab(true),
-      fAllowNegatives(true) {
-  SetFilter(std::make_unique<NumBoxFilter>(this));
+      filter_tab_(true),
+      allow_negatives_(true) {
+  set_filter(std::make_unique<NumBoxFilter>(this));
 
   const char num_disallowed[] =
       " `~!@#%^&*()_+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
@@ -62,7 +62,7 @@ NumBox::NumBox(const char* name, const char* label, const char* text,
   }
 }
 
-bool NumBox::Validate(bool /*alert*/) {
+bool NumBox::validate(bool /*alert*/) {
   if (Text().empty()) {
     SetText("0");
   }
@@ -70,10 +70,10 @@ bool NumBox::Validate(bool /*alert*/) {
   return true;
 }
 
-void NumBox::AllowNegatives(const bool& value) {
-  if (fAllowNegatives != value) {
-    fAllowNegatives = value;
-    if (fAllowNegatives) {
+void NumBox::allow_negatives(const bool& value) {
+  if (allow_negatives_ != value) {
+    allow_negatives_ = value;
+    if (allow_negatives_) {
       TextView()->AllowChar('-');
     } else {
       TextView()->DisallowChar('-');

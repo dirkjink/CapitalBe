@@ -26,19 +26,19 @@
 #include <capitalbe/transaction_data.hpp>
 
 enum {
-  M_ADD_SPLIT = 'mads',
-  M_REMOVE_SPLIT,
-  M_ENTER_TRANSACTION = 'metr',
-  M_EXPANDER_CHANGED,
-  M_SELECT_SPLIT,
-  M_SPLIT_CATEGORY_CHANGED,
-  M_SPLIT_AMOUNT_CHANGED,
-  M_SPLIT_MEMO_CHANGED,
-  M_EDIT_KEY,
-  M_NEXT_SPLIT,
-  M_PREVIOUS_SPLIT,
-  M_SHOW_CALENDER,
-  M_SET_DATE
+  m_add_split = 'mads',
+  m_remove_split,
+  m_enter_transaction = 'metr',
+  m_expander_changed,
+  m_select_split,
+  m_split_category_changed,
+  m_split_amount_changed,
+  m_split_memo_changed,
+  m_edit_key,
+  m_next_split,
+  m_previous_split,
+  m_show_calender,
+  m_set_date
 };
 
 class SplitViewFilter;
@@ -62,51 +62,51 @@ class SplitView : public ngui::BView, public Observer {
   void DetachedFromWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;
 
-  void SetFields(const char* date, const char* type, const char* payee,
-                 const char* amount, const char* category, const char* memo);
+  void set_fields(const char* date, const char* type, const char* payee,
+                  const char* amount, const char* category, const char* memo);
 
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-  void MakeEmpty();
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void make_empty();
   void MakeFocus(bool value = true) override;
   void FrameResized(float width, float height) override;
 
-  bool IsSplitHidden() const { return fSplitContainer->IsHidden(); }
-  void ToggleSplit();
+  bool is_split_hidden() const { return split_container_->IsHidden(); }
+  void toggle_split();
 
  private:
   friend SplitViewFilter;
-  bool _ValidateAllFields();
+  bool validate_all_fields();
   //  bool ValidateDateField();
   //  bool ValidateAmountField();
-  bool _ValidateSplitAmountField();
+  bool validate_split_amount_field();
   //  bool ValidateCategoryField();
-  bool _ValidateSplitItems();
-  Fixed _CalculateTotal();
-  std::unique_ptr<Category> _MakeCategory();
+  bool validate_split_items();
+  Fixed calculate_total();
+  std::unique_ptr<Category> make_category();
 
-  DateBox* fDate;
-  PayeeBox* fPayee;
-  CurrencyBox* fAmount;
-  CategoryBox* fCategory;
-  CategoryButton* fCategoryButton;
-  NavTextBox* fMemo;
+  DateBox* date_;
+  PayeeBox* payee_;
+  CurrencyBox* amount_;
+  CategoryBox* category_;
+  CategoryButton* category_button_;
+  NavTextBox* memo_;
   // NewGUI port: the window owns the filter while the view is attached
-  SplitViewFilter* fKeyFilter;
-  ngui::BMessenger fMessenger;
-  ngui::BButton* fEnter;
+  SplitViewFilter* key_filter_;
+  ngui::BMessenger messenger_;
+  ngui::BButton* enter_;
 
-  ngui::BCheckBox* fSplit;
+  ngui::BCheckBox* split_;
 
-  ngui::BView* fSplitContainer;
-  CategoryBox* fSplitCategory;
-  ngui::BTextControl *fSplitAmount, *fSplitMemo;
-  ngui::BListView* fSplitItems;
-  ngui::BScrollView* fSplitScroller;
-  ngui::BButton *fAddSplit, *fRemoveSplit;
-  SplitTotalView* fSplitTotal;
-  ngui::BCheckBox* fReconciled;
+  ngui::BView* split_container_;
+  CategoryBox* split_category_;
+  ngui::BTextControl *split_amount_, *split_memo_;
+  ngui::BListView* split_items_;
+  ngui::BScrollView* split_scroller_;
+  ngui::BButton *add_split_, *remove_split_;
+  SplitTotalView* split_total_;
+  ngui::BCheckBox* reconciled_;
 
-  time_t fCurrentDate;
-  bool fStartExpanded;
-  TransactionData fTransaction;
+  time_t current_date_;
+  bool start_expanded_;
+  TransactionData transaction_;
 };

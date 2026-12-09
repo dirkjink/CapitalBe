@@ -21,30 +21,30 @@
 #endif
 
 TransactionData::TransactionData()
-    : fDate(0),
-      fType(""),
-      fAccount(NULL),
-      fStatus(TRANS_OPEN),
-      fID(0),
-      fTimeStamp(0) {}
+    : date_(0),
+      type_(""),
+      account_(NULL),
+      status_(TRANS_OPEN),
+      id_(0),
+      time_stamp_(0) {}
 
 TransactionData::TransactionData(Account* account, const char* date,
                                  const char* type, const char* payee,
                                  const char* amount, const char* category,
                                  const char* memo, uint8 status)
-    : fDate(0),
-      fType(type),
-      fAccount(NULL),
-      fStatus(TRANS_OPEN),
-      fID(0),
-      fTimeStamp(0) {
-  fCategory.MakeEmpty();
-  Set(account, date, type, payee, amount, category, memo, status);
+    : date_(0),
+      type_(type),
+      account_(NULL),
+      status_(TRANS_OPEN),
+      id_(0),
+      time_stamp_(0) {
+  category_.make_empty();
+  set(account, date, type, payee, amount, category, memo, status);
 }
 
 TransactionData::TransactionData(const TransactionData& trans)
-    : fDate(0), fType(""), fStatus(TRANS_OPEN), fTimeStamp(0) {
-  fCategory.MakeEmpty();
+    : date_(0), type_(""), status_(TRANS_OPEN), time_stamp_(0) {
+  category_.make_empty();
   *this = trans;
 }
 
@@ -54,83 +54,83 @@ TransactionData& TransactionData::operator=(const TransactionData& from) {
   if (this == &from) {
     return *this;
   }
-  fDate = from.fDate;
-  fType = from.fType;
+  date_ = from.date_;
+  type_ = from.type_;
 
-  fAccount = from.fAccount;
-  fPayee = from.fPayee;
-  fAmount = from.fAmount;
-  fCategory = from.fCategory;
+  account_ = from.account_;
+  payee_ = from.payee_;
+  amount_ = from.amount_;
+  category_ = from.category_;
 
-  fMemo = from.fMemo;
-  fStatus = from.fStatus;
-  fID = from.fID;
-  fTimeStamp = from.fTimeStamp;
+  memo_ = from.memo_;
+  status_ = from.status_;
+  id_ = from.id_;
+  time_stamp_ = from.time_stamp_;
 
   return *this;
 }
 
-status_t TransactionData::Set(Account* account, const char* date,
-                              const char* type, const char* payee,
-                              const char* amount, const char* category,
-                              const char* memo, uint8 status) {
+Status TransactionData::set(Account* account, const char* date,
+                            const char* type, const char* payee,
+                            const char* amount, const char* category,
+                            const char* memo, uint8 status) {
   STRACE(("TransactionData(%s,%s,%s,%s,%s,%s,%s\n", date, type, payee, amount,
           category, memo, status ? "reconciled" : "not reconciled"));
 
-  fAccount = account;
+  account_ = account;
 
-  fType.SetType(type);
-  gDefaultLocale.StringToDate(date, fDate);
+  type_.set_type(type);
+  default_locale.string_to_date(date, date_);
 
-  fPayee = payee != NULL ? payee : "";
-  if (gCurrentLocale.StringToCurrency(amount, fAmount) != B_OK) {
-    fAmount = 0;
+  payee_ = payee != NULL ? payee : "";
+  if (current_locale.string_to_currency(amount, amount_) != Status::ok) {
+    amount_ = 0;
   }
 
-  if (fType.TypeCode() == TRANS_DEP) {
-    if (fAmount.IsNegative()) {
-      fAmount.Invert();
+  if (type_.type_code() == trans_dep) {
+    if (amount_.is_negative()) {
+      amount_.invert();
     }
   } else {
-    if (fAmount.IsPositive()) {
-      fAmount.Invert();
+    if (amount_.is_positive()) {
+      amount_.invert();
     }
   }
 
-  SetCategory(category);
-  fMemo = memo != NULL ? memo : "";
-  fStatus = status;
+  set_category(category);
+  memo_ = memo != NULL ? memo : "";
+  status_ = status;
 
-  return B_OK;
+  return Status::ok;
 }
 
-uint8 TransactionData::Month() {
-  tm* t = localtime(&fDate);
+uint8 TransactionData::month() {
+  tm* t = localtime(&date_);
   return static_cast<uint8>(t->tm_mon);
 }
 
-uint8 TransactionData::Year() {
-  tm* t = localtime(&fDate);
+uint8 TransactionData::year() {
+  tm* t = localtime(&date_);
   return static_cast<uint8>(t->tm_year);
 }
 
-void TransactionData::PrintToStream() {
+void TransactionData::print_to_stream() {
   std::string str;
-  gDefaultLocale.DateToString(fDate, str);
+  default_locale.date_to_string(date_, str);
 
   str.insert(0, "<TRANS>");
 
-  str += std::string("  ") + fType.Type() + "  " + fPayee + "  " +
-         Format("%g", (float)(fAmount.AsFloat())) + "  ";
+  str += std::string("  ") + type_.type() + "  " + payee_ + "  " +
+         format("%g", (float)(amount_.as_float())) + "  ";
   printf("%s", str.c_str());
 
-  fCategory.PrintToStream();
+  category_.print_to_stream();
 
   str = "";
-  str += "  " + fMemo + "  ";
-  if (fStatus == TRANS_CLEARED) {
+  str += "  " + memo_ + "  ";
+  if (status_ == TRANS_CLEARED) {
     str += "cleared";
-  } else if (fStatus == TRANS_RECONCILED) {
+  } else if (status_ == TRANS_RECONCILED) {
     str += "reconciled";
   } else {
     str += "cpen";
@@ -142,62 +142,62 @@ void TransactionData::PrintToStream() {
   printf("%s", str.c_str());
 }
 
-void TransactionData::SetType(const TransactionType& type) { fType = type; }
+void TransactionData::set_type(const TransactionType& type) { type_ = type; }
 
-void TransactionData::SetType(const char* type) { fType.SetType(type); }
+void TransactionData::set_type(const char* type) { type_.set_type(type); }
 
-void TransactionData::SetCategory(const char* cat) {
+void TransactionData::set_category(const char* cat) {
   if (!cat) {
-    fCategory.MakeEmpty();
+    category_.make_empty();
     return;
   }
 
-  if (fCategory.CountItems() > 0) {
-    fCategory.MakeEmpty();
+  if (category_.count_items() > 0) {
+    category_.make_empty();
   }
 
-  fCategory.AddItem(cat, fAmount);
+  category_.add_item(cat, amount_);
 }
 
-void TransactionData::SetCategory(const Category& cat) { fCategory = cat; }
+void TransactionData::set_category(const Category& cat) { category_ = cat; }
 
-void TransactionData::AddCategory(const char* name, const Fixed& amount,
-                                  const bool& recalculate) {
+void TransactionData::add_category(const char* name, const Fixed& amount,
+                                   const bool& recalculate) {
   if (!name) {
     return;
   }
 
-  fCategory.AddItem(name, amount);
+  category_.add_item(name, amount);
   if (recalculate) {
     Fixed total;
-    for (int32 i = 0; i < fCategory.CountItems(); i++) {
-      total += AmountAt(i);
+    for (int32 i = 0; i < category_.count_items(); i++) {
+      total += amount_at(i);
     }
-    fAmount = total;
+    amount_ = total;
   }
 }
 
-void TransactionData::MakeEmpty() {
-  SetAccount(NULL);
-  SetDate(0);
-  SetType(TransactionType(NULL));
-  SetPayee("");
-  SetAmount(Fixed());
-  SetCategory("");
-  SetMemo("");
-  SetStatus(TRANS_OPEN);
+void TransactionData::make_empty() {
+  set_account(NULL);
+  set_date(0);
+  set_type(TransactionType(NULL));
+  set_payee("");
+  set_amount(Fixed());
+  set_category("");
+  set_memo("");
+  set_status(TRANS_OPEN);
 }
 
-bool TransactionData::IsValid() const {
-  if (fType.TypeCode() == TRANS_INIT) {
+bool TransactionData::is_valid() const {
+  if (type_.type_code() == trans_init) {
     return false;
   }
 
-  if (!Payee()) {
+  if (!payee()) {
     return false;
   }
 
-  if (CountCategories() == 0 && fType.TypeCode() != TRANS_XFER) {
+  if (count_categories() == 0 && type_.type_code() != trans_xfer) {
     return false;
   }
 

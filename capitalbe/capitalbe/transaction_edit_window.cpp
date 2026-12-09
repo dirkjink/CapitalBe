@@ -32,12 +32,12 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
     : BWindow(gfx::Rect{}, B_TRANSLATE("Edit transaction"),
               BWindowLook::Document, BWindowFeel::FloatingApp,
               BWindowFlag::AutoUpdateSizeLimits) {
-  auto splitView =
+  auto split_view =
       std::make_unique<SplitView>("splitview", trans, BViewFlag::WillDraw);
-  fSplitView = splitView.get();
+  split_view_ = split_view.get();
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
       .SetInsets(0)
-      .Add(std::move(splitView));
+      .Add(std::move(split_view));
 
   // NewGUI port: NewGUI's windows have neither AddShortcut() nor
   // B_CLOSE_ON_ESCAPE; a filter of the key messages does the same as
@@ -54,7 +54,7 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
         }
 
         uint32 command = 0;
-        if (!HasModifier(modifiers, BModifier::Command)) {
+        if (!has_modifier(modifiers, BModifier::Command)) {
           if (bytes[0] == keys::kEscape) {
             command = kQuitRequested;
           }
@@ -66,11 +66,11 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
               break;
             case 'a':
             case 'A':
-              command = M_ADD_SPLIT;
+              command = m_add_split;
               break;
             case 'r':
             case 'R':
-              command = M_REMOVE_SPLIT;
+              command = m_remove_split;
               break;
             case 'q':
             case 'Q':
@@ -79,10 +79,10 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
               command = kQuitRequested;
               break;
             case keys::kUpArrow:
-              command = M_PREVIOUS_SPLIT;
+              command = m_previous_split;
               break;
             case keys::kDownArrow:
-              command = M_NEXT_SPLIT;
+              command = m_next_split;
               break;
             default:
               break;
@@ -100,14 +100,14 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
 void TransactionEditWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case M_TOGGLE_SPLIT: {
-      fSplitView->ToggleSplit();
+      split_view_->toggle_split();
       break;
     }
-    case M_ADD_SPLIT:
-    case M_REMOVE_SPLIT:
-    case M_NEXT_SPLIT:
-    case M_PREVIOUS_SPLIT: {
-      fSplitView->MessageReceived(msg);
+    case m_add_split:
+    case m_remove_split:
+    case m_next_split:
+    case m_previous_split: {
+      split_view_->MessageReceived(msg);
       break;
     }
     default:

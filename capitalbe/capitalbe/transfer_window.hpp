@@ -38,23 +38,23 @@ class TransferWindow : public ngui::BWindow {
                  const Fixed& amount);
   void MessageReceived(ngui::BMessage* msg) override;
 
-  void SetMessage(ngui::BMessage msg);
+  void set_message(ngui::BMessage msg);
 
  private:
   friend class TransferFilter;
 
-  void _InitObject(Account* src, Account* dest, const Fixed& amount);
-  void _HandleOKButton();
+  void init_object(Account* src, Account* dest, const Fixed& amount);
+  void handle_ok_button();
 
-  ngui::BTextControl* fMemo;
-  DateBox* fDate;
-  CurrencyBox* fAmount;
+  ngui::BTextControl* memo_;
+  DateBox* date_;
+  CurrencyBox* amount_;
 
-  ngui::BButton *fCancel, *fOK;
+  ngui::BButton *cancel_, *ok_;
 
-  ngui::BStringView *fFromLabel, *fToLabel;
-  ngui::BListView *fSourceList, *fDestList;
+  ngui::BStringView *from_label_, *to_label_;
+  ngui::BListView *source_list_, *dest_list_;
 
-  ngui::BMessenger fMessenger;
-  ngui::BMessage fMessage;
+  ngui::BMessenger messenger_;
+  ngui::BMessage message_;
 };

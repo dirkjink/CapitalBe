@@ -21,11 +21,11 @@
 #include <capitalbe/notifier.hpp>
 
 enum {
-  M_DATE_CHANGED = 'dtch',
-  M_PAYEE_CHANGED = 'pych',
-  M_AMOUNT_CHANGED = 'amch',
-  M_CATEGORY_CHANGED = 'ctch',
-  M_MEMO_CHANGED = 'mmch'
+  m_date_changed = 'dtch',
+  m_payee_changed = 'pych',
+  m_amount_changed = 'amch',
+  m_category_changed = 'ctch',
+  m_memo_changed = 'mmch'
 };
 
 class CheckViewFilter;
@@ -42,24 +42,24 @@ class CheckView : public ngui::BView, public Observer {
   void AttachedToWindow() override;
   void AllAttached() override;
   void MessageReceived(ngui::BMessage* msg) override;
-  void ClearAllFields();
-  void SetFields(const char* date, const char* type, const char* payee,
-                 const char* amount, const char* category, const char* memo);
+  void clear_all_fields();
+  void set_fields(const char* date, const char* type, const char* payee,
+                  const char* amount, const char* category, const char* memo);
 
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-  void MakeEmpty();
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void make_empty();
   void MakeFocus(bool value = true) override;
   void FrameResized(float width, float height) override;
-  void SetFieldsEnabled(bool enabled);
+  void set_fields_enabled(bool enabled);
 
  private:
-  void _DoNextField();
+  void do_next_field();
 
-  DateBox* fDate;
-  PayeeBox* fPayee;
-  CurrencyBox* fAmount;
-  CategoryBox* fCategory;
-  NavTextBox* fMemo;
+  DateBox* date_;
+  PayeeBox* payee_;
+  CurrencyBox* amount_;
+  CategoryBox* category_;
+  NavTextBox* memo_;
 
-  ngui::BButton* fEnter;
+  ngui::BButton* enter_;
 };

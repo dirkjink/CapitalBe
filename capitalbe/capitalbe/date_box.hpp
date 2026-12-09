@@ -16,7 +16,7 @@ class DateBox;
 class DateBoxFilter : public AutoTextControlFilter {
  public:
   DateBoxFilter(DateBox* box);
-  ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
+  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
 };
 
 class DateBox : public AutoTextControl {
@@ -26,14 +26,14 @@ class DateBox : public AutoTextControl {
           ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
                                    ngui::BViewFlag::Navigable);
 
-  void SetDate(const time_t& date) { fCurrentDate = date; }
-  time_t GetDate() const { return fCurrentDate; }
-  bool Validate(const bool& alert = true);
-  void UseTabFiltering(const bool& value) { fFilterTab = value; }
-  bool IsTabFiltering() const { return fFilterTab; }
+  void set_date(const time_t& date) { current_date_ = date; }
+  time_t get_date() const { return current_date_; }
+  bool validate(const bool& alert = true);
+  void use_tab_filtering(const bool& value) { filter_tab_ = value; }
+  bool is_tab_filtering() const { return filter_tab_; }
 
  private:
   friend DateBoxFilter;
-  time_t fCurrentDate;
-  bool fFilterTab;
+  time_t current_date_;
+  bool filter_tab_;
 };

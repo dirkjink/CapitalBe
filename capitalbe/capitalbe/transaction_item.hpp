@@ -13,34 +13,34 @@
 
 #include <string>
 
-void InitTransactionItemLayout(ngui::BView* owner);
+void init_transaction_item_layout(ngui::BView* owner);
 
 class TransactionItem : public ngui::BListItem {
  public:
   TransactionItem(const TransactionData& trans);
 
   void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
-                ngui::gfx::Rect frame, const ngui::gfx::Color& textColor,
+                ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
                 bool complete = false) override;
   void Update(ngui::BView* owner, const ngui::TextSystem& text,
               const ngui::BFont* font) override;
 
-  uint32 GetID() const { return fID; }
-  time_t GetDate() const { return fDate; }
-  const char* GetPayee() const { return fPayee.c_str(); }
+  uint32 get_id() const { return id_; }
+  time_t get_date() const { return date_; }
+  const char* get_payee() const { return payee_.c_str(); }
 
-  void SetData(const TransactionData& trans);
+  void set_data(const TransactionData& trans);
 
  private:
-  Account* fAccount;
-  std::string fCategory;
-  std::string fMemo;
-  std::string fPayee;
-  std::string fType;
-  Fixed fAmount;
+  Account* account_;
+  std::string category_;
+  std::string memo_;
+  std::string payee_;
+  std::string type_;
+  Fixed amount_;
 
-  bigtime_t fTimeStamp;
-  time_t fDate;
-  uint8 fStatus;
-  uint32 fID;
+  std::int64_t time_stamp_;
+  time_t date_;
+  uint8 status_;
+  uint32 id_;
 };

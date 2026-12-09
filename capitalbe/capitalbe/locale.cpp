@@ -38,85 +38,85 @@
 
 using namespace ngui;
 
-// NewGUI port: App.h's M_QUIT_NOW and MainWindow.h's kIssuesURL, without
+// NewGUI port: App.h's M_QUIT_NOW and MainWindow.h's issues_url, without
 // including the GUI's headers into the data core.
-static const uint32 kQuitNowMessage = 'qnow';
-static const char kIssuesURL[] =
+static const uint32 quit_now_message = 'qnow';
+static const char issues_url[] =
     "https://github.com/HaikuArchives/CapitalBe/issues/";
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Locale"
 
-Locale::Locale() { _SetDefaults(); }
+Locale::Locale() { set_defaults(); }
 
 Locale::~Locale() {}
 
 bool Locale::operator!=(const Locale& other) const { return !(*this == other); }
 
 bool Locale::operator==(const Locale& other) const {
-  if (fCurrencySymbol != other.fCurrencySymbol ||
-      fPrefixSymbol != other.fPrefixSymbol ||
-      fCurrencyDecimalPlace != other.fCurrencyDecimalPlace) {
+  if (currency_symbol_ != other.currency_symbol_ ||
+      prefix_symbol_ != other.prefix_symbol_ ||
+      currency_decimal_place_ != other.currency_decimal_place_) {
     return false;
   }
   return true;
 }
 
-void Locale::Flatten(std::string& out) {
+void Locale::flatten(std::string& out) {
   std::string str("\t<Locale>\n");
   str += "\t\t<DateFormat Value=\"ddmmyyyy\" />\n";
-  str += "\t\t<CurrencySymbol Value=\"" + fCurrencySymbol + "\" />\n";
-  if (!fPrefixSymbol) {
+  str += "\t\t<CurrencySymbol Value=\"" + currency_symbol_ + "\" />\n";
+  if (!prefix_symbol_) {
     str += "\t\t<CurrencySuffixFlag />\n";
   }
   str += "\t</Locale>\n";
   out += str;
 }
 
-status_t Locale::CurrencyToString(const Fixed& amount, std::string& string) {
-  BNumberFormat numberFormatter;
-  const std::string& separator = numberFormatter.DecimalSeparator();
+Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
+  BNumberFormat number_formatter;
+  const std::string& separator = number_formatter.DecimalSeparator();
 
   // Determine the formatted number as a string
   std::string num;
-  if (fCurrencySymbol.empty()) {  // Using default locale
-    string = FormatMonetary(amount.AsDouble());
-    return B_OK;
+  if (currency_symbol_.empty()) {  // Using default locale
+    string = format_monetary(amount.as_double());
+    return Status::ok;
   } else {  // Using custom locale
-    num =
-        fCurrencyDecimalPlace > 0
-            ? numberFormatter.Format(amount.AsDouble())
-            : numberFormatter.Format(static_cast<int64>(amount.IntegerPart()));
+    num = currency_decimal_place_ > 0
+              ? number_formatter.Format(amount.as_double())
+              : number_formatter.Format(
+                    static_cast<int64>(amount.integer_part()));
   }
 
   // Check if the number already has a decimal separator
-  std::string::size_type separatorIndex = num.find(separator);
-  if (separatorIndex == std::string::npos) {
+  std::string::size_type separator_index = num.find(separator);
+  if (separator_index == std::string::npos) {
     // No decimal separator found, append one if needed
-    if (fCurrencyDecimalPlace > 0) {
+    if (currency_decimal_place_ > 0) {
       num += separator;
-      for (int i = 0; i < fCurrencyDecimalPlace; ++i) {
+      for (int i = 0; i < currency_decimal_place_; ++i) {
         num += '0';
       }
     }
   } else {
-    // Ensure the number has exactly fCurrencyDecimalPlace decimals
-    int32 currentDecimals =
-        static_cast<int32>(num.size() - (separatorIndex + separator.size()));
-    if (currentDecimals < fCurrencyDecimalPlace) {
-      for (int i = 0; i < fCurrencyDecimalPlace - currentDecimals; ++i) {
+    // Ensure the number has exactly currency_decimal_place_ decimals
+    int32 current_decimals =
+        static_cast<int32>(num.size() - (separator_index + separator.size()));
+    if (current_decimals < currency_decimal_place_) {
+      for (int i = 0; i < currency_decimal_place_ - current_decimals; ++i) {
         num += '0';
       }
-    } else if (currentDecimals > fCurrencyDecimalPlace) {
-      num.resize(separatorIndex + separator.size() + fCurrencyDecimalPlace);
+    } else if (current_decimals > currency_decimal_place_) {
+      num.resize(separator_index + separator.size() + currency_decimal_place_);
     }
   }
 
   // Append or prepend the currency symbol
-  if (fPrefixSymbol) {
-    num.insert(0, fCurrencySymbol);
+  if (prefix_symbol_) {
+    num.insert(0, currency_symbol_);
   } else {
-    num.append(fCurrencySymbol);
+    num.append(currency_symbol_);
   }
 
   // Prepend a negative sign if the amount is negative
@@ -126,17 +126,17 @@ status_t Locale::CurrencyToString(const Fixed& amount, std::string& string) {
 
   // Set the final string
   string = num;
-  return B_OK;
+  return Status::ok;
 }
 
-// NewGUI port: the largest amount StringToCurrency() accepts, in cents:
+// NewGUI port: the largest amount string_to_currency() accepts, in cents:
 // Fixed's range (ninety trillion currency units).
-static constexpr long kMaxCurrencyCents = Fixed::kMaxCents;
+static constexpr long max_currency_cents = Fixed::max_cents;
 
 // NewGUI port: the leading integer of \a text as atol() reads it (spaces, a
 // sign, digits; the rest is ignored, no digits give 0), but nullopt when it
 // does not fit in a long, where atol()'s behavior is undefined.
-static std::optional<long> LeadingInteger(const std::string& text) {
+static std::optional<long> leading_integer(const std::string& text) {
   const char* begin = text.c_str();
   const char* end = begin + text.size();
   while (begin < end && isspace(static_cast<unsigned char>(*begin))) {
@@ -154,26 +154,26 @@ static std::optional<long> LeadingInteger(const std::string& text) {
   return error == std::errc() ? value : 0;
 }
 
-status_t Locale::StringToCurrency(const char* string, Fixed& amount) {
+Status Locale::string_to_currency(const char* string, Fixed& amount) {
   // This is going to be a royal pain. We have to deal with separators (or lack
   // thereof) and the mere possibility of a cents separator. Yuck.
 
   if (!string) {
-    return B_ERROR;
+    return Status::error;
   }
 
-  BNumberFormat numberFormatter;
-  const std::string& decimalSymbol = numberFormatter.DecimalSeparator();
-  const std::string& groupingSeparator = numberFormatter.GroupingSeparator();
+  BNumberFormat number_formatter;
+  const std::string& decimal_symbol = number_formatter.DecimalSeparator();
+  const std::string& grouping_separator = number_formatter.GroupingSeparator();
   std::string dollars(string), cents;
 
-  RemoveAll(dollars, groupingSeparator);
+  remove_all(dollars, grouping_separator);
   // Remove currency symbol
-  if (fCurrencySymbol.empty()) {
+  if (currency_symbol_.empty()) {
     // Remove currency symbol
     // https://discuss.haiku-os.org/t/parsing-a-currency-formatted-string-to-number/15077/3
-    std::string format5 = FormatMonetary(5.0);
-    std::string format6 = FormatMonetary(6.0);
+    std::string format5 = format_monetary(5.0);
+    std::string format6 = format_monetary(6.0);
     std::string::size_type i = 0;
     while (i < format5.size() && i < format6.size() &&
            format5[i] == format6[i]) {
@@ -183,18 +183,18 @@ status_t Locale::StringToCurrency(const char* string, Fixed& amount) {
       i--;
     }
     format5.resize(i);
-    RemoveFirst(dollars, format5);
+    remove_first(dollars, format5);
 
-    // NewGUI port: FormatMonetary() may put the sign beside the symbol
+    // NewGUI port: format_monetary() may put the sign beside the symbol
     // ("CHF-7.00") or write parentheses: keep the sign, the digits and the
     // decimal separator.
     const bool parentheses = dollars.find('(') != std::string::npos;
     std::string kept;
     for (std::string::size_type at = 0; at < dollars.size();) {
-      if (!decimalSymbol.empty() &&
-          dollars.compare(at, decimalSymbol.size(), decimalSymbol) == 0) {
-        kept += decimalSymbol;
-        at += decimalSymbol.size();
+      if (!decimal_symbol.empty() &&
+          dollars.compare(at, decimal_symbol.size(), decimal_symbol) == 0) {
+        kept += decimal_symbol;
+        at += decimal_symbol.size();
         continue;
       }
       if (isdigit(static_cast<unsigned char>(dollars[at])) ||
@@ -208,15 +208,15 @@ status_t Locale::StringToCurrency(const char* string, Fixed& amount) {
     }
     dollars = kept;
   } else {
-    RemoveAll(dollars, fCurrencySymbol);
+    remove_all(dollars, currency_symbol_);
   }
 
-  std::string::size_type index = dollars.find(decimalSymbol);
+  std::string::size_type index = dollars.find(decimal_symbol);
   if (index == std::string::npos) {
     // We're working with whole dollars here. :)
     cents = "00";
   } else {
-    cents = dollars.substr(index + decimalSymbol.size());
+    cents = dollars.substr(index + decimal_symbol.size());
     dollars.resize(index);
     if (dollars == "-0") {
       cents.insert(0, "-");
@@ -228,12 +228,12 @@ status_t Locale::StringToCurrency(const char* string, Fixed& amount) {
   // an amount beyond Fixed's range is refused, not saturated. The parts
   // are checked first, so that their sum cannot overflow a long, then the
   // sum against what Fixed holds.
-  const std::optional<long> whole = LeadingInteger(dollars);
-  const std::optional<long> fraction = LeadingInteger(cents);
-  if (!whole || !fraction || *whole > kMaxCurrencyCents ||
-      *whole < -kMaxCurrencyCents || *fraction > kMaxCurrencyCents ||
-      *fraction < -kMaxCurrencyCents) {
-    return B_ERROR;
+  const std::optional<long> whole = leading_integer(dollars);
+  const std::optional<long> fraction = leading_integer(cents);
+  if (!whole || !fraction || *whole > max_currency_cents ||
+      *whole < -max_currency_cents || *fraction > max_currency_cents ||
+      *fraction < -max_currency_cents) {
+    return Status::error;
   }
 
   long temp = *fraction;
@@ -241,54 +241,54 @@ status_t Locale::StringToCurrency(const char* string, Fixed& amount) {
     temp = -temp;
   }
   const long total = *whole * 100 + temp;
-  if (total > kMaxCurrencyCents || total < -kMaxCurrencyCents) {
-    return B_ERROR;
+  if (total > max_currency_cents || total < -max_currency_cents) {
+    return Status::error;
   }
 
-  amount.SetPremultiplied(total);
-  return B_OK;
+  amount.set_premultiplied(total);
+  return Status::ok;
 }
 
-status_t Locale::DateToString(time_t date, std::string& string) {
-  BDateFormat dateFormatter;
-  string = dateFormatter.Format(date, BDateFormatStyle::Short);
-  return B_OK;
+Status Locale::date_to_string(time_t date, std::string& string) {
+  BDateFormat date_formatter;
+  string = date_formatter.Format(date, BDateFormatStyle::Short);
+  return Status::ok;
 }
 
-status_t Locale::StringToDate(const char* instring, time_t& date) {
+Status Locale::string_to_date(const char* instring, time_t& date) {
   if (instring == NULL) {
-    return B_BAD_VALUE;
+    return Status::bad_value;
   }
 
   // Use current date if parse failed
-  if (ParseShortDate(instring, date) != B_OK) {
+  if (parse_short_date(instring, date) != Status::ok) {
     date = time(NULL);
   }
 
-  return B_OK;
+  return Status::ok;
 }
 
 // The user's monetary conventions, as std::localeconv() gives them.
 struct MonetaryFormat {
   std::string symbol;
-  std::string decimalPoint;
-  std::string thousandsSeparator;
-  std::string positiveSign;
-  std::string negativeSign;
-  int fractionDigits = 2;
-  bool positivePrecedes = true;
-  bool negativePrecedes = true;
-  int positiveSeparatedBySpace = 0;
-  int negativeSeparatedBySpace = 0;
-  int positiveSignPosition = 1;
-  int negativeSignPosition = 1;
+  std::string decimal_point;
+  std::string thousands_separator;
+  std::string positive_sign;
+  std::string negative_sign;
+  int fraction_digits = 2;
+  bool positive_precedes = true;
+  bool negative_precedes = true;
+  int positive_separated_by_space = 0;
+  int negative_separated_by_space = 0;
+  int positive_sign_position = 1;
+  int negative_sign_position = 1;
 };
 
-static int LconvValue(char value, int unspecified) {
+static int lconv_value(char value, int unspecified) {
   return value == CHAR_MAX ? unspecified : static_cast<int>(value);
 }
 
-static MonetaryFormat ReadMonetaryFormat() {
+static MonetaryFormat read_monetary_format() {
   MonetaryFormat format;
 #ifndef _WIN32
   // The categories of the environment for this thread only: setlocale()
@@ -304,95 +304,95 @@ static MonetaryFormat ReadMonetaryFormat() {
       conventions != nullptr) {
     format.symbol =
         conventions->currency_symbol ? conventions->currency_symbol : "";
-    format.decimalPoint =
+    format.decimal_point =
         conventions->mon_decimal_point ? conventions->mon_decimal_point : "";
-    format.thousandsSeparator =
+    format.thousands_separator =
         conventions->mon_thousands_sep ? conventions->mon_thousands_sep : "";
-    format.positiveSign =
+    format.positive_sign =
         conventions->positive_sign ? conventions->positive_sign : "";
-    format.negativeSign =
+    format.negative_sign =
         conventions->negative_sign ? conventions->negative_sign : "";
-    format.fractionDigits = LconvValue(conventions->frac_digits, 2);
-    format.positivePrecedes = LconvValue(conventions->p_cs_precedes, 1) != 0;
-    format.negativePrecedes = LconvValue(conventions->n_cs_precedes, 1) != 0;
-    format.positiveSeparatedBySpace =
-        LconvValue(conventions->p_sep_by_space, 0);
-    format.negativeSeparatedBySpace =
-        LconvValue(conventions->n_sep_by_space, 0);
-    format.positiveSignPosition = LconvValue(conventions->p_sign_posn, 1);
-    format.negativeSignPosition = LconvValue(conventions->n_sign_posn, 1);
+    format.fraction_digits = lconv_value(conventions->frac_digits, 2);
+    format.positive_precedes = lconv_value(conventions->p_cs_precedes, 1) != 0;
+    format.negative_precedes = lconv_value(conventions->n_cs_precedes, 1) != 0;
+    format.positive_separated_by_space =
+        lconv_value(conventions->p_sep_by_space, 0);
+    format.negative_separated_by_space =
+        lconv_value(conventions->n_sep_by_space, 0);
+    format.positive_sign_position = lconv_value(conventions->p_sign_posn, 1);
+    format.negative_sign_position = lconv_value(conventions->n_sign_posn, 1);
   }
 #ifndef _WIN32
   uselocale(previous);
   freelocale(handle);
 #endif
-  if (format.fractionDigits < 0 || format.fractionDigits > 6) {
-    format.fractionDigits = 2;
+  if (format.fraction_digits < 0 || format.fraction_digits > 6) {
+    format.fraction_digits = 2;
   }
   return format;
 }
 
-std::string FormatMonetary(double amount) {
-  static const MonetaryFormat format = ReadMonetaryFormat();
-  const BNumberFormat numberFormatter;
+std::string format_monetary(double amount) {
+  static const MonetaryFormat format = read_monetary_format();
+  const BNumberFormat number_formatter;
 
   if (format.symbol.empty()) {
-    return numberFormatter.Format(amount, 2);
+    return number_formatter.Format(amount, 2);
   }
 
   const bool negative = amount < 0;
   const std::string digits =
-      numberFormatter.Format(std::fabs(amount), format.fractionDigits);
+      number_formatter.Format(std::fabs(amount), format.fraction_digits);
 
   // BNumberFormat writes the numeric separators; money may have its own.
   std::string value;
-  const std::string& decimal = numberFormatter.DecimalSeparator();
-  const std::string& grouping = numberFormatter.GroupingSeparator();
+  const std::string& decimal = number_formatter.DecimalSeparator();
+  const std::string& grouping = number_formatter.GroupingSeparator();
   for (std::string::size_type i = 0; i < digits.size();) {
     if (!decimal.empty() && digits.compare(i, decimal.size(), decimal) == 0) {
-      value += format.decimalPoint.empty() ? decimal : format.decimalPoint;
+      value += format.decimal_point.empty() ? decimal : format.decimal_point;
       i += decimal.size();
     } else if (!grouping.empty() &&
                digits.compare(i, grouping.size(), grouping) == 0) {
-      value += format.thousandsSeparator;
+      value += format.thousands_separator;
       i += grouping.size();
     } else {
       value += digits[i++];
     }
   }
 
-  std::string sign = negative ? format.negativeSign : format.positiveSign;
+  std::string sign = negative ? format.negative_sign : format.positive_sign;
   if (negative && sign.empty()) {
     sign = "-";
   }
   const bool precedes =
-      negative ? format.negativePrecedes : format.positivePrecedes;
-  const int separatedBySpace = negative ? format.negativeSeparatedBySpace
-                                        : format.positiveSeparatedBySpace;
-  const int signPosition =
-      negative ? format.negativeSignPosition : format.positiveSignPosition;
+      negative ? format.negative_precedes : format.positive_precedes;
+  const int separated_by_space = negative ? format.negative_separated_by_space
+                                          : format.positive_separated_by_space;
+  const int sign_position =
+      negative ? format.negative_sign_position : format.positive_sign_position;
 
   // The symbol with the sign, if it sits next to it (C's sign positions 3, 4)
   std::string symbol = format.symbol;
-  if (signPosition == 3) {
+  if (sign_position == 3) {
     symbol = sign + symbol;
-  } else if (signPosition == 4) {
+  } else if (sign_position == 4) {
     symbol += sign;
   }
 
-  const std::string space = separatedBySpace == 1 ? " " : "";
+  const std::string space = separated_by_space == 1 ? " " : "";
   std::string result =
       precedes ? symbol + space + value : value + space + symbol;
-  switch (signPosition) {
+  switch (sign_position) {
     case 0:
       result = "(" + result + ")";
       break;
     case 1:
       result =
-          sign + (separatedBySpace == 2 && !sign.empty() ? " " : "") + result;
+          sign + (separated_by_space == 2 && !sign.empty() ? " " : "") + result;
       break;
     case 2:
-      result += (separatedBySpace == 2 && !sign.empty() ? " " : "") + sign;
+      result += (separated_by_space == 2 && !sign.empty() ? " " : "") + sign;
       break;
     default:
       break;
@@ -408,7 +408,7 @@ struct ShortDateOrder {
   int year = 2;
 };
 
-static std::vector<std::string> DigitGroups(const char* text) {
+static std::vector<std::string> digit_groups(const char* text) {
   std::vector<std::string> groups;
   std::string group;
   for (const char* c = text; *c != '\0'; c++) {
@@ -425,7 +425,7 @@ static std::vector<std::string> DigitGroups(const char* text) {
   return groups;
 }
 
-static ShortDateOrder LearnShortDateOrder() {
+static ShortDateOrder learn_short_date_order() {
   // 22 November 2033 tells day (22), month (11) and year (33 or 2033) apart.
   struct tm known = {};
   known.tm_year = 2033 - 1900;
@@ -436,7 +436,7 @@ static ShortDateOrder LearnShortDateOrder() {
   const time_t time = mktime(&known);
 
   const std::string text = BDateFormat().Format(time, BDateFormatStyle::Short);
-  const std::vector<std::string> groups = DigitGroups(text.c_str());
+  const std::vector<std::string> groups = digit_groups(text.c_str());
 
   ShortDateOrder order;
   ShortDateOrder learned{-1, -1, -1};
@@ -457,20 +457,20 @@ static ShortDateOrder LearnShortDateOrder() {
   return order;
 }
 
-status_t ParseShortDate(const char* text, time_t& date) {
+Status parse_short_date(const char* text, time_t& date) {
   if (text == NULL) {
-    return B_BAD_VALUE;
+    return Status::bad_value;
   }
 
-  static const ShortDateOrder order = LearnShortDateOrder();
+  static const ShortDateOrder order = learn_short_date_order();
 
-  const std::vector<std::string> groups = DigitGroups(text);
+  const std::vector<std::string> groups = digit_groups(text);
   if (groups.size() != 3) {
-    return B_BAD_VALUE;
+    return Status::bad_value;
   }
   for (const std::string& group : groups) {
     if (group.size() > 4) {
-      return B_BAD_VALUE;
+      return Status::bad_value;
     }
   }
 
@@ -482,8 +482,8 @@ status_t ParseShortDate(const char* text, time_t& date) {
   }
 
   if (month < 1 || month > 12 || day < 1 ||
-      day > DaysInMonth(month - 1, year)) {
-    return B_BAD_VALUE;
+      day > days_in_month(month - 1, year)) {
+    return Status::bad_value;
   }
 
   struct tm timestruct = {};
@@ -493,20 +493,20 @@ status_t ParseShortDate(const char* text, time_t& date) {
   timestruct.tm_isdst = -1;
   const time_t result = mktime(&timestruct);
   if (result == static_cast<time_t>(-1)) {
-    return B_BAD_VALUE;
+    return Status::bad_value;
   }
 
   date = result;
-  return B_OK;
+  return Status::ok;
 }
 
-void Locale::_SetDefaults() {
-  fCurrencySymbol = "";
-  fPrefixSymbol = true;
-  fCurrencyDecimalPlace = 2;
+void Locale::set_defaults() {
+  currency_symbol_ = "";
+  prefix_symbol_ = true;
+  currency_decimal_place_ = 2;
 }
 
-void ShowAlert(const char* header, const char* message, BAlertType type) {
+void show_alert(const char* header, const char* message, BAlertType type) {
   auto alert = std::make_unique<BAlert>(header != NULL ? header : "",
                                         message != NULL ? message : "", "OK",
                                         "", "", BButtonWidth::AsUsual, type);
@@ -516,7 +516,7 @@ void ShowAlert(const char* header, const char* message, BAlertType type) {
 // NewGUI port: the version comes from the build (CAPITALBE_VERSION, the
 // project's version in CMakeLists.txt) instead of the executable's version
 // resource (BAppFileInfo), which has no variety (alpha, beta…).
-void GetVersionString(std::string& string) {
+void get_version_string(std::string& string) {
 #ifdef CAPITALBE_VERSION
   string = CAPITALBE_VERSION;
 #else
@@ -529,17 +529,17 @@ void GetVersionString(std::string& string) {
 //
 // NewGUI port: BAlert::Go() is asynchronous, so ShowBug() cannot wait for the
 // answer before it writes the report, as the original did. It writes the
-// report into UserSettingsDirectory()/CapitalBe at once and then asks: "Open
+// report into user_settings_directory()/CapitalBe at once and then asks: "Open
 // issue tracker" opens it in the browser (the original's "Save bugreport"
 // saved and then opened it), and either button quits the application, as in
 // the original.
-static BugHandler sBugHandler = nullptr;
+static BugHandler bug_handler = nullptr;
 
-void SetBugHandler(BugHandler handler) { sBugHandler = handler; }
+void set_bug_handler(BugHandler handler) { bug_handler = handler; }
 
-void ShowBug(const char* string) {
-  if (sBugHandler != nullptr) {
-    sBugHandler(string != NULL ? string : "");
+void show_bug(const char* string) {
+  if (bug_handler != nullptr) {
+    bug_handler(string != NULL ? string : "");
     return;
   }
 
@@ -547,16 +547,17 @@ void ShowBug(const char* string) {
   std::string report = "CapitalBe Bug Report\n\n";
 
   std::string version;
-  GetVersionString(version);
+  get_version_string(version);
   report += "Version: " + version + "\n";
   report += std::string("Error: ") + (string != NULL ? string : "") + "\n";
 
   // Generate a text file of the bug in the settings
   std::error_code error;
-  const std::filesystem::path directory = UserSettingsDirectory() / "CapitalBe";
+  const std::filesystem::path directory =
+      user_settings_directory() / "CapitalBe";
   std::filesystem::create_directories(directory, error);
   const std::filesystem::path path =
-      directory / Format("CapitalBe Bug Report %lld.txt",
+      directory / format("CapitalBe Bug Report %lld.txt",
                          static_cast<long long>(time(NULL)));
   {
     std::ofstream file(path, std::ios::binary | std::ios::trunc);
@@ -577,15 +578,15 @@ void ShowBug(const char* string) {
   (void)BAlert::Go(std::move(alert), [](int32 which) {
     // Open issue tracker in browser
     if (which == 0) {
-      (void)OpenUrl(kIssuesURL);
+      (void)open_url(issues_url);
     }
-    (void)AppMessenger().SendMessage(BMessage(kQuitNowMessage));
+    (void)AppMessenger().SendMessage(BMessage(quit_now_message));
   });
 }
 
 // Code from Haiku's String.cpp
-void CapitalizeEachWord(std::string& string) {
-  if (CountChars(string) < 1) {
+void capitalize_each_word(std::string& string) {
+  if (count_chars(string) < 1) {
     return;
   }
 
@@ -620,34 +621,34 @@ void CapitalizeEachWord(std::string& string) {
   } while (count < length);
 }
 
-void Locale::SetCurrencySymbol(const char* symbol) {
+void Locale::set_currency_symbol(const char* symbol) {
   if (symbol) {
-    fCurrencySymbol = symbol;
+    currency_symbol_ = symbol;
   }
 }
 
-void Locale::SetCurrencySymbolPrefix(const bool& value) {
-  fPrefixSymbol = value;
+void Locale::set_currency_symbol_prefix(const bool& value) {
+  prefix_symbol_ = value;
 }
 
-void Locale::SetCurrencyDecimalPlace(const uint8 place) {
-  fCurrencyDecimalPlace = place;
+void Locale::set_currency_decimal_place(const uint8 place) {
+  currency_decimal_place_ = place;
 }
 
-const char* GetCurrencyOnlyMask() {
+const char* get_currency_only_mask() {
   return "zxcvbnm/"
          "<>?asdfghjkl;':\"qwertyuiop[]\\{}|`-=~!@#%^&*()_"
          "à¡™∞ô¶•«»–≠œ∑é®†øπ‘¬å∫∂ƒ©Ωﬁ∆◊æäñ≈ç√ßñµ…÷";
 }
 
-void IllegalCharsToEntities(std::string* string) {
+void illegal_chars_to_entities(std::string* string) {
   if (!string) {
     return;
   }
 
-  ReplaceAll(*string, "<", "&lt;");
-  ReplaceAll(*string, ">", "&gt;");
-  ReplaceAll(*string, "&", "&amp;");
-  ReplaceAll(*string, "'", "&apos;");
-  ReplaceAll(*string, "\"", "&quot;");
+  replace_all(*string, "<", "&lt;");
+  replace_all(*string, ">", "&gt;");
+  replace_all(*string, "&", "&amp;");
+  replace_all(*string, "'", "&apos;");
+  replace_all(*string, "\"", "&quot;");
 }

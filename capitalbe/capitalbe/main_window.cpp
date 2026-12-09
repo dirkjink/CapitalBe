@@ -65,39 +65,39 @@ namespace {
 
 // Shows \a window centered in \a frame on its own thread (Haiku:
 // new Window(); window->CenterIn(frame); window->Show()).
-void ShowCentered(std::unique_ptr<BWindow> window, const gfx::Rect& frame) {
+void show_centered(std::unique_ptr<BWindow> window, const gfx::Rect& frame) {
   window->CenterIn(frame);
   window->Show();
   (void)BLooper::Run(std::move(window));
 }
 
 // Shows \a window where it is.
-void ShowWindow(std::unique_ptr<BWindow> window) {
+void show_window(std::unique_ptr<BWindow> window) {
   window->Show();
   (void)BLooper::Run(std::move(window));
 }
 
-std::string PathString(const std::filesystem::path& path) {
+std::string path_string(const std::filesystem::path& path) {
   const std::u8string utf8 = path.u8string();
   return std::string(utf8.begin(), utf8.end());
 }
 
-std::filesystem::path PathFromString(std::string_view string) {
+std::filesystem::path path_from_string(std::string_view string) {
   return std::filesystem::path(std::u8string(string.begin(), string.end()));
 }
 
 // The settings of a ledger (Haiku: attributes of the file) are fields of the
 // preferences, named after the setting and the ledger's path.
-std::string LedgerKey(const char* setting,
-                      const std::filesystem::path& ledger) {
-  return std::string(setting) + ":" + PathString(ledger);
+std::string ledger_key(const char* setting,
+                       const std::filesystem::path& ledger) {
+  return std::string(setting) + ":" + path_string(ledger);
 }
 
-const int32 kMaxRecentLedgers = 9;
+const int32 max_recent_ledgers = 9;
 
 }  // namespace
 
-bool LedgerFileFilter::IsValid(const std::filesystem::path& path) const {
+bool LedgerFileFilter::is_valid(const std::filesystem::path& path) const {
   std::error_code error;
   if (!std::filesystem::is_regular_file(path, error)) {
     return false;
@@ -109,47 +109,48 @@ bool LedgerFileFilter::IsValid(const std::filesystem::path& path) const {
   }
 
   // a ledger is an SQLite 3 database
-  static const char kSQLiteHeader[] = "SQLite format 3";
-  std::array<char, sizeof(kSQLiteHeader)> header{};
+  static const char sq_lite_header[] = "SQLite format 3";
+  std::array<char, sizeof(sq_lite_header)> header{};
   std::ifstream file(path, std::ios::binary);
   if (!file.read(header.data(), header.size())) {
     return false;
   }
-  return std::memcmp(header.data(), kSQLiteHeader, sizeof(kSQLiteHeader)) == 0;
+  return std::memcmp(header.data(), sq_lite_header, sizeof(sq_lite_header)) ==
+         0;
 }
 
-std::filesystem::path LedgerLockPath(const std::filesystem::path& ledger) {
+std::filesystem::path ledger_lock_path(const std::filesystem::path& ledger) {
   std::filesystem::path lock = ledger;
   lock += ".lock";
   return lock;
 }
 
-bool IsLedgerLocked(const std::filesystem::path& ledger) {
+bool is_ledger_locked(const std::filesystem::path& ledger) {
   std::error_code error;
-  return std::filesystem::exists(LedgerLockPath(ledger), error);
+  return std::filesystem::exists(ledger_lock_path(ledger), error);
 }
 
-MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& lastFile)
+MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
     : BWindow(frame, std::string_view(), BWindowLook::Document,
               BWindowFlag::AutoUpdateSizeLimits),
-      fLastFile(lastFile),
-      fFrameBeforeZoom(frame),
-      fIsZoomed(false),
-      fLedgerClosed(false) {
+      last_file_(last_file),
+      frame_before_zoom_(frame),
+      is_zoomed_(false),
+      ledger_closed_(false) {
   std::string title = B_TRANSLATE("CapitalBe");
   title += ": ";
-  title += PathString(lastFile.filename());
+  title += path_string(last_file.filename());
   SetTitle(title);
 
-  gNegativeColor = gPreferences.GetColor("negativecolor", FailureColor());
+  negative_color = preferences.GetColor("negativecolor", failure_color());
 
-  int32 selectAcc = 0;
-  _GetFileSettings(&fFrameBeforeZoom, &selectAcc);
+  int32 select_acc = 0;
+  get_file_settings(&frame_before_zoom_, &select_acc);
 
   AddShortcut(keys::kHome, BModifier::Command,
-              std::make_unique<BMessage>(M_FIRST_TRANSACTION));
+              std::make_unique<BMessage>(m_first_transaction));
   AddShortcut(keys::kEnd, BModifier::Command,
-              std::make_unique<BMessage>(M_LAST_TRANSACTION));
+              std::make_unique<BMessage>(m_last_transaction));
 
   SetSizeLimits(520, 30000, 290, 30000);
   if (frame.Width() < 520) {
@@ -164,22 +165,22 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& lastFile)
   auto menu = std::make_unique<BMenu>(B_TRANSLATE("CapitalBe"));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_OPTIONS_WINDOW), ','));
+      std::make_unique<BMessage>(m_show_options_window), ','));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Go to filter"), std::make_unique<BMessage>(M_FOCUS_FILTER),
+      B_TRANSLATE("Go to filter"), std::make_unique<BMessage>(m_focus_filter),
       'F'));
-  auto clearFilterItem = std::make_unique<BMenuItem>(
-      B_TRANSLATE("Clear filter"), std::make_unique<BMessage>(M_CLEAR_FILTER),
+  auto clear_filter_item = std::make_unique<BMenuItem>(
+      B_TRANSLATE("Clear filter"), std::make_unique<BMessage>(m_clear_filter),
       'L');
-  BMenuItem* clearFilter = clearFilterItem.get();
-  menu->AddItem(std::move(clearFilterItem));
+  BMenuItem* clear_filter = clear_filter_item.get();
+  menu->AddItem(std::move(clear_filter_item));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Help" B_UTF8_ELLIPSIS), std::make_unique<BMessage>(M_HELP)));
   menu->AddItem(
       std::make_unique<BMenuItem>(B_TRANSLATE("Report a bug" B_UTF8_ELLIPSIS),
-                                  std::make_unique<BMessage>(M_REPORT_BUG)));
+                                  std::make_unique<BMessage>(m_report_bug)));
   auto item =
       std::make_unique<BMenuItem>(B_TRANSLATE("About CapitalBe"),
                                   std::make_unique<BMessage>(kAboutRequested));
@@ -198,258 +199,260 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& lastFile)
 
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Categories" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_CATEGORY_WINDOW)));
+      std::make_unique<BMessage>(m_show_category_window)));
   menu->AddSeparatorItem();
   menu->AddItem(
       std::make_unique<BMenuItem>(B_TRANSLATE("New ledger" B_UTF8_ELLIPSIS),
-                                  std::make_unique<BMessage>(M_FILE_NEW)));
+                                  std::make_unique<BMessage>(m_file_new)));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Open" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_FILE_OPEN), 'O'));
+      std::make_unique<BMessage>(m_file_open), 'O'));
   // Haiku: BRecentFilesList; here the last ledgers from the preferences
-  menu->AddItem(std::make_unique<BMenuItem>(_RecentLedgersMenu()));
+  menu->AddItem(std::make_unique<BMenuItem>(recent_ledgers_menu()));
   menu->AddSeparatorItem();
 
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Import from QIF file" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_IMPORT_PANEL)));
+      std::make_unique<BMessage>(m_show_import_panel)));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Export to QIF file" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_EXPORT_PANEL)));
+      std::make_unique<BMessage>(m_show_export_panel)));
   bar->AddItem(std::make_unique<BMenuItem>(std::move(menu)));
 
   menu = std::make_unique<BMenu>(B_TRANSLATE("Account"));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Reconcile" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_RECONCILE_WINDOW), 'R'));
+      std::make_unique<BMessage>(m_show_reconcile_window), 'R'));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("New" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_NEW_ACCOUNT)));
+      std::make_unique<BMessage>(m_show_new_account)));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Delete" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_DELETE_ACCOUNT)));
-  auto closedItem = std::make_unique<BMenuItem>(
-      B_TRANSLATE("Close"), std::make_unique<BMessage>(M_CLOSE_ACCOUNT));
-  fAccountClosedItem = closedItem.get();
-  menu->AddItem(std::move(closedItem));
+      std::make_unique<BMessage>(m_delete_account)));
+  auto closed_item = std::make_unique<BMenuItem>(
+      B_TRANSLATE("Close"), std::make_unique<BMessage>(m_close_account));
+  account_closed_item_ = closed_item.get();
+  menu->AddItem(std::move(closed_item));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_ACCOUNT_SETTINGS)));
+      std::make_unique<BMessage>(m_show_account_settings)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Previous"), std::make_unique<BMessage>(M_PREVIOUS_ACCOUNT),
+      B_TRANSLATE("Previous"), std::make_unique<BMessage>(m_previous_account),
       keys::kUpArrow, BModifier::Command | BModifier::Shift));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Next"), std::make_unique<BMessage>(M_NEXT_ACCOUNT),
+      B_TRANSLATE("Next"), std::make_unique<BMessage>(m_next_account),
       keys::kDownArrow, BModifier::Command | BModifier::Shift));
   bar->AddItem(std::make_unique<BMenuItem>(std::move(menu)));
 
   menu = std::make_unique<BMenu>(B_TRANSLATE("Transaction"));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Edit" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_EDIT_TRANSACTION), 'E'));
+      std::make_unique<BMessage>(m_edit_transaction), 'E'));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Use as filter"),
-      std::make_unique<BMessage>(M_USE_FOR_FILTER), 'U'));
+      std::make_unique<BMessage>(m_use_for_filter), 'U'));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Use as new transaction"),
-      std::make_unique<BMessage>(M_USE_TRANSACTION), 'N'));
+      std::make_unique<BMessage>(m_use_transaction), 'N'));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Enter a transfer" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_ENTER_TRANSFER), 'T'));
+      std::make_unique<BMessage>(m_enter_transfer), 'T'));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Delete"), std::make_unique<BMessage>(M_DELETE_TRANSACTION)));
+      B_TRANSLATE("Delete"), std::make_unique<BMessage>(m_delete_transaction)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Schedule this transaction" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SCHEDULE_TRANSACTION)));
+      std::make_unique<BMessage>(m_schedule_transaction)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Previous"),
-      std::make_unique<BMessage>(M_PREVIOUS_TRANSACTION), keys::kUpArrow));
+      std::make_unique<BMessage>(m_previous_transaction), keys::kUpArrow));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Next"), std::make_unique<BMessage>(M_NEXT_TRANSACTION),
+      B_TRANSLATE("Next"), std::make_unique<BMessage>(m_next_transaction),
       keys::kDownArrow));
   bar->AddItem(std::make_unique<BMenuItem>(std::move(menu)));
 
   menu = std::make_unique<BMenu>(B_TRANSLATE("Tools"));
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Budget"), std::make_unique<BMessage>(M_SHOW_BUDGET_WINDOW)));
+      B_TRANSLATE("Budget"), std::make_unique<BMessage>(m_show_budget_window)));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Reports"),
-      std::make_unique<BMessage>(M_SHOW_REPORTS_WINDOW)));
+      std::make_unique<BMessage>(m_show_reports_window)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Scheduled transactions"),
-      std::make_unique<BMessage>(M_SHOW_SCHEDULED_WINDOW)));
+      std::make_unique<BMessage>(m_show_scheduled_window)));
   bar->AddItem(std::make_unique<BMenuItem>(std::move(menu)));
 
   // Help icon menu
-  auto helpBar = std::make_unique<BMenuBar>("helpbar");
+  auto help_bar = std::make_unique<BMenuBar>("helpbar");
   {
-    auto helpIcon = getHelpIcon();
-    helpBar->AddItem(std::make_unique<IconMenuItem>(
-        "", std::make_unique<BMessage>(M_HELP), helpIcon.get(), kMiniIconSize));
+    auto help_icon = get_help_icon();
+    help_bar->AddItem(
+        std::make_unique<IconMenuItem>("", std::make_unique<BMessage>(M_HELP),
+                                       help_icon.get(), mini_icon_size));
   }
 
   // We load the financial data before we create any of the views because the
   // notifications are not sent and startup time is *significantly* reduced
-  _LoadData();
-  _AddRecentLedger();
+  load_data();
+  add_recent_ledger();
 
-  auto registerView = std::make_unique<RegisterView>("registerview", selectAcc);
-  fRegisterView = registerView.get();
+  auto register_view =
+      std::make_unique<RegisterView>("registerview", select_acc);
+  register_view_ = register_view.get();
 
   // File panels: the system's dialogs, with titles and start folders
   std::string temp = B_TRANSLATE("CapitalBe");
   temp += ": ";
-  const std::string directory = PathString(fLastFile.parent_path());
+  const std::string directory = path_string(last_file_.parent_path());
 
-  fNewPanel = std::make_unique<BFilePanel>(
+  new_panel_ = std::make_unique<BFilePanel>(
       BFilePanelMode::Save, AppMessenger(), directory, BNodeFlavor::File, false,
-      std::make_unique<BMessage>(M_FILE_NEW));
-  fNewPanel->SetTitle(temp + B_TRANSLATE("New ledger"));
+      std::make_unique<BMessage>(m_file_new));
+  new_panel_->SetTitle(temp + B_TRANSLATE("New ledger"));
 
-  fOpenPanel = std::make_unique<BFilePanel>(
+  open_panel_ = std::make_unique<BFilePanel>(
       BFilePanelMode::Open, AppMessenger(), directory, BNodeFlavor::File, false,
-      std::make_unique<BMessage>(M_FILE_OPEN));
-  fOpenPanel->SetTitle(temp + B_TRANSLATE("Open ledger"));
+      std::make_unique<BMessage>(m_file_open));
+  open_panel_->SetTitle(temp + B_TRANSLATE("Open ledger"));
 
-  fImportPanel = std::make_unique<BFilePanel>(
+  import_panel_ = std::make_unique<BFilePanel>(
       BFilePanelMode::Open, BMessenger(this), std::string_view(),
-      BNodeFlavor::File, false, std::make_unique<BMessage>(M_IMPORT_ACCOUNT));
-  fImportPanel->SetTitle(temp + B_TRANSLATE("Import"));
-  fImportPanel->AddFilter("QIF", "qif");
-  fImportPanel->AddFilter(B_TRANSLATE("All files"), "*");
+      BNodeFlavor::File, false, std::make_unique<BMessage>(m_import_account));
+  import_panel_->SetTitle(temp + B_TRANSLATE("Import"));
+  import_panel_->AddFilter("QIF", "qif");
+  import_panel_->AddFilter(B_TRANSLATE("All files"), "*");
 
-  fExportPanel = std::make_unique<BFilePanel>(
+  export_panel_ = std::make_unique<BFilePanel>(
       BFilePanelMode::Save, BMessenger(this), std::string_view(),
-      BNodeFlavor::File, false, std::make_unique<BMessage>(M_EXPORT_ACCOUNT));
-  fExportPanel->SetTitle(temp + B_TRANSLATE("Export"));
+      BNodeFlavor::File, false, std::make_unique<BMessage>(m_export_account));
+  export_panel_->SetTitle(temp + B_TRANSLATE("Export"));
 
-  SetNotifyTarget(this);
-  gDatabase.AddObserver(this);
+  set_notify_target(this);
+  database.add_observer(this);
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseSmallSpacing)
       .SetInsets(0)
       .AddGroup(BOrientation::Horizontal, 0.0f)
       .Add(std::move(bar), 1.0f)
-      .Add(std::move(helpBar), 0.0f)
+      .Add(std::move(help_bar), 0.0f)
       .End()
-      .Add(std::move(registerView));
+      .Add(std::move(register_view));
 
-  clearFilter->SetTarget(
+  clear_filter->SetTarget(
       BMessenger(FindView("registerview")->FindView("filterview")));
 
-  MoveTo(fFrameBeforeZoom.LeftTop());
-  ResizeTo(fFrameBeforeZoom.Width(), fFrameBeforeZoom.Height());
+  MoveTo(frame_before_zoom_.LeftTop());
+  ResizeTo(frame_before_zoom_.Width(), frame_before_zoom_.Height());
 
   // If file was zoomed when closing last, zoom it again at launch
-  if (fIsZoomed) {
-    fIsZoomed = false;
+  if (is_zoomed_) {
+    is_zoomed_ = false;
     BWindow::Zoom();
   }
 
-  HandleScheduledTransactions();
-  BMessage message(M_RUN_SCHEDULED_TRANSACTIONS);
-  fRunner = std::make_unique<BMessageRunner>(
+  handle_scheduled_transactions();
+  BMessage message(m_run_scheduled_transactions);
+  runner_ = std::make_unique<BMessageRunner>(
       BMessenger(this), message, std::chrono::seconds(30));  // Every 30 seconds
 }
 
-MainWindow::~MainWindow() { _CloseLedger(); }
+MainWindow::~MainWindow() { close_ledger(); }
 
-void MainWindow::_CloseLedger() {
-  if (fLedgerClosed) {
+void MainWindow::close_ledger() {
+  if (ledger_closed_) {
     return;
   }
-  fLedgerClosed = true;
+  ledger_closed_ = true;
 
-  _SetFileSettings();
-  _SetFileLock(false);
+  set_file_settings();
+  set_file_lock(false);
 
-  gDatabase.RemoveObserver(this);
+  database.remove_observer(this);
 }
 
 bool MainWindow::QuitRequested() {
-  prefsLock.Lock();
-  (void)gPreferences.RemoveName("mainframe");
-  (void)gPreferences.AddRect("mainframe", Frame());
-  (void)gPreferences.RemoveName("lastfile");
-  (void)gPreferences.AddString("lastfile", PathString(fLastFile));
-  prefsLock.Unlock();
+  prefs_lock.Lock();
+  (void)preferences.RemoveName("mainframe");
+  (void)preferences.AddRect("mainframe", Frame());
+  (void)preferences.RemoveName("lastfile");
+  (void)preferences.AddString("lastfile", path_string(last_file_));
+  prefs_lock.Unlock();
 
   (void)AppMessenger().SendMessage(kQuitRequested);
   return true;
 }
 
 void MainWindow::MessageReceived(BMessage* msg) {
-  if (DispatchNotification(msg)) {
+  if (dispatch_notification(msg)) {
     return;
   }
 
-  Account* acc = gDatabase.CurrentAccount();
+  Account* acc = database.current_account();
 
   switch (msg->what) {
-    case M_CLOSE_LEDGER: {
+    case m_close_ledger: {
       // App opens another ledger: close this one before answering, so
       // that the app knows it is done, then quit without asking the
       // app to quit as well (QuitRequested() does that)
-      _CloseLedger();
+      close_ledger();
       (void)msg->SendReply(kReply);
       Quit();
       break;
     }
-    case M_DELETE_ACCOUNT_CONFIRMED: {
+    case m_delete_account_confirmed: {
       if (msg->GetInt32("which", 1) != 0 || !acc) {
         break;
       }
 
-      int32 index = gDatabase.IndexOf(acc);
+      int32 index = database.index_of(acc);
 
-      if (gDatabase.CountAccounts() < 2) {  // deleting the last account
-        gDatabase.SetCurrentAccount(-1);
-        if (gDatabase.CurrentAccount() != NULL) {
-          gDatabase.CurrentAccount()->SetCurrentTransaction(
+      if (database.count_accounts() < 2) {  // deleting the last account
+        database.set_current_account(-1);
+        if (database.current_account() != NULL) {
+          database.current_account()->set_current_transaction(
               static_cast<uint32>(-1));
         }
       } else if (index == 0) {
-        gDatabase.SetCurrentAccount(1);
+        database.set_current_account(1);
       } else if (index > 0) {
-        gDatabase.SetCurrentAccount(index - 1);
+        database.set_current_account(index - 1);
       }
 
-      gDatabase.RemoveAccount(acc);
+      database.remove_account(acc);
       break;
     }
-    case M_FOCUS_FILTER: {
+    case m_focus_filter: {
       BView* target =
           FindView("registerview")->FindView("filterview")->FindView("payee");
       target->MakeFocus(true);
       break;
     }
     case M_HELP: {
-      openDocumentation("start.html", NULL);
+      open_documentation("start.html", NULL);
       break;
     }
-    case M_REPORT_BUG: {
+    case m_report_bug: {
       // Open issue tracker in browser
-      OpenUrl(kIssuesURL);
+      open_url(issues_url);
       break;
     }
-    case M_SHOW_NEW_ACCOUNT: {
-      ShowCentered(std::make_unique<AccountSettingsWindow>(nullptr), Frame());
+    case m_show_new_account: {
+      show_centered(std::make_unique<AccountSettingsWindow>(nullptr), Frame());
       break;
     }
-    case M_SHOW_ACCOUNT_SETTINGS: {
+    case m_show_account_settings: {
       if (!acc) {
         break;
       }
 
-      if (acc->IsClosed()) {
-        ShowAlert(
+      if (acc->is_closed()) {
+        show_alert(
             B_TRANSLATE("Closed account"),
             B_TRANSLATE("This account is closed, and the settings cannot be "
                         "edited. Please "
@@ -458,25 +461,25 @@ void MainWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      ShowCentered(std::make_unique<AccountSettingsWindow>(acc), Frame());
+      show_centered(std::make_unique<AccountSettingsWindow>(acc), Frame());
       break;
     }
-    case M_DELETE_ACCOUNT: {
+    case m_delete_account: {
       if (!acc) {
         break;
       }
 
-      uint32 scheduledTransactions =
-          gDatabase.CountScheduledTransactions(static_cast<int>(acc->GetID()));
+      uint32 scheduled_transactions = database.count_scheduled_transactions(
+          static_cast<int>(acc->get_id()));
       std::string text;
-      if (scheduledTransactions > 0) {
+      if (scheduled_transactions > 0) {
         // Haiku: BStringFormat with an ICU plural pattern
-        text = Format(B_TRANSLATE_PLURAL("This account has %d scheduled "
+        text = format(B_TRANSLATE_PLURAL("This account has %d scheduled "
                                          "transaction that will be removed.",
                                          "This account has %d scheduled "
                                          "transactions that will be removed.",
-                                         scheduledTransactions),
-                      static_cast<int>(scheduledTransactions));
+                                         scheduled_transactions),
+                      static_cast<int>(scheduled_transactions));
         text += "\n\n";
       }
 
@@ -491,17 +494,17 @@ void MainWindow::MessageReceived(BMessage* msg) {
                                    std::string_view(), BButtonWidth::AsUsual,
                                    BAlertType::Stop),
           std::make_unique<BInvoker>(
-              std::make_unique<BMessage>(M_DELETE_ACCOUNT_CONFIRMED),
+              std::make_unique<BMessage>(m_delete_account_confirmed),
               BMessenger(this)));
       break;
     }
-    case M_PREVIOUS_ACCOUNT: {
-      if (gDatabase.CountAccounts() < 2) {
+    case m_previous_account: {
+      if (database.count_accounts() < 2) {
         break;
       }
 
-      int32 index = gDatabase.IndexOf(acc);
-      if (index < 1 || index > gDatabase.CountAccounts() - 1) {
+      int32 index = database.index_of(acc);
+      if (index < 1 || index > database.count_accounts() - 1) {
         break;
       }
 
@@ -510,16 +513,16 @@ void MainWindow::MessageReceived(BMessage* msg) {
       // the selecting which then generates the proper notification instead of
       // tweaking the database via SetCurrentAccount. Man, I hate hacks
       // sometimes. :/
-      fRegisterView->SelectAccount(index - 1);
+      register_view_->select_account(index - 1);
       break;
     }
-    case M_NEXT_ACCOUNT: {
-      if (gDatabase.CountAccounts() < 2) {
+    case m_next_account: {
+      if (database.count_accounts() < 2) {
         break;
       }
 
-      int32 index = gDatabase.IndexOf(acc);
-      if (index < 0 || index >= gDatabase.CountAccounts() - 1) {
+      int32 index = database.index_of(acc);
+      if (index < 0 || index >= database.count_accounts() - 1) {
         break;
       }
 
@@ -528,45 +531,45 @@ void MainWindow::MessageReceived(BMessage* msg) {
       // the selecting which then generates the proper notification instead of
       // tweaking the database via SetCurrentAccount. Man, I hate hacks
       // sometimes. :/
-      fRegisterView->SelectAccount(index + 1);
+      register_view_->select_account(index + 1);
       break;
     }
     case kSimpleData: {
       (void)AppMessenger().SendMessage(*msg);
       break;
     }
-    case M_FILE_NEW: {
-      (void)fNewPanel->Show();
+    case m_file_new: {
+      (void)new_panel_->Show();
       break;
     }
-    case M_FILE_OPEN: {
-      (void)fOpenPanel->Show();
+    case m_file_open: {
+      (void)open_panel_->Show();
       break;
     }
-    case M_OPEN_RECENT: {
+    case m_open_recent: {
       // a ledger of the recent menu: the app opens it as from the panel
-      BMessage open(M_FILE_OPEN);
+      BMessage open(m_file_open);
       (void)open.AddString("paths",
                            msg->GetString("paths", std::string_view()));
       (void)AppMessenger().SendMessage(open);
       break;
     }
-    case M_SHOW_IMPORT_PANEL: {
-      (void)fImportPanel->Show();
+    case m_show_import_panel: {
+      (void)import_panel_->Show();
       break;
     }
-    case M_IMPORT_ACCOUNT: {
+    case m_import_account: {
       auto found = msg->FindString("paths");
       if (!found.has_value()) {
         break;
       }
-      const std::filesystem::path path = PathFromString(*found);
+      const std::filesystem::path path = path_from_string(*found);
 
-      if (!gDatabase.ImportFile(path)) {
+      if (!database.import_file(path)) {
         std::string errmsg(B_TRANSLATE(
             "Could not import the data in the file '%%FILENAME%%'"));
-        ReplaceAll(errmsg, "%%FILENAME%%", PathString(path.filename()));
-        ShowAlert(
+        replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
+        show_alert(
             errmsg.c_str(),
             B_TRANSLATE(
                 "This happens when the kind of file is not "
@@ -575,12 +578,12 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
       break;
     }
-    case M_SHOW_EXPORT_PANEL: {
-      fExportPanel->SetSaveText(_GenerateFileName());
-      (void)fExportPanel->Show();
+    case m_show_export_panel: {
+      export_panel_->SetSaveText(generate_file_name());
+      (void)export_panel_->Show();
       break;
     }
-    case M_EXPORT_ACCOUNT: {
+    case m_export_account: {
       auto dir = msg->FindString("directory");
       auto name = msg->FindString("name");
       if (!dir.has_value() || !name.has_value()) {
@@ -588,89 +591,90 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
 
       const std::filesystem::path path =
-          PathFromString(*dir) / PathFromString(*name);
+          path_from_string(*dir) / path_from_string(*name);
 
-      if (!gDatabase.ExportFile(path)) {
+      if (!database.export_file(path)) {
         std::string errmsg(B_TRANSLATE(
             "Could not export your financial data to the file '%%FILENAME%%'"));
-        ReplaceAll(errmsg, "%%FILENAME%%", PathString(path.filename()));
-        ShowAlert(errmsg.c_str(),
-                  B_TRANSLATE("This really shouldn't happen, so you probably "
-                              "should report a bug for this."));
+        replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
+        show_alert(errmsg.c_str(),
+                   B_TRANSLATE("This really shouldn't happen, so you probably "
+                               "should report a bug for this."));
       }
       break;
     }
-    case M_CLOSE_ACCOUNT: {
+    case m_close_account: {
       if (!acc) {
         break;
       }
 
-      if (acc->IsClosed()) {
-        gDatabase.ReopenAccount(acc);
+      if (acc->is_closed()) {
+        database.reopen_account(acc);
       } else {
-        gDatabase.CloseAccount(acc);
+        database.close_account(acc);
       }
       break;
     }
-    case M_PREVIOUS_TRANSACTION: {
-      fRegisterView->SelectPreviousTransaction();
+    case m_previous_transaction: {
+      register_view_->select_previous_transaction();
       break;
     }
-    case M_NEXT_TRANSACTION: {
-      fRegisterView->SelectNextTransaction();
+    case m_next_transaction: {
+      register_view_->select_next_transaction();
       break;
     }
-    case M_FIRST_TRANSACTION: {
-      fRegisterView->SelectFirstTransaction();
+    case m_first_transaction: {
+      register_view_->select_first_transaction();
       break;
     }
-    case M_LAST_TRANSACTION: {
-      fRegisterView->SelectLastTransaction();
+    case m_last_transaction: {
+      register_view_->select_last_transaction();
       break;
     }
-    case M_DELETE_TRANSACTION: {
+    case m_delete_transaction: {
       if (!acc) {
         break;
       }
 
-      uint32 count = acc->CountTransactions();
+      uint32 count = acc->count_transactions();
       if (!count) {
         break;
       }
 
-      uint32 item = acc->CurrentTransaction();
+      uint32 item = acc->current_transaction();
 
-      if (!fRegisterView->SelectPreviousTransaction()) {
-        fRegisterView->SelectNextTransaction();
+      if (!register_view_->select_previous_transaction()) {
+        register_view_->select_next_transaction();
       }
-      gDatabase.RemoveTransaction(item);
+      database.remove_transaction(item);
       break;
     }
-    case M_ENTER_TRANSFER: {
-      if (gDatabase.CountAccounts() < 2) {
-        ShowAlert(
+    case m_enter_transfer: {
+      if (database.count_accounts() < 2) {
+        show_alert(
             B_TRANSLATE("Not enough accounts for a transfer"),
             B_TRANSLATE(
                 "You need to have at least 2 accounts to perform a transfer."));
         break;
       }
 
-      ShowCentered(std::make_unique<TransferWindow>(BMessenger(this)), Frame());
+      show_centered(std::make_unique<TransferWindow>(BMessenger(this)),
+                    Frame());
       break;
     }
-    case M_EDIT_TRANSACTION: {
+    case m_edit_transaction: {
       if (!acc) {
         break;
       }
 
-      if (!acc->CurrentTransaction()) {
-        if (!acc->CountTransactions()) {
+      if (!acc->current_transaction()) {
+        if (!acc->count_transactions()) {
           break;
         }
       }
 
-      if (acc->IsClosed()) {
-        ShowAlert(
+      if (acc->is_closed()) {
+        show_alert(
             B_TRANSLATE("Closed account"),
             B_TRANSLATE(
                 "This transaction belongs to a closed account and cannot be "
@@ -681,81 +685,81 @@ void MainWindow::MessageReceived(BMessage* msg) {
       }
 
       TransactionData data;
-      gDatabase.GetTransaction(acc->CurrentTransaction(), acc->GetID(), data);
+      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
 
       // If category is empty it's the initial balance transaction.
       // Edit in account settings.
-      std::string category = data.NameAt(0);
+      std::string category = data.name_at(0);
       if (category == B_TRANSLATE("Opening balance")) {
-        ShowCentered(std::make_unique<AccountSettingsWindow>(acc), Frame());
+        show_centered(std::make_unique<AccountSettingsWindow>(acc), Frame());
         break;
       }
 
-      ShowCentered(std::make_unique<TransactionEditWindow>(data), Frame());
+      show_centered(std::make_unique<TransactionEditWindow>(data), Frame());
       break;
     }
-    case M_USE_TRANSACTION: {
+    case m_use_transaction: {
       if (!acc) {
         break;
       }
 
-      if (!acc->CurrentTransaction()) {
-        if (!acc->CountTransactions()) {
+      if (!acc->current_transaction()) {
+        if (!acc->count_transactions()) {
           break;
         }
       }
 
       TransactionData data;
-      gDatabase.GetTransaction(acc->CurrentTransaction(), acc->GetID(), data);
-      fRegisterView->SetCheckFields(data);
+      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
+      register_view_->set_check_fields(data);
       break;
     }
-    case M_USE_FOR_FILTER: {
-      BMessage message(M_SET_FILTER);
-      BView* target = fRegisterView->FindView("filterview");
+    case m_use_for_filter: {
+      BMessage message(m_set_filter);
+      BView* target = register_view_->FindView("filterview");
       if (target != NULL) {
         target->MessageReceived(&message);
       }
       break;
     }
-    case M_SCHEDULE_TRANSACTION: {
+    case m_schedule_transaction: {
       if (!acc) {
         break;
       }
 
-      if (!acc->CurrentTransaction()) {
-        if (!acc->CountTransactions()) {
+      if (!acc->current_transaction()) {
+        if (!acc->count_transactions()) {
           break;
         }
       }
 
-      if (acc->IsClosed()) {
-        ShowAlert(B_TRANSLATE("Closed account"),
-                  B_TRANSLATE(
-                      "You cannot schedule transactions on a closed account."),
-                  BAlertType::Warning);
+      if (acc->is_closed()) {
+        show_alert(B_TRANSLATE("Closed account"),
+                   B_TRANSLATE(
+                       "You cannot schedule transactions on a closed account."),
+                   BAlertType::Warning);
         break;
       }
 
       TransactionData data;
-      gDatabase.GetTransaction(acc->CurrentTransaction(), acc->GetID(), data);
+      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
 
-      if (data.Type().TypeCode() == TRANS_XFER) {
-        int32 destAccount = -1;
-        destAccount =
-            gDatabase.GetTransferDestination(data.GetID(), acc->GetID());
-        if (destAccount < 0) {
-          ShowAlert(B_TRANSLATE("Scheduling error"),
-                    B_TRANSLATE("Transfers generated by scheduling cannot be "
-                                "scheduled themselves."));
+      if (data.type().type_code() == trans_xfer) {
+        int32 dest_account = -1;
+        dest_account =
+            database.get_transfer_destination(data.get_id(), acc->get_id());
+        if (dest_account < 0) {
+          show_alert(B_TRANSLATE("Scheduling error"),
+                     B_TRANSLATE("Transfers generated by scheduling cannot be "
+                                 "scheduled themselves."));
           break;
         }
 
         // Scheduling from destination, get the corresponding transaction before
         // scheduling
-        if (data.Amount().IsPositive()) {
-          gDatabase.GetTransaction(acc->CurrentTransaction(),
-                                   static_cast<uint32>(destAccount), data);
+        if (data.amount().is_positive()) {
+          database.get_transaction(acc->current_transaction(),
+                                   static_cast<uint32>(dest_account), data);
         }
       }
 
@@ -763,36 +767,36 @@ void MainWindow::MessageReceived(BMessage* msg) {
       r.x1 = r.x0 + 401;
       r.y1 = r.y0 + 301;
 
-      ShowCentered(std::make_unique<ScheduleAddWindow>(r, data), Frame());
+      show_centered(std::make_unique<ScheduleAddWindow>(r, data), Frame());
       break;
     }
-    case M_RUN_SCHEDULED_TRANSACTIONS: {
-      HandleScheduledTransactions();
+    case m_run_scheduled_transactions: {
+      handle_scheduled_transactions();
       break;
     }
     case M_CREATE_TRANSFER: {
-      _CreateTransfer(msg);
+      create_transfer(msg);
       break;
     }
-    case M_SHOW_OPTIONS_WINDOW: {
-      ShowWindow(std::make_unique<PrefWindow>(Frame(), BMessenger(this)));
+    case m_show_options_window: {
+      show_window(std::make_unique<PrefWindow>(Frame(), BMessenger(this)));
       break;
     }
-    case M_SHOW_REPORTS_WINDOW: {
+    case m_show_reports_window: {
       // While it seems kind of silly to show the reports window if
       // there is no data, it seems more like a bug to not bother showing it
 
-      ShowWindow(std::make_unique<ReportWindow>(Frame()));
+      show_window(std::make_unique<ReportWindow>(Frame()));
       break;
     }
-    case M_SHOW_RECONCILE_WINDOW: {
+    case m_show_reconcile_window: {
       if (!acc) {
-        if (gDatabase.CountAccounts() < 1) {
-          ShowAlert(B_TRANSLATE("Oops!"),
-                    B_TRANSLATE("You need to have an account created in order "
-                                "to reconcile it."));
+        if (database.count_accounts() < 1) {
+          show_alert(B_TRANSLATE("Oops!"),
+                     B_TRANSLATE("You need to have an account created in order "
+                                 "to reconcile it."));
         } else {
-          ShowAlert(
+          show_alert(
               B_TRANSLATE("Oops!"),
               B_TRANSLATE(
                   "You need to select an account in order to reconcile it."));
@@ -800,29 +804,29 @@ void MainWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      ShowCentered(
+      show_centered(
           std::make_unique<ReconcileWindow>(gfx::Rect{0, 0, 701, 551}, acc),
           Frame());
       break;
     }
-    case M_SHOW_SCHEDULED_WINDOW: {
-      ShowCentered(
+    case m_show_scheduled_window: {
+      show_centered(
           std::make_unique<ScheduleListWindow>(gfx::Rect{100, 100, 601, 426}),
           Frame());
       break;
     }
-    case M_SHOW_BUDGET_WINDOW: {
-      ShowWindow(std::make_unique<BudgetWindow>(Frame()));
+    case m_show_budget_window: {
+      show_window(std::make_unique<BudgetWindow>(Frame()));
       break;
     }
-    case M_SHOW_CATEGORY_WINDOW: {
-      ShowCentered(
+    case m_show_category_window: {
+      show_centered(
           std::make_unique<CategoryWindow>(gfx::Rect{100, 100, 601, 426}),
           Frame());
       break;
     }
-    case M_NEG_COLOR_CHANGED: {
-      BView* view = fRegisterView->FindView("transactionview");
+    case m_neg_color_changed: {
+      BView* view = register_view_->FindView("transactionview");
       if (view != NULL) {
         // the list is named "TransactionList" (master looked for
         // "RegisterList", which does not exist, so it never repainted)
@@ -843,110 +847,112 @@ void MainWindow::MessageReceived(BMessage* msg) {
 void MainWindow::Zoom(gfx::Point /*origin*/, float /*width*/,
                       float /*height*/) {
   gfx::Rect frame = Frame();
-  if (!fIsZoomed) {
-    fIsZoomed = true;
-    fFrameBeforeZoom = frame;
+  if (!is_zoomed_) {
+    is_zoomed_ = true;
+    frame_before_zoom_ = frame;
     // Haiku: the height of BScreen's frame; NewGUI's windows have no
     // BScreen, MoveOnScreen() fits a large height into the usable area
-    MoveTo(gfx::Point{fFrameBeforeZoom.x0, 0});
-    ResizeTo(fFrameBeforeZoom.Width(), 30000);
+    MoveTo(gfx::Point{frame_before_zoom_.x0, 0});
+    ResizeTo(frame_before_zoom_.Width(), 30000);
     MoveOnScreen(BMoveOnScreenFlag::MoveIfPartiallyOffscreen);
   } else {
-    fIsZoomed = false;
-    MoveTo(gfx::Point{frame.x0, fFrameBeforeZoom.y0});
-    ResizeTo(frame.Width(), fFrameBeforeZoom.Height());
+    is_zoomed_ = false;
+    MoveTo(gfx::Point{frame.x0, frame_before_zoom_.y0});
+    ResizeTo(frame.Width(), frame_before_zoom_.Height());
   }
 }
 
-std::string MainWindow::_GenerateFileName() {
+std::string MainWindow::generate_file_name() {
   std::string filename("%ledgerName%.qif");
-  ReplaceAll(filename, "%ledgerName%", PathString(fLastFile.filename()));
+  replace_all(filename, "%ledgerName%", path_string(last_file_.filename()));
   return filename;
 }
 
-std::unique_ptr<BMenu> MainWindow::_RecentLedgersMenu() {
+std::unique_ptr<BMenu> MainWindow::recent_ledgers_menu() {
   auto menu = std::make_unique<BMenu>(B_TRANSLATE("Open recent"));
-  auto recent = gPreferences.FindStrings("recentledgers");
+  auto recent = preferences.FindStrings("recentledgers");
   if (recent.has_value()) {
     for (const std::string& ledger : *recent) {
-      auto message = std::make_unique<BMessage>(M_OPEN_RECENT);
+      auto message = std::make_unique<BMessage>(m_open_recent);
       (void)message->AddString("paths", ledger);
       menu->AddItem(std::make_unique<BMenuItem>(
-          PathString(PathFromString(ledger).filename()), std::move(message)));
+          path_string(path_from_string(ledger).filename()),
+          std::move(message)));
     }
   }
   return menu;
 }
 
-void MainWindow::_AddRecentLedger() {
-  const std::string ledger = PathString(fLastFile);
+void MainWindow::add_recent_ledger() {
+  const std::string ledger = path_string(last_file_);
   std::vector<std::string> recent;
-  prefsLock.Lock();
-  if (auto found = gPreferences.FindStrings("recentledgers");
+  prefs_lock.Lock();
+  if (auto found = preferences.FindStrings("recentledgers");
       found.has_value()) {
     recent = *found;
   }
   std::erase(recent, ledger);
   recent.insert(recent.begin(), ledger);
-  if (recent.size() > static_cast<size_t>(kMaxRecentLedgers)) {
-    recent.resize(kMaxRecentLedgers);
+  if (recent.size() > static_cast<size_t>(max_recent_ledgers)) {
+    recent.resize(max_recent_ledgers);
   }
-  (void)gPreferences.RemoveName("recentledgers");
-  (void)gPreferences.AddStrings("recentledgers", recent);
-  prefsLock.Unlock();
+  (void)preferences.RemoveName("recentledgers");
+  (void)preferences.AddStrings("recentledgers", recent);
+  prefs_lock.Unlock();
 }
 
-void MainWindow::_GetFileSettings(gfx::Rect* winFrame, int32* selectAcc) {
-  prefsLock.Lock();
-  fIsZoomed = gPreferences.GetBool(LedgerKey("window_zoom", fLastFile), false);
-  if (auto frame = gPreferences.FindRect(LedgerKey("window_frame", fLastFile));
+void MainWindow::get_file_settings(gfx::Rect* win_frame, int32* select_acc) {
+  prefs_lock.Lock();
+  is_zoomed_ =
+      preferences.GetBool(ledger_key("window_zoom", last_file_), false);
+  if (auto frame = preferences.FindRect(ledger_key("window_frame", last_file_));
       frame.has_value()) {
-    *winFrame = *frame;
+    *win_frame = *frame;
   }
   if (auto select =
-          gPreferences.FindInt32(LedgerKey("select_account", fLastFile));
+          preferences.FindInt32(ledger_key("select_account", last_file_));
       select.has_value()) {
-    *selectAcc = *select;
+    *select_acc = *select;
   }
-  prefsLock.Unlock();
+  prefs_lock.Unlock();
 }
 
-void MainWindow::_SetFileSettings() {
+void MainWindow::set_file_settings() {
   int32 select = 0;
-  BListView* accList =
-      dynamic_cast<BListView*>(fRegisterView->FindView("AccountList"));
-  if (accList != NULL) {
-    select = accList->CurrentSelection();
+  BListView* acc_list =
+      dynamic_cast<BListView*>(register_view_->FindView("AccountList"));
+  if (acc_list != NULL) {
+    select = acc_list->CurrentSelection();
   }
 
   gfx::Rect frame;
-  if (fIsZoomed) {
-    frame = fFrameBeforeZoom;
+  if (is_zoomed_) {
+    frame = frame_before_zoom_;
   } else {
     frame = Frame();
   }
 
-  prefsLock.Lock();
-  (void)gPreferences.SetBool(LedgerKey("window_zoom", fLastFile), fIsZoomed);
-  (void)gPreferences.SetRect(LedgerKey("window_frame", fLastFile), frame);
-  (void)gPreferences.SetInt32(LedgerKey("select_account", fLastFile), select);
-  prefsLock.Unlock();
+  prefs_lock.Lock();
+  (void)preferences.SetBool(ledger_key("window_zoom", last_file_), is_zoomed_);
+  (void)preferences.SetRect(ledger_key("window_frame", last_file_), frame);
+  (void)preferences.SetInt32(ledger_key("select_account", last_file_), select);
+  prefs_lock.Unlock();
 }
 
-void MainWindow::_LoadData() {
-  if (gDatabase.OpenFile(PathString(fLastFile).c_str()) != B_OK) {
+void MainWindow::load_data() {
+  if (database.open_file(path_string(last_file_).c_str()) != Status::ok) {
     std::error_code error;
-    if (!std::filesystem::exists(fLastFile, error)) {
-      gDatabase.CreateFile(PathString(fLastFile).c_str());
-      PostMessage(M_SHOW_NEW_ACCOUNT);
+    if (!std::filesystem::exists(last_file_, error)) {
+      database.create_file(path_string(last_file_).c_str());
+      PostMessage(m_show_new_account);
     }
   }
-  _SetFileLock(true);
+  set_file_lock(true);
 }
 
-void MainWindow::_SetFileLock(bool state) {
+void MainWindow::set_file_lock(bool state) {
   std::error_code error;
-  const std::filesystem::path lock = LedgerLockPath(fLastFile);
+  const std::filesystem::path lock = ledger_lock_path(last_file_);
   if (state) {
     std::ofstream file(lock);
     file << "CapitalBe\n";
@@ -955,47 +961,48 @@ void MainWindow::_SetFileLock(bool state) {
   }
 }
 
-void MainWindow::_CreateTransfer(BMessage* msg) {
+void MainWindow::create_transfer(BMessage* msg) {
   Fixed fixed;
   time_t date;
 
-  auto fromPointer = msg->FindPointer("from");
-  auto toPointer = msg->FindPointer("to");
+  auto from_pointer = msg->FindPointer("from");
+  auto to_pointer = msg->FindPointer("to");
   auto amount = msg->FindString("amount");
   auto datestr = msg->FindString("date");
-  if (!fromPointer.has_value() || !toPointer.has_value() ||
+  if (!from_pointer.has_value() || !to_pointer.has_value() ||
       !amount.has_value() || !datestr.has_value() ||
-      gCurrentLocale.StringToCurrency(std::string(*amount).c_str(), fixed) !=
-          B_OK ||
-      gDefaultLocale.StringToDate(std::string(*datestr).c_str(), date) !=
-          B_OK) {
+      current_locale.string_to_currency(std::string(*amount).c_str(), fixed) !=
+          Status::ok ||
+      default_locale.string_to_date(std::string(*datestr).c_str(), date) !=
+          Status::ok) {
     return;
   }
 
-  Account* from = static_cast<Account*>(const_cast<void*>(*fromPointer));
-  Account* to = static_cast<Account*>(const_cast<void*>(*toPointer));
+  Account* from = static_cast<Account*>(const_cast<void*>(*from_pointer));
+  Account* to = static_cast<Account*>(const_cast<void*>(*to_pointer));
   const std::string memo(msg->GetString("memo", std::string_view()));
 
   // Now that we've gathered all the data from the message sent to us by
   // TransferWindow, we create the transactions needed for each account.
   std::string payee = B_TRANSLATE("Transfer to '%%PAYEE%%'");
-  ReplaceAll(payee, "%%PAYEE%%", to->Name());
+  replace_all(payee, "%%PAYEE%%", to->name());
 
-  uint32 transid = gDatabase.NextTransactionID();
+  uint32 transid = database.next_transaction_id();
   TransactionType type("XFER");
-  gDatabase.AddTransaction(
-      from->GetID(), transid, date, type, payee.c_str(), fixed.InvertAsCopy(),
-      B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"), memo.c_str());
+  database.add_transaction(from->get_id(), transid, date, type, payee.c_str(),
+                           fixed.invert_as_copy(),
+                           B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"),
+                           memo.c_str());
 
   payee = B_TRANSLATE("Transfer from '%%PAYEE%%'");
-  ReplaceAll(payee, "%%PAYEE%%", from->Name());
-  gDatabase.AddTransaction(
-      to->GetID(), transid, date, type, payee.c_str(), fixed,
+  replace_all(payee, "%%PAYEE%%", from->name());
+  database.add_transaction(
+      to->get_id(), transid, date, type, payee.c_str(), fixed,
       B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"), memo.c_str());
 }
 
-void MainWindow::HandleNotify(const uint64& value, const BMessage* msg) {
-  // NewGUI port: runs on this window's thread (DispatchNotification()), so
+void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
+  // NewGUI port: runs on this window's thread (dispatch_notification()), so
   // the window is not locked from outside any more
 
   if (value & WATCH_ACCOUNT) {
@@ -1007,15 +1014,15 @@ void MainWindow::HandleNotify(const uint64& value, const BMessage* msg) {
     }
 
     if (value & WATCH_SELECT || value & WATCH_CHANGE) {
-      BMessage message(M_START_FILTER);
-      BView* target = fRegisterView->FindView("filterview");
+      BMessage message(m_start_filter);
+      BView* target = register_view_->FindView("filterview");
       if (target != NULL) {
         target->MessageReceived(&message);
       }
-      if (acc->IsClosed()) {
-        fAccountClosedItem->SetLabel(B_TRANSLATE("Reopen"));
+      if (acc->is_closed()) {
+        account_closed_item_->SetLabel(B_TRANSLATE("Reopen"));
       } else {
-        fAccountClosedItem->SetLabel(B_TRANSLATE("Close"));
+        account_closed_item_->SetLabel(B_TRANSLATE("Close"));
       }
     }
   }

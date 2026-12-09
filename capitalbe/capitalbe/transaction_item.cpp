@@ -35,8 +35,8 @@ using namespace ngui;
 
 // NewGUI port: Haiku's StrokeLine() of a one pixel wide horizontal or vertical
 // line between the pixels \a a and \a b (both included, as in Haiku)
-static void StrokeLine(DrawContext& context, gfx::Point a, gfx::Point b,
-                       const gfx::Color& color) {
+static void stroke_line(DrawContext& context, gfx::Point a, gfx::Point b,
+                        const gfx::Color& color) {
   context.canvas.FillRect(
       gfx::Rect{std::min(a.x, b.x), std::min(a.y, b.y), std::max(a.x, b.x) + 1,
                 std::max(a.y, b.y) + 1},
@@ -44,38 +44,38 @@ static void StrokeLine(DrawContext& context, gfx::Point a, gfx::Point b,
 }
 
 // NewGUI port: Haiku's DrawString() at the baseline point \a where
-static void DrawString(BView* owner, DrawContext& context,
-                       const std::string& text, gfx::Point where,
-                       const gfx::Color& color) {
+static void draw_string(BView* owner, DrawContext& context,
+                        const std::string& text, gfx::Point where,
+                        const gfx::Color& color) {
   owner->Look().DrawLabel(context, text, ui_color(BColorWhich::ListBackground),
                           {}, where, &color);
 }
 
 // NewGUI port: Haiku's ConstrainClippingRegion() with the pixels of \a left
 // to \a right and \a top to \a bottom (all included); Restore() ends it
-static void ClipTo(DrawContext& context, float left, float top, float right,
-                   float bottom) {
+static void clip_to(DrawContext& context, float left, float top, float right,
+                    float bottom) {
   context.canvas.Save();
   context.canvas.ClipRect(gfx::Rect{left, top, right + 1, bottom + 1});
 }
 
 TransactionItem::TransactionItem(const TransactionData& trans)
     : BListItem(),
-      fAccount(trans.GetAccount()),
-      fCategory(""),
-      fMemo(trans.MemoAt(0)),
-      fPayee(trans.Payee()),
-      fType(trans.Type().Type()),
-      fAmount(trans.Amount()),
-      fTimeStamp(trans.GetTimeStamp()),
-      fDate(trans.Date()),
-      fStatus(trans.Status()),
-      fID(trans.GetID()) {
-  if (trans.CountCategories() > 1) {
-    fCategory = B_TRANSLATE_ALL("Split", "CommonTerms",
+      account_(trans.get_account()),
+      category_(""),
+      memo_(trans.memo_at(0)),
+      payee_(trans.payee()),
+      type_(trans.type().type()),
+      amount_(trans.amount()),
+      time_stamp_(trans.get_time_stamp()),
+      date_(trans.date()),
+      status_(trans.status()),
+      id_(trans.get_id()) {
+  if (trans.count_categories() > 1) {
+    category_ = B_TRANSLATE_ALL("Split", "CommonTerms",
                                 "The noun 'split', as in 'a split-category'");
   } else {
-    fCategory = trans.NameAt(0);
+    category_ = trans.name_at(0);
   }
 }
 
@@ -83,7 +83,7 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
                                gfx::Rect frame, const gfx::Color& /*textColor*/,
                                bool /*complete*/) {
   std::string string;
-  Locale locale = fAccount->GetLocale();
+  Locale locale = account_->get_locale();
 
   BListView* list = (BListView*)owner;
   int32 index = list->IndexOf(this);
@@ -99,144 +99,154 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
         gfx::Paint{.color = ui_color(BColorWhich::ListSelectedBackground)});
     context.canvas.StrokeRect(
         gfx::Rect{frame.x0, frame.y0, frame.x1, frame.y1 - 1},
-        gfx::Paint{.color = ui_color(fStatus == TRANS_RECONCILED
+        gfx::Paint{.color = ui_color(status_ == TRANS_RECONCILED
                                          ? BColorWhich::ToolTipBackground
                                          : BColorWhich::ControlHighlight)});
-  } else if (fStatus == TRANS_RECONCILED) {
-    gfx::Color menuBackground = ui_color(BColorWhich::MenuBackground);
+  } else if (status_ == TRANS_RECONCILED) {
+    gfx::Color menu_background = ui_color(BColorWhich::MenuBackground);
     context.canvas.FillRect(
         frame, gfx::Paint{.color = TintColor(
-                              menuBackground,
-                              GetMutedTint(menuBackground, CB_MUTED_BG))});
-    StrokeLine(context, {r.left, r.bottom}, {r.right, r.bottom},
-               ui_color(BColorWhich::ControlText));
+                              menu_background,
+                              get_muted_tint(menu_background, cb_muted_bg))});
+    stroke_line(context, {r.left, r.bottom}, {r.right, r.bottom},
+                ui_color(BColorWhich::ControlText));
   } else {
     gfx::Color background = ui_color(BColorWhich::ListBackground);
     if (index % 2 == 1) {  // darken odd row
-      background = TintColor(background, GetMutedTint(background, CB_ALT_ROW));
+      background =
+          TintColor(background, get_muted_tint(background, cb_alt_row));
     }
 
     context.canvas.FillRect(frame, gfx::Paint{.color = background});
   }
-  StrokeLine(context, {r.left, r.bottom}, {r.right, r.bottom},
-             ui_color(BColorWhich::ControlText));
+  stroke_line(context, {r.left, r.bottom}, {r.right, r.bottom},
+              ui_color(BColorWhich::ControlText));
 
-  float textTint = kNoTint;
-  gfx::Color textColor;
+  float text_tint = kNoTint;
+  gfx::Color text_color;
   if (IsSelected()) {
-    textColor = ui_color(BColorWhich::ListSelectedItemText);
-    if (fAccount->IsClosed()) {
+    text_color = ui_color(BColorWhich::ListSelectedItemText);
+    if (account_->is_closed()) {
       // Gray out all transactions from closed accounts
-      textTint = GetMutedTint(ui_color(BColorWhich::ListSelectedBackground),
-                              CB_MUTED_TEXT);
+      text_tint = get_muted_tint(ui_color(BColorWhich::ListSelectedBackground),
+                                 cb_muted_text);
     }
   } else {
-    textColor = ui_color(BColorWhich::ListItemText);
-    if (fAccount->IsClosed()) {
-      textTint =
-          GetMutedTint(ui_color(BColorWhich::ListBackground), CB_MUTED_TEXT);
+    text_color = ui_color(BColorWhich::ListItemText);
+    if (account_->is_closed()) {
+      text_tint =
+          get_muted_tint(ui_color(BColorWhich::ListBackground), cb_muted_text);
     }
   }
 
-  gfx::Color highColor = TintColor(textColor, textTint);
-  const gfx::Color borderColor = ui_color(BColorWhich::ControlBorder);
+  gfx::Color high_color = TintColor(text_color, text_tint);
+  const gfx::Color border_color = ui_color(BColorWhich::ControlBorder);
 
-  float xpos = TLeftPadding();
-  float ypos = r.top + TRowHeight();
+  float xpos = t_left_padding();
+  float ypos = r.top + t_row_height();
 
   // Compute vertical alignment factor
   FontHeight fh;
   owner->GetFontHeight(&fh);
-  float fontFactor = ceilf(fh.ascent + fh.descent + fh.leading) / 4;
+  float font_factor = ceilf(fh.ascent + fh.descent + fh.leading) / 4;
 
   // Date
-  ClipTo(context, xpos, ypos - TRowHeight(), xpos + TDateWidth(), ypos);
-  locale.DateToString(fDate, string);
+  clip_to(context, xpos, ypos - t_row_height(), xpos + t_date_width(), ypos);
+  locale.date_to_string(date_, string);
 
-  if (fDate > GetCurrentDate()) {
-    highColor = gNegativeColor;
+  if (date_ > get_current_date()) {
+    high_color = negative_color;
   }
 
-  DrawString(owner, context, string, {xpos, ypos - fontFactor}, highColor);
+  draw_string(owner, context, string, {xpos, ypos - font_factor}, high_color);
   context.canvas.Restore();
 
-  xpos += TDateWidth();
+  xpos += t_date_width();
 
   // Line Between Date & Payee
-  StrokeLine(context, {xpos, ypos - TRowHeight()}, {xpos, ypos}, borderColor);
+  stroke_line(context, {xpos, ypos - t_row_height()}, {xpos, ypos},
+              border_color);
 
   // Calculate the rectangle for the payee, but this field depends on the
   // width of the view, so we can't yet easily calculate the right coordinate
   // of the rectangle just yet
-  float payeeLeft = xpos;
+  float payee_left = xpos;
 
   // Balance
-  xpos = r.right - TAmountWidth();
-  float clipRight = xpos;
+  xpos = r.right - t_amount_width();
+  float clip_right = xpos;
 
-  highColor = TintColor(textColor, textTint);
-  Fixed balance = fAccount->BalanceAtTransaction(fDate, fPayee.c_str());
-  if (balance.AsFixed() < 0) {
+  high_color = TintColor(text_color, text_tint);
+  Fixed balance = account_->balance_at_transaction(date_, payee_.c_str());
+  if (balance.as_fixed() < 0) {
     if (IsSelected()) {
-      highColor = gNegativeColor;
+      high_color = negative_color;
     } else {
-      highColor = TintColor(gNegativeColor, textTint);
+      high_color = TintColor(negative_color, text_tint);
     }
   }
-  locale.CurrencyToString(balance, string);
-  DrawString(owner, context, string, {xpos + 5, ypos - fontFactor}, highColor);
+  locale.currency_to_string(balance, string);
+  draw_string(owner, context, string, {xpos + 5, ypos - font_factor},
+              high_color);
 
   // Line between Balance and Amount
-  StrokeLine(context, {xpos, ypos - TRowHeight()}, {xpos, ypos}, borderColor);
+  stroke_line(context, {xpos, ypos - t_row_height()}, {xpos, ypos},
+              border_color);
 
   // Amount
-  xpos -= TAmountWidth();
-  highColor = TintColor(textColor, textTint);
-  fAccount->GetLocale().CurrencyToString(fAmount.AbsoluteValue(), string);
+  xpos -= t_amount_width();
+  high_color = TintColor(text_color, text_tint);
+  account_->get_locale().currency_to_string(amount_.absolute_value(), string);
 
-  ClipTo(context, xpos, ypos - TRowHeight(), clipRight, ypos);
-  DrawString(owner, context, string, {xpos + 5, ypos - fontFactor}, highColor);
+  clip_to(context, xpos, ypos - t_row_height(), clip_right, ypos);
+  draw_string(owner, context, string, {xpos + 5, ypos - font_factor},
+              high_color);
   context.canvas.Restore();
 
   // Line between Amount and Payee
-  StrokeLine(context, {xpos, ypos - TRowHeight()}, {xpos, ypos}, borderColor);
+  stroke_line(context, {xpos, ypos - t_row_height()}, {xpos, ypos},
+              border_color);
 
   // Payee
-  ClipTo(context, payeeLeft, ypos - TRowHeight(), xpos, ypos);
-  xpos = payeeLeft;
-  DrawString(owner, context, fPayee, {xpos + 5, ypos - fontFactor}, highColor);
+  clip_to(context, payee_left, ypos - t_row_height(), xpos, ypos);
+  xpos = payee_left;
+  draw_string(owner, context, payee_, {xpos + 5, ypos - font_factor},
+              high_color);
   context.canvas.Restore();
 
-  StrokeLine(context, {r.left, ypos}, {r.right, ypos}, borderColor);
+  stroke_line(context, {r.left, ypos}, {r.right, ypos}, border_color);
 
   // Category
-  ypos += TRowHeight();
-  xpos = TLeftPadding();
-  ClipTo(context, TLeftPadding(), ypos - TRowHeight(), r.right / 2, ypos);
-  DrawString(owner, context, fCategory, {xpos, ypos - fontFactor}, highColor);
+  ypos += t_row_height();
+  xpos = t_left_padding();
+  clip_to(context, t_left_padding(), ypos - t_row_height(), r.right / 2, ypos);
+  draw_string(owner, context, category_, {xpos, ypos - font_factor},
+              high_color);
   context.canvas.Restore();
 
   xpos = r.right / 2;
 
   // Line between Category and Memo
-  StrokeLine(context, {xpos, ypos - TRowHeight()}, {xpos, ypos - 2},
-             borderColor);
+  stroke_line(context, {xpos, ypos - t_row_height()}, {xpos, ypos - 2},
+              border_color);
 
   // Memo
-  ClipTo(context, xpos, ypos - TRowHeight(), r.right, ypos);
+  clip_to(context, xpos, ypos - t_row_height(), r.right, ypos);
 
-  if (CountChars(fMemo) > 0) {
-    DrawString(owner, context, fMemo, {xpos + 5, ypos - fontFactor}, highColor);
+  if (count_chars(memo_) > 0) {
+    draw_string(owner, context, memo_, {xpos + 5, ypos - font_factor},
+                high_color);
   } else {  // Always mute "No memo"
     if (IsSelected()) {
-      textTint = GetMutedTint(ui_color(BColorWhich::ListSelectedBackground),
-                              CB_MUTED_TEXT);
+      text_tint = get_muted_tint(ui_color(BColorWhich::ListSelectedBackground),
+                                 cb_muted_text);
     } else {
-      textTint =
-          GetMutedTint(ui_color(BColorWhich::ListBackground), CB_MUTED_TEXT);
+      text_tint =
+          get_muted_tint(ui_color(BColorWhich::ListBackground), cb_muted_text);
     }
-    DrawString(owner, context, B_TRANSLATE("No memo"),
-               {xpos + 5, ypos - fontFactor}, TintColor(textColor, textTint));
+    draw_string(owner, context, B_TRANSLATE("No memo"),
+                {xpos + 5, ypos - font_factor},
+                TintColor(text_color, text_tint));
   }
 
   context.canvas.Restore();
@@ -245,23 +255,23 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
 void TransactionItem::Update(BView* owner, const TextSystem& text,
                              const BFont* font) {
   BListItem::Update(owner, text, font);
-  SetHeight(TRowHeight() * 2);
+  SetHeight(t_row_height() * 2);
 }
 
-void TransactionItem::SetData(const TransactionData& trans) {
-  fDate = trans.Date();
-  fAccount = trans.GetAccount();
-  fType = trans.Type().Type();
-  fPayee = trans.Payee();
-  fAmount = trans.Amount();
-  if (trans.CountCategories() > 1) {
-    fCategory = B_TRANSLATE_ALL("Split", "CommonTerms",
+void TransactionItem::set_data(const TransactionData& trans) {
+  date_ = trans.date();
+  account_ = trans.get_account();
+  type_ = trans.type().type();
+  payee_ = trans.payee();
+  amount_ = trans.amount();
+  if (trans.count_categories() > 1) {
+    category_ = B_TRANSLATE_ALL("Split", "CommonTerms",
                                 "The noun 'split', as in 'a split-category'");
   } else {
-    fCategory = trans.NameAt(0);
+    category_ = trans.name_at(0);
   }
 
-  fMemo = trans.MemoAt(0);
-  fStatus = trans.Status();
-  fID = trans.GetID();
+  memo_ = trans.memo_at(0);
+  status_ = trans.status();
+  id_ = trans.get_id();
 }

@@ -34,38 +34,38 @@ using namespace ngui;
 
 FilterView::FilterView(const char* name, BViewFlags flags)
     : BView(name, flags | BViewFlag::FrameEvents) {
-  auto periodMenu = std::make_unique<BMenu>("timeperiod");
-  fPeriodMenu = periodMenu.get();
+  auto period_menu = std::make_unique<BMenu>("timeperiod");
+  period_menu_ = period_menu.get();
   // Important: keep the order according to filter_period_field in
   // RegisterView.h
-  fPeriodMenu->AddItem(std::make_unique<BMenuItem>(
+  period_menu_->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("All transactions"),
-      std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fPeriodMenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("This month"), std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fPeriodMenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Last month"), std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fPeriodMenu->AddItem(std::make_unique<BMenuItem>(
+      std::make_unique<BMessage>(m_filter_changed)));
+  period_menu_->AddItem(std::make_unique<BMenuItem>(
+      B_TRANSLATE("This month"), std::make_unique<BMessage>(m_filter_changed)));
+  period_menu_->AddItem(std::make_unique<BMenuItem>(
+      B_TRANSLATE("Last month"), std::make_unique<BMessage>(m_filter_changed)));
+  period_menu_->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("This quarter"),
-      std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fPeriodMenu->AddItem(std::make_unique<BMenuItem>(
+      std::make_unique<BMessage>(m_filter_changed)));
+  period_menu_->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Last quarter"),
-      std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fPeriodMenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("This year"), std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fPeriodMenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Last year"), std::make_unique<BMessage>(M_FILTER_CHANGED)));
+      std::make_unique<BMessage>(m_filter_changed)));
+  period_menu_->AddItem(std::make_unique<BMenuItem>(
+      B_TRANSLATE("This year"), std::make_unique<BMessage>(m_filter_changed)));
+  period_menu_->AddItem(std::make_unique<BMenuItem>(
+      B_TRANSLATE("Last year"), std::make_unique<BMessage>(m_filter_changed)));
 
-  fPeriodMenu->SetLabelFromMarked(true);
-  fPeriodMenu->SetRadioMode(true);
-  fPeriodMenu->ItemAt(0)->SetMarked(true);
+  period_menu_->SetLabelFromMarked(true);
+  period_menu_->SetRadioMode(true);
+  period_menu_->ItemAt(0)->SetMarked(true);
 
-  auto periodField = std::make_unique<BMenuField>(
-      "periodfield", B_TRANSLATE("Period:"), std::move(periodMenu));
+  auto period_field = std::make_unique<BMenuField>(
+      "periodfield", B_TRANSLATE("Period:"), std::move(period_menu));
 
   float maxwidth = 0;
-  for (int32 i = 0; i < fPeriodMenu->CountItems(); i++) {
-    BMenuItem* item = fPeriodMenu->ItemAt(i);
+  for (int32 i = 0; i < period_menu_->CountItems(); i++) {
+    BMenuItem* item = period_menu_->ItemAt(i);
     float labelwidth = StringWidth(item->Label());
     maxwidth = std::max(labelwidth, maxwidth);
   }
@@ -74,78 +74,78 @@ FilterView::FilterView(const char* name, BViewFlags flags)
   std::string label(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
   label += ":";
   auto payee = std::make_unique<BTextControl>(
-      "payee", label, "", std::make_unique<BMessage>(M_FILTER_CHANGED));
-  fPayee = payee.get();
+      "payee", label, "", std::make_unique<BMessage>(m_filter_changed));
+  payee_ = payee.get();
 
   label = B_TRANSLATE_CONTEXT("Category", "CommonTerms");
   label += ":";
   auto category = std::make_unique<BTextControl>(
-      "category", label, "", std::make_unique<BMessage>(M_FILTER_CHANGED));
-  fCategory = category.get();
+      "category", label, "", std::make_unique<BMessage>(m_filter_changed));
+  category_ = category.get();
 
   label = B_TRANSLATE_CONTEXT("Memo", "CommonTerms");
   label += ":";
   auto memo = std::make_unique<BTextControl>(
-      "memo", label, "", std::make_unique<BMessage>(M_FILTER_CHANGED));
-  fMemo = memo.get();
+      "memo", label, "", std::make_unique<BMessage>(m_filter_changed));
+  memo_ = memo.get();
 
-  auto compareMenu = std::make_unique<BMenu>("");
-  fCompareMenu = compareMenu.get();
-  fCompareMenu->AddItem(std::make_unique<BMenuItem>(
-      "≦", std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fCompareMenu->AddItem(std::make_unique<BMenuItem>(
-      "＝", std::make_unique<BMessage>(M_FILTER_CHANGED)));
-  fCompareMenu->AddItem(std::make_unique<BMenuItem>(
-      "≧", std::make_unique<BMessage>(M_FILTER_CHANGED)));
+  auto compare_menu = std::make_unique<BMenu>("");
+  compare_menu_ = compare_menu.get();
+  compare_menu_->AddItem(std::make_unique<BMenuItem>(
+      "≦", std::make_unique<BMessage>(m_filter_changed)));
+  compare_menu_->AddItem(std::make_unique<BMenuItem>(
+      "＝", std::make_unique<BMessage>(m_filter_changed)));
+  compare_menu_->AddItem(std::make_unique<BMenuItem>(
+      "≧", std::make_unique<BMessage>(m_filter_changed)));
 
-  fCompareMenu->SetLabelFromMarked(true);
-  fCompareMenu->SetRadioMode(true);
-  fCompareMenu->ItemAt(0)->SetMarked(true);
+  compare_menu_->SetLabelFromMarked(true);
+  compare_menu_->SetRadioMode(true);
+  compare_menu_->ItemAt(0)->SetMarked(true);
 
-  auto compareField =
-      std::make_unique<BMenuField>("compareField", "", std::move(compareMenu));
-  compareField->SetExplicitSize(gfx::Size{StringWidth("≦") * 2, kSizeUnset});
+  auto compare_field =
+      std::make_unique<BMenuField>("compareField", "", std::move(compare_menu));
+  compare_field->SetExplicitSize(gfx::Size{StringWidth("≦") * 2, kSizeUnset});
 
   label = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
   label += ":";
   auto amount =
       std::make_unique<NumBox>("amount", label.c_str(), nullptr,
-                               std::make_unique<BMessage>(M_FILTER_CHANGED));
-  fAmount = amount.get();
-  fAmount->UseTabFiltering(false);
-  fAmount->AllowNegatives(false);
+                               std::make_unique<BMessage>(m_filter_changed));
+  amount_ = amount.get();
+  amount_->use_tab_filtering(false);
+  amount_->allow_negatives(false);
 
   auto clear =
       std::make_unique<BButton>("clearbutton", B_TRANSLATE("Clear"),
-                                std::make_unique<BMessage>(M_CLEAR_FILTER));
-  fClear = clear.get();
+                                std::make_unique<BMessage>(m_clear_filter));
+  clear_ = clear.get();
   auto filter =
       std::make_unique<BButton>("startbutton", B_TRANSLATE("Filter"),
-                                std::make_unique<BMessage>(M_START_FILTER));
-  fFilter = filter.get();
+                                std::make_unique<BMessage>(m_start_filter));
+  filter_ = filter.get();
 
   // NewGUI port: the layout item of the amount's text view takes the
   // control (TakeView()), as only that item is in the layout
-  auto amountItem = fAmount->CreateTextViewLayoutItem();
-  (void)amountItem->TakeView(std::move(amount));
+  auto amount_item = amount_->CreateTextViewLayoutItem();
+  (void)amount_item->TakeView(std::move(amount));
 
-  auto amountWidget =
+  auto amount_widget =
       std::make_unique<BView>("amountWidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(amountWidget.get(), BOrientation::Horizontal, -2)
-      .Add(std::move(compareField))
-      .Add(std::move(amountItem));
+  BLayoutBuilder::Group<>(amount_widget.get(), BOrientation::Horizontal, -2)
+      .Add(std::move(compare_field))
+      .Add(std::move(amount_item));
 
-  BGridLayout* filterGrid = NULL;
+  BGridLayout* filter_grid = NULL;
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
       .SetInsets(0)
       .AddGrid(0.0f, kUseSmallSpacing)
-      .GetLayout(&filterGrid)
-      .AddMenuField(std::move(periodField), 0, 0)
+      .GetLayout(&filter_grid)
+      .AddMenuField(std::move(period_field), 0, 0)
       .AddTextControl(std::move(payee), 0, 1)
       .AddTextControl(std::move(category), 0, 2)
       .AddTextControl(std::move(memo), 0, 3)
       .Add(std::make_unique<BStringView>("amountlabel", label), 0, 4)
-      .Add(std::move(amountWidget), 1, 4)
+      .Add(std::move(amount_widget), 1, 4)
       .End()
       .AddStrut(kUseBigSpacing)
       .AddGroup(BOrientation::Horizontal)
@@ -153,53 +153,53 @@ FilterView::FilterView(const char* name, BViewFlags flags)
       .Add(std::move(filter))
       .End();
 
-  filterGrid->SetMinColumnWidth(1, maxwidth);
+  filter_grid->SetMinColumnWidth(1, maxwidth);
 }
 
 FilterView::~FilterView() {}
 
 void FilterView::AttachedToWindow() {
-  fPeriodMenu->SetTargetForItems(this);
-  fCompareMenu->SetTargetForItems(this);
-  fPayee->SetTarget(this);
-  fCategory->SetTarget(this);
-  fMemo->SetTarget(this);
-  fAmount->SetTarget(this);
-  fClear->SetTarget(this);
-  fFilter->SetTarget(this);
+  period_menu_->SetTargetForItems(this);
+  compare_menu_->SetTargetForItems(this);
+  payee_->SetTarget(this);
+  category_->SetTarget(this);
+  memo_->SetTarget(this);
+  amount_->SetTarget(this);
+  clear_->SetTarget(this);
+  filter_->SetTarget(this);
 }
 
 void FilterView::MessageReceived(BMessage* msg) {
   switch (msg->what) {
-    case M_SET_FILTER: {
-      Account* acc = gDatabase.CurrentAccount();
+    case m_set_filter: {
+      Account* acc = database.current_account();
       if (acc == NULL) {
         break;
       }
       TransactionData data;
-      gDatabase.GetTransaction(acc->CurrentTransaction(), acc->GetID(), data);
+      database.get_transaction(acc->current_transaction(), acc->get_id(), data);
 
       std::string amount;
-      gCurrentLocale.CurrencyToString(data.Amount().AbsoluteValue(), amount);
-      fPayee->SetText(data.Payee());
-      fCategory->SetText(data.NameAt(0));
-      fMemo->SetText(data.MemoAt(0));
-      fCompareMenu->ItemAt(1)->SetMarked(true);
-      fAmount->SetText(amount);
+      current_locale.currency_to_string(data.amount().absolute_value(), amount);
+      payee_->SetText(data.payee());
+      category_->SetText(data.name_at(0));
+      memo_->SetText(data.memo_at(0));
+      compare_menu_->ItemAt(1)->SetMarked(true);
+      amount_->SetText(amount);
 
-      fPayee->MakeFocus(true);
-      fPayee->TextView()->SelectAll();
-      _SendFilterMessage();
+      payee_->MakeFocus(true);
+      payee_->TextView()->SelectAll();
+      send_filter_message();
 
       break;
     }
-    case M_CLEAR_FILTER: {
-      _MakeEmpty();
+    case m_clear_filter: {
+      make_empty();
       [[fallthrough]];
     }
-    case M_START_FILTER:
-    case M_FILTER_CHANGED: {
-      _SendFilterMessage();
+    case m_start_filter:
+    case m_filter_changed: {
+      send_filter_message();
       break;
     }
     default: {
@@ -208,29 +208,29 @@ void FilterView::MessageReceived(BMessage* msg) {
   }
 }
 
-void FilterView::_MakeEmpty() {
-  fPeriodMenu->ItemAt(0)->SetMarked(true);
-  fPayee->SetText("");
-  fCategory->SetText("");
-  fMemo->SetText("");
-  fCompareMenu->ItemAt(0)->SetMarked(true);
-  fAmount->SetText("");
+void FilterView::make_empty() {
+  period_menu_->ItemAt(0)->SetMarked(true);
+  payee_->SetText("");
+  category_->SetText("");
+  memo_->SetText("");
+  compare_menu_->ItemAt(0)->SetMarked(true);
+  amount_->SetText("");
 }
 
-bool FilterView::IsEmpty() {
-  return fPeriodMenu->FindMarkedIndex() == 0 && fPayee->Text().empty() &&
-         fCategory->Text().empty() && fMemo->Text().empty() &&
-         fCompareMenu->FindMarkedIndex() == 0 && fAmount->Text().empty();
+bool FilterView::is_empty() {
+  return period_menu_->FindMarkedIndex() == 0 && payee_->Text().empty() &&
+         category_->Text().empty() && memo_->Text().empty() &&
+         compare_menu_->FindMarkedIndex() == 0 && amount_->Text().empty();
 }
 
-void FilterView::_SendFilterMessage() {
-  BMessage filterMsg(M_FILTER);
-  (void)filterMsg.AddString("payee", fPayee->Text());
-  (void)filterMsg.AddString("category", fCategory->Text());
-  (void)filterMsg.AddString("memo", fMemo->Text());
-  (void)filterMsg.AddString("amount", fAmount->Text());
-  (void)filterMsg.AddInt32("moreless", fCompareMenu->FindMarkedIndex());
-  (void)filterMsg.AddInt32("period", fPeriodMenu->FindMarkedIndex());
+void FilterView::send_filter_message() {
+  BMessage filter_msg(m_filter);
+  (void)filter_msg.AddString("payee", payee_->Text());
+  (void)filter_msg.AddString("category", category_->Text());
+  (void)filter_msg.AddString("memo", memo_->Text());
+  (void)filter_msg.AddString("amount", amount_->Text());
+  (void)filter_msg.AddInt32("moreless", compare_menu_->FindMarkedIndex());
+  (void)filter_msg.AddInt32("period", period_menu_->FindMarkedIndex());
 
-  (void)fMessenger.SendMessage(filterMsg);
+  (void)messenger_.SendMessage(filter_msg);
 }

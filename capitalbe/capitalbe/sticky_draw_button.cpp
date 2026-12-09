@@ -17,7 +17,7 @@ using namespace ngui;
 namespace {
 
 // Haiku's DrawBitmap(bitmap, BPoint(0, 0))
-void DrawBitmap(DrawContext& context, const BBitmap& bitmap) {
+void draw_bitmap(DrawContext& context, const BBitmap& bitmap) {
   context.canvas.DrawImage(bitmap.Image(), bitmap.Bounds(), bitmap.Bounds());
 }
 
@@ -31,50 +31,51 @@ StickyDrawButton::StickyDrawButton(gfx::Rect frame, const char* name,
                                    const BViewFlags& flags)
     : BButton(frame, name != NULL ? name : "", "", std::move(msg), resize,
               flags),
-      fUp(std::move(up)),
-      fDown(std::move(down)),
-      fDisabledUp(nullptr),
-      fDisabledDown(nullptr),
-      fButtonState(kControlOff) {}
+      up_(std::move(up)),
+      down_(std::move(down)),
+      disabled_up_(nullptr),
+      disabled_down_(nullptr),
+      button_state_(kControlOff) {}
 
 StickyDrawButton::~StickyDrawButton() {}
 
 void StickyDrawButton::ResizeToPreferred() {
-  if (fUp) {
-    ResizeTo(fUp->Bounds().Width(), fUp->Bounds().Height());
-  } else if (fDown) {
-    ResizeTo(fDown->Bounds().Width(), fDown->Bounds().Height());
-  } else if (fDisabledUp) {
-    ResizeTo(fDisabledUp->Bounds().Width(), fDisabledUp->Bounds().Height());
-  } else if (fDisabledDown) {
-    ResizeTo(fDisabledDown->Bounds().Width(), fDisabledDown->Bounds().Height());
+  if (up_) {
+    ResizeTo(up_->Bounds().Width(), up_->Bounds().Height());
+  } else if (down_) {
+    ResizeTo(down_->Bounds().Width(), down_->Bounds().Height());
+  } else if (disabled_up_) {
+    ResizeTo(disabled_up_->Bounds().Width(), disabled_up_->Bounds().Height());
+  } else if (disabled_down_) {
+    ResizeTo(disabled_down_->Bounds().Width(),
+             disabled_down_->Bounds().Height());
   }
 }
 
-void StickyDrawButton::SetBitmaps(std::unique_ptr<BBitmap> up,
-                                  std::unique_ptr<BBitmap> down) {
-  fUp = std::move(up);
-  fDown = std::move(down);
+void StickyDrawButton::set_bitmaps(std::unique_ptr<BBitmap> up,
+                                   std::unique_ptr<BBitmap> down) {
+  up_ = std::move(up);
+  down_ = std::move(down);
 }
 
-void StickyDrawButton::SetDisabled(std::unique_ptr<BBitmap> disabledup,
-                                   std::unique_ptr<BBitmap> disableddown) {
-  fDisabledUp = std::move(disabledup);
-  fDisabledDown = std::move(disableddown);
+void StickyDrawButton::set_disabled(std::unique_ptr<BBitmap> disabledup,
+                                    std::unique_ptr<BBitmap> disableddown) {
+  disabled_up_ = std::move(disabledup);
+  disabled_down_ = std::move(disableddown);
 }
 
 void StickyDrawButton::MouseUp(gfx::Point pt) {
   BButton::MouseUp(pt);
-  fButtonState = (fButtonState == kControlOn) ? kControlOff : kControlOn;
+  button_state_ = (button_state_ == kControlOn) ? kControlOff : kControlOn;
   Invalidate();
 }
 
-void StickyDrawButton::SetState(int32 value) {
-  if (fButtonState != value) {
+void StickyDrawButton::set_state(int32 value) {
+  if (button_state_ != value) {
     if (value == kControlOn) {
-      fButtonState = kControlOff;
+      button_state_ = kControlOff;
     } else {
-      fButtonState = kControlOn;
+      button_state_ = kControlOn;
     }
     Invalidate();
   }
@@ -86,32 +87,32 @@ void StickyDrawButton::Draw(DrawContext& context) {
                              context.palette.Get(BColorWhich::ControlText)};
 
   // if down
-  if (fButtonState == kControlOn) {
+  if (button_state_ == kControlOn) {
     if (!IsEnabled()) {
-      if (fDisabledDown) {
-        DrawBitmap(context, *fDisabledDown);
+      if (disabled_down_) {
+        draw_bitmap(context, *disabled_down_);
       } else {
         context.canvas.StrokeRect(Bounds(), frame);
       }
       return;
     } else {
-      if (fDown) {
-        DrawBitmap(context, *fDown);
+      if (down_) {
+        draw_bitmap(context, *down_);
       } else {
         context.canvas.StrokeRect(Bounds(), frame);
       }
       return;
     }
   } else if (!IsEnabled()) {
-    if (fDisabledUp) {
-      DrawBitmap(context, *fDisabledUp);
+    if (disabled_up_) {
+      draw_bitmap(context, *disabled_up_);
     } else {
       context.canvas.StrokeRect(Bounds(), frame);
     }
     return;
   } else {
-    if (fUp) {
-      DrawBitmap(context, *fUp);
+    if (up_) {
+      draw_bitmap(context, *up_);
     } else {
       context.canvas.StrokeRect(Bounds(), frame);
     }

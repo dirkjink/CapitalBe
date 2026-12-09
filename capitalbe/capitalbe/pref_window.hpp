@@ -33,18 +33,18 @@ class CurrencyPrefView;
 class NegativeNumberView;
 
 // PrefWindow
-enum { M_EDIT_OPTIONS = 'edop', M_NEG_COLOR_CHANGED };
+enum { m_edit_options = 'edop', m_neg_color_changed };
 
 // CurrencyPrefView
 enum {
-  M_NEW_CURRENCY_SYMBOL,
-  M_TOGGLE_PREFIX,
-  M_CURRENCY_UPDATED,
-  M_CURRENCY_DECIMAL_PLACE
+  m_new_currency_symbol,
+  m_toggle_prefix,
+  m_currency_updated,
+  m_currency_decimal_place
 };
 
 // NegativeNumberView
-enum { M_UPDATE_COLOR };
+enum { m_update_color };
 
 // NewGUI port: M_NEG_COLOR_CHANGED to the target also carries the new color
 // in "color".
@@ -55,8 +55,8 @@ class PrefWindow : public ngui::BWindow {
   void MessageReceived(ngui::BMessage* msg) override;
 
  private:
-  ngui::BMessenger fTarget;
-  NegativeNumberView* fNegNumberView;
+  ngui::BMessenger target_;
+  NegativeNumberView* neg_number_view_;
 };
 
 class CurrencyPrefView : public ngui::BView {
@@ -67,31 +67,31 @@ class CurrencyPrefView : public ngui::BView {
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;
 
-  void GetSettings(Locale& locale);
+  void get_settings(Locale& locale);
 
  private:
-  void _UpdateCurrencyLabel();
+  void update_currency_label();
 
-  ngui::BBox* fCurrencyBox;
-  AutoTextControl* fCurrencySymbolBox;
-  ngui::BCheckBox* fCurrencySymbolPrefix;
-  ngui::BSpinner* fDecimalSpinner;
-  Locale fLocale;
-  Fixed fSampleAmount;
+  ngui::BBox* currency_box_;
+  AutoTextControl* currency_symbol_box_;
+  ngui::BCheckBox* currency_symbol_prefix_;
+  ngui::BSpinner* decimal_spinner_;
+  Locale locale_;
+  Fixed sample_amount_;
 };
 
 class NegativeNumberView : public ngui::BView {
  public:
-  NegativeNumberView(const char* name, ngui::gfx::Color negColor);
+  NegativeNumberView(const char* name, ngui::gfx::Color neg_color);
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;
 
-  void GetColor(ngui::gfx::Color& color);
+  void get_color(ngui::gfx::Color& color);
 
  private:
-  void _UpdateColor(ngui::gfx::Color color);
+  void update_color(ngui::gfx::Color color);
 
-  ngui::BColorControl* fColorPicker;
-  ngui::BTextView *fSelectedPreview, *fUnselectedPreview, *fClosedPreview;
+  ngui::BColorControl* color_picker_;
+  ngui::BTextView *selected_preview_, *unselected_preview_, *closed_preview_;
 };

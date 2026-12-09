@@ -11,140 +11,140 @@
 #include <cmath>
 
 // NewGUI port: every value goes through these, so that a Fixed stays within
-// kMaxCents and no operation overflows (see Fixed.h). Found by the fuzz
+// max_cents and no operation overflows (see Fixed.h). Found by the fuzz
 // targets (*.fuzz.cpp): amounts from QIF files and ledgers overflowed.
 namespace {
 
-int64 Clamp(int64 cents) {
-  return std::clamp(cents, -Fixed::kMaxCents, Fixed::kMaxCents);
+int64 clamp(int64 cents) {
+  return std::clamp(cents, -Fixed::max_cents, Fixed::max_cents);
 }
 
 // Truncates toward zero, as the original's casts did; NaN is 0.
-int64 ClampDouble(double cents) {
+int64 clamp_double(double cents) {
   if (std::isnan(cents)) {
     return 0;
   }
-  if (cents >= static_cast<double>(Fixed::kMaxCents)) {
-    return Fixed::kMaxCents;
+  if (cents >= static_cast<double>(Fixed::max_cents)) {
+    return Fixed::max_cents;
   }
-  if (cents <= -static_cast<double>(Fixed::kMaxCents)) {
-    return -Fixed::kMaxCents;
+  if (cents <= -static_cast<double>(Fixed::max_cents)) {
+    return -Fixed::max_cents;
   }
   return static_cast<int64>(cents);
 }
 
 // Whole currency units as cents.
-int64 Cents(int64 units) {
-  if (units > Fixed::kMaxCents / 100) {
-    return Fixed::kMaxCents;
+int64 cents(int64 units) {
+  if (units > Fixed::max_cents / 100) {
+    return Fixed::max_cents;
   }
-  if (units < -Fixed::kMaxCents / 100) {
-    return -Fixed::kMaxCents;
+  if (units < -Fixed::max_cents / 100) {
+    return -Fixed::max_cents;
   }
   return units * 100;
 }
 
 }  // namespace
 
-Fixed::Fixed() { fValue = 0; }
+Fixed::Fixed() { value_ = 0; }
 
-Fixed::Fixed(double val) { fValue = ClampDouble(val * 100.0); }
+Fixed::Fixed(double val) { value_ = clamp_double(val * 100.0); }
 
 Fixed::Fixed(int64 val, bool premult) {
-  fValue = premult ? Clamp(val) : Cents(val);
+  value_ = premult ? clamp(val) : cents(val);
 }
 
-Fixed::Fixed(int val) { fValue = Cents(val); }
+Fixed::Fixed(int val) { value_ = cents(val); }
 
-float Fixed::AsFloat() const {
-  return static_cast<float>(static_cast<double>(fValue) / 100.0);
+float Fixed::as_float() const {
+  return static_cast<float>(static_cast<double>(value_) / 100.0);
 }
 
-double Fixed::AsDouble() const { return static_cast<double>(fValue) / 100.0; }
+double Fixed::as_double() const { return static_cast<double>(value_) / 100.0; }
 
-int64 Fixed::AsLong() const { return fValue / 100; }
+int64 Fixed::as_long() const { return value_ / 100; }
 
-int64 Fixed::AsFixed() const { return fValue; }
+int64 Fixed::as_fixed() const { return value_; }
 
-int64 Fixed::IntegerPart() const { return fValue / 100; }
+int64 Fixed::integer_part() const { return value_ / 100; }
 
-double Fixed::DecimalPart() const {
-  const int64 whole = fValue / 100;
-  return static_cast<double>(fValue) / 100.0 - static_cast<double>(whole);
+double Fixed::decimal_part() const {
+  const int64 whole = value_ / 100;
+  return static_cast<double>(value_) / 100.0 - static_cast<double>(whole);
 }
 
-Fixed Fixed::AbsoluteValue() const {
+Fixed Fixed::absolute_value() const {
   Fixed f(*this);
-  if (f.IsNegative()) {
-    f.Invert();
+  if (f.is_negative()) {
+    f.invert();
   }
   return f;
 }
 
-void Fixed::Round() {
-  int64 integerpart = (fValue / 100) * 100;
+void Fixed::round() {
+  int64 integerpart = (value_ / 100) * 100;
   int64 decimalpart;
 
-  decimalpart = fValue - integerpart;
-  fValue -= decimalpart;
-  if (fValue > 0) {
+  decimalpart = value_ - integerpart;
+  value_ -= decimalpart;
+  if (value_ > 0) {
     if (decimalpart > 49) {
-      fValue = Clamp(fValue + 100);
+      value_ = clamp(value_ + 100);
     }
   } else {
     if (decimalpart < -49) {
-      fValue = Clamp(fValue - 100);
+      value_ = clamp(value_ - 100);
     }
   }
 }
 
-void Fixed::SetPremultiplied(int64 value) { fValue = Clamp(value); }
+void Fixed::set_premultiplied(int64 value) { value_ = clamp(value); }
 
-void Fixed::AddPremultiplied(int64 value) {
-  fValue = Clamp(fValue + Clamp(value));
+void Fixed::add_premultiplied(int64 value) {
+  value_ = clamp(value_ + clamp(value));
 }
 
 // NewGUI port: the original added here
-void Fixed::SubtractPremultiplied(int64 value) {
-  fValue = Clamp(fValue - Clamp(value));
+void Fixed::subtract_premultiplied(int64 value) {
+  value_ = clamp(value_ - clamp(value));
 }
 
-Fixed Fixed::InvertAsCopy() const {
+Fixed Fixed::invert_as_copy() const {
   Fixed f;
-  f.SetPremultiplied(-fValue);
+  f.set_premultiplied(-value_);
   return f;
 }
 
-void Fixed::Invert() { fValue = -fValue; }
+void Fixed::invert() { value_ = -value_; }
 
-bool Fixed::IsNegative() const { return fValue < 0; }
+bool Fixed::is_negative() const { return value_ < 0; }
 
-bool Fixed::IsPositive() const { return fValue > 0; }
+bool Fixed::is_positive() const { return value_ > 0; }
 
-bool Fixed::IsZero() const { return fValue == 0; }
+bool Fixed::is_zero() const { return value_ == 0; }
 
 bool Fixed::operator!=(const Fixed& from) const {
-  return (fValue != from.fValue);
+  return (value_ != from.value_);
 }
 
 bool Fixed::operator==(const Fixed& from) const {
-  return (fValue == from.fValue);
+  return (value_ == from.value_);
 }
 
 Fixed Fixed::operator+(const Fixed& from) {
-  return Fixed(Clamp(fValue + from.fValue), true);
+  return Fixed(clamp(value_ + from.value_), true);
 }
 
 Fixed Fixed::operator-(const Fixed& from) {
-  return Fixed(Clamp(fValue - from.fValue), true);
+  return Fixed(clamp(value_ - from.value_), true);
 }
 
 Fixed Fixed::operator+(const double& from) {
-  return Fixed((double(fValue) / 100.0) + from);
+  return Fixed((double(value_) / 100.0) + from);
 }
 
 Fixed Fixed::operator-(const double& from) {
-  return Fixed((double(fValue) / 100.0) - from);
+  return Fixed((double(value_) / 100.0) - from);
 }
 
 // NewGUI port: these four returned a copy built from the cents as whole
@@ -153,56 +153,56 @@ Fixed Fixed::operator-(const double& from) {
 // compute in double, truncated toward zero as before, which gives the same
 // cents for the integer factors and divisors CapitalBe uses
 Fixed Fixed::operator+=(const double& from) {
-  fValue = Clamp(fValue + ClampDouble(from * 100.0));
+  value_ = clamp(value_ + clamp_double(from * 100.0));
   return *this;
 }
 
 Fixed Fixed::operator-=(const double& from) {
-  fValue = Clamp(fValue - ClampDouble(from * 100.0));
+  value_ = clamp(value_ - clamp_double(from * 100.0));
   return *this;
 }
 
 Fixed Fixed::operator*=(const double& from) {
-  fValue = ClampDouble(static_cast<double>(fValue) * from);
+  value_ = clamp_double(static_cast<double>(value_) * from);
   return *this;
 }
 
 Fixed Fixed::operator/=(const double& from) {
-  fValue = ClampDouble(static_cast<double>(fValue) / from);
+  value_ = clamp_double(static_cast<double>(value_) / from);
   return *this;
 }
 
-bool Fixed::operator<(const int64& from) const { return fValue < Cents(from); }
+bool Fixed::operator<(const int64& from) const { return value_ < cents(from); }
 
-bool Fixed::operator>(const int64& from) const { return fValue > Cents(from); }
+bool Fixed::operator>(const int64& from) const { return value_ > cents(from); }
 
-bool Fixed::operator<(const Fixed& from) const { return fValue < from.fValue; }
+bool Fixed::operator<(const Fixed& from) const { return value_ < from.value_; }
 
-bool Fixed::operator>(const Fixed& from) const { return fValue > from.fValue; }
+bool Fixed::operator>(const Fixed& from) const { return value_ > from.value_; }
 
 bool Fixed::operator<=(const Fixed& from) const {
-  return fValue <= from.fValue;
+  return value_ <= from.value_;
 }
 
 bool Fixed::operator>=(const Fixed& from) const {
-  return fValue >= from.fValue;
+  return value_ >= from.value_;
 }
 
 bool Fixed::operator==(const int64& from) const {
-  return fValue == Cents(from);
+  return value_ == cents(from);
 }
 
 Fixed& Fixed::operator+=(const Fixed& from) {
-  fValue = Clamp(fValue + from.fValue);
+  value_ = clamp(value_ + from.value_);
   return *this;
 }
 
 Fixed& Fixed::operator-=(const Fixed& from) {
-  fValue = Clamp(fValue - from.fValue);
+  value_ = clamp(value_ - from.value_);
   return *this;
 }
 
 Fixed& Fixed::operator=(const int64& from) {
-  fValue = Cents(from);
+  value_ = cents(from);
   return *this;
 }

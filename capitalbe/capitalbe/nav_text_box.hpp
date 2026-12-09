@@ -15,7 +15,7 @@ class NavTextBox;
 class NavTextBoxFilter : public AutoTextControlFilter {
  public:
   NavTextBoxFilter(NavTextBox* box);
-  ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
+  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
 };
 
 class NavTextBox : public AutoTextControl {
@@ -25,12 +25,12 @@ class NavTextBox : public AutoTextControl {
              ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
                                       ngui::BViewFlag::Navigable);
 
-  virtual bool Validate(const bool& alert = true);
+  virtual bool validate(const bool& alert = true);
 
-  void UseTabFiltering(const bool& value) { fFilterTab = value; }
-  bool IsTabFiltering() const { return fFilterTab; }
+  void use_tab_filtering(const bool& value) { filter_tab_ = value; }
+  bool is_tab_filtering() const { return filter_tab_; }
 
  private:
   friend NavTextBoxFilter;
-  bool fFilterTab;
+  bool filter_tab_;
 };

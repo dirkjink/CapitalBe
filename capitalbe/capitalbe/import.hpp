@@ -10,6 +10,6 @@
 #include <filesystem>
 #include <istream>
 
-bool ImportQIF(const std::filesystem::path& path);
-bool ImportQIF(std::istream& file);
-bool ExportQIF(const std::filesystem::path& path);
+bool import_qif(const std::filesystem::path& path);
+bool import_qif(std::istream& file);
+bool export_qif(const std::filesystem::path& path);

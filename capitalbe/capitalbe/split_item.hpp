@@ -19,18 +19,18 @@ class SplitItem : public ngui::BStringItem {
   ~SplitItem();
   //  void DrawItem(BView *owner, BRect frame, bool complete = false);
 
-  void SetCategory(const char* value);
-  const char* GetCategory() const;
+  void set_category(const char* value);
+  const char* get_category() const;
 
-  void SetAmount(const Fixed& fixed);
-  Fixed GetAmount() const;
+  void set_amount(const Fixed& fixed);
+  Fixed get_amount() const;
 
-  void SetMemo(const char* value);
-  const char* GetMemo() const;
+  void set_memo(const char* value);
+  const char* get_memo() const;
 
  private:
-  void _UpdateLabel();
-  std::string fName;
-  Fixed fAmount;
-  std::string fMemo;
+  void update_label();
+  std::string name_;
+  Fixed amount_;
+  std::string memo_;
 };

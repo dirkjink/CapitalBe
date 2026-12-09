@@ -20,14 +20,14 @@
 
 namespace {
 
-bool sBugReported = false;
+bool bug_reported = false;
 
-void RecordBug(const char*) { sBugReported = true; }
+void record_bug(const char*) { bug_reported = true; }
 
 // The account sections the import knows: it creates an account for each line
 // that contains one of these once its carriage returns are removed (as the
 // import does), and for no other.
-int CountAccountHeaders(std::string_view text) {
+int count_account_headers(std::string_view text) {
   int count = 0;
   std::size_t start = 0;
   while (start <= text.size()) {
@@ -51,7 +51,7 @@ int CountAccountHeaders(std::string_view text) {
 
 // Aborts on a broken invariant: a finding in the fuzz build, a failed test
 // in the regression run.
-void Check(bool invariant,
+void check(bool invariant,
            std::source_location where = std::source_location::current()) {
   if (!invariant) {
     std::fprintf(stderr, "%s:%u: fuzz invariant failed\n", where.file_name(),
@@ -66,9 +66,9 @@ void Check(bool invariant,
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
                                       std::size_t size) {
-  // What is tested: the QIF import (ImportQIF()) with arbitrary bytes, into
+  // What is tested: the QIF import (import_qif()) with arbitrary bytes, into
   //   a new, empty ledger in memory.
-  // Success criteria: the import makes no database call fail (ShowBug()
+  // Success criteria: the import makes no database call fail (show_bug()
   //   is never reached); it creates at most one account per account header
   //   line ("!Type:Bank", "!Type:Cash", "!Type:CCard") of the input; every
   //   transaction the ledger reports as present can be read back. With the
@@ -77,27 +77,27 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
   // Why it matters: QIF files come from banks and other programs, not from
   //   CapitalBe; the import parses them line by line and writes what it
   //   reads into the user's ledger.
-  SetBugHandler(&RecordBug);
-  sBugReported = false;
-  gDatabase.CreateFile(":memory:");
+  set_bug_handler(&record_bug);
+  bug_reported = false;
+  database.create_file(":memory:");
 
   const std::string text(reinterpret_cast<const char*>(data), size);
   std::istringstream stream(text);
-  (void)ImportQIF(stream);
-  Check(!sBugReported);
+  (void)import_qif(stream);
+  check(!bug_reported);
 
-  Check(gDatabase.CountAccounts() <= CountAccountHeaders(text));
+  check(database.count_accounts() <= count_account_headers(text));
 
-  const uint32 next = gDatabase.NextTransactionID();
+  const uint32 next = database.next_transaction_id();
   for (uint32 id = 0; id < next; id++) {
-    if (!gDatabase.HasTransaction(id)) {
+    if (!database.has_transaction(id)) {
       continue;
     }
     TransactionData transaction;
-    Check(gDatabase.GetTransaction(id, transaction));
+    check(database.get_transaction(id, transaction));
   }
 
-  gDatabase.CloseFile();
-  SetBugHandler(nullptr);
+  database.close_file();
+  set_bug_handler(nullptr);
   return 0;
 }

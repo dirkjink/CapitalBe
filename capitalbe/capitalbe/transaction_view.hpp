@@ -37,8 +37,8 @@ class TransactionList : public ngui::BListView {
   void MouseDown(ngui::gfx::Point position) override;
 
  private:
-  void _ShowPopUpMenu(ngui::gfx::Point screen);
-  bool fShowingPopUpMenu;
+  void show_pop_up_menu(ngui::gfx::Point screen);
+  bool showing_pop_up_menu_;
 };
 
 class TransactionContext : public ngui::BPopUpMenu {
@@ -47,7 +47,7 @@ class TransactionContext : public ngui::BPopUpMenu {
   virtual ~TransactionContext();
 
  private:
-  ngui::BMessenger fTarget;
+  ngui::BMessenger target_;
 };
 
 class TransactionView : public ngui::BView, public Observer {
@@ -58,32 +58,32 @@ class TransactionView : public ngui::BView, public Observer {
   void AttachedToWindow() override;
   void DetachedFromWindow() override;
 
-  void SetAccount(Account* acc, ngui::BMessage* msg = NULL);
-  TransactionItem* AddTransaction(const TransactionData& trans,
-                                  const int32& index = -1);
-  void DeleteTransaction(const int32& index);
-  void EditTransaction();
+  void set_account(Account* acc, ngui::BMessage* msg = NULL);
+  TransactionItem* add_transaction(const TransactionData& trans,
+                                   const int32& index = -1);
+  void delete_transaction(const int32& index);
+  void edit_transaction();
 
   void Draw(ngui::DrawContext& context) override;
   void MessageReceived(ngui::BMessage* message) override;
 
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
   void FrameResized(float width, float height) override;
 
-  bool SelectNext();
-  bool SelectPrevious();
-  bool SelectFirst();
-  bool SelectLast();
+  bool select_next();
+  bool select_previous();
+  bool select_first();
+  bool select_last();
 
  private:
-  int32 _FindItemForID(const uint32& id);
-  int32 _FindIndexForDate(const time_t& time, const char* payee);
-  void _CalculatePeriod(int32 period, time_t& start, time_t& end);
-  std::string _GenerateQueryCommand(int32 accountID,
-                                    ngui::BMessage* message = NULL);
+  int32 find_item_for_id(const uint32& id);
+  int32 find_index_for_date(const time_t& time, const char* payee);
+  void calculate_period(int32 period, time_t& start, time_t& end);
+  std::string generate_query_command(int32 account_id,
+                                     ngui::BMessage* message = NULL);
 
   // NewGUI port: the list owns its items; the original's second, owning
   // list of them (fItemList) is gone
-  TransactionList* fListView;
-  ngui::BScrollView* fScrollView;
+  TransactionList* list_view_;
+  ngui::BScrollView* scroll_view_;
 };

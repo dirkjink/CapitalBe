@@ -38,46 +38,46 @@ using namespace ngui;
 // the items in the budget defaulting to a Weekly period?
 
 typedef enum {
-  MAP_UNCHANGED = 0,
-  MAP_CHANGED = 1,
-  MAP_BAD_VALUE = -1
-} map_status;
+  map_unchanged = 0,
+  map_changed = 1,
+  map_bad_value = -1
+} MapStatus;
 
-map_status MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod,
-                               const int& subtotal, const time_t& start,
-                               const time_t& end);
+MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
+                                 const int& subtotal, const time_t& start,
+                                 const time_t& end);
 
-void ReportWindow::_ComputeBudget() {
+void ReportWindow::compute_budget() {
   std::vector<time_t> timelist;
 
   // Calculate the number of columns and the starting date for each one
-  if (fSubtotalMode == SUBTOTAL_NONE) {
-    timelist.push_back(fStartDate);
-    timelist.push_back(fEndDate);
+  if (subtotal_mode_ == subtotal_none) {
+    timelist.push_back(start_date_);
+    timelist.push_back(end_date_);
   } else {
-    for (time_t t = fStartDate; t < fEndDate;) {
+    for (time_t t = start_date_; t < end_date_;) {
       timelist.push_back(t);
 
-      switch (fSubtotalMode) {
-        case SUBTOTAL_MONTH: {
-          t = IncrementDateByMonth(t);
+      switch (subtotal_mode_) {
+        case subtotal_month: {
+          t = increment_date_by_month(t);
           break;
         }
-        case SUBTOTAL_QUARTER: {
-          t = IncrementDateByQuarter(t);
+        case subtotal_quarter: {
+          t = increment_date_by_quarter(t);
           break;
         }
-        case SUBTOTAL_YEAR: {
-          t = IncrementDateByYear(t);
+        case subtotal_year: {
+          t = increment_date_by_year(t);
           break;
         }
         default: {
-          t = fEndDate;
+          t = end_date_;
           break;
         }
       }
     }
-    timelist.push_back(fEndDate);
+    timelist.push_back(end_date_);
   }
 
   // Here's where all the *real* work begins. For each category in the selected
@@ -102,22 +102,22 @@ void ReportWindow::_ComputeBudget() {
   // The rest of the array will be initialized in the column-adding loop
   std::vector<float> maxwidths(static_cast<size_t>(count) + 1);
   maxwidths[0] = BFont::Plain().StringWidth("Category") + 20;
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
-                           maxwidths[0], 10, 300, TruncationMode::End),
-                       0);
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
+                            maxwidths[0], 10, 300, TruncationMode::End),
+                        0);
 
   int32 i;
   for (i = 0; i < count; i++) {
     char columntitle[128];
     struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
-    switch (fSubtotalMode) {
-      case SUBTOTAL_MONTH: {
+    switch (subtotal_mode_) {
+      case subtotal_month: {
         strftime(columntitle, 128, "%b %Y", timestruct);
         break;
       }
-      case SUBTOTAL_QUARTER: {
+      case subtotal_quarter: {
         char year[10];
         int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
         strftime(year, 10, "%Y", timestruct);
@@ -125,7 +125,7 @@ void ReportWindow::_ComputeBudget() {
                  year);
         break;
       }
-      case SUBTOTAL_YEAR: {
+      case subtotal_year: {
         strftime(columntitle, 128, "%Y", timestruct);
         break;
       }
@@ -137,14 +137,15 @@ void ReportWindow::_ComputeBudget() {
     }
     maxwidths[static_cast<size_t>(i) + 1] =
         BFont::Plain().StringWidth(columntitle) + 20;
-    fGridView->AddColumn(std::make_unique<BStringColumn>(
-                             columntitle, maxwidths[static_cast<size_t>(i) + 1],
-                             10, 300, TruncationMode::End),
-                         i + 1);
+    grid_view_->AddColumn(
+        std::make_unique<BStringColumn>(columntitle,
+                                        maxwidths[static_cast<size_t>(i) + 1],
+                                        10, 300, TruncationMode::End),
+        i + 1);
   }
 
   // Later this will iterate over all items in the category list
-  BStringItem* stringitem = (BStringItem*)fCategoryList->ItemAt(0);
+  BStringItem* stringitem = (BStringItem*)category_list_->ItemAt(0);
   if (stringitem == NULL) {
     return;
   }
@@ -152,7 +153,7 @@ void ReportWindow::_ComputeBudget() {
   BudgetEntry budgetentry;
 
   // Remove this line when moving to code which loops over all categories
-  gDatabase.GetBudgetEntry(stringitem->Text().c_str(), budgetentry);
+  database.get_budget_entry(stringitem->Text().c_str(), budgetentry);
 
   // TODO: Operate only on selected categories which are in the budget. For now,
   // only fight with the first entry
@@ -161,15 +162,15 @@ void ReportWindow::_ComputeBudget() {
   //      continue;
 
   // Spacer row under title headings
-  _AddRow();
+  add_row();
 
   // Construct and execute the query which finds all expense in the selected
   // category
   std::string command, account;
-  CppSQLite3Buffer bufSQL;
+  CppSQLite3Buffer buf_sql;
   int32 accountcount = 0;
-  for (i = 0; i < fAccountList->CountItems(); i++) {
-    AccountItem* item = (AccountItem*)fAccountList->ItemAt(i);
+  for (i = 0; i < account_list_->CountItems(); i++) {
+    AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
     if (!item || !item->IsSelected()) {
       continue;
     }
@@ -178,31 +179,31 @@ void ReportWindow::_ComputeBudget() {
       command += " UNION ALL ";
     }
 
-    account = "account_" + std::to_string(item->account->GetID());
+    account = "account_" + std::to_string(item->account->get_id());
 
-    bufSQL.format(
+    buf_sql.format(
         "SELECT date,amount FROM %s WHERE category = %Q AND date >= %" PRId64
         " AND date < %" PRId64 ";",
         account.c_str(), stringitem->Text().c_str(),
-        static_cast<int64_t>(fStartDate), static_cast<int64_t>(fEndDate));
-    command += bufSQL;
+        static_cast<int64_t>(start_date_), static_cast<int64_t>(end_date_));
+    command += buf_sql;
 
     accountcount++;
   }
   command += " ORDER BY date;";
   CppSQLite3Query query =
-      gDatabase.DBQuery(command.c_str(), "ComputeBudget::Get amounts");
+      database.db_query(command.c_str(), "ComputeBudget::Get amounts");
   if (query.eof()) {
     return;
   }
 
-  BRow* budrow = _AddRow();
+  BRow* budrow = add_row();
   budrow->SetField(std::make_unique<BStringField>(stringitem->Text()), 0);
 
-  BRow* amtrow = _AddRow();
+  BRow* amtrow = add_row();
   amtrow->SetField(std::make_unique<BStringField>(""), 0);
 
-  BRow* diffrow = _AddRow();
+  BRow* diffrow = add_row();
   diffrow->SetField(std::make_unique<BStringField>(""), 0);
 
   float stringwidth = BFont::Plain().StringWidth(stringitem->Text()) + 20;
@@ -223,21 +224,21 @@ void ReportWindow::_ComputeBudget() {
     time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index) + 1];
 
     Fixed budamount = budgetentry.amount;
-    map_status mapstatus =
-        MapBudgetToSubtotal(budamount, budgetentry.period, fSubtotalMode,
-                            subtotal_start, subtotal_end);
+    MapStatus mapstatus =
+        map_budget_to_subtotal(budamount, budgetentry.period, subtotal_mode_,
+                               subtotal_start, subtotal_end);
 
-    if (mapstatus == MAP_UNCHANGED) {
+    if (mapstatus == map_unchanged) {
       continue;
-    } else if (mapstatus == MAP_BAD_VALUE) {
-      ShowBug(
+    } else if (mapstatus == map_bad_value) {
+      show_bug(
           "Passed bad value to ReportWindow::BudgetReport:MapBudgetToSubtotal");
       return;
     }
 
     if (!have_row) {
-      transdate = query.getInt64Field(0);
-      transamount.SetPremultiplied(query.getInt64Field(1));
+      transdate = query.get_int64_field(0);
+      transamount.set_premultiplied(query.get_int64_field(1));
       have_row = true;
     }
 
@@ -248,40 +249,41 @@ void ReportWindow::_ComputeBudget() {
     while (transdate < subtotal_end) {
       transtotal += transamount;
 
-      query.nextRow();
+      query.next_row();
 
       if (query.eof()) {
         break;
       }
 
-      transdate = query.getInt64Field(0);
-      transamount.SetPremultiplied(query.getInt64Field(1));
+      transdate = query.get_int64_field(0);
+      transamount.set_premultiplied(query.get_int64_field(1));
     }
 
     printf("Actual vs Budget for %s: (%" PRId64 ",%" PRId64 ")\n",
-           stringitem->Text().c_str(), transtotal.AsLong(), budamount.AsLong());
+           stringitem->Text().c_str(), transtotal.as_long(),
+           budamount.as_long());
     // NewGUI port: BString's << of a float wrote two decimals
     std::string string;
 
-    string = Format("%.2f", budamount.AbsoluteValue().AsFloat());
+    string = format("%.2f", budamount.absolute_value().as_float());
     budrow->SetField(std::make_unique<BStringField>(string), i);
 
-    string = Format("%.2f", transtotal.AbsoluteValue().AsFloat());
+    string = format("%.2f", transtotal.absolute_value().as_float());
     amtrow->SetField(std::make_unique<BStringField>(string), i);
 
-    transamount = budamount.AbsoluteValue() - transtotal.AbsoluteValue();
+    transamount = budamount.absolute_value() - transtotal.absolute_value();
 
-    string = Format("%.2f", transamount.AsFloat());
+    string = format("%.2f", transamount.as_float());
     diffrow->SetField(std::make_unique<BStringField>(string), i);
 
   }  // end for-each-subtotal-period row loop
   query.finalize();
-  _AddRow();
+  add_row();
 }
 
-map_status MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod,
-                               const int& subtotal, const time_t& start,
-                               const time_t& end) {
+MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
+                                 const int& subtotal, const time_t& start,
+                                 const time_t& end) {
   // Converts a Fixed value into the proper period. When the value is actually
   // converted (Subtotal-Monthly + Budget-Weekly, etc.), MAP_CHANGED is returned
   // and the actual value is found in the Fixed parameter originally passed to
@@ -292,64 +294,64 @@ map_status MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod,
   // periods.
 
   // This is currently unsupported
-  if (subtotal == SUBTOTAL_WEEK) {
-    ShowBug("Weekly Subtotal period in MapBudgetToSubtotal");
-    return MAP_BAD_VALUE;
+  if (subtotal == subtotal_week) {
+    show_bug("Weekly Subtotal period in MapBudgetToSubtotal");
+    return map_bad_value;
   }
 
   struct tm timestruct = *localtime(&start);
 
   switch (budgetperiod) {
-    case BUDGET_WEEKLY: {
+    case budget_weekly: {
       switch (subtotal) {
-        case SUBTOTAL_MONTH: {
+        case subtotal_month: {
           // Budget = $/Week, Report = Monthly
           fixed *= 4;
           break;
         }
-        case SUBTOTAL_QUARTER: {
+        case subtotal_quarter: {
           // Budget = $/Week, Report = Quarterly
           // We use the average # of weeks in a quarter for this: 13.
           fixed *= 13;
           break;
         }
-        case SUBTOTAL_YEAR: {
+        case subtotal_year: {
           // Budget = $/Week, Report = Yearly
           fixed *= 52;
           break;
         }
-        case SUBTOTAL_NONE: {
+        case subtotal_none: {
           // Budget = $/Week, Report = Whatever
           time_t span = end - start;
           span /= SECONDS_PER_WEEK;
           fixed *= static_cast<double>(span);
-          return MAP_CHANGED;
+          return map_changed;
         }
         default: {
-          return MAP_BAD_VALUE;
+          return map_bad_value;
         }
       }
       break;
     }
-    case BUDGET_MONTHLY: {
+    case budget_monthly: {
       switch (subtotal) {
-        case SUBTOTAL_MONTH: {
+        case subtotal_month: {
           // Budget = $/Month, Report = Monthly
           // We do nothing because we want the monthly amount (which is
           // what we were given) in the amount box.
           break;
         }
-        case SUBTOTAL_QUARTER: {
+        case subtotal_quarter: {
           // Budget = $/Month, Report = Quarterly
           fixed *= 4;
           break;
         }
-        case SUBTOTAL_YEAR: {
+        case subtotal_year: {
           // Budget = $/Month, Report = Quarterly
           fixed *= 12;
           break;
         }
-        case SUBTOTAL_NONE: {
+        case subtotal_none: {
           // Budget = $/Month, Report = Whatever
           // basing calculations on a 30-day should work well enough
           // for our purposes
@@ -359,19 +361,19 @@ map_status MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod,
           break;
         }
         default: {
-          return MAP_BAD_VALUE;
+          return map_bad_value;
         }
       }
       break;
     }
-    case BUDGET_QUARTERLY: {
+    case budget_quarterly: {
       switch (subtotal) {
-        case SUBTOTAL_MONTH: {
+        case subtotal_month: {
           // Budget = $/Quarter, Report = Monthly
           // If it's not the beginning of the quarter, return MAP_UNCHANGED
           // so that the caller knows to skip this box in the grid
-          if (GetQuarterMonthForDate(start) != timestruct.tm_mon + 1) {
-            return MAP_UNCHANGED;
+          if (get_quarter_month_for_date(start) != timestruct.tm_mon + 1) {
+            return map_unchanged;
           }
 
           // Note that we don't do anything if it's the beginning of the
@@ -379,16 +381,16 @@ map_status MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod,
           // for the beginning of the quarter
           break;
         }
-        case SUBTOTAL_QUARTER: {
+        case subtotal_quarter: {
           // Budget = $/Quarter, Report = Quarterly
           break;
         }
-        case SUBTOTAL_YEAR: {
+        case subtotal_year: {
           // Budget = $/Quarter, Report = Yearly
           fixed *= 4;
           break;
         }
-        case SUBTOTAL_NONE: {
+        case subtotal_none: {
           // Budget = $/Quarter, Report = Whatever
           // Q1 is 90 days, Q2 is 91, Q3 is 92, Q4 is 91, so we will
           // go with the average: 91
@@ -398,40 +400,40 @@ map_status MapBudgetToSubtotal(Fixed& fixed, const int& budgetperiod,
           break;
         }
         default: {
-          return MAP_BAD_VALUE;
+          return map_bad_value;
         }
       }
       break;
     }
-    case BUDGET_ANNUALLY: {
+    case budget_annually: {
       switch (subtotal) {
-        case SUBTOTAL_MONTH:
-        case SUBTOTAL_QUARTER: {
+        case subtotal_month:
+        case subtotal_quarter: {
           // Budget = $/Year, Report = Monthly, Quarterly
           // On yearly basis for a budget item, we only show the
           // amount in January
           if (timestruct.tm_mon != 0) {
-            return MAP_UNCHANGED;
+            return map_unchanged;
           }
           break;
         }
-        case SUBTOTAL_YEAR: {
+        case subtotal_year: {
           break;
         }
-        case SUBTOTAL_NONE: {
+        case subtotal_none: {
           time_t span = end - start;
           span /= SECONDS_PER_YEAR;
           fixed *= static_cast<double>((span < 1) ? 1 : span);
           break;
         }
         default: {
-          return MAP_BAD_VALUE;
+          return map_bad_value;
         }
       }
       break;
     }
     default:
-      return MAP_BAD_VALUE;
+      return map_bad_value;
   }
-  return MAP_CHANGED;
+  return map_changed;
 }

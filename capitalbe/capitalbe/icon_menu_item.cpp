@@ -23,7 +23,7 @@
 
 using namespace ngui;
 
-float ComposeIconSize(int32 size) {
+float compose_icon_size(int32 size) {
   const float scale = std::max(1.0f, BFont::Plain().Size() / 12.0f);
   return ceilf(static_cast<float>(size) * scale);
 }
@@ -33,54 +33,54 @@ float ComposeIconSize(int32 size) {
 IconMenuItem::IconMenuItem(const char* label, std::unique_ptr<BMessage> message,
                            const BBitmap* icon, int32 which)
     : BMenuItem(label != NULL ? label : "", std::move(message)),
-      fDeviceIcon(nullptr),
-      fHeightDelta(0),
-      fWhich(which) {
-  _SetIcon(icon);
+      device_icon_(nullptr),
+      height_delta_(0),
+      which_(which) {
+  set_icon(icon);
 }
 
 IconMenuItem::IconMenuItem(const char* label, std::unique_ptr<BMessage> message,
-                           const char* iconType, int32 which)
+                           const char* icon_type, int32 which)
     : BMenuItem(label != NULL ? label : "", std::move(message)),
-      fDeviceIcon(nullptr),
-      fHeightDelta(0),
-      fWhich(which) {
-  _SetIconFromType(iconType);
+      device_icon_(nullptr),
+      height_delta_(0),
+      which_(which) {
+  set_icon_from_type(icon_type);
 }
 
 IconMenuItem::IconMenuItem(std::unique_ptr<BMenu> submenu,
                            std::unique_ptr<BMessage> message,
-                           const char* iconType, int32 which)
+                           const char* icon_type, int32 which)
     : BMenuItem(std::move(submenu), std::move(message)),
-      fDeviceIcon(nullptr),
-      fHeightDelta(0),
-      fWhich(which) {
-  _SetIconFromType(iconType);
+      device_icon_(nullptr),
+      height_delta_(0),
+      which_(which) {
+  set_icon_from_type(icon_type);
 }
 
 IconMenuItem::IconMenuItem(std::unique_ptr<BMenu> menu,
                            std::unique_ptr<BMessage> message,
                            const BBitmap* icon, int32 which)
     : BMenuItem(std::move(menu), std::move(message)),
-      fDeviceIcon(nullptr),
-      fHeightDelta(0),
-      fWhich(which) {
-  _SetIcon(icon);
+      device_icon_(nullptr),
+      height_delta_(0),
+      which_(which) {
+  set_icon(icon);
 }
 
 IconMenuItem::~IconMenuItem() {}
 
 void IconMenuItem::GetContentSize(float* width, float* height) {
-  _inherited::GetContentSize(width, height);
+  Inherited::GetContentSize(width, height);
 
-  float iconHeight = ComposeIconSize(fWhich);
-  if (fDeviceIcon != NULL) {
-    iconHeight = fDeviceIcon->Bounds().Height();
+  float icon_height = compose_icon_size(which_);
+  if (device_icon_ != NULL) {
+    icon_height = device_icon_->Bounds().Height();
   }
 
-  fHeightDelta = iconHeight - *height;
-  if (*height < iconHeight) {
-    *height = iconHeight;
+  height_delta_ = icon_height - *height;
+  if (*height < icon_height) {
+    *height = icon_height;
   }
 
   *width += 20;
@@ -89,35 +89,35 @@ void IconMenuItem::GetContentSize(float* width, float* height) {
 void IconMenuItem::DrawContent(DrawContext& context) {
   // NewGUI port: the label is moved by translating the canvas (Haiku moved
   // the menu's pen)
-  gfx::Point drawPoint{0, 0};
-  if (fDeviceIcon != NULL) {
-    drawPoint.x += fDeviceIcon->Bounds().Width() + 4.0f;
+  gfx::Point draw_point{0, 0};
+  if (device_icon_ != NULL) {
+    draw_point.x += device_icon_->Bounds().Width() + 4.0f;
   }
 
-  if (fHeightDelta > 0) {
-    drawPoint.y += ceilf(fHeightDelta / 2);
+  if (height_delta_ > 0) {
+    draw_point.y += ceilf(height_delta_ / 2);
   }
 
   context.canvas.Save();
-  context.canvas.Translate(drawPoint.x, drawPoint.y);
-  _inherited::DrawContent(context);
+  context.canvas.Translate(draw_point.x, draw_point.y);
+  Inherited::DrawContent(context);
   context.canvas.Restore();
 
   gfx::Point where(ContentLocation());
-  float deltaHeight = fHeightDelta < 0 ? -fHeightDelta : 0;
-  where.y += ceilf(deltaHeight / 2);
+  float delta_height = height_delta_ < 0 ? -height_delta_ : 0;
+  where.y += ceilf(delta_height / 2);
 
-  if (fDeviceIcon != NULL) {
+  if (device_icon_ != NULL) {
     // Haiku: a disabled item's icon with the constant alpha 64
     const float alpha = IsEnabled() ? 1.0f : 64 / 255.0f;
-    const gfx::Rect bounds = fDeviceIcon->Bounds();
-    context.canvas.DrawImage(fDeviceIcon->Image(), bounds,
+    const gfx::Rect bounds = device_icon_->Bounds();
+    context.canvas.DrawImage(device_icon_->Image(), bounds,
                              gfx::Rect::FromSize(where, bounds.Size()), alpha);
   }
 }
 
 void IconMenuItem::SetMarked(bool mark) {
-  _inherited::SetMarked(mark);
+  Inherited::SetMarked(mark);
 
   if (!mark) {
     return;
@@ -132,9 +132,9 @@ void IconMenuItem::SetMarked(bool mark) {
 
   // we have a parent menu
 
-  BMenu* _menu = menu;
-  while ((_menu = _menu->Supermenu()) != NULL) {
-    menu = _menu;
+  BMenu* top_menu = menu;
+  while ((top_menu = top_menu->Supermenu()) != NULL) {
+    menu = top_menu;
   }
 
   // went up the hierarchy to found the topmost menu
@@ -151,47 +151,47 @@ void IconMenuItem::SetMarked(bool mark) {
 
   // our topmost menu's parent is a BMenuField
 
-  BMenuItem* topLevelItem = menu->ItemAt((int32)0);
+  BMenuItem* top_level_item = menu->ItemAt((int32)0);
 
-  if (topLevelItem == NULL) {
+  if (top_level_item == NULL) {
     return;
   }
 
   // our topmost menu has a menu item
 
-  IconMenuItem* topLevelIconMenuItem =
-      dynamic_cast<IconMenuItem*>(topLevelItem);
-  if (topLevelIconMenuItem == NULL) {
+  IconMenuItem* top_level_icon_menu_item =
+      dynamic_cast<IconMenuItem*>(top_level_item);
+  if (top_level_icon_menu_item == NULL) {
     return;
   }
 
   // our topmost menu's item is an IconMenuItem
 
   // update the icon
-  topLevelIconMenuItem->_SetIcon(fDeviceIcon.get());
+  top_level_icon_menu_item->set_icon(device_icon_.get());
   menu->Invalidate();
 }
 
-void IconMenuItem::_SetIcon(const BBitmap* icon) {
+void IconMenuItem::set_icon(const BBitmap* icon) {
   if (icon != NULL) {
-    const float size = ComposeIconSize(fWhich);
-    fDeviceIcon = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
-                                            icon->ColorSpace());
-    (void)fDeviceIcon->ImportBits(*icon, gfx::Point{0, 0}, gfx::Point{0, 0},
-                                  icon->Bounds().Size());
+    const float size = compose_icon_size(which_);
+    device_icon_ = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
+                                             icon->ColorSpace());
+    (void)device_icon_->ImportBits(*icon, gfx::Point{0, 0}, gfx::Point{0, 0},
+                                   icon->Bounds().Size());
   } else {
-    fDeviceIcon.reset();
+    device_icon_.reset();
   }
 }
 
-void IconMenuItem::_SetIconFromType(const char* iconType) {
+void IconMenuItem::set_icon_from_type(const char* icon_type) {
   // Haiku: BMimeType::GetIcon() of the type, else of its supertype
-  const float size = ComposeIconSize(fWhich);
-  fDeviceIcon = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
-                                          BColorSpace::RGBA32);
-  if (iconType == NULL ||
-      !BIconUtils::GetTypeIcon(BMimeType(iconType), fDeviceIcon.get())
+  const float size = compose_icon_size(which_);
+  device_icon_ = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
+                                           BColorSpace::RGBA32);
+  if (icon_type == NULL ||
+      !BIconUtils::GetTypeIcon(BMimeType(icon_type), device_icon_.get())
            .has_value()) {
-    fDeviceIcon.reset();
+    device_icon_.reset();
   }
 }

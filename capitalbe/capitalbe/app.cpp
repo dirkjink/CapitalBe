@@ -33,17 +33,17 @@
 using namespace ngui;
 
 App::App(int argc, char** argv)
-    : BApplication(kApplicationSignature, argc, argv) {
-  fOpenPanel = std::make_unique<BFilePanel>(
+    : BApplication(application_signature, argc, argv) {
+  open_panel_ = std::make_unique<BFilePanel>(
       BFilePanelMode::Open, BMessenger(this), std::string_view(),
-      BNodeFlavor::File, false, std::make_unique<BMessage>(M_FILE_OPEN));
-  fOpenPanel->AddFilter(B_TRANSLATE("CapitalBe ledger"), "*");
-  fNewPanel = std::make_unique<BFilePanel>(
+      BNodeFlavor::File, false, std::make_unique<BMessage>(m_file_open));
+  open_panel_->AddFilter(B_TRANSLATE("CapitalBe ledger"), "*");
+  new_panel_ = std::make_unique<BFilePanel>(
       BFilePanelMode::Save, BMessenger(this), std::string_view(),
-      BNodeFlavor::File, false, std::make_unique<BMessage>(M_FILE_NEW));
+      BNodeFlavor::File, false, std::make_unique<BMessage>(m_file_new));
 }
 
-App::~App() { SavePreferences(); }
+App::~App() { save_preferences(); }
 
 void App::AboutRequested() {
   // NewGUI has no BAboutWindow (no "app parts"): an alert with the same text
@@ -76,10 +76,10 @@ void App::AboutRequested() {
 
 void App::RefsReceived(BMessage* msg) {
   if (auto path = msg->FindString("paths"); path.has_value()) {
-    fFile = std::filesystem::path(std::u8string(path->begin(), path->end()));
+    file_ = std::filesystem::path(std::u8string(path->begin(), path->end()));
     // If we're launching ReadyToRun() is executed
     if (!IsLaunching()) {
-      _ShowMainWindow(fFile);
+      show_main_window(file_);
     }
   }
 }
@@ -89,9 +89,9 @@ void App::ArgvReceived(std::span<const std::string> arguments) {
     return;
   }
   const std::string& first = arguments.front();
-  fFile = std::filesystem::path(std::u8string(first.begin(), first.end()));
+  file_ = std::filesystem::path(std::u8string(first.begin(), first.end()));
   if (!IsLaunching()) {
-    _ShowMainWindow(fFile);
+    show_main_window(file_);
   }
 }
 
@@ -100,7 +100,7 @@ void App::MessageReceived(BMessage* msg) {
     case M_QUIT_NOW: {
       Quit();
     } break;
-    case M_FILE_NEW: {
+    case m_file_new: {
       auto directory = msg->FindString("directory");
       auto name = msg->FindString("name");
       if (directory.has_value() && name.has_value()) {
@@ -112,52 +112,52 @@ void App::MessageReceived(BMessage* msg) {
         if (std::filesystem::exists(path, error)) {
           std::filesystem::remove(path, error);
         }
-        _ShowMainWindow(path);
+        show_main_window(path);
       }
     } break;
     case kSimpleData:
-    case M_FILE_OPEN: {
+    case m_file_open: {
       if (auto found = msg->FindString("paths"); found.has_value()) {
         const std::filesystem::path path(
             std::u8string(found->begin(), found->end()));
         LedgerFileFilter filter;
-        if (!filter.IsValid(path)) {
+        if (!filter.is_valid(path)) {
           std::string text(B_TRANSLATE(
               "The file '%filename%' appears not to be a CapitalBe ledger.\n"
               "Or it doesn't have the 'CapitalBe ledger' filetype.\n"));
-          ReplaceAll(text, "%filename%", path.filename().string());
+          replace_all(text, "%filename%", path.filename().string());
           (void)BAlert::Go(std::make_unique<BAlert>(
               B_TRANSLATE("CapitalBe"), text, B_TRANSLATE("OK"),
               std::string_view(), std::string_view(), BButtonWidth::AsUsual,
               BButtonSpacing::Offset, BAlertType::Info));
           return;
         }
-        _ShowMainWindow(path);
+        show_main_window(path);
       }
     } break;
-    case M_WELCOME_ANSWER: {
+    case m_welcome_answer: {
       switch (msg->GetInt32("which", 0)) {
         case 0: {
           PostMessage(kQuitRequested);
         } break;
         case 1: {
-          fOpenPanel->SetTitle(B_TRANSLATE("CapitalBe: Open ledger"));
-          (void)fOpenPanel->Show();
+          open_panel_->SetTitle(B_TRANSLATE("CapitalBe: Open ledger"));
+          (void)open_panel_->Show();
         } break;
         case 2: {
-          fNewPanel->SetTitle(B_TRANSLATE("CapitalBe: Create new ledger"));
-          (void)fNewPanel->Show();
+          new_panel_->SetTitle(B_TRANSLATE("CapitalBe: Create new ledger"));
+          (void)new_panel_->Show();
         } break;
         default:
           break;
       }
     } break;
-    case M_LOCKED_ANSWER: {
+    case m_locked_answer: {
       if (msg->GetInt32("which", 0) == 0) {
         PostMessage(kQuitRequested);
         return;
       }
-      _ShowMainWindow(fPendingFile, true);
+      show_main_window(pending_file_, true);
     } break;
     default:
       BApplication::MessageReceived(msg);
@@ -165,53 +165,53 @@ void App::MessageReceived(BMessage* msg) {
 }
 
 void App::ReadyToRun() {
-  std::filesystem::path path = UserSettingsDirectory() / "CapitalBe";
+  std::filesystem::path path = user_settings_directory() / "CapitalBe";
   std::error_code error;
   std::filesystem::create_directories(path, error);
 
-  gSettingsPath = path;
-  LoadPreferences();
+  settings_path = path;
+  load_preferences();
 
-  if (!fFile.empty()) {
-    _ShowMainWindow(fFile);
+  if (!file_.empty()) {
+    show_main_window(file_);
     return;
   }
 
-  std::string alertText;
-  if (auto lastFile = gPreferences.FindString("lastfile");
-      lastFile.has_value()) {
+  std::string alert_text;
+  if (auto last_file = preferences.FindString("lastfile");
+      last_file.has_value()) {
     const std::filesystem::path last(
-        std::u8string(lastFile->begin(), lastFile->end()));
+        std::u8string(last_file->begin(), last_file->end()));
     if (std::filesystem::exists(last, error)) {
-      _ShowMainWindow(last);
+      show_main_window(last);
     } else {
-      alertText = B_TRANSLATE(
+      alert_text = B_TRANSLATE(
           "CapitalBe couldn't find the last open ledger at '%filename%'.\n");
-      ReplaceAll(alertText, "%filename%", std::string(*lastFile));
-      _ShowAlert(alertText);
+      replace_all(alert_text, "%filename%", std::string(*last_file));
+      show_alert(alert_text);
     }
   } else {  // "lastfile" wasn't set in previous CapitalBe versions
     const std::filesystem::path last =
         path / "MyAccountData";  // this file was used back then
     if (std::filesystem::exists(last, error)) {
-      _ShowMainWindow(last);
+      show_main_window(last);
     } else {  // looks like it's our first launch
-      alertText = B_TRANSLATE(
+      alert_text = B_TRANSLATE(
           "Welcome to CapitalBe!\n\n"
           "There appears to be no 'ledger' where all your accounts and "
           "transactions "
           "are saved. You can open an existing ledger, or create a new "
           "ledger.\n");
-      _ShowAlert(alertText);
+      show_alert(alert_text);
     }
   }
 }
 
-bool App::_IsFileLocked(const std::filesystem::path& path) {
-  return IsLedgerLocked(path);
+bool App::is_file_locked(const std::filesystem::path& path) {
+  return is_ledger_locked(path);
 }
 
-void App::_ShowAlert(const std::string& text) {
+void App::show_alert(const std::string& text) {
   auto alert = std::make_unique<BAlert>(
       B_TRANSLATE("CapitalBe"), text, B_TRANSLATE("Cancel"),
       B_TRANSLATE("Open ledger"), B_TRANSLATE("Create new ledger"),
@@ -219,48 +219,49 @@ void App::_ShowAlert(const std::string& text) {
   alert->SetShortcut(0, keys::kEscape);
   (void)BAlert::Go(
       std::move(alert),
-      std::make_unique<BInvoker>(std::make_unique<BMessage>(M_WELCOME_ANSWER),
+      std::make_unique<BInvoker>(std::make_unique<BMessage>(m_welcome_answer),
                                  BMessenger(this)));
 }
 
-void App::_ShowMainWindow(const std::filesystem::path& path, bool lockChecked) {
-  if (!lockChecked && _IsFileLocked(path)) {
+void App::show_main_window(const std::filesystem::path& path,
+                           bool lock_checked) {
+  if (!lock_checked && is_file_locked(path)) {
     std::string text(
         B_TRANSLATE("The ledger '%filename%' appears to be already open.\n"
                     "Entering data into the same ledger in parallel will "
                     "probably lead to data loss.\n"));
-    ReplaceAll(text, "%filename%", path.filename().string());
+    replace_all(text, "%filename%", path.filename().string());
     auto alert = std::make_unique<BAlert>(
         B_TRANSLATE("CapitalBe"), text, B_TRANSLATE("Cancel"),
         B_TRANSLATE("Open ledger"), std::string_view(), BButtonWidth::AsUsual,
         BButtonSpacing::Offset, BAlertType::Warning);
     alert->SetShortcut(0, keys::kEscape);
-    fPendingFile = path;
+    pending_file_ = path;
     (void)BAlert::Go(
         std::move(alert),
-        std::make_unique<BInvoker>(std::make_unique<BMessage>(M_LOCKED_ANSWER),
+        std::make_unique<BInvoker>(std::make_unique<BMessage>(m_locked_answer),
                                    BMessenger(this)));
     return;
   }
 
-  if (fMainWindow.IsValid()) {
+  if (main_window_.IsValid()) {
     // Haiku locked the old window and quit it; NewGUI's windows are told
     // through their messenger. Waiting for the reply keeps the order of
     // the original: the old window has closed its ledger before the new
     // one opens it. (Not kQuitRequested: the window would ask the
     // application to quit as well.)
     BMessage reply;
-    (void)fMainWindow.SendMessage(BMessage(M_CLOSE_LEDGER), &reply);
-    fMainWindow = BMessenger();
+    (void)main_window_.SendMessage(BMessage(m_close_ledger), &reply);
+    main_window_ = BMessenger();
   }
 
-  gfx::Rect winFrame =
-      gPreferences.GetRect("mainframe", gfx::Rect{100, 100, 721, 661});
+  gfx::Rect win_frame =
+      preferences.GetRect("mainframe", gfx::Rect{100, 100, 721, 661});
 
-  auto window = std::make_unique<MainWindow>(winFrame, path);
+  auto window = std::make_unique<MainWindow>(win_frame, path);
   window->MoveOnScreen();
   window->Show();
   if (auto messenger = BLooper::Run(std::move(window)); messenger.has_value()) {
-    fMainWindow = *messenger;
+    main_window_ = *messenger;
   }
 }

@@ -22,9 +22,9 @@ class QuickTrackerItem : public ngui::BTextView, public Observer {
   virtual void AttachedToWindow() override;
   virtual void MessageReceived(ngui::BMessage* message) override;
 
-  virtual void HandleNotify(const uint64& value,
-                            const ngui::BMessage* msg) override;
-  virtual void Configure();
+  virtual void handle_notify(const uint64& value,
+                             const ngui::BMessage* msg) override;
+  virtual void configure();
 };
 
 class QTNetWorthItem : public QuickTrackerItem {
@@ -35,12 +35,12 @@ class QTNetWorthItem : public QuickTrackerItem {
 
   void AttachedToWindow() override;
 
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-  void SetObserving(const bool& value) override;
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void set_observing(const bool& value) override;
 
  protected:
-  void _Calculate();
-  bool fIgnore;
+  void calculate();
+  bool ignore_;
 };
 
 class QTBudgetCategoryItem : public QuickTrackerItem {
@@ -50,11 +50,11 @@ class QTBudgetCategoryItem : public QuickTrackerItem {
   ~QTBudgetCategoryItem();
 
   void AttachedToWindow() override;
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
-  void SetObserving(const bool& value) override;
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void set_observing(const bool& value) override;
 
  protected:
-  void _Calculate();
-  bool fIgnore;
-  BudgetEntry fEntry;
+  void calculate();
+  bool ignore_;
+  BudgetEntry entry_;
 };

@@ -29,10 +29,10 @@ class TransactionType;
 class TransactionData;
 class ScheduledTransData;
 
-enum category_type { EXPENSES = 0, INCOME };
+enum CategoryType { expenses = 0, income };
 
-std::string AccountTypeToString(const AccountType& type);
-bool IsInternalCategory(const char* category);
+std::string account_type_to_string(const AccountType& type);
+bool is_internal_category(const char* category);
 
 class Database : public Notifier {
  public:
@@ -42,129 +42,132 @@ class Database : public Notifier {
   // ---------------------------------------------------------------------------
   // Old API functions (list-based)
   // ---------------------------------------------------------------------------
-  Account* SetCurrentAccount(const int32& index);
-  int32 SetCurrentAccount(Account* account);
+  Account* set_current_account(const int32& index);
+  int32 set_current_account(Account* account);
 
-  Account* CurrentAccount() const { return fCurrent; }
+  Account* current_account() const { return current_; }
 
-  Account* AccountAt(int32 index) {
-    return index >= 0 && index < CountAccounts()
-               ? fList[static_cast<size_t>(index)].get()
+  Account* account_at(int32 index) {
+    return index >= 0 && index < count_accounts()
+               ? list_[static_cast<size_t>(index)].get()
                : NULL;
   }
 
-  Account* AccountByName(const char* name);
-  Account* AccountByID(const uint32& accountid);
+  Account* account_by_name(const char* name);
+  Account* account_by_id(const uint32& accountid);
 
-  int32 CountAccounts() { return static_cast<int32>(fList.size()); }
+  int32 count_accounts() { return static_cast<int32>(list_.size()); }
 
-  void PrintToStream() const;
+  void print_to_stream() const;
 
-  int32 IndexOf(Account* acc);
+  int32 index_of(Account* acc);
 
-  void CloseAccount(Account* item);
-  void ReopenAccount(Account* item);
+  void close_account(Account* item);
+  void reopen_account(Account* item);
 
-  bool ImportFile(const std::filesystem::path& path);
-  bool ExportFile(const std::filesystem::path& path);
+  bool import_file(const std::filesystem::path& path);
+  bool export_file(const std::filesystem::path& path);
 
   // ---------------------------------------------------------------------------
   // SQLite-based functions
   // ---------------------------------------------------------------------------
-  void CreateFile(const char* path);
-  status_t OpenFile(const char* path);
-  void CloseFile();
+  void create_file(const char* path);
+  Status open_file(const char* path);
+  void close_file();
 
-  Account* AddAccount(const char* name, const AccountType& type,
-                      const char* status = "Open", const Locale* locale = NULL);
-  bool RemoveAccount(const int& accountid);
-  void RemoveAccount(Account* item);
-  void RenameAccount(Account* item, const char* name);
+  Account* add_account(const char* name, const AccountType& type,
+                       const char* status = "Open",
+                       const Locale* locale = NULL);
+  bool remove_account(const int& accountid);
+  void remove_account(Account* item);
+  void rename_account(Account* item, const char* name);
 
-  void AddBudgetEntry(const BudgetEntry& entry);
-  bool RemoveBudgetEntry(const char* category);
-  bool HasBudgetEntry(const char* category);
-  bool GetBudgetEntry(const char* name, BudgetEntry& entry);
-  int32 CountBudgetEntries();
+  void add_budget_entry(const BudgetEntry& entry);
+  bool remove_budget_entry(const char* category);
+  bool has_budget_entry(const char* category);
+  bool get_budget_entry(const char* name, BudgetEntry& entry);
+  int32 count_budget_entries();
 
-  void SetAccountLocale(const uint32& accountid, const Locale& data);
-  Locale LocaleForAccount(const uint32& id);
-  Locale GetDefaultLocale();
-  bool UsesDefaultLocale(const uint32& id);
+  void set_account_locale(const uint32& accountid, const Locale& data);
+  Locale locale_for_account(const uint32& id);
+  Locale get_default_locale();
+  bool uses_default_locale(const uint32& id);
 
-  bool AddTransaction(const uint32& accountid, const uint32& id,
-                      const time_t& date, const TransactionType& type,
-                      const char* payee, const Fixed& amount,
-                      const char* category, const char* memo,
-                      const uint8& status = TRANS_OPEN);
-  bool AddTransaction(TransactionData& data, const bool& newid = true);
-  bool RemoveTransaction(const uint32& transid);
-  uint32 NextTransactionID();
-  bool HasTransaction(const uint32& transid);
-  bool GetTransaction(const uint32& transid, TransactionData& data);
-  bool GetTransaction(const uint32& transid, const uint32& accountid,
-                      TransactionData& data);
-  void SetTransactionStatus(const uint32& transid, const uint8& status);
+  bool add_transaction(const uint32& accountid, const uint32& id,
+                       const time_t& date, const TransactionType& type,
+                       const char* payee, const Fixed& amount,
+                       const char* category, const char* memo,
+                       const uint8& status = TRANS_OPEN);
+  bool add_transaction(TransactionData& data, const bool& newid = true);
+  bool remove_transaction(const uint32& transid);
+  uint32 next_transaction_id();
+  bool has_transaction(const uint32& transid);
+  bool get_transaction(const uint32& transid, TransactionData& data);
+  bool get_transaction(const uint32& transid, const uint32& accountid,
+                       TransactionData& data);
+  void set_transaction_status(const uint32& transid, const uint8& status);
 
-  bool GetTransferCounterpart(const uint32& transid, TransactionData& data);
-  int32 GetTransferDestination(const uint32& transid, const uint32& accountid);
+  bool get_transfer_counterpart(const uint32& transid, TransactionData& data);
+  int32 get_transfer_destination(const uint32& transid,
+                                 const uint32& accountid);
 
-  void AddScheduledTransaction(const ScheduledTransData& data,
-                               const bool& newid = true);
-  void RemoveScheduledTransaction(const uint32& id);
-  bool GetScheduledTransaction(const uint32& transid, ScheduledTransData& data);
-  uint32 CountScheduledTransactions();
-  uint32 CountScheduledTransactions(int accountid);
+  void add_scheduled_transaction(const ScheduledTransData& data,
+                                 const bool& newid = true);
+  void remove_scheduled_transaction(const uint32& id);
+  bool get_scheduled_transaction(const uint32& transid,
+                                 ScheduledTransData& data);
+  uint32 count_scheduled_transactions();
+  uint32 count_scheduled_transactions(int accountid);
 
-  void AddCategory(const char* name, const bool& isexpense);
-  void RemoveCategory(const char* name);
-  bool RenameCategory(const char* oldname, const char* newname);
-  bool HasCategory(const char* name);
-  bool IsCategoryExpense(const char* name);
-  void SetCategoryExpense(const char* name, const bool& isexpense);
-  void RecategorizeTransactions(const char* from, const char* to);
+  void add_category(const char* name, const bool& isexpense);
+  void remove_category(const char* name);
+  bool rename_category(const char* oldname, const char* newname);
+  bool has_category(const char* name);
+  bool is_category_expense(const char* name);
+  void set_category_expense(const char* name, const bool& isexpense);
+  void recategorize_transactions(const char* from, const char* to);
 
-  void DBCommand(const char* command, const char* functionname);
-  CppSQLite3Query DBQuery(const char* query, const char* functionname);
+  void db_command(const char* command, const char* functionname);
+  CppSQLite3Query db_query(const char* query, const char* functionname);
 
  private:
-  status_t _ApplyMigrations();
-  void _ClearAccounts();
-  status_t _CreateDBBackup(int32 version);
-  status_t _DeescapeDatabase();
-  int32 _GetLastKey(const char* table, const char* column);
+  Status apply_migrations();
+  void clear_accounts();
+  Status create_db_backup(int32 version);
+  Status deescape_database();
+  int32 get_last_key(const char* table, const char* column);
 
   // Used to allow split scheduled transactions
-  bool _InsertSchedTransaction(const uint32& id, const uint32& accountid,
-                               const time_t& startdate,
-                               const TransactionType& type, const char* payee,
-                               const Fixed& amount, const char* category,
-                               const char* memo,
-                               const TransactionInterval& interval,
-                               const time_t& nextdate, const int32& count = -1,
-                               const int32& destination = -1);
+  bool insert_sched_transaction(const uint32& id, const uint32& accountid,
+                                const time_t& startdate,
+                                const TransactionType& type, const char* payee,
+                                const Fixed& amount, const char* category,
+                                const char* memo,
+                                const TransactionInterval& interval,
+                                const time_t& nextdate, const int32& count = -1,
+                                const int32& destination = -1);
 
-  Account* fCurrent;
-  std::vector<std::unique_ptr<Account>> fList;
+  Account* current_;
+  std::vector<std::unique_ptr<Account>> list_;
   // NewGUI port: removed accounts stay alive until the database is
   // destroyed, as notifications carry their pointer to other threads.
-  std::vector<std::unique_ptr<Account>> fRemovedAccounts;
+  std::vector<std::unique_ptr<Account>> removed_accounts_;
 
-  ngui::BLocker fLocker;
-  std::string fPath;
-  CppSQLite3DB fDB;
+  ngui::BLocker locker_;
+  std::string path_;
+  CppSQLite3DB db_;
 };
 
-std::string EscapeIllegalCharacters(const char* string);
-std::string DeescapeIllegalCharacters(const char* string);
+std::string escape_illegal_characters(const char* string);
+std::string deescape_illegal_characters(const char* string);
 
-// NewGUI port: what a bug report (ShowBug()) may say about a failed database
+// NewGUI port: what a bug report (show_bug()) may say about a failed database
 // call: SQLite's error code and its fixed name, e.g. "SQLITE_CONSTRAINT[19]".
 // Not the error message, which may quote the statement, nor the statement:
 // both can hold payees, amounts and memos, and the report is meant to be
 // uploaded to a public issue tracker.
-std::string ReportableError(CppSQLite3Exception& exception);
+std::string reportable_error(CppSQLite3Exception& exception);
 
-extern Locale gDefaultLocale;
-extern Locale gCurrentLocale;
-extern Database gDatabase;
+extern Locale default_locale;
+extern Locale current_locale;
+extern Database database;

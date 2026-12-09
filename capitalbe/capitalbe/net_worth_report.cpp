@@ -26,52 +26,52 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "NetWorthReport"
 
-void ReportWindow::_ComputeNetWorth() {
+void ReportWindow::compute_net_worth() {
   // Total of all accounts
   // Calculate the number of columns and the starting date for each one
   std::vector<time_t> timelist;
 
-  if (fSubtotalMode != SUBTOTAL_NONE) {
-    for (time_t t = fStartDate; t < fEndDate;) {
+  if (subtotal_mode_ != subtotal_none) {
+    for (time_t t = start_date_; t < end_date_;) {
       timelist.push_back(t);
 
-      switch (fSubtotalMode) {
-        case SUBTOTAL_MONTH: {
-          t = IncrementDateByMonth(t);
+      switch (subtotal_mode_) {
+        case subtotal_month: {
+          t = increment_date_by_month(t);
           break;
         }
-        case SUBTOTAL_QUARTER: {
-          t = IncrementDateByQuarter(t);
+        case subtotal_quarter: {
+          t = increment_date_by_quarter(t);
           break;
         }
-        case SUBTOTAL_YEAR: {
-          t = IncrementDateByYear(t);
+        case subtotal_year: {
+          t = increment_date_by_year(t);
           break;
         }
         default: {
-          t = fEndDate;
+          t = end_date_;
           break;
         }
       }
     }
   }
-  timelist.push_back(fEndDate);
+  timelist.push_back(end_date_);
   const int32 timecount = static_cast<int32>(timelist.size());
 
   ReportGrid accountgrid(1, static_cast<uint32>(timecount));
   std::string longestname(B_TRANSLATE("Total worth"));
-  int longestnamelength = CountChars(longestname);
+  int longestnamelength = count_chars(longestname);
 
   for (int32 subtotal_index = 0; subtotal_index < timecount; subtotal_index++) {
     time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
 
     std::string datestring;
-    gDefaultLocale.DateToString(subtotal_start, datestring);
-    accountgrid.SetRowTitle(subtotal_index, datestring.c_str());
+    default_locale.date_to_string(subtotal_start, datestring);
+    accountgrid.set_row_title(subtotal_index, datestring.c_str());
 
     // NewGUI port: measures the row title (the original measured an
     // uninitialized buffer)
-    int length = CountChars(datestring);
+    int length = count_chars(datestring);
     if (length > longestnamelength) {
       longestname = datestring;
       longestnamelength = length;
@@ -79,50 +79,50 @@ void ReportWindow::_ComputeNetWorth() {
 
     Fixed accounttotal;
 
-    for (int32 i = 0; i < fAccountList->CountItems(); i++) {
-      AccountItem* item = (AccountItem*)fAccountList->ItemAt(i);
+    for (int32 i = 0; i < account_list_->CountItems(); i++) {
+      AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
       if (!item) {
         continue;
       }
 
-      accounttotal += item->account->BalanceAt(subtotal_start);
+      accounttotal += item->account->balance_at(subtotal_start);
     }  // end for each account
 
-    accountgrid.SetValue(0, static_cast<uint32>(subtotal_index), accounttotal);
+    accountgrid.set_value(0, static_cast<uint32>(subtotal_index), accounttotal);
   }
 
   // Now that we have all the data, we need to set up the rows and columns for
   // the report grid
 
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
-                           fGridView->StringWidth(longestname) + 20, 10, 300,
-                           TruncationMode::End),
-                       0);
-  fGridView->AddColumn(
-      std::make_unique<BStringColumn>(B_TRANSLATE("Total"),
-                                      fGridView->StringWidth("$100,000,000.00"),
-                                      10, 300, TruncationMode::End),
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
+                            grid_view_->StringWidth(longestname) + 20, 10, 300,
+                            TruncationMode::End),
+                        0);
+  grid_view_->AddColumn(
+      std::make_unique<BStringColumn>(
+          B_TRANSLATE("Total"), grid_view_->StringWidth("$100,000,000.00"), 10,
+          300, TruncationMode::End),
       1);
 
-  _AddRow();
-  BRow* titlerow = _AddRow();
+  add_row();
+  BRow* titlerow = add_row();
   titlerow->SetField(std::make_unique<BStringField>(B_TRANSLATE("Total worth")),
                      0);
-  _AddRow();
+  add_row();
 
   // Now that the grid is set up, start adding data to the grid
-  for (int32 rowindex = 0; rowindex < accountgrid.CountItems(); rowindex++) {
-    BRow* row = _AddRow();
+  for (int32 rowindex = 0; rowindex < accountgrid.count_items(); rowindex++) {
+    BRow* row = add_row();
 
     row->SetField(
-        std::make_unique<BStringField>(accountgrid.RowTitle(rowindex)), 0);
+        std::make_unique<BStringField>(accountgrid.row_title(rowindex)), 0);
 
     std::string temp;
     Fixed f;
 
-    accountgrid.ValueAt(0, static_cast<uint32>(rowindex), f);
-    gCurrentLocale.CurrencyToString(f, temp);
+    accountgrid.value_at(0, static_cast<uint32>(rowindex), f);
+    current_locale.currency_to_string(f, temp);
 
     row->SetField(std::make_unique<BStringField>(temp), 1);
   }

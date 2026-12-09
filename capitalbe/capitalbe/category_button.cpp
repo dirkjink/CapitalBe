@@ -28,18 +28,18 @@ using namespace ngui;
 #define B_TRANSLATION_CONTEXT "CategoryButton"
 
 enum {
-  M_SHOW_POPUP,
-  M_CLOSE_POPUP,
-  M_CATEGORY_CHOSEN,
-  M_OPEN_CATEGORY_WINDOW,
+  m_show_popup,
+  m_close_popup,
+  m_category_chosen,
+  m_open_category_window,
 };
 
 CategoryButton::CategoryButton(CategoryBox* categorybox)
-    : BButton("calenderbutton", "", std::make_unique<BMessage>(M_SHOW_POPUP)),
-      fCategoryBox(categorybox),
-      fShowingPopUpMenu(false) {
+    : BButton("calenderbutton", "", std::make_unique<BMessage>(m_show_popup)),
+      category_box_(categorybox),
+      showing_pop_up_menu_(false) {
   float width, height;
-  fCategoryBox->GetPreferredSize(&width, &height);
+  category_box_->GetPreferredSize(&width, &height);
   gfx::Size size{height - 2, height};
   SetExplicitSize(size);
 }
@@ -51,32 +51,32 @@ void CategoryButton::AttachedToWindow() {
 
 void CategoryButton::MessageReceived(BMessage* msg) {
   switch (msg->what) {
-    case M_SHOW_POPUP: {
-      _ShowPopUpMenu();
+    case m_show_popup: {
+      show_pop_up_menu();
       break;
     }
-    case M_CLOSE_POPUP: {
-      fShowingPopUpMenu = false;
+    case m_close_popup: {
+      showing_pop_up_menu_ = false;
       break;
     }
-    case M_CATEGORY_CHOSEN: {
+    case m_category_chosen: {
       std::string category(msg->GetString("category", ""));
-      fCategoryBox->SetText(category);
+      category_box_->SetText(category);
       // NewGUI port: if the box has to ask for the type, it sends the
       // notice itself once the user answered
-      bool success = fCategoryBox->Validate(
-          std::make_unique<BMessage>(M_SPLIT_CATEGORY_CHANGED));
+      bool success = category_box_->validate(
+          std::make_unique<BMessage>(m_split_category_changed));
 
       if (success) {
-        BMessenger* msgr(fCategoryBox->GetFilter()->GetMessenger());
-        BMessage notice(M_SPLIT_CATEGORY_CHANGED);
+        BMessenger* msgr(category_box_->get_filter()->get_messenger());
+        BMessage notice(m_split_category_changed);
         if (msgr != nullptr) {
           (void)msgr->SendMessage(notice);
         }
       }
       break;
     }
-    case M_OPEN_CATEGORY_WINDOW: {
+    case m_open_category_window: {
       auto catwin =
           std::make_unique<CategoryWindow>(gfx::Rect{100, 100, 601, 426});
       // NewGUI port: centered on this button's window (Haiku: on the
@@ -97,18 +97,18 @@ void CategoryButton::Draw(DrawContext& context) {
 
   FontHeight fh;
   GetFontHeight(&fh);
-  float fontHeight = floorf(fh.ascent + fh.descent + fh.leading);
+  float font_height = floorf(fh.ascent + fh.descent + fh.leading);
   // Haiku's BRect(0, 0, fontHeight - 2, fontHeight), centered on the button
   gfx::Rect bounds = Bounds();
-  gfx::Size size{fontHeight - 1, fontHeight + 1};
+  gfx::Size size{font_height - 1, font_height + 1};
   gfx::Rect rect = gfx::Rect::FromSize(
       gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
                  floorf(bounds.y0 + (bounds.Height() - size.h) / 2)},
       size);
-  _DrawIcon(context, rect);
+  draw_icon(context, rect);
 }
 
-void CategoryButton::_DrawIcon(DrawContext& context, gfx::Rect rect) {
+void CategoryButton::draw_icon(DrawContext& context, gfx::Rect rect) {
   // NewGUI port: drawn over the button instead of into a bitmap; the plus
   // and the minus (Haiku: the characters "+" and U+0335 in the bold font)
   // are drawn as bars.
@@ -144,50 +144,50 @@ void CategoryButton::_DrawIcon(DrawContext& context, gfx::Rect rect) {
       gfx::Paint{.color = background});
 }
 
-void CategoryButton::_ShowPopUpMenu() {
-  if (fShowingPopUpMenu) {
+void CategoryButton::show_pop_up_menu() {
+  if (showing_pop_up_menu_) {
     return;
   }
 
   auto menu = std::make_unique<CategoryPopUp>("PopUpMenu", BMessenger(this));
-  auto expensesMenu =
+  auto expenses_menu =
       std::make_unique<BMenu>(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"));
-  auto incomeMenu =
+  auto income_menu =
       std::make_unique<BMenu>(B_TRANSLATE_CONTEXT("Income", "CommonTerms"));
-  auto editCategories = std::make_unique<BMenuItem>(
+  auto edit_categories = std::make_unique<BMenuItem>(
       B_TRANSLATE("Edit categories…"),
-      std::make_unique<BMessage>(M_OPEN_CATEGORY_WINDOW));
+      std::make_unique<BMessage>(m_open_category_window));
 
   CppSQLite3Query query =
-      gDatabase.DBQuery("SELECT * FROM categorylist ORDER BY name ASC",
+      database.db_query("SELECT * FROM categorylist ORDER BY name ASC",
                         "CategoryView::CategoryView");
   while (!query.eof()) {
-    int expense = query.getIntField(1);
-    std::string name = DeescapeIllegalCharacters(query.getStringField(0));
-    if (IsInternalCategory(name.c_str())) {
-      query.nextRow();
+    int expense = query.get_int_field(1);
+    std::string name = deescape_illegal_characters(query.get_string_field(0));
+    if (is_internal_category(name.c_str())) {
+      query.next_row();
       continue;
     }
-    auto msg = std::make_unique<BMessage>(M_CATEGORY_CHOSEN);
+    auto msg = std::make_unique<BMessage>(m_category_chosen);
     (void)msg->AddString("category", name);
 
-    if (expense == EXPENSES) {
-      expensesMenu->AddItem(std::make_unique<BMenuItem>(name, std::move(msg)));
-    } else if (expense == INCOME) {
-      incomeMenu->AddItem(std::make_unique<BMenuItem>(name, std::move(msg)));
+    if (expense == expenses) {
+      expenses_menu->AddItem(std::make_unique<BMenuItem>(name, std::move(msg)));
+    } else if (expense == income) {
+      income_menu->AddItem(std::make_unique<BMenuItem>(name, std::move(msg)));
     }
 
-    query.nextRow();
+    query.next_row();
   }
 
-  incomeMenu->SetTargetForItems(this);
-  expensesMenu->SetTargetForItems(this);
-  editCategories->SetTarget(this);
+  income_menu->SetTargetForItems(this);
+  expenses_menu->SetTargetForItems(this);
+  edit_categories->SetTarget(this);
 
-  menu->AddItem(std::move(expensesMenu));
-  menu->AddItem(std::move(incomeMenu));
+  menu->AddItem(std::move(expenses_menu));
+  menu->AddItem(std::move(income_menu));
   menu->AddSeparatorItem();
-  menu->AddItem(std::move(editCategories));
+  menu->AddItem(std::move(edit_categories));
 
   gfx::Point where = Bounds().LeftTop();
   where.x += 10;
@@ -196,14 +196,14 @@ void CategoryButton::_ShowPopUpMenu() {
   if (BPopUpMenu::Go(std::move(menu), where,
                      {.autoInvoke = true, .keepOpen = true})
           .has_value()) {
-    fShowingPopUpMenu = true;
+    showing_pop_up_menu_ = true;
   }
 }
 
 CategoryPopUp::CategoryPopUp(const char* name, BMessenger target)
-    : BPopUpMenu(name, false, false), fTarget(std::move(target)) {
+    : BPopUpMenu(name, false, false), target_(std::move(target)) {
   // NewGUI port: Haiku's SetAsyncAutoDestruct(true) is the BPopUpMenu::Go()
   // that takes the menu.
 }
 
-CategoryPopUp::~CategoryPopUp() { (void)fTarget.SendMessage(M_CLOSE_POPUP); }
+CategoryPopUp::~CategoryPopUp() { (void)target_.SendMessage(m_close_popup); }

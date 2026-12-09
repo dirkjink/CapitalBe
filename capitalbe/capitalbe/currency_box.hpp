@@ -14,7 +14,7 @@ class CurrencyBox;
 class CurrencyBoxFilter : public NavTextBoxFilter {
  public:
   CurrencyBoxFilter(CurrencyBox* box);
-  ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
+  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
 };
 
 class CurrencyBox : public NavTextBox {
@@ -24,8 +24,8 @@ class CurrencyBox : public NavTextBox {
               ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
                                        ngui::BViewFlag::Navigable);
 
-  // NewGUI port: overrides NavTextBox::Validate() (was a hiding overload)
-  bool Validate(const bool& alert = true) override;
+  // NewGUI port: overrides NavTextBox::validate() (was a hiding overload)
+  bool validate(const bool& alert = true) override;
 
  private:
   friend CurrencyBoxFilter;

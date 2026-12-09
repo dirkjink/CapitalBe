@@ -45,32 +45,32 @@
 using namespace ngui;
 
 enum {
-  M_TOGGLE_DEPOSIT = 'tgdp',
-  M_TOGGLE_CHARGE,
-  M_SET_BALANCES,
-  M_FORMAT_AMOUNT,
-  M_RECONCILE,
-  M_RESET,
-  M_AUTORECONCILE
+  m_toggle_deposit = 'tgdp',
+  m_toggle_charge,
+  m_set_balances,
+  m_format_amount,
+  m_reconcile,
+  m_reset,
+  m_autoreconcile
 };
 
 ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
     : BWindow(frame, "", BWindowLook::Titled, BWindowFeel::Normal,
               BWindowFlag::NotZoomable) {
   std::string temp;
-  fCurrentDate = GetCurrentDate();
+  current_date_ = get_current_date();
 
   // NewGUI port: notifications arrive as messages on this window's thread
-  SetNotifyTarget(this);
+  set_notify_target(this);
 
   if (account) {
     temp = B_TRANSLATE("Reconcile:");
     temp += " ";
-    temp += account->Name();
+    temp += account->name();
     SetTitle(temp);
-    gDatabase.AddObserver(this);
+    database.add_observer(this);
   }
-  fAccount = account;
+  account_ = account;
 
   // NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
   AddShortcut(keys::kEscape, BModifier::NoCommand,
@@ -80,170 +80,172 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
   AddShortcut('Q', BModifier::Command,
               std::make_unique<BMessage>(kQuitRequested));
 
-  const BFont plainFont = BFont::Plain();
+  const BFont plain_font = BFont::Plain();
 
-  auto dateLabel = std::make_unique<BStringView>(
+  auto date_label = std::make_unique<BStringView>(
       "datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
   std::string datestr;
-  gDefaultLocale.DateToString(fCurrentDate, datestr);
+  default_locale.date_to_string(current_date_, datestr);
   // NewGUI port: the boxes send M_NEXT_FIELD … to themselves (their
   // AttachedToWindow()), which pass them on to this window
   auto date =
       std::make_unique<DateBox>("dateentry", nullptr, datestr.c_str(), nullptr);
-  fDate = date.get();
+  date_ = date.get();
 
-  auto calendarButton = std::make_unique<CalendarButton>(fDate);
+  auto calendar_button = std::make_unique<CalendarButton>(date_);
 
   float maxwidth = 0;
   std::string label(B_TRANSLATE("Starting balance"));
   auto opening =
       std::make_unique<CurrencyBox>("starting", label.c_str(), "",
-                                    std::make_unique<BMessage>(M_SET_BALANCES));
-  fOpening = opening.get();
-  fOpening->Validate(true);
-  maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
+                                    std::make_unique<BMessage>(m_set_balances));
+  opening_ = opening.get();
+  opening_->validate(true);
+  maxwidth = std::max(maxwidth, plain_font.StringWidth(label));
 
   label = B_TRANSLATE("Ending balance");
   auto closing = std::make_unique<CurrencyBox>(
-      "closing", label.c_str(), "", std::make_unique<BMessage>(M_SET_BALANCES));
-  fClosing = closing.get();
-  fClosing->Validate(true);
-  maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
+      "closing", label.c_str(), "", std::make_unique<BMessage>(m_set_balances));
+  closing_ = closing.get();
+  closing_->validate(true);
+  maxwidth = std::max(maxwidth, plain_font.StringWidth(label));
 
   label = B_TRANSLATE("Bank charges");
   auto charges = std::make_unique<CurrencyBox>(
       "charges", label.c_str(), "",
-      std::make_unique<BMessage>(M_FORMAT_AMOUNT));
-  fCharges = charges.get();
-  fCharges->Validate(true);
-  maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
+      std::make_unique<BMessage>(m_format_amount));
+  charges_ = charges.get();
+  charges_->validate(true);
+  maxwidth = std::max(maxwidth, plain_font.StringWidth(label));
 
   label = B_TRANSLATE("Interest earned");
   auto interest = std::make_unique<CurrencyBox>(
       "interest", label.c_str(), "",
-      std::make_unique<BMessage>(M_FORMAT_AMOUNT));
-  fInterest = interest.get();
-  fInterest->Validate(true);
-  maxwidth = std::max(maxwidth, plainFont.StringWidth(label));
+      std::make_unique<BMessage>(m_format_amount));
+  interest_ = interest.get();
+  interest_->validate(true);
+  maxwidth = std::max(maxwidth, plain_font.StringWidth(label));
 
-  auto depositList = std::make_unique<BListView>(
+  auto deposit_list = std::make_unique<BListView>(
       "depositlist", BListViewType::SingleSelection);
-  fDepositList = depositList.get();
-  fDepositList->SetFlags(fDepositList->Flags() | BViewFlag::FullUpdateOnResize);
-  fDepositList->SetInvocationMessage(
-      std::make_unique<BMessage>(M_TOGGLE_DEPOSIT));
-  auto depScroll = std::make_unique<BScrollView>(
-      "fDepScroll", std::move(depositList), BViewFlags{}, false, true);
-  fDepScroll = depScroll.get();
+  deposit_list_ = deposit_list.get();
+  deposit_list_->SetFlags(deposit_list_->Flags() |
+                          BViewFlag::FullUpdateOnResize);
+  deposit_list_->SetInvocationMessage(
+      std::make_unique<BMessage>(m_toggle_deposit));
+  auto dep_scroll = std::make_unique<BScrollView>(
+      "fDepScroll", std::move(deposit_list), BViewFlags{}, false, true);
+  dep_scroll_ = dep_scroll.get();
 
-  auto chargeList =
+  auto charge_list =
       std::make_unique<BListView>("chargelist", BListViewType::SingleSelection);
-  fChargeList = chargeList.get();
-  fChargeList->SetFlags(fDepositList->Flags() | BViewFlag::FullUpdateOnResize);
-  fChargeList->SetInvocationMessage(
-      std::make_unique<BMessage>(M_TOGGLE_CHARGE));
-  auto chargeScroll = std::make_unique<BScrollView>(
-      "fChargeScroll", std::move(chargeList), BViewFlags{}, false, true);
-  fChargeScroll = chargeScroll.get();
+  charge_list_ = charge_list.get();
+  charge_list_->SetFlags(deposit_list_->Flags() |
+                         BViewFlag::FullUpdateOnResize);
+  charge_list_->SetInvocationMessage(
+      std::make_unique<BMessage>(m_toggle_charge));
+  auto charge_scroll = std::make_unique<BScrollView>(
+      "fChargeScroll", std::move(charge_list), BViewFlags{}, false, true);
+  charge_scroll_ = charge_scroll.get();
 
   std::string total;
 
-  gCurrentLocale.CurrencyToString(fDepositTotal, total);
+  current_locale.currency_to_string(deposit_total_, total);
   temp = B_TRANSLATE("Total deposits:");
   temp += " " + total;
 
-  auto depLabel = std::make_unique<BStringView>("deplabel", temp);
-  fDepLabel = depLabel.get();
-  fDepLabel->SetAlignment(BHorizontalAlignment::Center);
-  fDepLabel->SetExplicitSize(gfx::Size{
-      plainFont.StringWidth(temp) + plainFont.StringWidth("100.00.000,00"),
+  auto dep_label = std::make_unique<BStringView>("deplabel", temp);
+  dep_label_ = dep_label.get();
+  dep_label_->SetAlignment(BHorizontalAlignment::Center);
+  dep_label_->SetExplicitSize(gfx::Size{
+      plain_font.StringWidth(temp) + plain_font.StringWidth("100.00.000,00"),
       kSizeUnset});
 
-  gCurrentLocale.CurrencyToString(fChargeTotal, total);
+  current_locale.currency_to_string(charge_total_, total);
   temp = B_TRANSLATE("Total charges:");
   temp += " " + total;
-  auto chargeLabel = std::make_unique<BStringView>("chargelabel", temp);
-  fChargeLabel = chargeLabel.get();
-  fChargeLabel->SetAlignment(BHorizontalAlignment::Center);
-  fChargeLabel->SetExplicitSize(gfx::Size{
-      plainFont.StringWidth(temp) + plainFont.StringWidth("100.000.000,00"),
+  auto charge_label = std::make_unique<BStringView>("chargelabel", temp);
+  charge_label_ = charge_label.get();
+  charge_label_->SetAlignment(BHorizontalAlignment::Center);
+  charge_label_->SetExplicitSize(gfx::Size{
+      plain_font.StringWidth(temp) + plain_font.StringWidth("100.000.000,00"),
       kSizeUnset});
 
   auto reconcile =
       std::make_unique<BButton>("reconcile", B_TRANSLATE("Reconcile"),
-                                std::make_unique<BMessage>(M_RECONCILE));
-  fReconcile = reconcile.get();
+                                std::make_unique<BMessage>(m_reconcile));
+  reconcile_ = reconcile.get();
   auto cancel =
       std::make_unique<BButton>("cancel", B_TRANSLATE("Cancel"),
                                 std::make_unique<BMessage>(kQuitRequested));
-  fCancel = cancel.get();
+  cancel_ = cancel.get();
   auto reset = std::make_unique<BButton>("reset", B_TRANSLATE("Reset"),
-                                         std::make_unique<BMessage>(M_RESET));
-  fReset = reset.get();
-  auto autoReconcile =
+                                         std::make_unique<BMessage>(m_reset));
+  reset_ = reset.get();
+  auto auto_reconcile =
       std::make_unique<BButton>("autoreconcile", B_TRANSLATE("Quick balance"),
-                                std::make_unique<BMessage>(M_AUTORECONCILE));
-  fAutoReconcile = autoReconcile.get();
+                                std::make_unique<BMessage>(m_autoreconcile));
+  auto_reconcile_ = auto_reconcile.get();
 
-  auto helpButton = std::make_unique<HelpButton>("reconcile.html", nullptr);
-  fHelpButton = helpButton.get();
+  auto help_button = std::make_unique<HelpButton>("reconcile.html", nullptr);
+  help_button_ = help_button.get();
 
-  fAccount->GetLocale().CurrencyToString(fTotal + fDifference, total);
-  temp = Format(B_TRANSLATE("Unreconciled total: %s"), total.c_str());
-  auto totalLabel = std::make_unique<BStringView>("totallabel", temp);
-  fTotalLabel = totalLabel.get();
-  fTotalLabel->SetAlignment(BHorizontalAlignment::Center);
+  account_->get_locale().currency_to_string(total_ + difference_, total);
+  temp = format(B_TRANSLATE("Unreconciled total: %s"), total.c_str());
+  auto total_label = std::make_unique<BStringView>("totallabel", temp);
+  total_label_ = total_label.get();
+  total_label_->SetAlignment(BHorizontalAlignment::Center);
 
-  account->DoForEachTransaction(_AddReconcileItems, this);
+  account->do_for_each_transaction(add_reconcile_items, this);
 
-  fDate->MakeFocus(true);
+  date_->MakeFocus(true);
 
-  auto calendarWidget =
+  auto calendar_widget =
       std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(calendarWidget.get(), BOrientation::Horizontal, -2)
+  BLayoutBuilder::Group<>(calendar_widget.get(), BOrientation::Horizontal, -2)
       .Add(std::move(date))
-      .Add(std::move(calendarButton));
+      .Add(std::move(calendar_button));
 
   // NewGUI port: the label's layout item of each box takes the box
   // (TakeView()); the grid is built in place (no BGridLayoutBuilder)
-  auto labelItem = [](std::unique_ptr<BTextControl> control) {
+  auto label_item = [](std::unique_ptr<BTextControl> control) {
     auto item = control->CreateLabelLayoutItem();
     (void)item->TakeView(std::move(control));
     return item;
   };
-  BGridLayout* gridLayout = NULL;
+  BGridLayout* grid_layout = NULL;
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical)
       .SetInsets(kUseDefaultSpacing)
       .AddGrid(kUseDefaultSpacing, 1.0f)
-      .GetLayout(&gridLayout)
-      .Add(std::move(dateLabel), 0, 0)
-      .Add(std::move(calendarWidget), 0, 1)
-      .Add(labelItem(std::move(opening)), 1, 0)
-      .Add(fOpening->CreateTextViewLayoutItem(), 1, 1)
-      .Add(labelItem(std::move(closing)), 2, 0)
-      .Add(fClosing->CreateTextViewLayoutItem(), 2, 1)
-      .Add(labelItem(std::move(charges)), 3, 0)
-      .Add(fCharges->CreateTextViewLayoutItem(), 3, 1)
-      .Add(labelItem(std::move(interest)), 4, 0)
-      .Add(fInterest->CreateTextViewLayoutItem(), 4, 1)
+      .GetLayout(&grid_layout)
+      .Add(std::move(date_label), 0, 0)
+      .Add(std::move(calendar_widget), 0, 1)
+      .Add(label_item(std::move(opening)), 1, 0)
+      .Add(opening_->CreateTextViewLayoutItem(), 1, 1)
+      .Add(label_item(std::move(closing)), 2, 0)
+      .Add(closing_->CreateTextViewLayoutItem(), 2, 1)
+      .Add(label_item(std::move(charges)), 3, 0)
+      .Add(charges_->CreateTextViewLayoutItem(), 3, 1)
+      .Add(label_item(std::move(interest)), 4, 0)
+      .Add(interest_->CreateTextViewLayoutItem(), 4, 1)
       .End()
       .Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal,
                                             BBorderStyle::Plain))
       .AddGrid(kUseDefaultSpacing, 1.0f)
-      .Add(std::move(depLabel), 0, 0)
-      .Add(std::move(depScroll), 0, 1)
-      .Add(std::move(chargeLabel), 1, 0)
-      .Add(std::move(chargeScroll), 1, 1)
+      .Add(std::move(dep_label), 0, 0)
+      .Add(std::move(dep_scroll), 0, 1)
+      .Add(std::move(charge_label), 1, 0)
+      .Add(std::move(charge_scroll), 1, 1)
       .End()
       .AddGroup(BOrientation::Horizontal)
-      .Add(std::move(totalLabel))
+      .Add(std::move(total_label))
       .End()
       .Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal,
                                             BBorderStyle::Plain))
       .AddGroup(BOrientation::Horizontal)
-      .Add(std::move(autoReconcile))
-      .Add(std::move(helpButton))
+      .Add(std::move(auto_reconcile))
+      .Add(std::move(help_button))
       .AddGlue()
       .Add(std::move(reset))
       .AddGlue()
@@ -251,22 +253,22 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
       .Add(std::move(reconcile))
       .End();
 
-  for (int32 i = 0; i < gridLayout->CountColumns(); i++) {
-    gridLayout->SetMinColumnWidth(i, maxwidth);
+  for (int32 i = 0; i < grid_layout->CountColumns(); i++) {
+    grid_layout->SetMinColumnWidth(i, maxwidth);
   }
 }
 
 ReconcileWindow::~ReconcileWindow() {
   // NewGUI port: also here, in case the window goes without QuitRequested()
-  gDatabase.RemoveObserver(this);
+  database.remove_observer(this);
 
-  prefsLock.Lock();
-  (void)gPreferences.SetRect("reconcileframe", Frame());
-  prefsLock.Unlock();
+  prefs_lock.Lock();
+  (void)preferences.SetRect("reconcileframe", Frame());
+  prefs_lock.Unlock();
 }
 
 void ReconcileWindow::MessageReceived(BMessage* msg) {
-  if (DispatchNotification(msg)) {
+  if (dispatch_notification(msg)) {
     return;
   }
 
@@ -275,176 +277,176 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
   std::string label, temp;
 
   switch (msg->what) {
-    case M_PREVIOUS_FIELD: {
-      if (fDate->TextView()->IsFocus()) {
-        fReconcile->MakeFocus(true);
-      } else if (fOpening->TextView()->IsFocus()) {
-        fDate->MakeFocus(true);
-      } else if (fClosing->TextView()->IsFocus()) {
-        fOpening->MakeFocus(true);
-      } else if (fCharges->TextView()->IsFocus()) {
-        fClosing->MakeFocus(true);
-      } else if (fInterest->TextView()->IsFocus()) {
-        fCharges->MakeFocus(true);
+    case m_previous_field: {
+      if (date_->TextView()->IsFocus()) {
+        reconcile_->MakeFocus(true);
+      } else if (opening_->TextView()->IsFocus()) {
+        date_->MakeFocus(true);
+      } else if (closing_->TextView()->IsFocus()) {
+        opening_->MakeFocus(true);
+      } else if (charges_->TextView()->IsFocus()) {
+        closing_->MakeFocus(true);
+      } else if (interest_->TextView()->IsFocus()) {
+        charges_->MakeFocus(true);
       }
       break;
     }
-    case M_NEXT_FIELD: {
-      if (fDate->TextView()->IsFocus()) {
-        fOpening->MakeFocus(true);
-      } else if (fOpening->TextView()->IsFocus()) {
-        fClosing->MakeFocus(true);
-      } else if (fClosing->TextView()->IsFocus()) {
-        fCharges->MakeFocus(true);
-      } else if (fCharges->TextView()->IsFocus()) {
-        fInterest->MakeFocus(true);
-      } else if (fInterest->TextView()->IsFocus()) {
-        fDepositList->MakeFocus(true);
+    case m_next_field: {
+      if (date_->TextView()->IsFocus()) {
+        opening_->MakeFocus(true);
+      } else if (opening_->TextView()->IsFocus()) {
+        closing_->MakeFocus(true);
+      } else if (closing_->TextView()->IsFocus()) {
+        charges_->MakeFocus(true);
+      } else if (charges_->TextView()->IsFocus()) {
+        interest_->MakeFocus(true);
+      } else if (interest_->TextView()->IsFocus()) {
+        deposit_list_->MakeFocus(true);
       }
 
       break;
     }
-    case M_RECONCILE: {
-      _ApplyChargesAndInterest();
+    case m_reconcile: {
+      apply_charges_and_interest();
 
       int32 i;
       ReconcileItem* item;
-      for (i = 0; i < fDepositList->CountItems(); i++) {
-        item = (ReconcileItem*)fDepositList->ItemAt(i);
-        if (item->IsReconciled()) {
-          item->SyncToTransaction();
+      for (i = 0; i < deposit_list_->CountItems(); i++) {
+        item = (ReconcileItem*)deposit_list_->ItemAt(i);
+        if (item->is_reconciled()) {
+          item->sync_to_transaction();
         }
       }
 
-      for (i = 0; i < fChargeList->CountItems(); i++) {
-        item = (ReconcileItem*)fChargeList->ItemAt(i);
-        if (item->IsReconciled()) {
-          item->SyncToTransaction();
+      for (i = 0; i < charge_list_->CountItems(); i++) {
+        item = (ReconcileItem*)charge_list_->ItemAt(i);
+        if (item->is_reconciled()) {
+          item->sync_to_transaction();
         }
       }
 
       BMessage notify;
-      fAccount->Notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
+      account_->notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
       (void)PostMessage(kQuitRequested);
       break;
     }
-    case M_RESET: {
+    case m_reset: {
       int32 i;
       ReconcileItem* item;
-      for (i = 0; i < fDepositList->CountItems(); i++) {
-        item = (ReconcileItem*)fDepositList->ItemAt(i);
-        if (item->IsReconciled()) {
-          item->RevertTransaction();
-          fDepositList->InvalidateItem(i);
+      for (i = 0; i < deposit_list_->CountItems(); i++) {
+        item = (ReconcileItem*)deposit_list_->ItemAt(i);
+        if (item->is_reconciled()) {
+          item->revert_transaction();
+          deposit_list_->InvalidateItem(i);
         }
       }
 
-      for (i = 0; i < fChargeList->CountItems(); i++) {
-        item = (ReconcileItem*)fChargeList->ItemAt(i);
-        if (item->IsReconciled()) {
-          item->RevertTransaction();
-          fChargeList->InvalidateItem(i);
+      for (i = 0; i < charge_list_->CountItems(); i++) {
+        item = (ReconcileItem*)charge_list_->ItemAt(i);
+        if (item->is_reconciled()) {
+          item->revert_transaction();
+          charge_list_->InvalidateItem(i);
         }
       }
       break;
     }
-    case M_TOGGLE_DEPOSIT: {
-      index = fDepositList->CurrentSelection();
-      selection = (ReconcileItem*)fDepositList->ItemAt(index);
+    case m_toggle_deposit: {
+      index = deposit_list_->CurrentSelection();
+      selection = (ReconcileItem*)deposit_list_->ItemAt(index);
       if (selection) {
-        if (selection->IsReconciled()) {
-          selection->SetReconciled(false);
-          fDepositTotal -= selection->GetTransaction()->Amount();
-          fTotal -= selection->GetTransaction()->Amount();
+        if (selection->is_reconciled()) {
+          selection->set_reconciled(false);
+          deposit_total_ -= selection->get_transaction()->amount();
+          total_ -= selection->get_transaction()->amount();
         } else {
-          selection->SetReconciled(true);
-          fDepositTotal += selection->GetTransaction()->Amount();
-          fTotal += selection->GetTransaction()->Amount();
+          selection->set_reconciled(true);
+          deposit_total_ += selection->get_transaction()->amount();
+          total_ += selection->get_transaction()->amount();
         }
-        fDepositList->InvalidateItem(index);
+        deposit_list_->InvalidateItem(index);
 
-        fAccount->GetLocale().CurrencyToString(fDepositTotal, label);
-        temp = Format(B_TRANSLATE("Total deposits: %s"), label.c_str());
-        fDepLabel->SetText(temp);
+        account_->get_locale().currency_to_string(deposit_total_, label);
+        temp = format(B_TRANSLATE("Total deposits: %s"), label.c_str());
+        dep_label_->SetText(temp);
 
-        fAccount->GetLocale().CurrencyToString(fTotal + fDifference, label);
-        temp = Format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
-        fTotalLabel->SetText(temp);
+        account_->get_locale().currency_to_string(total_ + difference_, label);
+        temp = format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
+        total_label_->SetText(temp);
 
-        if ((fTotal + fDifference) == 0) {
-          fReconcile->SetEnabled(true);
+        if ((total_ + difference_) == 0) {
+          reconcile_->SetEnabled(true);
         } else {
-          fReconcile->SetEnabled(false);
+          reconcile_->SetEnabled(false);
         }
       }
       break;
     }
-    case M_TOGGLE_CHARGE: {
-      index = fChargeList->CurrentSelection();
-      selection = (ReconcileItem*)fChargeList->ItemAt(index);
+    case m_toggle_charge: {
+      index = charge_list_->CurrentSelection();
+      selection = (ReconcileItem*)charge_list_->ItemAt(index);
       if (selection) {
-        if (selection->IsReconciled()) {
-          selection->SetReconciled(false);
-          fChargeTotal += selection->GetTransaction()->Amount();
-          fTotal -= selection->GetTransaction()->Amount();
+        if (selection->is_reconciled()) {
+          selection->set_reconciled(false);
+          charge_total_ += selection->get_transaction()->amount();
+          total_ -= selection->get_transaction()->amount();
         } else {
-          selection->SetReconciled(true);
-          fChargeTotal -= selection->GetTransaction()->Amount();
-          fTotal += selection->GetTransaction()->Amount();
+          selection->set_reconciled(true);
+          charge_total_ -= selection->get_transaction()->amount();
+          total_ += selection->get_transaction()->amount();
         }
-        fChargeList->InvalidateItem(index);
+        charge_list_->InvalidateItem(index);
 
-        fAccount->GetLocale().CurrencyToString(fChargeTotal, label);
-        temp = Format(B_TRANSLATE("Total charges: %s"), label.c_str());
-        fChargeLabel->SetText(temp);
+        account_->get_locale().currency_to_string(charge_total_, label);
+        temp = format(B_TRANSLATE("Total charges: %s"), label.c_str());
+        charge_label_->SetText(temp);
 
-        fAccount->GetLocale().CurrencyToString(fTotal + fDifference, label);
-        temp = Format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
-        fTotalLabel->SetText(temp);
+        account_->get_locale().currency_to_string(total_ + difference_, label);
+        temp = format(B_TRANSLATE("Unreconciled total: %s"), label.c_str());
+        total_label_->SetText(temp);
 
-        if ((fTotal + fDifference) == 0) {
-          fReconcile->SetEnabled(true);
+        if ((total_ + difference_) == 0) {
+          reconcile_->SetEnabled(true);
         } else {
-          fReconcile->SetEnabled(false);
+          reconcile_->SetEnabled(false);
         }
       }
       break;
     }
-    case M_SET_BALANCES: {
+    case m_set_balances: {
       Fixed fixed, fixed2;
-      if (gCurrentLocale.StringToCurrency(std::string(fOpening->Text()).c_str(),
-                                          fixed) != B_OK ||
-          gCurrentLocale.StringToCurrency(std::string(fClosing->Text()).c_str(),
-                                          fixed2) != B_OK) {
+      if (current_locale.string_to_currency(
+              std::string(opening_->Text()).c_str(), fixed) != Status::ok ||
+          current_locale.string_to_currency(
+              std::string(closing_->Text()).c_str(), fixed2) != Status::ok) {
         break;
       }
 
-      fDifference = fixed - fixed2;
+      difference_ = fixed - fixed2;
 
-      gCurrentLocale.CurrencyToString(fTotal + fDifference, label);
+      current_locale.currency_to_string(total_ + difference_, label);
       label.insert(0, " ");
       label.insert(0, "Unreconciled total:");
-      fTotalLabel->SetText(label);
+      total_label_->SetText(label);
 
-      if ((fTotal + fDifference) == 0) {
-        fReconcile->SetEnabled(true);
+      if ((total_ + difference_) == 0) {
+        reconcile_->SetEnabled(true);
       } else {
-        fReconcile->SetEnabled(false);
+        reconcile_->SetEnabled(false);
       }
 
-      fOpening->Validate(true);
-      fClosing->Validate(true);
+      opening_->validate(true);
+      closing_->validate(true);
       break;
     }
-    case M_FORMAT_AMOUNT: {
-      fCharges->Validate(true);
-      fInterest->Validate(true);
+    case m_format_amount: {
+      charges_->validate(true);
+      interest_->validate(true);
       break;
     }
-    case M_AUTORECONCILE: {
-      _AutoReconcile();
+    case m_autoreconcile: {
+      auto_reconcile();
       BMessage notify;
-      fAccount->Notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
+      account_->notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
 
       break;
     }
@@ -453,19 +455,19 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
   }
 }
 
-void ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg) {
-  // NewGUI port: runs on this window's thread (DispatchNotification()), so
+void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
+  // NewGUI port: runs on this window's thread (dispatch_notification()), so
   // the window is not locked any more
 
   // This should prevent a rather spectacular slowdown if the user decides to
   // import some accounts while reconciling. Bizarre and unthinkable, but people
   // is people. :P
   if (value & WATCH_MASS_EDIT) {
-    if (IsWatching(WATCH_TRANSACTION)) {
-      RemoveWatch(WATCH_ALL);
-      AddWatch(WATCH_MASS_EDIT);
+    if (is_watching(WATCH_TRANSACTION)) {
+      remove_watch(WATCH_ALL);
+      add_watch(WATCH_MASS_EDIT);
     } else {
-      AddWatch(WATCH_ALL);
+      add_watch(WATCH_ALL);
     }
 
     return;
@@ -475,26 +477,26 @@ void ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg) {
   if ((value & WATCH_ACCOUNT) && (value & WATCH_DELETE)) {
     if (auto item = msg->FindPointer("item"); item.has_value()) {
       acc = static_cast<Account*>(const_cast<void*>(*item));
-      if (acc == fAccount) {
+      if (acc == account_) {
         (void)PostMessage(kQuitRequested);
       }
     }
   } else if (value & WATCH_TRANSACTION) {
     if (value & WATCH_DELETE) {
-      if (auto foundID = msg->FindInt32("id"); foundID.has_value()) {
-        uint32 id = static_cast<uint32>(*foundID);
+      if (auto found_id = msg->FindInt32("id"); found_id.has_value()) {
+        uint32 id = static_cast<uint32>(*found_id);
         ReconcileItem* deleteditem;
         BListView* itemlist;
 
-        deleteditem = _FindItemForID(fDepositList, id);
+        deleteditem = find_item_for_id(deposit_list_, id);
         if (deleteditem) {
-          itemlist = fDepositList;
+          itemlist = deposit_list_;
         } else {
-          deleteditem = _FindItemForID(fChargeList, id);
+          deleteditem = find_item_for_id(charge_list_, id);
           if (deleteditem) {
-            itemlist = fChargeList;
+            itemlist = charge_list_;
           } else {
-            ShowBug("No list for ID in ReconcileWindow::HandleNotify");
+            show_bug("No list for ID in ReconcileWindow::HandleNotify");
             return;
           }
         }
@@ -505,7 +507,7 @@ void ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg) {
     } else if (value & WATCH_CREATE) {
       auto accountid = msg->FindInt32("accountid");
       if (!accountid.has_value() ||
-          static_cast<uint32>(*accountid) != fAccount->GetID()) {
+          static_cast<uint32>(*accountid) != account_->get_id()) {
         return;
       }
 
@@ -514,14 +516,14 @@ void ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg) {
       TransactionData data;
       if (auto id = msg->FindInt32("id");
           id.has_value() &&
-          gDatabase.GetTransaction(static_cast<uint32>(*id),
+          database.get_transaction(static_cast<uint32>(*id),
                                    static_cast<uint32>(*accountid), data)) {
         auto newitem = std::make_unique<ReconcileItem>(data);
 
-        if (data.Type().TypeCode() == TRANS_DEP) {
-          _InsertTransactionItem(fDepositList, std::move(newitem));
+        if (data.type().type_code() == trans_dep) {
+          insert_transaction_item(deposit_list_, std::move(newitem));
         } else {
-          _InsertTransactionItem(fChargeList, std::move(newitem));
+          insert_transaction_item(charge_list_, std::move(newitem));
         }
       }
     }
@@ -529,36 +531,36 @@ void ReconcileWindow::HandleNotify(const uint64& value, const BMessage* msg) {
 }
 
 bool ReconcileWindow::QuitRequested() {
-  gDatabase.RemoveObserver(this);
+  database.remove_observer(this);
   return true;
 }
 
-void ReconcileWindow::_ApplyChargesAndInterest() {
-  const std::string date(fDate->Text());
-  const std::string charges(fCharges->Text());
-  const std::string interests(fInterest->Text());
+void ReconcileWindow::apply_charges_and_interest() {
+  const std::string date(date_->Text());
+  const std::string charges(charges_->Text());
+  const std::string interests(interest_->Text());
 
   Fixed charge;
-  if (charges.size() > 0 &&
-      gCurrentLocale.StringToCurrency(charges.c_str(), charge) == B_OK) {
+  if (charges.size() > 0 && current_locale.string_to_currency(
+                                charges.c_str(), charge) == Status::ok) {
     TransactionData chargetrans(
-        fAccount, date.c_str(), "ATM", B_TRANSLATE("Bank charge"),
+        account_, date.c_str(), "ATM", B_TRANSLATE("Bank charge"),
         charges.c_str(), B_TRANSLATE("Bank charge"), NULL, TRANS_RECONCILED);
-    gDatabase.AddTransaction(chargetrans);
+    database.add_transaction(chargetrans);
   }
 
   Fixed interest;
-  if (interests.size() > 0 &&
-      gCurrentLocale.StringToCurrency(interests.c_str(), interest) == B_OK) {
+  if (interests.size() > 0 && current_locale.string_to_currency(
+                                  interests.c_str(), interest) == Status::ok) {
     TransactionData interesttrans(
-        fAccount, date.c_str(), B_TRANSLATE("DEP"),
+        account_, date.c_str(), B_TRANSLATE("DEP"),
         B_TRANSLATE("Account interest"), interests.c_str(),
         B_TRANSLATE("Account interest"), NULL, TRANS_RECONCILED);
-    gDatabase.AddTransaction(interesttrans);
+    database.add_transaction(interesttrans);
   }
 }
 
-bool ReconcileWindow::_AutoReconcile() {
+bool ReconcileWindow::auto_reconcile() {
   // We are going to attempt to automatically reconcile the account. We will do
   // this by adding up the values of all transactions unreconciled before the
   // statement date. If they balance, we can notify the user that we were
@@ -568,16 +570,16 @@ bool ReconcileWindow::_AutoReconcile() {
   time_t statdate = 0;
   int32 i;
   ReconcileItem* item;
-  const std::string date(fDate->Text());
-  const std::string charges(fCharges->Text());
-  const std::string interests(fInterest->Text());
+  const std::string date(date_->Text());
+  const std::string charges(charges_->Text());
+  const std::string interests(interest_->Text());
 
-  if (gDefaultLocale.StringToDate(date.c_str(), statdate) != B_OK) {
+  if (default_locale.string_to_date(date.c_str(), statdate) != Status::ok) {
     // Do we have an empty date box?
     if (date.empty()) {
-      ShowAlert(B_TRANSLATE("Date is missing"),
-                B_TRANSLATE("You need to enter the date for the statement to "
-                            "'Quick balance'."));
+      show_alert(B_TRANSLATE("Date is missing"),
+                 B_TRANSLATE("You need to enter the date for the statement to "
+                             "'Quick balance'."));
       return false;
     }
   }
@@ -586,10 +588,11 @@ bool ReconcileWindow::_AutoReconcile() {
   std::vector<ReconcileItem*> list;
 
   if (charges.size() > 0) {
-    if (gCurrentLocale.StringToCurrency(charges.c_str(), bankchrg) == B_OK) {
-      bankchrg.Invert();
+    if (current_locale.string_to_currency(charges.c_str(), bankchrg) ==
+        Status::ok) {
+      bankchrg.invert();
     } else {
-      ShowAlert(
+      show_alert(
           B_TRANSLATE(
               "CapitalBe didn't understand the amount for 'Bank charges'"),
           B_TRANSLATE(
@@ -600,8 +603,9 @@ bool ReconcileWindow::_AutoReconcile() {
   }
 
   if (interests.size() > 0) {
-    if (gCurrentLocale.StringToCurrency(interests.c_str(), interest) != B_OK) {
-      ShowAlert(
+    if (current_locale.string_to_currency(interests.c_str(), interest) !=
+        Status::ok) {
+      show_alert(
           B_TRANSLATE(
               "CapitalBe didn't understand the amount for 'Interest earned'"),
           B_TRANSLATE(
@@ -611,72 +615,73 @@ bool ReconcileWindow::_AutoReconcile() {
     }
   }
 
-  for (i = 0; i < fDepositList->CountItems(); i++) {
-    item = (ReconcileItem*)fDepositList->ItemAt(i);
-    if (item->GetTransaction()->Date() >= statdate) {
+  for (i = 0; i < deposit_list_->CountItems(); i++) {
+    item = (ReconcileItem*)deposit_list_->ItemAt(i);
+    if (item->get_transaction()->date() >= statdate) {
       break;
     }
 
-    if (!item->IsReconciled()) {
-      dep += item->GetTransaction()->Amount();
+    if (!item->is_reconciled()) {
+      dep += item->get_transaction()->amount();
       list.push_back(item);
     }
   }
 
-  for (i = 0; i < fChargeList->CountItems(); i++) {
-    item = (ReconcileItem*)fChargeList->ItemAt(i);
-    if (item->GetTransaction()->Date() >= statdate) {
+  for (i = 0; i < charge_list_->CountItems(); i++) {
+    item = (ReconcileItem*)charge_list_->ItemAt(i);
+    if (item->get_transaction()->date() >= statdate) {
       break;
     }
 
-    if (!item->IsReconciled()) {
-      chrg += item->GetTransaction()->Amount();
+    if (!item->is_reconciled()) {
+      chrg += item->get_transaction()->amount();
       list.push_back(item);
     }
   }
 
-  if (dep + chk + chrg + bankchrg + interest + fDifference == 0) {
+  if (dep + chk + chrg + bankchrg + interest + difference_ == 0) {
     for (ReconcileItem* reconciled : list) {
-      reconciled->SetReconciled(true);
+      reconciled->set_reconciled(true);
     }
-    _ApplyChargesAndInterest();
-    ShowAlert(B_TRANSLATE("Success!"), B_TRANSLATE("Quick balance successful!"),
-              BAlertType::Idea);
+    apply_charges_and_interest();
+    show_alert(B_TRANSLATE("Success!"),
+               B_TRANSLATE("Quick balance successful!"), BAlertType::Idea);
     (void)PostMessage(kQuitRequested);
     return true;
   }
 
-  ShowAlert(B_TRANSLATE("Couldn't Quick balance"),
-            B_TRANSLATE(
-                "Quick balance failed. This doesn't mean "
-                "that you did something wrong - it's just that 'Quick balance' "
-                "works on "
-                "simpler cases in balancing an account than this one. Sorry."));
+  show_alert(
+      B_TRANSLATE("Couldn't Quick balance"),
+      B_TRANSLATE(
+          "Quick balance failed. This doesn't mean "
+          "that you did something wrong - it's just that 'Quick balance' "
+          "works on "
+          "simpler cases in balancing an account than this one. Sorry."));
   return false;
 }
 
-ReconcileItem* ReconcileWindow::_FindItemForID(BListView* target,
-                                               const uint32& id) {
+ReconcileItem* ReconcileWindow::find_item_for_id(BListView* target,
+                                                 const uint32& id) {
   for (int32 i = 0; i < target->CountItems(); i++) {
     ReconcileItem* temp = (ReconcileItem*)target->ItemAt(i);
-    if (temp->GetTransaction()->GetID() == id) {
+    if (temp->get_transaction()->get_id() == id) {
       return temp;
     }
   }
   return NULL;
 }
 
-void ReconcileWindow::_InsertTransactionItem(
+void ReconcileWindow::insert_transaction_item(
     BListView* target, std::unique_ptr<ReconcileItem> item) {
-  TransactionData* itemdata = item->GetTransaction();
+  TransactionData* itemdata = item->get_transaction();
 
   for (int32 i = 0; i < target->CountItems(); i++) {
     ReconcileItem* temp = (ReconcileItem*)target->ItemAt(i);
-    TransactionData* tempdata = temp->GetTransaction();
+    TransactionData* tempdata = temp->get_transaction();
 
-    if (itemdata->Date() < tempdata->Date() ||
-        (itemdata->Date() == tempdata->Date() &&
-         strcmp(itemdata->Payee(), tempdata->Payee()) <= 0)) {
+    if (itemdata->date() < tempdata->date() ||
+        (itemdata->date() == tempdata->date() &&
+         strcmp(itemdata->payee(), tempdata->payee()) <= 0)) {
       target->AddItem(std::move(item), i);
       return;
     }
@@ -685,23 +690,23 @@ void ReconcileWindow::_InsertTransactionItem(
   target->AddItem(std::move(item));
 }
 
-void _AddReconcileItems(const TransactionData& data, void* ptr) {
-  if (data.Status() == TRANS_RECONCILED) {
+void add_reconcile_items(const TransactionData& data, void* ptr) {
+  if (data.status() == TRANS_RECONCILED) {
     return;
   }
 
   ReconcileWindow* win = (ReconcileWindow*)ptr;
 
-  switch (data.Type().TypeCode()) {
-    case TRANS_DEP: {
-      win->fDepositList->AddItem(std::make_unique<ReconcileItem>(data));
+  switch (data.type().type_code()) {
+    case trans_dep: {
+      win->deposit_list_->AddItem(std::make_unique<ReconcileItem>(data));
       break;
     }
 
-    case TRANS_ATM:
-    case TRANS_XFER:
+    case trans_atm:
+    case trans_xfer:
     default: {
-      win->fChargeList->AddItem(std::make_unique<ReconcileItem>(data));
+      win->charge_list_->AddItem(std::make_unique<ReconcileItem>(data));
       break;
     }
   }

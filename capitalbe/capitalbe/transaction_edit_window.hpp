@@ -21,5 +21,5 @@ class TransactionEditWindow : public ngui::BWindow {
   void MessageReceived(ngui::BMessage* msg) override;
 
  private:
-  SplitView* fSplitView;
+  SplitView* split_view_;
 };

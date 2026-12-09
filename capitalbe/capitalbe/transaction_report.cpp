@@ -30,94 +30,94 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "TransactionReport"
 
-void ReportWindow::_ComputeTransactions() {
+void ReportWindow::compute_transactions() {
   // Total of all accounts
   // Calculate the number of columns and the starting date for each one
   std::vector<time_t> timelist;
 
-  if (fSubtotalMode == SUBTOTAL_NONE) {
-    timelist.push_back(fStartDate);
-    timelist.push_back(fEndDate);
+  if (subtotal_mode_ == subtotal_none) {
+    timelist.push_back(start_date_);
+    timelist.push_back(end_date_);
   } else {
-    for (time_t t = fStartDate; t < fEndDate;) {
+    for (time_t t = start_date_; t < end_date_;) {
       timelist.push_back(t);
 
-      switch (fSubtotalMode) {
-        case SUBTOTAL_MONTH: {
-          t = IncrementDateByMonth(t);
+      switch (subtotal_mode_) {
+        case subtotal_month: {
+          t = increment_date_by_month(t);
           break;
         }
-        case SUBTOTAL_QUARTER: {
-          t = IncrementDateByQuarter(t);
+        case subtotal_quarter: {
+          t = increment_date_by_quarter(t);
           break;
         }
-        case SUBTOTAL_YEAR: {
-          t = IncrementDateByYear(t);
+        case subtotal_year: {
+          t = increment_date_by_year(t);
           break;
         }
         default: {
-          t = fEndDate;
+          t = end_date_;
           break;
         }
       }
     }
-    timelist.push_back(fEndDate);
+    timelist.push_back(end_date_);
   }
 
-  fGridView->AddColumn(
+  grid_view_->AddColumn(
       std::make_unique<BStringColumn>(
-          "", fGridView->StringWidth(B_TRANSLATE("Transactions")) + 20, 10, 300,
-          TruncationMode::End, BHorizontalAlignment::Right),
+          "", grid_view_->StringWidth(B_TRANSLATE("Transactions")) + 20, 10,
+          300, TruncationMode::End, BHorizontalAlignment::Right),
       0);
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
-                           fGridView->StringWidth("00-00-0000") + 15, 10, 300,
-                           TruncationMode::End),
-                       1);
-  fGridView->AddColumn(
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
+                            grid_view_->StringWidth("00-00-0000") + 15, 10, 300,
+                            TruncationMode::End),
+                        1);
+  grid_view_->AddColumn(
       std::make_unique<BStringColumn>(
           B_TRANSLATE_COMMENT("Type",
                               "Type of transaction, expenses or income"),
-          fGridView->StringWidth("LongTypeName") + 20, 10, 300,
+          grid_view_->StringWidth("LongTypeName") + 20, 10, 300,
           TruncationMode::End),
       2);
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 75, 10,
-                           300, TruncationMode::End),
-                       3);
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 75, 10,
+                            300, TruncationMode::End),
+                        3);
 
   // The string we use for calculating width here should work well enough for
   // general purposes
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
-                           fGridView->StringWidth("$100,000.00") + 15, 10, 300,
-                           TruncationMode::End),
-                       4);
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
-                           fGridView->StringWidth("LongCategoryName") + 20, 10,
-                           300, TruncationMode::End),
-                       5);
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Memo", "CommonTerms"), 75, 10,
-                           300, TruncationMode::End),
-                       6);
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
+                            grid_view_->StringWidth("$100,000.00") + 15, 10,
+                            300, TruncationMode::End),
+                        4);
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
+                            grid_view_->StringWidth("LongCategoryName") + 20,
+                            10, 300, TruncationMode::End),
+                        5);
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Memo", "CommonTerms"), 75, 10,
+                            300, TruncationMode::End),
+                        6);
 
-  _AddRow();
-  BRow* titlerow = _AddRow();
+  add_row();
+  BRow* titlerow = add_row();
   titlerow->SetField(
       std::make_unique<BStringField>(B_TRANSLATE("Transactions")), 0);
-  _AddRow();
+  add_row();
 
-  int32 payeechars = CountChars(B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
-        memochars = CountChars(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
+  int32 payeechars = count_chars(B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
+        memochars = count_chars(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
         categorychars =
-            CountChars(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
-  float maxpayee =
-            fGridView->StringWidth(B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
+            count_chars(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
+  float maxpayee = grid_view_->StringWidth(
+            B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
         maxmemo =
-            fGridView->StringWidth(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
-        maxcategory = fGridView->StringWidth(
+            grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
+        maxcategory = grid_view_->StringWidth(
             B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
 
   int32 count = static_cast<int32>(timelist.size()) - 1;
@@ -125,23 +125,23 @@ void ReportWindow::_ComputeTransactions() {
     time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
     time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index) + 1];
 
-    BRow* row = _AddRow();
+    BRow* row = add_row();
 
     std::string datestring, tempstr;
-    gDefaultLocale.DateToString(subtotal_start, datestring);
+    default_locale.date_to_string(subtotal_start, datestring);
     row->SetField(std::make_unique<BStringField>(datestring), 0);
     row->SetField(std::make_unique<BStringField>("-"), 1);
-    row = _AddRow();
-    gDefaultLocale.DateToString(subtotal_end, datestring);
+    row = add_row();
+    default_locale.date_to_string(subtotal_end, datestring);
     row->SetField(std::make_unique<BStringField>(datestring), 0);
 
-    _AddRow();
+    add_row();
 
     std::string command;
 
     int32 accountcount = 0;
-    for (int32 i = 0; i < fAccountList->CountItems(); i++) {
-      AccountItem* item = (AccountItem*)fAccountList->ItemAt(i);
+    for (int32 i = 0; i < account_list_->CountItems(); i++) {
+      AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
       if (!item || !item->IsSelected()) {
         continue;
       }
@@ -152,34 +152,34 @@ void ReportWindow::_ComputeTransactions() {
 
       command +=
           "SELECT date,type,payee,amount,category,memo,transid FROM account_" +
-          std::to_string(item->account->GetID()) + " WHERE category IN (" +
-          fCategoryString + ") AND date >= " + std::to_string(subtotal_start) +
+          std::to_string(item->account->get_id()) + " WHERE category IN (" +
+          category_string_ + ") AND date >= " + std::to_string(subtotal_start) +
           " AND date < " + std::to_string(subtotal_end);
 
       accountcount++;
     }
     command += " ORDER BY date,transid;";
-    CppSQLite3Query query = gDatabase.DBQuery(
+    CppSQLite3Query query = database.db_query(
         command.c_str(), "ReportWindow::ComputeTransactions()");
 
     if (query.eof()) {
-      row = _AddRow();
+      row = add_row();
       row->SetField(
           std::make_unique<BStringField>(B_TRANSLATE("No transactions")), 0);
-      fGridView->ColumnAt(0)->SetWidth(
-          fGridView->StringWidth(B_TRANSLATE("No transactions")) + 15);
+      grid_view_->ColumnAt(0)->SetWidth(
+          grid_view_->StringWidth(B_TRANSLATE("No transactions")) + 15);
     } else {
       while (!query.eof()) {
-        row = _AddRow();
+        row = add_row();
 
         row->SetField(std::make_unique<BStringField>(""), 0);
 
         // date
-        gDefaultLocale.DateToString(query.getInt64Field(0), tempstr);
+        default_locale.date_to_string(query.get_int64_field(0), tempstr);
         row->SetField(std::make_unique<BStringField>(tempstr), 1);
 
         // type
-        std::string type(query.getStringField(1));
+        std::string type(query.get_string_field(1));
         if (type == "ATM") {
           type = B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
         } else if (type == "DEP") {
@@ -190,44 +190,44 @@ void ReportWindow::_ComputeTransactions() {
         row->SetField(std::make_unique<BStringField>(type), 2);
 
         // payee
-        tempstr = query.getStringField(2);
-        if (CountChars(tempstr) > payeechars) {
-          payeechars = CountChars(tempstr);
-          maxpayee = fGridView->StringWidth(tempstr);
+        tempstr = query.get_string_field(2);
+        if (count_chars(tempstr) > payeechars) {
+          payeechars = count_chars(tempstr);
+          maxpayee = grid_view_->StringWidth(tempstr);
         }
         row->SetField(std::make_unique<BStringField>(tempstr), 3);
 
         // amount
-        Fixed f(query.getInt64Field(3), true);
-        gCurrentLocale.CurrencyToString(f.AbsoluteValue(), tempstr);
+        Fixed f(query.get_int64_field(3), true);
+        current_locale.currency_to_string(f.absolute_value(), tempstr);
         row->SetField(std::make_unique<BStringField>(tempstr), 4);
 
         // category
-        tempstr = query.getStringField(4);
-        if (CountChars(tempstr) > categorychars) {
-          categorychars = CountChars(tempstr);
-          maxcategory = fGridView->StringWidth(tempstr);
+        tempstr = query.get_string_field(4);
+        if (count_chars(tempstr) > categorychars) {
+          categorychars = count_chars(tempstr);
+          maxcategory = grid_view_->StringWidth(tempstr);
         }
         row->SetField(std::make_unique<BStringField>(tempstr), 5);
 
         // memo
-        if (!query.fieldIsNull(5)) {
-          tempstr = query.getStringField(5);
-          if (CountChars(tempstr) > memochars) {
-            memochars = CountChars(tempstr);
-            maxmemo = fGridView->StringWidth(tempstr);
+        if (!query.field_is_null(5)) {
+          tempstr = query.get_string_field(5);
+          if (count_chars(tempstr) > memochars) {
+            memochars = count_chars(tempstr);
+            maxmemo = grid_view_->StringWidth(tempstr);
           }
           row->SetField(std::make_unique<BStringField>(tempstr), 6);
         }
 
-        query.nextRow();
+        query.next_row();
       }
     }
     query.finalize();
 
-    _AddRow();
+    add_row();
   }
-  fGridView->ColumnAt(3)->SetWidth(maxpayee + 15);
-  fGridView->ColumnAt(5)->SetWidth(maxcategory + 15);
-  fGridView->ColumnAt(6)->SetWidth(maxmemo + 15);
+  grid_view_->ColumnAt(3)->SetWidth(maxpayee + 15);
+  grid_view_->ColumnAt(5)->SetWidth(maxcategory + 15);
+  grid_view_->ColumnAt(6)->SetWidth(maxmemo + 15);
 }

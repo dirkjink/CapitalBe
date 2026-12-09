@@ -36,25 +36,25 @@ class CalendarMenuWindow : public ngui::BWindow {
   void Show();
   virtual void WindowActivated(bool active) override;
   virtual void MessageReceived(ngui::BMessage* message) override;
-  void SetDate(time_t date);
-  void SetInvocationMessage(std::unique_ptr<ngui::BMessage> message);
+  void set_date(time_t date);
+  void set_invocation_message(std::unique_ptr<ngui::BMessage> message);
 
  private:
-  void _UpdateDate(int32 year, int32 month, int32 day);
-  std::unique_ptr<ngui::BButton> _SetupButton(const char* label, uint32 what,
+  void update_date(int32 year, int32 month, int32 day);
+  std::unique_ptr<ngui::BButton> setup_button(const char* label, uint32 what,
                                               float height);
 
  private:
-  static constexpr int kInvokationMessage = 1000;
-  static const int kMonthDownMessage = 1001;
-  static const int kMonthUpMessage = 1002;
-  static const int kYearDownMessage = 1003;
-  static const int kYearUpMessage = 1004;
+  static constexpr int invokation_message = 1000;
+  static const int month_down_message = 1001;
+  static const int month_up_message = 1002;
+  static const int year_down_message = 1003;
+  static const int year_up_message = 1004;
 
-  ngui::BStringView* fYearLabel;
-  ngui::BStringView* fMonthLabel;
-  CalendarView* fCalendarView;
-  ngui::BMessenger fHandler;
-  std::unique_ptr<ngui::BMessage> fInvocationMessage;
-  bool fSuppressFirstClose;
+  ngui::BStringView* year_label_;
+  ngui::BStringView* month_label_;
+  CalendarView* calendar_view_;
+  ngui::BMessenger handler_;
+  std::unique_ptr<ngui::BMessage> invocation_message_;
+  bool suppress_first_close_;
 };

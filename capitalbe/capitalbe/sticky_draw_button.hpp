@@ -27,21 +27,21 @@ class StickyDrawButton : public ngui::BButton {
 
   void Draw(ngui::DrawContext& context) override;
 
-  void SetBitmaps(std::unique_ptr<ngui::BBitmap> up,
-                  std::unique_ptr<ngui::BBitmap> down);
+  void set_bitmaps(std::unique_ptr<ngui::BBitmap> up,
+                   std::unique_ptr<ngui::BBitmap> down);
   void ResizeToPreferred() override;
-  void SetDisabled(std::unique_ptr<ngui::BBitmap> disabledup,
-                   std::unique_ptr<ngui::BBitmap> disableddown);
+  void set_disabled(std::unique_ptr<ngui::BBitmap> disabledup,
+                    std::unique_ptr<ngui::BBitmap> disableddown);
   void MouseUp(ngui::gfx::Point pt) override;
 
   //  void    MessageReceived(BMessage *msg);
 
-  int32 GetState() { return fButtonState ? 1 : 0; }
-  void SetState(int32 value);
+  int32 get_state() { return button_state_ ? 1 : 0; }
+  void set_state(int32 value);
 
  private:
-  std::unique_ptr<ngui::BBitmap> fUp, fDown, fDisabledUp, fDisabledDown;
+  std::unique_ptr<ngui::BBitmap> up_, down_, disabled_up_, disabled_down_;
 
   // true if in state two
-  int32 fButtonState;
+  int32 button_state_;
 };

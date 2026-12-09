@@ -17,9 +17,9 @@
 #include <ngui/View.h>
 
 enum {
-  M_FILTER_CHANGED = 'flch',
-  M_CLEAR_FILTER = 'clar',
-  M_START_FILTER = 'strt',
+  m_filter_changed = 'flch',
+  m_clear_filter = 'clar',
+  m_start_filter = 'strt',
 };
 
 class FilterView : public ngui::BView {
@@ -30,23 +30,23 @@ class FilterView : public ngui::BView {
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;
 
-  void SetMessenger(ngui::BMessenger msgr) { fMessenger = std::move(msgr); }
-  bool IsEmpty();
+  void set_messenger(ngui::BMessenger msgr) { messenger_ = std::move(msgr); }
+  bool is_empty();
 
  private:
-  void _MakeEmpty();
-  void _SendFilterMessage();
+  void make_empty();
+  void send_filter_message();
 
-  ngui::BMenu* fPeriodMenu;
-  ngui::BMenu* fCompareMenu;
+  ngui::BMenu* period_menu_;
+  ngui::BMenu* compare_menu_;
 
-  ngui::BTextControl* fPayee;
-  ngui::BTextControl* fCategory;
-  ngui::BTextControl* fMemo;
-  NumBox* fAmount;
+  ngui::BTextControl* payee_;
+  ngui::BTextControl* category_;
+  ngui::BTextControl* memo_;
+  NumBox* amount_;
 
-  ngui::BButton* fClear;
-  ngui::BButton* fFilter;
+  ngui::BButton* clear_;
+  ngui::BButton* filter_;
 
-  ngui::BMessenger fMessenger;
+  ngui::BMessenger messenger_;
 };

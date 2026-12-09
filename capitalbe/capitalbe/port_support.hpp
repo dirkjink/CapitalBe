@@ -26,43 +26,38 @@ using ngui::uint32;
 using ngui::uint64;
 using ngui::uint8;
 
-// Haiku's status codes, as far as CapitalBe uses them.
-using status_t = int32;
-using bigtime_t = int64;
-
-constexpr status_t B_OK = 0;
-constexpr status_t B_ERROR = -1;
-constexpr status_t B_BAD_VALUE = -2;
-constexpr status_t B_NO_INIT = -3;
-constexpr status_t B_NAME_IN_USE = -4;
+// The result of an operation that can fail (Haiku's status_t codes, as far
+// as CapitalBe uses them).
+enum class Status : std::int8_t { ok, error, bad_value, no_init, name_in_use };
 
 // Haiku's UTF-8 ellipsis for menu labels (NewGUI has no B_UTF8_ELLIPSIS).
 #define B_UTF8_ELLIPSIS "\xE2\x80\xA6"
 
 // Microseconds since the epoch (Haiku's real_time_clock_usecs()).
-bigtime_t real_time_clock_usecs();
+std::int64_t real_time_clock_usecs();
 
 // Opens \a url (http:, https:, file:) or a file with the system's preferred
 // application (Haiku's BUrl::OpenWithPreferredApplication(), BRoster::Launch()
-// for documents): xdg-open, open or ShellExecute. B_ERROR if it cannot start.
-status_t OpenUrl(const std::string& url);
+// for documents): xdg-open, open or ShellExecute. Status::error if it cannot
+// start.
+Status open_url(const std::string& url);
 
 // BString's methods that CapitalBe uses, for std::string.
-void ReplaceAll(std::string& string, std::string_view from,
-                std::string_view to);
-void RemoveAll(std::string& string, std::string_view what);
-void RemoveFirst(std::string& string, std::string_view what);
-std::string ToLower(std::string_view string);
-std::string ToUpper(std::string_view string);
+void replace_all(std::string& string, std::string_view from,
+                 std::string_view to);
+void remove_all(std::string& string, std::string_view what);
+void remove_first(std::string& string, std::string_view what);
+std::string to_lower(std::string_view string);
+std::string to_upper(std::string_view string);
 // strcasecmp() for std::string_view: < 0, 0, > 0
-int ICompare(std::string_view a, std::string_view b);
+int i_compare(std::string_view a, std::string_view b);
 // strncasecmp(a, b, b.size()) == 0
-bool IStartsWith(std::string_view string, std::string_view prefix);
-std::string Trim(std::string_view string);
+bool i_starts_with(std::string_view string, std::string_view prefix);
+std::string trim(std::string_view string);
 // The number of UTF-8 characters (BString::CountChars()).
-int32 CountChars(std::string_view string);
+int32 count_chars(std::string_view string);
 // sprintf into a std::string (BString::SetToFormat()).
-std::string Format(const char* format, ...)
+std::string format(const char* format, ...)
 #if defined(__GNUC__)
     __attribute__((format(printf, 1, 2)))
 #endif

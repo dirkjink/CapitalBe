@@ -22,24 +22,24 @@ class ScheduledTransItem : public ngui::BListItem {
   ScheduledTransItem(const ScheduledTransData& data);
 
   void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
-                ngui::gfx::Rect frame, const ngui::gfx::Color& textColor,
+                ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
                 bool complete = false) override;
   void Update(ngui::BView* owner, const ngui::TextSystem& text,
               const ngui::BFont* finfo) override;
 
-  uint32 GetID() const { return fID; }
-  const char* GetDate() const { return fDate.c_str(); }
-  const char* GetPayee() const { return fPayee.c_str(); }
-  void SetData(const TransactionData& trans);
+  uint32 get_id() const { return id_; }
+  const char* get_date() const { return date_.c_str(); }
+  const char* get_payee() const { return payee_.c_str(); }
+  void set_data(const TransactionData& trans);
 
  private:
-  Account* fAccount;
-  std::string fType;
-  std::string fPayee;
-  std::string fAmount;
-  std::string fCategory;
-  std::string fMemo;
-  std::string fDate;
-  std::string fCount;
-  uint32 fID;
+  Account* account_;
+  std::string type_;
+  std::string payee_;
+  std::string amount_;
+  std::string category_;
+  std::string memo_;
+  std::string date_;
+  std::string count_;
+  uint32 id_;
 };

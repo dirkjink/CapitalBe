@@ -23,11 +23,11 @@ class CategoryButton : public ngui::BButton {
   virtual void Draw(ngui::DrawContext& context) override;
 
  private:
-  void _DrawIcon(ngui::DrawContext& context, ngui::gfx::Rect rect);
-  void _ShowPopUpMenu();
+  void draw_icon(ngui::DrawContext& context, ngui::gfx::Rect rect);
+  void show_pop_up_menu();
 
-  CategoryBox* fCategoryBox;
-  bool fShowingPopUpMenu;
+  CategoryBox* category_box_;
+  bool showing_pop_up_menu_;
 };
 
 class CategoryPopUp : public ngui::BPopUpMenu {
@@ -36,5 +36,5 @@ class CategoryPopUp : public ngui::BPopUpMenu {
   virtual ~CategoryPopUp();
 
  private:
-  ngui::BMessenger fTarget;
+  ngui::BMessenger target_;
 };

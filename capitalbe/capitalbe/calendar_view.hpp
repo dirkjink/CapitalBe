@@ -37,7 +37,7 @@
 class CalendarView : public ngui::BView, public ngui::BInvoker {
  public:
   CalendarView(ngui::gfx::Rect frame, const char* name,
-               ngui::BResizingMode resizeMask = ngui::kFollowLeftTop,
+               ngui::BResizingMode resize_mask = ngui::kFollowLeftTop,
                ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
                                         ngui::BViewFlag::FrameEvents |
                                         ngui::BViewFlag::Navigable |
@@ -57,22 +57,22 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
 
   virtual void Draw(ngui::DrawContext& context) override;
 
-  virtual void DrawDay(ngui::DrawContext& context, ngui::gfx::Rect frame,
-                       const char* text, bool isSelected = false,
-                       bool isEnabled = true, bool focus = false,
-                       bool highlight = false);
-  virtual void DrawDayName(ngui::DrawContext& context, ngui::gfx::Rect frame,
-                           const char* text);
-  virtual void DrawWeekNumber(ngui::DrawContext& context, ngui::gfx::Rect frame,
-                              const char* text);
+  virtual void draw_day(ngui::DrawContext& context, ngui::gfx::Rect frame,
+                        const char* text, bool is_selected = false,
+                        bool is_enabled = true, bool focus = false,
+                        bool highlight = false);
+  virtual void draw_day_name(ngui::DrawContext& context, ngui::gfx::Rect frame,
+                             const char* text);
+  virtual void draw_week_number(ngui::DrawContext& context,
+                                ngui::gfx::Rect frame, const char* text);
 
-  uint32 SelectionCommand() const;
-  ngui::BMessage* SelectionMessage() const;
-  virtual void SetSelectionMessage(std::unique_ptr<ngui::BMessage> message);
+  uint32 selection_command() const;
+  ngui::BMessage* selection_message() const;
+  virtual void set_selection_message(std::unique_ptr<ngui::BMessage> message);
 
-  uint32 InvocationCommand() const;
-  ngui::BMessage* InvocationMessage() const;
-  virtual void SetInvocationMessage(std::unique_ptr<ngui::BMessage> message);
+  uint32 invocation_command() const;
+  ngui::BMessage* invocation_message() const;
+  virtual void set_invocation_message(std::unique_ptr<ngui::BMessage> message);
 
   virtual void MakeFocus(bool state = true) override;
   virtual std::expected<void, ngui::Error> Invoke(
@@ -91,48 +91,48 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   virtual ngui::gfx::Size MinSize() override;
   virtual ngui::gfx::Size PreferredSize() override;
 
-  int32 Day() const;
-  int32 Month() const;
-  int32 Year() const;
+  int32 day() const;
+  int32 month() const;
+  int32 year() const;
 
-  bool SetDay(int32 day);
-  bool SetMonth(int32 month);
-  bool SetYear(int32 year);
+  bool set_day(int32 day);
+  bool set_month(int32 month);
+  bool set_year(int32 year);
 
   // Local midnight of the date.
-  time_t Date() const;
+  time_t date() const;
   // The local date of \a date.
-  bool SetDate(time_t date);
-  bool SetDate(int32 year, int32 month, int32 day);
+  bool set_date(time_t date);
+  bool set_date(int32 year, int32 month, int32 day);
 
   // 1 Monday ... 7 Sunday (Haiku's BWeekday)
-  int32 StartOfWeek() const;
-  void SetStartOfWeek(int32 startOfWeek);
+  int32 start_of_week() const;
+  void set_start_of_week(int32 start_of_week);
 
-  bool IsDayNameHeaderVisible() const;
-  void SetDayNameHeaderVisible(bool visible);
-  void UpdateDayNameHeader();
+  bool is_day_name_header_visible() const;
+  void set_day_name_header_visible(bool visible);
+  void update_day_name_header();
 
-  bool IsWeekNumberHeaderVisible() const;
-  void SetWeekNumberHeaderVisible(bool visible);
+  bool is_week_number_header_visible() const;
+  void set_week_number_header_visible(bool visible);
 
   // NewGUI port: Haiku's BDateFormat::GetMonthName() and GetDayName(), which
   // NewGUI's BDateFormat lacks, from the user's locale. \a month 1 to 12,
   // \a weekday 1 Monday ... 7 Sunday; \a style 0 full ("Monday"), 1
   // abbreviated ("Mon"), 2 one character ("M").
-  static std::string MonthName(int32 month);
-  static std::string DayName(int32 weekday, int32 style = 0);
+  static std::string month_name(int32 month);
+  static std::string day_name(int32 weekday, int32 style = 0);
   // The locale's first day of the week (BDateFormat::GetStartOfWeek()),
   // Monday where it cannot be told.
-  static int32 LocaleStartOfWeek();
+  static int32 locale_start_of_week();
 
  private:
   struct Selection {
     Selection() : row(0), column(0) {}
 
-    void SetTo(int32 _row, int32 _column) {
-      row = _row;
-      column = _column;
+    void set_to(int32 new_row, int32 new_column) {
+      row = new_row;
+      column = new_column;
     }
 
     int32 row;
@@ -141,58 +141,59 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
     bool operator==(const Selection& s) const = default;
   };
 
-  void _InitObject();
+  void init_object();
 
-  bool _SetDate(const std::chrono::year_month_day& date);
+  bool set_ymd(const std::chrono::year_month_day& date);
 
-  void _SetToDay();
-  void _SetToCurrentDay();
-  void _GetYearMonthForSelection(const Selection& selection, int32* year,
-                                 int32* month) const;
-  void _GetPreferredSize(float* width, float* height);
+  void set_to_day();
+  void set_to_current_day();
+  void get_year_month_for_selection(const Selection& selection, int32* year,
+                                    int32* month) const;
+  void get_preferred_size(float* width, float* height);
 
-  void _SetupDayNames();
-  void _SetupDayNumbers();
-  void _SetupWeekNumbers();
+  void setup_day_names();
+  void setup_day_numbers();
+  void setup_week_numbers();
 
-  void _PopulateDayNames(int32 style);
+  void populate_day_names(int32 style);
 
-  void _DrawDays(ngui::DrawContext& context);
-  void _DrawDayHeader(ngui::DrawContext& context);
-  void _DrawWeekHeader(ngui::DrawContext& context);
-  void _DrawDay(ngui::DrawContext& context, int32 curRow, int32 curColumn,
-                int32 row, int32 column, int32 counter, ngui::gfx::Rect frame,
-                const char* text, bool focus = false, bool highlight = false);
-  void _DrawItem(ngui::DrawContext& context, ngui::gfx::Rect frame,
-                 const char* text, bool isSelected = false,
-                 bool isEnabled = true, bool focus = false,
+  void draw_days(ngui::DrawContext& context);
+  void draw_day_header(ngui::DrawContext& context);
+  void draw_week_header(ngui::DrawContext& context);
+  void draw_day_cell(ngui::DrawContext& context, int32 cur_row,
+                     int32 cur_column, int32 row, int32 column, int32 counter,
+                     ngui::gfx::Rect frame, const char* text,
+                     bool focus = false, bool highlight = false);
+  void draw_item(ngui::DrawContext& context, ngui::gfx::Rect frame,
+                 const char* text, bool is_selected = false,
+                 bool is_enabled = true, bool focus = false,
                  bool highlight = false);
 
-  void _UpdateCurrentDate();
+  void update_current_date();
 
-  ngui::gfx::Size _CellSize() const;
-  ngui::gfx::Rect _FirstCalendarItemFrame() const;
-  ngui::gfx::Rect _SetNewSelectedDay(const ngui::gfx::Point& where);
+  ngui::gfx::Size cell_size() const;
+  ngui::gfx::Rect first_calendar_item_frame() const;
+  ngui::gfx::Rect set_new_selected_day(const ngui::gfx::Point& where);
 
-  ngui::gfx::Rect _RectOfDay(const Selection& selection) const;
+  ngui::gfx::Rect rect_of_day(const Selection& selection) const;
 
  private:
-  std::unique_ptr<ngui::BMessage> fSelectionMessage;
+  std::unique_ptr<ngui::BMessage> selection_message_;
 
-  std::chrono::year_month_day fDate;
-  std::chrono::year_month_day fCurrentDate;
+  std::chrono::year_month_day date_;
+  std::chrono::year_month_day current_date_;
 
-  Selection fFocusedDay;
-  Selection fSelectedDay;
-  Selection fCurrentDay;
+  Selection focused_day_;
+  Selection selected_day_;
+  Selection current_day_;
 
-  int32 fStartOfWeek;
-  bool fDayNameHeaderVisible;
-  bool fWeekNumberHeaderVisible;
+  int32 start_of_week_;
+  bool day_name_header_visible_;
+  bool week_number_header_visible_;
 
-  std::string fDayNames[7];
-  std::string fWeekNumbers[6];
-  std::string fDayNumbers[6][7];
+  std::string day_names_[7];
+  std::string week_numbers_[6];
+  std::string day_numbers_[6][7];
 
   // hide copy constructor & assignment
   CalendarView(const CalendarView& view) = delete;

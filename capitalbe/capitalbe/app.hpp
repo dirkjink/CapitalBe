@@ -36,16 +36,16 @@ class App : public ngui::BApplication {
 
  private:
   // The answers of the asynchronous alerts (NewGUI's Go() returns at once).
-  enum { M_WELCOME_ANSWER = 'wlca', M_LOCKED_ANSWER = 'lcka' };
+  enum { m_welcome_answer = 'wlca', m_locked_answer = 'lcka' };
 
-  bool _IsFileLocked(const std::filesystem::path& path);
-  void _ShowAlert(const std::string& text);
-  void _ShowMainWindow(const std::filesystem::path& path,
-                       bool lockChecked = false);
+  bool is_file_locked(const std::filesystem::path& path);
+  void show_alert(const std::string& text);
+  void show_main_window(const std::filesystem::path& path,
+                        bool lock_checked = false);
 
-  std::unique_ptr<ngui::BFilePanel> fNewPanel, fOpenPanel;
-  ngui::BMessenger fMainWindow;
-  std::filesystem::path fFile;
+  std::unique_ptr<ngui::BFilePanel> new_panel_, open_panel_;
+  ngui::BMessenger main_window_;
+  std::filesystem::path file_;
   // the ledger waiting for the answer to "already open"
-  std::filesystem::path fPendingFile;
+  std::filesystem::path pending_file_;
 };

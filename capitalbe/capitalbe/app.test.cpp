@@ -30,32 +30,32 @@ namespace {
 class AppSmokeTest : public ::testing::Test {
  protected:
   void SetUp() override {
-    fDirectory =
+    directory_ =
         std::filesystem::temp_directory_path() /
         ("capitalbe-smoke-" +
          std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
-    std::filesystem::remove_all(fDirectory);
-    std::filesystem::create_directories(fDirectory);
-    ::setenv("XDG_CONFIG_HOME", fDirectory.string().c_str(), 1);
+    std::filesystem::remove_all(directory_);
+    std::filesystem::create_directories(directory_);
+    ::setenv("XDG_CONFIG_HOME", directory_.string().c_str(), 1);
     gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
     auto fonts = text::FontTextSystem::CreateBundled();
     ASSERT_TRUE(fonts.has_value());
-    fFonts = std::move(*fonts);
-    TextSystem::SetDefault(fFonts.get());
+    fonts_ = std::move(*fonts);
+    TextSystem::SetDefault(fonts_.get());
   }
 
   void TearDown() override {
     TextSystem::SetDefault(nullptr);
-    std::filesystem::remove_all(fDirectory);
+    std::filesystem::remove_all(directory_);
   }
 
-  std::filesystem::path fDirectory;
-  std::unique_ptr<text::FontTextSystem> fFonts;
+  std::filesystem::path directory_;
+  std::unique_ptr<text::FontTextSystem> fonts_;
 };
 
 // With CAPITALBE_SNAPSHOT_DIR set, writes \a window as <name>.png there, to
 // look at the port without a desktop.
-void SaveSnapshot(const WindowRef& window, const char* name) {
+void save_snapshot(const WindowRef& window, const char* name) {
   const char* directory = std::getenv("CAPITALBE_SNAPSHOT_DIR");
   if (directory == nullptr || *directory == '\0') {
     return;
@@ -89,7 +89,7 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   //
   // Given
   TestEnvironment environment;
-  const std::string ledger = (fDirectory / "test-ledger").string();
+  const std::string ledger = (directory_ / "test-ledger").string();
   std::string program = "CapitalBe";
   char* argv[] = {program.data(), const_cast<char*>(ledger.c_str()), nullptr};
   App app(2, argv);
@@ -102,7 +102,7 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   WindowRef account = driver.Window("New account");
   ASSERT_TRUE(account.IsValid());
 
-  SaveSnapshot(account, "new-account");
+  save_snapshot(account, "new-account");
 
   // When
   ASSERT_TRUE(driver.Click(account.Find("accname")).has_value());
@@ -111,11 +111,11 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   ASSERT_TRUE(driver.WaitForIdle().has_value());
 
   // Then
-  EXPECT_NE(gDatabase.AccountByName("Checking"), nullptr);
+  EXPECT_NE(database.account_by_name("Checking"), nullptr);
   const auto count =
       main.Find<BListView>("AccountList").With<BListView>([](BListView& list) {
         return list.CountItems();
       });
   EXPECT_EQ(count, 1);
-  SaveSnapshot(main, "main-window");
+  save_snapshot(main, "main-window");
 }

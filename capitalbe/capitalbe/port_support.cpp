@@ -19,17 +19,17 @@ extern char** environ;
 #include <cstdarg>
 #include <vector>
 
-bigtime_t real_time_clock_usecs() {
+std::int64_t real_time_clock_usecs() {
   return std::chrono::duration_cast<std::chrono::microseconds>(
              std::chrono::system_clock::now().time_since_epoch())
       .count();
 }
 
-status_t OpenUrl(const std::string& url) {
+Status open_url(const std::string& url) {
 #if defined(_WIN32)
   const auto result = reinterpret_cast<INT_PTR>(ShellExecuteA(
       nullptr, "open", url.c_str(), nullptr, nullptr, SW_SHOWNORMAL));
-  return result > 32 ? B_OK : B_ERROR;
+  return result > 32 ? Status::ok : Status::error;
 #else
 #if defined(__APPLE__)
   const char* opener = "open";
@@ -42,17 +42,17 @@ status_t OpenUrl(const std::string& url) {
   char* argv[] = {program.data(), argument.data(), nullptr};
   pid_t pid = 0;
   if (posix_spawnp(&pid, opener, nullptr, nullptr, argv, environ) != 0) {
-    return B_ERROR;
+    return Status::error;
   }
   // xdg-open returns quickly; reap it so no zombie is left
   int status = 0;
   (void)waitpid(pid, &status, 0);
-  return B_OK;
+  return Status::ok;
 #endif
 }
 
-void ReplaceAll(std::string& string, std::string_view from,
-                std::string_view to) {
+void replace_all(std::string& string, std::string_view from,
+                 std::string_view to) {
   if (from.empty()) {
     return;
   }
@@ -63,11 +63,11 @@ void ReplaceAll(std::string& string, std::string_view from,
   }
 }
 
-void RemoveAll(std::string& string, std::string_view what) {
-  ReplaceAll(string, what, std::string_view());
+void remove_all(std::string& string, std::string_view what) {
+  replace_all(string, what, std::string_view());
 }
 
-void RemoveFirst(std::string& string, std::string_view what) {
+void remove_first(std::string& string, std::string_view what) {
   if (what.empty()) {
     return;
   }
@@ -76,7 +76,7 @@ void RemoveFirst(std::string& string, std::string_view what) {
   }
 }
 
-std::string ToLower(std::string_view string) {
+std::string to_lower(std::string_view string) {
   std::string result(string);
   std::transform(
       result.begin(), result.end(), result.begin(),
@@ -84,7 +84,7 @@ std::string ToLower(std::string_view string) {
   return result;
 }
 
-std::string ToUpper(std::string_view string) {
+std::string to_upper(std::string_view string) {
   std::string result(string);
   std::transform(
       result.begin(), result.end(), result.begin(),
@@ -92,7 +92,7 @@ std::string ToUpper(std::string_view string) {
   return result;
 }
 
-int ICompare(std::string_view a, std::string_view b) {
+int i_compare(std::string_view a, std::string_view b) {
   const std::size_t length = std::min(a.size(), b.size());
   for (std::size_t i = 0; i < length; i++) {
     const int ca = std::tolower(static_cast<unsigned char>(a[i]));
@@ -107,25 +107,25 @@ int ICompare(std::string_view a, std::string_view b) {
   return a.size() < b.size() ? -1 : 1;
 }
 
-bool IStartsWith(std::string_view string, std::string_view prefix) {
+bool i_starts_with(std::string_view string, std::string_view prefix) {
   return string.size() >= prefix.size() &&
-         ICompare(string.substr(0, prefix.size()), prefix) == 0;
+         i_compare(string.substr(0, prefix.size()), prefix) == 0;
 }
 
-std::string Trim(std::string_view string) {
-  const auto isSpace = [](char c) {
+std::string trim(std::string_view string) {
+  const auto is_space = [](char c) {
     return std::isspace(static_cast<unsigned char>(c)) != 0;
   };
-  while (!string.empty() && isSpace(string.front())) {
+  while (!string.empty() && is_space(string.front())) {
     string.remove_prefix(1);
   }
-  while (!string.empty() && isSpace(string.back())) {
+  while (!string.empty() && is_space(string.back())) {
     string.remove_suffix(1);
   }
   return std::string(string);
 }
 
-int32 CountChars(std::string_view string) {
+int32 count_chars(std::string_view string) {
   int32 count = 0;
   for (const char c : string) {
     if ((static_cast<unsigned char>(c) & 0xc0) != 0x80) {
@@ -135,7 +135,7 @@ int32 CountChars(std::string_view string) {
   return count;
 }
 
-std::string Format(const char* format, ...) {
+std::string format(const char* format, ...) {
   va_list args;
   va_start(args, format);
   va_list copy;

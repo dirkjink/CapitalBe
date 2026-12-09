@@ -20,38 +20,38 @@ class ScheduledTransData : public TransactionData {
                      const int32& count = 0);
   ScheduledTransData(const ScheduledTransData& trans);
   ScheduledTransData(const TransactionData& data,
-                     const TransactionInterval& interval = SCHEDULED_MONTHLY,
+                     const TransactionInterval& interval = scheduled_monthly,
                      const int32& count = 0);
   virtual ~ScheduledTransData();
 
   ScheduledTransData& operator=(const ScheduledTransData& from);
 
-  TransactionInterval GetInterval() const { return fInterval; }
-  void SetInterval(const TransactionInterval& interval) {
-    fInterval = interval;
+  TransactionInterval get_interval() const { return interval_; }
+  void set_interval(const TransactionInterval& interval) {
+    interval_ = interval;
   }
 
-  int32 GetCount() const { return fCount; }
+  int32 get_count() const { return count_; }
   // count < 0 means repeat indefinitely
-  void SetCount(const int32 count) { fCount = count; }
+  void set_count(const int32 count) { count_ = count; }
 
-  void SetNextDueDate(const time_t& date) { fNextDate = date; }
-  void CalculateNextDueDate();
-  time_t GetNextDueDate() const { return fNextDate; }
+  void set_next_due_date(const time_t& date) { next_date_ = date; }
+  void calculate_next_due_date();
+  time_t get_next_due_date() const { return next_date_; }
 
-  void SetDestination(const int32 destinationAccount) {
-    fDestination = destinationAccount;
+  void set_destination(const int32 destination_account) {
+    destination_ = destination_account;
   }
-  int32 GetDestination() const { return fDestination; }
+  int32 get_destination() const { return destination_; }
 
   // If everything which needs to be in a transaction is there and valid, it
   // returns true
-  virtual bool IsValid() const;
-  virtual void MakeEmpty();
+  virtual bool is_valid() const;
+  virtual void make_empty();
 
  private:
-  TransactionInterval fInterval;
-  int32 fCount;
-  time_t fNextDate;
-  int32 fDestination;
+  TransactionInterval interval_;
+  int32 count_;
+  time_t next_date_;
+  int32 destination_;
 };

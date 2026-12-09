@@ -34,19 +34,19 @@ using namespace ngui;
 SplitViewFilter::SplitViewFilter(SplitView* checkview)
     : BMessageFilter(BMessageDelivery::Programmed, BMessageSource::Any,
                      kKeyDown),
-      fView(checkview) {}
+      view_(checkview) {}
 
 SplitViewFilter::~SplitViewFilter() {}
 
 BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   int32 mod = msg->GetInt32("modifiers", 0);
-  if (HasModifier(mod, BModifier::Command) ||
-      HasModifier(mod, BModifier::Option)) {
+  if (has_modifier(mod, BModifier::Command) ||
+      has_modifier(mod, BModifier::Option)) {
     return BFilterResult::Dispatch;
   }
 
   // NewGUI port: the focus view of the window (Haiku: *target)
-  BView* v = fView->Window() != NULL ? fView->Window()->CurrentFocus() : NULL;
+  BView* v = view_->Window() != NULL ? view_->Window()->CurrentFocus() : NULL;
   if (!v) {
     return BFilterResult::Dispatch;
   }
@@ -62,10 +62,10 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   int32 rawchar = bytes.empty() ? 0 : static_cast<unsigned char>(bytes[0]);
 
   if (rawchar == keys::kTab) {
-    if (HasModifier(mod, BModifier::Shift)) {
-      (void)fView->fMessenger.SendMessage(M_PREVIOUS_FIELD);
+    if (has_modifier(mod, BModifier::Shift)) {
+      (void)view_->messenger_.SendMessage(m_previous_field);
     } else {
-      (void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
+      (void)view_->messenger_.SendMessage(m_next_field);
     }
     return BFilterResult::Skip;
   }
@@ -82,25 +82,25 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   //      also as if the Enter button was pushed
   if (rawchar == keys::kEnter) {
     if (button) {
-      if (button == fView->fEnter) {
-        (void)fView->fMessenger.SendMessage(M_ENTER_TRANSACTION);
+      if (button == view_->enter_) {
+        (void)view_->messenger_.SendMessage(m_enter_transaction);
         return BFilterResult::Dispatch;
       }
 #ifdef ENTER_NAVIGATION
 
-      else if (button == fView->fSplit) {
-        fView->ToggleSplit();
-        (void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
+      else if (button == view_->split_) {
+        view_->toggle_split();
+        (void)view_->messenger_.SendMessage(m_next_field);
         return BFilterResult::Skip;
       } else {
-        (void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
+        (void)view_->messenger_.SendMessage(m_next_field);
         return BFilterResult::Skip;
       }
 
 #endif
     }
 
-    if (!fView->fSplitContainer->IsHidden()) {
+    if (!view_->split_container_->IsHidden()) {
       // Enter transaction if the last split item amount box
       //          if(text==fView->fSplitCategory || text==fView->fSplitAmount)
       //          {
@@ -114,13 +114,13 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       //                  BMessage(M_ENTER_TRANSACTION));
       //          }
 
-      if (text == fView->fSplitMemo) {
-        (void)fView->fMessenger.SendMessage(M_ENTER_TRANSACTION);
+      if (text == view_->split_memo_) {
+        (void)view_->messenger_.SendMessage(m_enter_transaction);
       }
 #ifdef ENTER_NAVIGATION
 
       else {
-        (void)fView->fMessenger.SendMessage(M_NEXT_FIELD);
+        (void)view_->messenger_.SendMessage(m_next_field);
       }
 
 #endif
@@ -160,10 +160,10 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   int32 start, end;
   text->TextView()->GetSelection(&start, &end);
 
-  Account* acc = gDatabase.CurrentAccount();
+  Account* acc = database.current_account();
 
-  if (text == fView->fSplitCategory || text == fView->fSplitAmount ||
-      text == fView->fSplitMemo) {
+  if (text == view_->split_category_ || text == view_->split_amount_ ||
+      text == view_->split_memo_) {
     switch (rawchar) {
       case keys::kUpArrow:
       case keys::kDownArrow:
@@ -175,21 +175,21 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       case keys::kBackspace: {
         // handle this case because of UTF-8 handling needed
 
-        BMessage editmsg(M_EDIT_KEY);
+        BMessage editmsg(m_edit_key);
 
-        if (text == fView->fSplitCategory) {
-          (void)editmsg.AddInt32("command", M_SPLIT_CATEGORY_CHANGED);
-        } else if (text == fView->fSplitAmount) {
-          (void)editmsg.AddInt32("command", M_SPLIT_AMOUNT_CHANGED);
-        } else if (text == fView->fSplitMemo) {
-          (void)editmsg.AddInt32("command", M_SPLIT_MEMO_CHANGED);
+        if (text == view_->split_category_) {
+          (void)editmsg.AddInt32("command", m_split_category_changed);
+        } else if (text == view_->split_amount_) {
+          (void)editmsg.AddInt32("command", m_split_amount_changed);
+        } else if (text == view_->split_memo_) {
+          (void)editmsg.AddInt32("command", m_split_memo_changed);
         }
 
-        (void)fView->fMessenger.SendMessage(editmsg);
+        (void)view_->messenger_.SendMessage(editmsg);
         break;
       }
       default: {
-        if (text == fView->fSplitAmount) {
+        if (text == view_->split_amount_) {
           std::string amount_disallowed(
               "`~!@#$%^&*()_-+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
               "ZXCVBNM<>?qwertyuiopasdfghjklzxcvbnm");
@@ -199,16 +199,16 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
           }
         }
 
-        BMessage keymsg(M_EDIT_KEY);
-        if (text == fView->fSplitCategory) {
-          (void)keymsg.AddInt32("command", M_SPLIT_CATEGORY_CHANGED);
-        } else if (text == fView->fSplitAmount) {
-          (void)keymsg.AddInt32("command", M_SPLIT_AMOUNT_CHANGED);
-        } else if (text == fView->fSplitMemo) {
-          (void)keymsg.AddInt32("command", M_SPLIT_MEMO_CHANGED);
+        BMessage keymsg(m_edit_key);
+        if (text == view_->split_category_) {
+          (void)keymsg.AddInt32("command", m_split_category_changed);
+        } else if (text == view_->split_amount_) {
+          (void)keymsg.AddInt32("command", m_split_amount_changed);
+        } else if (text == view_->split_memo_) {
+          (void)keymsg.AddInt32("command", m_split_memo_changed);
         }
 
-        (void)fView->fMessenger.SendMessage(keymsg);
+        (void)view_->messenger_.SendMessage(keymsg);
         break;
       }
     }
@@ -218,16 +218,16 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       std::string string(bytes);
       string.insert(0, text->Text());
 
-      std::string autocomplete = acc->AutocompleteCategory(string.c_str());
+      std::string autocomplete = acc->autocomplete_category(string.c_str());
 
-      if (CountChars(autocomplete) > 0 &&
+      if (count_chars(autocomplete) > 0 &&
           autocomplete !=
               B_TRANSLATE_ALL("Split", "CommonTerms",
                               "The noun 'split', as in 'a split-category'")) {
-        BMessage automsg(M_CATEGORY_AUTOCOMPLETE);
+        BMessage automsg(m_category_autocomplete);
         (void)automsg.AddInt32("start", text->TextLength() + 1);
         (void)automsg.AddString("string", autocomplete);
-        (void)fView->fMessenger.SendMessage(automsg);
+        (void)view_->messenger_.SendMessage(automsg);
       }
     }
   }

@@ -8,19 +8,19 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/time_support.hpp>
 
-time_t IncrementDateByDay(const time_t& t) {
+time_t increment_date_by_day(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_mday++;
   return mktime(&timestruct);
 }
 
-time_t DecrementDateByDay(const time_t& t) {
+time_t decrement_date_by_day(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_mday--;
   return mktime(&timestruct);
 }
 
-time_t IncrementDateByWeek(const time_t& t) {
+time_t increment_date_by_week(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   for (int i = 0; i < 7; i++) {
     timestruct.tm_mday++;
@@ -28,19 +28,19 @@ time_t IncrementDateByWeek(const time_t& t) {
   return mktime(&timestruct);
 }
 
-time_t IncrementDateByMonth(const time_t& t) {
+time_t increment_date_by_month(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_mon++;
   return mktime(&timestruct);
 }
 
-time_t DecrementDateByMonth(const time_t& t) {
+time_t decrement_date_by_month(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_mon--;
   return mktime(&timestruct);
 }
 
-time_t IncrementDateByQuarter(const time_t& t) {
+time_t increment_date_by_quarter(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   int quarter = (timestruct.tm_mon + 1) / 3;
   if ((timestruct.tm_mon + 1) % 3 > 0) {
@@ -60,19 +60,19 @@ time_t IncrementDateByQuarter(const time_t& t) {
   return mktime(&timestruct);
 }
 
-time_t IncrementDateByYear(const time_t& t) {
+time_t increment_date_by_year(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_year++;
   return mktime(&timestruct);
 }
 
-time_t DecrementDateByYear(const time_t& t) {
+time_t decrement_date_by_year(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_year--;
   return mktime(&timestruct);
 }
 
-time_t GetCurrentDate() {
+time_t get_current_date() {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -83,7 +83,7 @@ time_t GetCurrentDate() {
 }
 
 // Returns the value for the first day of the month.
-time_t GetCurrentMonth() {
+time_t get_current_month() {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -95,7 +95,7 @@ time_t GetCurrentMonth() {
 }
 
 // Returns the value for the first day of the quarter
-time_t GetCurrentQuarter() {
+time_t get_current_quarter() {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -117,7 +117,7 @@ time_t GetCurrentQuarter() {
 }
 
 // Returns the value for the first day of the year
-time_t GetCurrentYear() {
+time_t get_current_year() {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -130,7 +130,7 @@ time_t GetCurrentYear() {
   return mktime(&timestruct);
 }
 
-time_t GetLastMonth() {
+time_t get_last_month() {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -143,7 +143,7 @@ time_t GetLastMonth() {
   return mktime(&timestruct);
 }
 
-time_t GetLastQuarter() {
+time_t get_last_quarter() {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -171,7 +171,7 @@ time_t GetLastQuarter() {
   return mktime(&timestruct);
 }
 
-time_t GetLastYear() {
+time_t get_last_year() {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -185,7 +185,7 @@ time_t GetLastYear() {
   return mktime(&timestruct);
 }
 
-std::string GetShortMonthName(const uint8& number) {
+std::string get_short_month_name(const uint8& number) {
   time_t rawtime;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
@@ -196,7 +196,7 @@ std::string GetShortMonthName(const uint8& number) {
   return std::string(string);
 }
 
-int DayOfWeek(int day, int month, int year) {
+int day_of_week(int day, int month, int year) {
   // adjust months so February is the last one
   month -= 2;
   if (month < 1) {
@@ -211,9 +211,9 @@ int DayOfWeek(int day, int month, int year) {
          7;
 }
 
-int DaysInMonth(int month, int year) {
+int days_in_month(int month, int year) {
   if (month > 11 || month < 0 || year < 0) {
-    ShowBug("Bad value in DaysInMonth");
+    show_bug("Bad value in DaysInMonth");
     return 0;
   }
 
@@ -233,7 +233,7 @@ int DaysInMonth(int month, int year) {
       return 31;
     }
     case 1: {
-      return (IsLeapYear(year) ? 29 : 28);
+      return (is_leap_year(year) ? 29 : 28);
     }
     default:
       break;
@@ -242,9 +242,9 @@ int DaysInMonth(int month, int year) {
   return 30;
 }
 
-bool IsLeapYear(int year) {
+bool is_leap_year(int year) {
   if (year < 0) {
-    ShowBug("Bad value in IsLeapYear");
+    show_bug("Bad value in IsLeapYear");
     return false;
   }
 
@@ -255,9 +255,9 @@ bool IsLeapYear(int year) {
   return (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) == 1;
 }
 
-int DayOfYear(int day, int month, int year) {
+int day_of_year(int day, int month, int year) {
   if (month > 11 || month < 0 || year < 0 || day < 0 || day > 31) {
-    ShowBug("Bad value in DayOfYear");
+    show_bug("Bad value in DayOfYear");
     return 0;
   }
 
@@ -272,7 +272,7 @@ int DayOfYear(int day, int month, int year) {
     days += daysinmonth[i];
   }
 
-  if (IsLeapYear(year)) {
+  if (is_leap_year(year)) {
     days++;
   }
 
@@ -281,7 +281,7 @@ int DayOfYear(int day, int month, int year) {
   return days;
 }
 
-int GetQuarterForDate(const time_t& t) {
+int get_quarter_for_date(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_sec = 0;
   timestruct.tm_min = 0;
@@ -296,7 +296,7 @@ int GetQuarterForDate(const time_t& t) {
   return quarter;
 }
 
-int GetQuarterMonthForDate(const time_t& t) {
+int get_quarter_month_for_date(const time_t& t) {
   struct tm timestruct = *localtime(&t);
   timestruct.tm_sec = 0;
   timestruct.tm_min = 0;

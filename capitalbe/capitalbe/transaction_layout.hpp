@@ -12,11 +12,11 @@
 #include <ngui/View.h>
 
 // In pixels, as float for the coordinates they go into; the values are
-// whole pixels (InitTransactionItemLayout()).
-float TLeftPadding();
-float TRowHeight();
-float TNumWidth();
-float TDateWidth();
-float TAmountWidth();
+// whole pixels (init_transaction_item_layout()).
+float t_left_padding();
+float t_row_height();
+float t_num_width();
+float t_date_width();
+float t_amount_width();
 
-void InitTransactionItemLayout(ngui::BView* owner);
+void init_transaction_item_layout(ngui::BView* owner);

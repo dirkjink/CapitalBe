@@ -34,18 +34,18 @@ class DateBox;
 // Note that if this is changed, you need to also change the BUDGET_ enum in
 // Budget.h. The BudgetReport code depends on them having the same values
 enum {
-  SUBTOTAL_WEEK = 0,
-  SUBTOTAL_MONTH,
-  SUBTOTAL_QUARTER,
-  SUBTOTAL_YEAR,
-  SUBTOTAL_NONE
+  subtotal_week = 0,
+  subtotal_month,
+  subtotal_quarter,
+  subtotal_year,
+  subtotal_none
 };
 
 enum {
-  REPORT_CASH_FLOW = 0,
-  REPORT_NET_WORTH,
-  REPORT_TRANSACTIONS,
-  REPORT_BUDGET
+  report_cash_flow = 0,
+  report_net_worth,
+  report_transactions,
+  report_budget
 };
 
 // NewGUI port: FrameResized() and _FixGridScrollbar() are gone. They set the
@@ -59,43 +59,43 @@ class ReportWindow : public ngui::BWindow, public Observer {
   void MessageReceived(ngui::BMessage* msg) override;
   bool QuitRequested() override;
 
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
 
  private:
-  void _AddAccount(Account* acc);
-  ngui::BRow* _AddRow();
-  void _RenderReport();
+  void add_account(Account* acc);
+  ngui::BRow* add_row();
+  void render_report();
 
-  void _ComputeCashFlow();
-  void _ComputeNetWorth();
-  void _ComputeTransactions();
-  void _ComputeBudget();
+  void compute_cash_flow();
+  void compute_net_worth();
+  void compute_transactions();
+  void compute_budget();
 
-  void _CalcCategoryString();
+  void calc_category_string();
 
-  ngui::BMenuField* fReportField;
-  ngui::BMenuField* fSubtotalField;
-  ngui::BListView* fAccountList;
-  ngui::BListView* fCategoryList;
-  ngui::BColumnListView* fGridView;
-  ngui::BView* fGraphView;
-  ngui::BScrollView* fCategoryScroller;
-  DateBox *fStartDateBox, *fEndDateBox;
-  StickyDrawButton* fGraphButton;
+  ngui::BMenuField* report_field_;
+  ngui::BMenuField* subtotal_field_;
+  ngui::BListView* account_list_;
+  ngui::BListView* category_list_;
+  ngui::BColumnListView* grid_view_;
+  ngui::BView* graph_view_;
+  ngui::BScrollView* category_scroller_;
+  DateBox *start_date_box_, *end_date_box_;
+  StickyDrawButton* graph_button_;
 
-  uint8 fSubtotalMode;
-  uint8 fReportMode;
-  time_t fStartDate, fEndDate;
+  uint8 subtotal_mode_;
+  uint8 report_mode_;
+  time_t start_date_, end_date_;
 
-  ngui::BFont fTitleFont, fHeaderFont;
-  std::string fAccountString, fCategoryString;
+  ngui::BFont title_font_, header_font_;
+  std::string account_string_, category_string_;
 };
 
 class AccountItem : public ngui::BStringItem {
  public:
   AccountItem(Account* acc) : ngui::BStringItem("") {
     if (acc) {
-      SetText(acc->Name());
+      SetText(acc->name());
     }
     account = acc;
   }

@@ -18,77 +18,77 @@
 using namespace ngui;
 
 Account::Account(const char* name, const bool& isclosed)
-    : fName(name != NULL ? name : ""),
-      fID(0),
-      fClosed(isclosed),
-      fCurrentTransaction(0),
-      fUseDefaultLocale(true) {}
+    : name_(name != NULL ? name : ""),
+      id_(0),
+      closed_(isclosed),
+      current_transaction_(0),
+      use_default_locale_(true) {}
 
 Account::~Account() {}
 
-void Account::SetName(const char* name) { fName = name != NULL ? name : ""; }
+void Account::set_name(const char* name) { name_ = name != NULL ? name : ""; }
 
-bool Account::SetCurrentTransaction(const uint32& id) {
-  if (gDatabase.HasTransaction(id)) {
-    if (id != fCurrentTransaction) {
+bool Account::set_current_transaction(const uint32& id) {
+  if (database.has_transaction(id)) {
+    if (id != current_transaction_) {
       BMessage msg;
       (void)msg.AddInt32("id", static_cast<int32>(id));
-      Notify(WATCH_TRANSACTION | WATCH_SELECT, &msg);
+      notify(WATCH_TRANSACTION | WATCH_SELECT, &msg);
     }
-    fCurrentTransaction = id;
+    current_transaction_ = id;
     return true;
   }
   return false;
 }
 
-Fixed Account::Balance() {
+Fixed Account::balance() {
   std::string command;
-  command = Format("SELECT SUM(amount) FROM account_%u;", fID);
+  command = format("SELECT SUM(amount) FROM account_%u;", id_);
   CppSQLite3Query query =
-      gDatabase.DBQuery(command.c_str(), "Account::Balance");
+      database.db_query(command.c_str(), "Account::Balance");
 
   int64 amount = 0;
   if (!query.eof()) {
-    amount = query.getInt64Field(0);
+    amount = query.get_int64_field(0);
   }
 
   Fixed f;
-  f.SetPremultiplied(amount);
+  f.set_premultiplied(amount);
   return f;
 }
 
-Fixed Account::BalanceAt(const time_t& date) {
+Fixed Account::balance_at(const time_t& date) {
   std::string command;
-  command = Format(
+  command = format(
       "SELECT SUM(amount) FROM account_%u WHERE date <= %lld ORDER BY payee;",
-      fID, static_cast<long long>(date));
+      id_, static_cast<long long>(date));
   CppSQLite3Query query =
-      gDatabase.DBQuery(command.c_str(), "Account::BalanceAt");
+      database.db_query(command.c_str(), "Account::BalanceAt");
 
   int64 amount = 0;
   if (query.eof()) {
     return Fixed();
   }
 
-  amount = query.getInt64Field(0);
+  amount = query.get_int64_field(0);
 
   Fixed f;
-  f.SetPremultiplied(amount);
+  f.set_premultiplied(amount);
   return f;
 }
 
-Fixed Account::BalanceAtTransaction(const time_t& time, const char* payee) {
+Fixed Account::balance_at_transaction(const time_t& time, const char* payee) {
   if (!payee) {
     return Fixed();
   }
 
   std::string command;
-  command = Format(
+  command = format(
       "SELECT date,payee,amount FROM account_%u WHERE date <= %lld ORDER BY "
       "date,payee;",
-      fID, static_cast<long long>(time));
+      id_, static_cast<long long>(time));
   CppSQLite3Query query =
-      gDatabase.DBQuery(command.c_str(), "Account::BalanceAt");
+      database.db_query(command.c_str(), "Account::BalanceAt");
 
   // NewGUI port: summed as a Fixed, which saturates; the int64 sum of the
   // amounts of a ledger changed elsewhere overflowed
@@ -97,194 +97,196 @@ Fixed Account::BalanceAtTransaction(const time_t& time, const char* payee) {
   time_t date = 0;
 
   while (!query.eof()) {
-    date = query.getInt64Field(0);
+    date = query.get_int64_field(0);
     if (date < time) {
-      f.AddPremultiplied(query.getInt64Field(2));
+      f.add_premultiplied(query.get_int64_field(2));
     } else {
-      if (strcmp(query.getStringField(1), payee) <= 0) {
-        f.AddPremultiplied(query.getInt64Field(2));
+      if (strcmp(query.get_string_field(1), payee) <= 0) {
+        f.add_premultiplied(query.get_int64_field(2));
       }
     }
-    query.nextRow();
+    query.next_row();
   }
 
   return f;
 }
 
-std::string Account::AutocompleteCategory(const char* input) {
+std::string Account::autocomplete_category(const char* input) {
   if (!input) {
     return std::string();
   }
 
-  CppSQLite3Buffer bufSQL;
-  std::string searchString;
-  searchString += std::string(input) + "%";
-  bufSQL.format("SELECT name FROM categorylist WHERE name LIKE %Q",
-                searchString.c_str());
+  CppSQLite3Buffer buf_sql;
+  std::string search_string;
+  search_string += std::string(input) + "%";
+  buf_sql.format("SELECT name FROM categorylist WHERE name LIKE %Q",
+                 search_string.c_str());
   CppSQLite3Query query =
-      gDatabase.DBQuery(bufSQL, "Account::AutocompleteCategory");
+      database.db_query(buf_sql, "Account::AutocompleteCategory");
 
   if (query.eof()) {
     return std::string();
   }
 
-  return query.getStringField(0);
+  return query.get_string_field(0);
 }
 
-std::string Account::AutocompletePayee(const char* input) {
+std::string Account::autocomplete_payee(const char* input) {
   if (!input) {
     return std::string();
   }
 
-  CppSQLite3Buffer bufSQL;
-  std::string searchString;
-  searchString += std::string(input) + "%";
-  bufSQL.format("SELECT payee FROM account_%i WHERE payee LIKE %Q", fID,
-                searchString.c_str());
+  CppSQLite3Buffer buf_sql;
+  std::string search_string;
+  search_string += std::string(input) + "%";
+  buf_sql.format("SELECT payee FROM account_%i WHERE payee LIKE %Q", id_,
+                 search_string.c_str());
   CppSQLite3Query query =
-      gDatabase.DBQuery(bufSQL, "Account::AutocompletePayee");
+      database.db_query(buf_sql, "Account::AutocompletePayee");
 
   if (query.eof()) {
     return std::string();
   }
 
-  return query.getStringField(0);
+  return query.get_string_field(0);
 }
 
-Locale Account::GetLocale() const {
-  return fUseDefaultLocale ? gDefaultLocale : fLocale;
+Locale Account::get_locale() const {
+  return use_default_locale_ ? default_locale : locale_;
 }
 
-void Account::SetLocale(const Locale& locale) {
-  if (fUseDefaultLocale) {
-    ShowBug("Calling SetLocale on an account with default locale settings");
+void Account::set_locale(const Locale& locale) {
+  if (use_default_locale_) {
+    show_bug("Calling SetLocale on an account with default locale settings");
     return;
   }
 
-  if (locale != fLocale) {
-    fLocale = locale;
-    gDatabase.SetAccountLocale(fID, fLocale);
+  if (locale != locale_) {
+    locale_ = locale;
+    database.set_account_locale(id_, locale_);
 
     BMessage msg;
     (void)msg.AddPointer("item", this);
-    Notify(WATCH_ACCOUNT | WATCH_LOCALE | WATCH_CHANGE, &msg);
+    notify(WATCH_ACCOUNT | WATCH_LOCALE | WATCH_CHANGE, &msg);
   }
 }
 
-uint32 Account::CountTransactions() {
+uint32 Account::count_transactions() {
   std::string command;
-  command += "SELECT COUNT(*) FROM account_" + std::to_string(GetID());
+  command += "SELECT COUNT(*) FROM account_" + std::to_string(get_id());
   CppSQLite3Query query =
-      gDatabase.DBQuery(command.c_str(), "Account::CountTransactions");
+      database.db_query(command.c_str(), "Account::CountTransactions");
 
   if (query.eof()) {
     return 0;
   }
 
-  return static_cast<uint32>(query.getIntField(0));
+  return static_cast<uint32>(query.get_int_field(0));
 }
 
-void Account::DoForEachTransaction(void (*func)(const TransactionData&, void*),
-                                   void* ptr) {
+void Account::do_for_each_transaction(void (*func)(const TransactionData&,
+                                                   void*),
+                                      void* ptr) {
   std::string command;
-  command += "SELECT * FROM account_" + std::to_string(GetID()) +
+  command += "SELECT * FROM account_" + std::to_string(get_id()) +
              " ORDER BY date,transid";
   CppSQLite3Query query =
-      gDatabase.DBQuery(command.c_str(), "Account::DoForEachTransaction");
+      database.db_query(command.c_str(), "Account::DoForEachTransaction");
 
   uint32 currentid = 0, newid = 0;
   if (!query.eof()) {
     TransactionData data;
 
-    currentid = static_cast<uint32>(query.getIntField(1));
-    newid = static_cast<uint32>(query.getIntField(1));
-    data.SetID(currentid);
-    data.SetDate(query.getInt64Field(2));
-    data.SetType(query.getStringField(3));
-    data.SetPayee(query.getStringField(4));
-    data.SetAccount(this);
+    currentid = static_cast<uint32>(query.get_int_field(1));
+    newid = static_cast<uint32>(query.get_int_field(1));
+    data.set_id(currentid);
+    data.set_date(query.get_int64_field(2));
+    data.set_type(query.get_string_field(3));
+    data.set_payee(query.get_string_field(4));
+    data.set_account(this);
 
     Fixed f;
-    f.SetPremultiplied(query.getInt64Field(5));
-    data.AddCategory(query.getStringField(6), f, true);
+    f.set_premultiplied(query.get_int64_field(5));
+    data.add_category(query.get_string_field(6), f, true);
 
-    if (!query.fieldIsNull(7)) {
-      data.SetMemoAt(data.CountCategories() - 1, query.getStringField(7));
+    if (!query.field_is_null(7)) {
+      data.set_memo_at(data.count_categories() - 1, query.get_string_field(7));
     }
 
-    std::string status = query.getStringField(8);
-    if (ICompare(status, "Reconciled") == 0) {
-      data.SetStatus(TRANS_RECONCILED);
-    } else if (ICompare(status, "Cleared") == 0) {
-      data.SetStatus(TRANS_CLEARED);
+    std::string status = query.get_string_field(8);
+    if (i_compare(status, "Reconciled") == 0) {
+      data.set_status(TRANS_RECONCILED);
+    } else if (i_compare(status, "Cleared") == 0) {
+      data.set_status(TRANS_CLEARED);
     } else {
-      data.SetStatus(TRANS_OPEN);
+      data.set_status(TRANS_OPEN);
     }
-    query.nextRow();
+    query.next_row();
 
     while (!query.eof()) {
-      newid = static_cast<uint32>(query.getIntField(1));
+      newid = static_cast<uint32>(query.get_int_field(1));
 
       if (currentid != newid) {
-        if (data.CountCategories() == 1) {
-          data.SetMemo(data.MemoAt(0));
+        if (data.count_categories() == 1) {
+          data.set_memo(data.memo_at(0));
         }
 
         func(data, ptr);
-        data.MakeEmpty();
+        data.make_empty();
 
         currentid = newid;
-        newid = static_cast<uint32>(query.getIntField(1));
-        data.SetID(currentid);
-        data.SetDate(query.getInt64Field(2));
-        data.SetType(query.getStringField(3));
-        data.SetPayee(query.getStringField(4));
-        data.SetAccount(this);
+        newid = static_cast<uint32>(query.get_int_field(1));
+        data.set_id(currentid);
+        data.set_date(query.get_int64_field(2));
+        data.set_type(query.get_string_field(3));
+        data.set_payee(query.get_string_field(4));
+        data.set_account(this);
       }
 
-      f.SetPremultiplied(query.getInt64Field(5));
-      data.AddCategory(query.getStringField(6), f, true);
+      f.set_premultiplied(query.get_int64_field(5));
+      data.add_category(query.get_string_field(6), f, true);
 
-      if (!query.fieldIsNull(7)) {
-        data.SetMemoAt(data.CountCategories() - 1, query.getStringField(7));
+      if (!query.field_is_null(7)) {
+        data.set_memo_at(data.count_categories() - 1,
+                         query.get_string_field(7));
       }
 
-      status = query.getStringField(8);
-      if (ICompare(status, "Reconciled") == 0) {
-        data.SetStatus(TRANS_RECONCILED);
-      } else if (ICompare(status, "Cleared") == 0) {
-        data.SetStatus(TRANS_CLEARED);
+      status = query.get_string_field(8);
+      if (i_compare(status, "Reconciled") == 0) {
+        data.set_status(TRANS_RECONCILED);
+      } else if (i_compare(status, "Cleared") == 0) {
+        data.set_status(TRANS_CLEARED);
       } else {
-        data.SetStatus(TRANS_OPEN);
+        data.set_status(TRANS_OPEN);
       }
-      query.nextRow();
+      query.next_row();
     }
 
     func(data, ptr);
   }
 }
 
-void Account::UseDefaultLocale(const bool& usedefault) {
-  if (usedefault == fUseDefaultLocale) {
+void Account::use_default_locale(const bool& usedefault) {
+  if (usedefault == use_default_locale_) {
     return;
   }
 
-  fUseDefaultLocale = usedefault;
+  use_default_locale_ = usedefault;
 
   std::string command;
-  if (fUseDefaultLocale) {
+  if (use_default_locale_) {
     command +=
-        "DELETE FROM accountlocale WHERE accountid = " + std::to_string(fID) +
+        "DELETE FROM accountlocale WHERE accountid = " + std::to_string(id_) +
         ";";
-    gDatabase.DBCommand(command.c_str(), "Account::UseDefaultLocale");
-    gCurrentLocale = gDefaultLocale;
+    database.db_command(command.c_str(), "Account::UseDefaultLocale");
+    current_locale = default_locale;
   } else {
     // update the local copy in case it changed since the program was opened
-    fLocale = gCurrentLocale;
-    gDatabase.SetAccountLocale(fID, fLocale);
+    locale_ = current_locale;
+    database.set_account_locale(id_, locale_);
   }
 
   BMessage msg;
   (void)msg.AddPointer("item", this);
-  Notify(WATCH_ACCOUNT | WATCH_LOCALE | WATCH_CHANGE, &msg);
+  notify(WATCH_ACCOUNT | WATCH_LOCALE | WATCH_CHANGE, &msg);
 }

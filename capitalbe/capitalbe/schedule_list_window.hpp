@@ -20,7 +20,7 @@
 
 class ScheduledTransData;
 
-enum { M_REMOVE_ITEM = 'rmit', M_SELECTION, M_CLOSE_CONTEXT };
+enum { m_remove_item = 'rmit', m_selection, m_close_context };
 
 class ScheduleContext : public ngui::BPopUpMenu {
  public:
@@ -28,7 +28,7 @@ class ScheduleContext : public ngui::BPopUpMenu {
   virtual ~ScheduleContext();
 
  private:
-  ngui::BMessenger fTarget;
+  ngui::BMessenger target_;
 };
 
 class ScheduleListView : public ngui::BView {
@@ -41,16 +41,16 @@ class ScheduleListView : public ngui::BView {
 
  private:
   // This is a float so we can get the maximum string width for payees.
-  float _RefreshScheduleList();
-  void _ShowPopUpMenu(ngui::gfx::Point screen);
+  float refresh_schedule_list();
+  void show_pop_up_menu(ngui::gfx::Point screen);
 
-  ngui::BColumnListView* fListView;
-  bool fShowingPopUpMenu;
+  ngui::BColumnListView* list_view_;
+  bool showing_pop_up_menu_;
 
-  ngui::BButton* fRemoveButton;
-  std::vector<std::unique_ptr<ScheduledTransData>> fTransList;
+  ngui::BButton* remove_button_;
+  std::vector<std::unique_ptr<ScheduledTransData>> trans_list_;
 
-  float fBestWidth;
+  float best_width_;
 };
 
 class ScheduleListWindow : public ngui::BWindow {

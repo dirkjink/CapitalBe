@@ -18,18 +18,18 @@ class ReconcileItem : public ngui::BStringItem {
   ~ReconcileItem();
 
   void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
-                ngui::gfx::Rect frame, const ngui::gfx::Color& textColor,
+                ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
                 bool complete = false) override;
 
-  TransactionData* GetTransaction() { return &fTransaction; }
+  TransactionData* get_transaction() { return &transaction_; }
 
-  void SetReconciled(bool value);
-  bool IsReconciled() const;
+  void set_reconciled(bool value);
+  bool is_reconciled() const;
 
-  void SyncToTransaction();
-  void RevertTransaction() { fTransaction.SetStatus(TRANS_OPEN); }
+  void sync_to_transaction();
+  void revert_transaction() { transaction_.set_status(TRANS_OPEN); }
 
  private:
-  TransactionData fTransaction;
-  uint8 fValue;
+  TransactionData transaction_;
+  uint8 value_;
 };

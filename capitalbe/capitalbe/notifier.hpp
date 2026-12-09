@@ -7,12 +7,12 @@
  *
  * NewGUI port: an observer that lives in a window (a view or the window
  * itself) names its handler with SetNotifyTarget(); Notify() then posts the
- * notification to that handler's looper instead of calling HandleNotify() on
+ * notification to that handler's looper instead of calling handle_notify() on
  * the notifier's thread, which the original did after locking the observer's
  * window from outside. NewGUI's loopers belong to their thread (no
- * LockLooper()), so HandleNotify() now runs in the observer's own thread,
+ * LockLooper()), so handle_notify() now runs in the observer's own thread,
  * after the notifier has moved on. The handler passes the message to
- * Observer::DispatchNotification() in its MessageReceived().
+ * Observer::dispatch_notification() in its MessageReceived().
  */
 #pragma once
 
@@ -44,78 +44,78 @@
 #define WATCH_ALL 0xFFFFFFFFFFFFFFFFLL
 
 // The message a notification travels in to an observer with a target.
-enum { M_OBSERVER_NOTIFY = 'obnt' };
+enum { m_observer_notify = 'obnt' };
 
-void PrintNotification(const uint64& value, const ngui::BMessage* msg);
+void print_notification(const uint64& value, const ngui::BMessage* msg);
 
 class Observer {
  public:
-  Observer(const uint64& flags = WATCH_ALL) : fFlags(0), fEnabled(true) {
-    AddWatch(flags);
+  Observer(const uint64& flags = WATCH_ALL) : flags_(0), enabled_(true) {
+    add_watch(flags);
   }
 
   virtual ~Observer() {}
 
-  void AddWatch(const uint64& flags) { fFlags |= flags; }
-  void RemoveWatch(const uint64& flags) { fFlags &= ~flags; }
-  bool IsWatching(const uint64& flags) { return fFlags & flags; }
+  void add_watch(const uint64& flags) { flags_ |= flags; }
+  void remove_watch(const uint64& flags) { flags_ &= ~flags; }
+  bool is_watching(const uint64& flags) { return flags_ & flags; }
 
   // Implement this to do whatever you want it to.
-  virtual void HandleNotify(const uint64& /*value*/,
-                            const ngui::BMessage* /*msg*/) {}
-  virtual void SetObserving(const bool& value) { fEnabled = value; }
-  bool IsObserving() const { return fEnabled; }
+  virtual void handle_notify(const uint64& /*value*/,
+                             const ngui::BMessage* /*msg*/) {}
+  virtual void set_observing(const bool& value) { enabled_ = value; }
+  bool is_observing() const { return enabled_; }
 
   // Notifications go to \a handler's looper (on its thread or before it runs).
-  void SetNotifyTarget(const ngui::BHandler* handler) {
-    fTarget = ngui::BMessenger(handler);
+  void set_notify_target(const ngui::BHandler* handler) {
+    target_ = ngui::BMessenger(handler);
   }
-  const ngui::BMessenger& NotifyTarget() const { return fTarget; }
+  const ngui::BMessenger& notify_target() const { return target_; }
 
-  // In the target's MessageReceived(): calls HandleNotify() if \a message
+  // In the target's MessageReceived(): calls handle_notify() if \a message
   // is a notification for this observer, and says whether it was one.
-  bool DispatchNotification(const ngui::BMessage* message);
+  bool dispatch_notification(const ngui::BMessage* message);
 
-  // Called by Notifier::Notify(): directly, or posted to the target.
-  void Deliver(const uint64& value, const ngui::BMessage* msg);
+  // Called by Notifier::notify(): directly, or posted to the target.
+  void deliver(const uint64& value, const ngui::BMessage* msg);
 
  private:
-  uint64 fFlags;
-  bool fEnabled;
-  ngui::BMessenger fTarget;
+  uint64 flags_;
+  bool enabled_;
+  ngui::BMessenger target_;
 };
 
 class Notifier {
  public:
-  Notifier() { fEnabled = true; }
+  Notifier() { enabled_ = true; }
 
   virtual ~Notifier() {}
 
   // If these methods are subclassed, please make sure that these versions
   // are also called.
-  virtual void AddObserver(Observer* obs) {
-    std::lock_guard lock(fObserverLock);
-    fObserverList.push_back(obs);
+  virtual void add_observer(Observer* obs) {
+    std::lock_guard lock(observer_lock_);
+    observer_list_.push_back(obs);
   }
-  virtual void RemoveObserver(Observer* obs) {
-    std::lock_guard lock(fObserverLock);
-    std::erase(fObserverList, obs);
+  virtual void remove_observer(Observer* obs) {
+    std::lock_guard lock(observer_lock_);
+    std::erase(observer_list_, obs);
   }
-  bool HasObserver(Observer* obs) {
-    std::lock_guard lock(fObserverLock);
-    return std::find(fObserverList.begin(), fObserverList.end(), obs) !=
-           fObserverList.end();
+  bool has_observer(Observer* obs) {
+    std::lock_guard lock(observer_lock_);
+    return std::find(observer_list_.begin(), observer_list_.end(), obs) !=
+           observer_list_.end();
   }
 
-  virtual void Notify(const uint64& value, const ngui::BMessage* msg = NULL) {
-    if (!fEnabled) {
+  virtual void notify(const uint64& value, const ngui::BMessage* msg = NULL) {
+    if (!enabled_) {
       return;
     }
 
     std::vector<Observer*> observers;
     {
-      std::lock_guard lock(fObserverLock);
-      observers = fObserverList;
+      std::lock_guard lock(observer_lock_);
+      observers = observer_list_;
     }
 
     for (Observer* obs : observers) {
@@ -123,17 +123,17 @@ class Notifier {
         continue;
       }
 
-      if (obs->IsObserving() && obs->IsWatching(value)) {
-        obs->Deliver(value, msg);
+      if (obs->is_observing() && obs->is_watching(value)) {
+        obs->deliver(value, msg);
       }
     }
   }
 
-  void SetNotify(const bool& value) { fEnabled = value; }
-  bool IsNotifying() const { return fEnabled; }
+  void set_notify(const bool& value) { enabled_ = value; }
+  bool is_notifying() const { return enabled_; }
 
  private:
-  std::mutex fObserverLock;
-  std::vector<Observer*> fObserverList;
-  bool fEnabled;
+  std::mutex observer_lock_;
+  std::vector<Observer*> observer_list_;
+  bool enabled_;
 };

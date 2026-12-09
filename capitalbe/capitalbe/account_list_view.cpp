@@ -35,14 +35,14 @@ using namespace ngui;
 
 // NewGUI port: Haiku's B_SECONDARY_MOUSE_BUTTON, which NewGUI's public
 // headers lack (its sources use the value of the "buttons" field, 2)
-static constexpr int32 kSecondaryMouseButton = 2;
+static constexpr int32 secondary_mouse_button = 2;
 
 AccountListItem::AccountListItem(Account* acc) : BListItem() {
-  fAccount = acc;
-  fEnabled = true;
+  account_ = acc;
+  enabled_ = true;
 }
 
-void AccountListItem::SetEnabled(bool enabled) { fEnabled = enabled; }
+void AccountListItem::SetEnabled(bool enabled) { enabled_ = enabled; }
 
 void AccountListItem::DrawItem(BView* owner, DrawContext& context,
                                gfx::Rect frame, const gfx::Color& /*textColor*/,
@@ -56,59 +56,60 @@ void AccountListItem::DrawItem(BView* owner, DrawContext& context,
   // Draw item border
   if (IsSelected()) {
     context.canvas.StrokeRect(
-        frame, gfx::Paint{.color = fAccount->IsClosed()
-                                       ? FailureColor()
+        frame, gfx::Paint{.color = account_->is_closed()
+                                       ? failure_color()
                                        : ui_color(BColorWhich::ControlMark)});
   }
 
   // Draw account title
   // NewGUI port: the title in the bold font, by a DrawContext with it
   // (Haiku: owner->SetFont(be_bold_font))
-  const BFont boldFont = BFont::Bold();
-  DrawContext boldContext{context.canvas, context.caps,  context.palette,
-                          context.text,   context.scale, &boldFont};
-  gfx::Color highColor;
+  const BFont bold_font = BFont::Bold();
+  DrawContext bold_context{context.canvas, context.caps,  context.palette,
+                           context.text,   context.scale, &bold_font};
+  gfx::Color high_color;
   if (IsSelected()) {
-    highColor = TintColor(
+    high_color = TintColor(
         ui_color(BColorWhich::ListSelectedItemText),
-        fAccount->IsClosed()
-            ? GetMutedTint(ui_color(BColorWhich::ListSelectedBackground),
-                           CB_MUTED_TEXT)
+        account_->is_closed()
+            ? get_muted_tint(ui_color(BColorWhich::ListSelectedBackground),
+                             cb_muted_text)
             : kNoTint);
   } else {
-    highColor = TintColor(
-        ui_color(BColorWhich::ListItemText),
-        fAccount->IsClosed()
-            ? GetMutedTint(ui_color(BColorWhich::ListBackground), CB_MUTED_TEXT)
-            : kNoTint);
+    high_color =
+        TintColor(ui_color(BColorWhich::ListItemText),
+                  account_->is_closed()
+                      ? get_muted_tint(ui_color(BColorWhich::ListBackground),
+                                       cb_muted_text)
+                      : kNoTint);
   }
 
   // Vertically center the two lines of text
   // NewGUI port: Haiku's frame.Height() of the inclusive frame is one less
   FontHeight fh;
   owner->GetFontHeight(&fh);
-  float fontHeight = floorf(fh.ascent + fh.descent + fh.leading);
+  float font_height = floorf(fh.ascent + fh.descent + fh.leading);
   float top =
       frame.y0 +
-      (frame.Height() - 1 - fontHeight * 2 + floorf(fh.descent - 1)) / 2;
+      (frame.Height() - 1 - font_height * 2 + floorf(fh.descent - 1)) / 2;
 
   const gfx::Color base = ui_color(BColorWhich::ListBackground);
   BFont font;
-  owner->Look().DrawLabel(boldContext, fAccount->Name(), base, {},
+  owner->Look().DrawLabel(bold_context, account_->name(), base, {},
                           gfx::Point{frame.x0 + 5, top + (font.Size())},
-                          &highColor);
+                          &high_color);
 
   // Draw Balance (or "Closed")
-  if (fAccount->IsClosed()) {
+  if (account_->is_closed()) {
     owner->Look().DrawLabel(context, B_TRANSLATE("Closed"), base, {},
                             gfx::Point{frame.x0 + 5, top + (font.Size() * 2)},
-                            &highColor);
+                            &high_color);
   } else {
     std::string text;
-    fAccount->GetLocale().CurrencyToString(fAccount->Balance(), text);
+    account_->get_locale().currency_to_string(account_->balance(), text);
     owner->Look().DrawLabel(context, text, base, {},
                             gfx::Point{frame.x0 + 5, top + (font.Size() * 2)},
-                            &highColor);
+                            &high_color);
   }
 }
 
@@ -118,21 +119,21 @@ void AccountListItem::Update(BView* owner, const TextSystem& text,
 
   // We can afford to make this call because the row height is just a sane
   // value based on the height of be_plain_font, which we are also using here
-  SetHeight(TRowHeight() * 2);
+  SetHeight(t_row_height() * 2);
 }
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "MainWindow"
 
 AccountList::AccountList()
-    : BListView("AccountList"), fShowingPopUpMenu(false) {}
+    : BListView("AccountList"), showing_pop_up_menu_(false) {}
 
 AccountList::~AccountList() {}
 
 void AccountList::MessageReceived(BMessage* message) {
   switch (message->what) {
-    case M_CONTEXT_CLOSE: {
-      fShowingPopUpMenu = false;
+    case m_context_close: {
+      showing_pop_up_menu_ = false;
       break;
     }
     default: {
@@ -149,9 +150,9 @@ void AccountList::MouseDown(gfx::Point position) {
         static_cast<uint32>(Window()->CurrentMessage()->GetInt32("buttons", 0));
   }
 
-  if ((buttons & kSecondaryMouseButton) != 0) {
+  if ((buttons & secondary_mouse_button) != 0) {
     Select(IndexOf(position));
-    _ShowPopUpMenu(position);
+    show_pop_up_menu(position);
     return;
   }
 
@@ -163,8 +164,8 @@ void AccountList::MouseDown(gfx::Point position) {
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "MainWindow"
 
-void AccountList::_ShowPopUpMenu(gfx::Point position) {
-  if (fShowingPopUpMenu || IsEmpty() || IndexOf(position) < 0) {
+void AccountList::show_pop_up_menu(gfx::Point position) {
+  if (showing_pop_up_menu_ || IsEmpty() || IndexOf(position) < 0) {
     return;
   }
 
@@ -172,39 +173,39 @@ void AccountList::_ShowPopUpMenu(gfx::Point position) {
 
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Reconcile" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_RECONCILE_WINDOW), 'R'));
+      std::make_unique<BMessage>(m_show_reconcile_window), 'R'));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("New" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_NEW_ACCOUNT), 'N'));
+      std::make_unique<BMessage>(m_show_new_account), 'N'));
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Delete" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_DELETE_ACCOUNT)));
+      std::make_unique<BMessage>(m_delete_account)));
 
   AccountListItem* item =
       dynamic_cast<AccountListItem*>(ItemAt(IndexOf(position)));
-  Account* acc = item->GetAccount();
+  Account* acc = item->get_account();
   std::string label =
-      acc->IsClosed() ? B_TRANSLATE("Reopen") : B_TRANSLATE("Close");
+      acc->is_closed() ? B_TRANSLATE("Reopen") : B_TRANSLATE("Close");
   menu->AddItem(std::make_unique<BMenuItem>(
-      label, std::make_unique<BMessage>(M_CLOSE_ACCOUNT)));
+      label, std::make_unique<BMessage>(m_close_account)));
   menu->AddSeparatorItem();
   menu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Settings" B_UTF8_ELLIPSIS),
-      std::make_unique<BMessage>(M_SHOW_ACCOUNT_SETTINGS)));
+      std::make_unique<BMessage>(m_show_account_settings)));
 
   menu->SetTargetForItems(Window());
   // NewGUI port: Go() is asynchronous; the menu sends M_CONTEXT_CLOSE when
   // it is destroyed after it closed (Haiku: SetAsyncAutoDestruct())
   if (BPopUpMenu::Go(std::move(menu), ConvertToScreen(position),
                      {.autoInvoke = true})) {
-    fShowingPopUpMenu = true;
+    showing_pop_up_menu_ = true;
   }
 }
 
 AccountContext::~AccountContext() {
-  (void)fTarget.SendMessage(M_CONTEXT_CLOSE);
+  (void)target_.SendMessage(m_context_close);
 }
 
 AccountContext::AccountContext(const char* name, BMessenger target)
-    : BPopUpMenu(name, false, false), fTarget(std::move(target)) {}
+    : BPopUpMenu(name, false, false), target_(std::move(target)) {}

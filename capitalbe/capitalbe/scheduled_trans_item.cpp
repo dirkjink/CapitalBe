@@ -34,22 +34,22 @@ using namespace ngui;
 namespace {
 
 // NewGUI port: Haiku's BRect with its inclusive right and bottom, to keep the
-// coordinates of the original; Frame() is the half-open gfx::Rect.
+// coordinates of the original; frame() is the half-open gfx::Rect.
 struct HaikuRect {
   float left = 0;
   float top = 0;
   float right = -1;
   float bottom = -1;
 
-  gfx::Rect Frame() const {
+  gfx::Rect frame() const {
     return gfx::Rect{left, top, right + 1, bottom + 1};
   }
 };
 
 // Haiku's StrokeLine() of a pixel wide line from pixel \a start to pixel \a
 // end, both included.
-void StrokeLine(gfx::Canvas& canvas, gfx::Point start, gfx::Point end,
-                const gfx::Color& color) {
+void stroke_line(gfx::Canvas& canvas, gfx::Point start, gfx::Point end,
+                 const gfx::Color& color) {
   const std::array<gfx::Line, 1> line = {
       {{gfx::Point{start.x + 0.5f, start.y + 0.5f},
         gfx::Point{end.x + 0.5f, end.y + 0.5f}, color}}};
@@ -60,23 +60,23 @@ void StrokeLine(gfx::Canvas& canvas, gfx::Point start, gfx::Point end,
 
 ScheduledTransItem::ScheduledTransItem(const ScheduledTransData& data)
     : BListItem(),
-      fAccount(data.GetAccount()),
-      fType(data.Type().Type()),
-      fPayee(data.Payee()),
-      fAmount(""),
-      fCategory(""),
-      fMemo(data.Memo()),
-      fDate(""),
-      fID(data.GetID()) {
-  Locale locale = data.GetAccount()->GetLocale();
-  locale.CurrencyToString(data.Amount().AbsoluteValue(), fAmount);
-  gDefaultLocale.DateToString(data.Date(), fDate);
+      account_(data.get_account()),
+      type_(data.type().type()),
+      payee_(data.payee()),
+      amount_(""),
+      category_(""),
+      memo_(data.memo()),
+      date_(""),
+      id_(data.get_id()) {
+  Locale locale = data.get_account()->get_locale();
+  locale.currency_to_string(data.amount().absolute_value(), amount_);
+  default_locale.date_to_string(data.date(), date_);
 
-  if (data.CountCategories() > 1) {
-    fCategory = B_TRANSLATE_ALL("Split", "CommonTerms",
+  if (data.count_categories() > 1) {
+    category_ = B_TRANSLATE_ALL("Split", "CommonTerms",
                                 "The noun 'split', as in 'a split-category'");
   } else {
-    fCategory = data.NameAt(0);
+    category_ = data.name_at(0);
   }
 }
 
@@ -84,13 +84,13 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
                                   gfx::Rect frame,
                                   const gfx::Color& /*textColor*/,
                                   bool /*complete*/) {
-  Locale locale = fAccount->GetLocale();
+  Locale locale = account_->get_locale();
   gfx::Canvas& canvas = context.canvas;
   const ControlLook& look = owner->Look();
 
-  const gfx::Color borderColor =
+  const gfx::Color border_color =
       context.palette.Get(BColorWhich::ControlBorder);
-  const gfx::Color textColor = context.palette.Get(BColorWhich::ListItemText);
+  const gfx::Color text_color = context.palette.Get(BColorWhich::ListItemText);
   gfx::Color background;
 
   HaikuRect r{frame.x0, frame.y0, frame.x1 - 1, frame.y1 - 1};
@@ -104,17 +104,17 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
   } else {
     background = context.palette.Get(BColorWhich::ListBackground);
     canvas.FillRect(frame, gfx::Paint{.color = background});
-    StrokeLine(canvas, gfx::Point{r.left, r.bottom},
-               gfx::Point{r.right, r.bottom}, borderColor);
+    stroke_line(canvas, gfx::Point{r.left, r.bottom},
+                gfx::Point{r.right, r.bottom}, border_color);
   }
 
   // Draws \a text with its baseline at \a where, clipped to \a clip
-  auto drawString = [&](std::string_view text, gfx::Point where,
-                        const gfx::Color& color,
-                        const HaikuRect* clip = nullptr) {
+  auto draw_string = [&](std::string_view text, gfx::Point where,
+                         const gfx::Color& color,
+                         const HaikuRect* clip = nullptr) {
     if (clip != nullptr) {
       canvas.Save();
-      canvas.ClipRect(clip->Frame());
+      canvas.ClipRect(clip->frame());
     }
     look.DrawLabel(context, text, background, {}, where, &color);
     if (clip != nullptr) {
@@ -123,41 +123,41 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
   };
 
   HaikuRect cliprect;
-  float xpos = TLeftPadding();
-  float ypos = r.top + TRowHeight();
+  float xpos = t_left_padding();
+  float ypos = r.top + t_row_height();
 
   // Date
   cliprect.left = xpos;
-  cliprect.right = xpos + TDateWidth();
-  cliprect.top = ypos - TRowHeight();
+  cliprect.right = xpos + t_date_width();
+  cliprect.top = ypos - t_row_height();
   cliprect.bottom = ypos;
 
-  drawString(fDate, gfx::Point{xpos, ypos - 3}, textColor, &cliprect);
+  draw_string(date_, gfx::Point{xpos, ypos - 3}, text_color, &cliprect);
 
-  xpos += TDateWidth();
+  xpos += t_date_width();
 
   // Line Between Date & Type
-  StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()},
-             gfx::Point{xpos, ypos}, borderColor);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
-  StrokeLine(canvas, gfx::Point{0, ypos}, gfx::Point{r.right, ypos},
-             borderColor);
+  stroke_line(canvas, gfx::Point{0, ypos}, gfx::Point{r.right, ypos},
+              border_color);
 
   // Type
-  drawString(fType, gfx::Point{xpos + 5, ypos - 3}, textColor);
+  draw_string(type_, gfx::Point{xpos + 5, ypos - 3}, text_color);
 
   // Line between Type and Payee
-  xpos += TNumWidth();
-  StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()},
-             gfx::Point{xpos, ypos}, borderColor);
+  xpos += t_num_width();
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Calculate the rectangle for the payee, but this field depends on the
   // width of the view, so we can't yet easily calculate the right coordinate
   // of the rectangle just yet
-  HaikuRect payee_rect{xpos, ypos, xpos, ypos - TRowHeight()};
+  HaikuRect payee_rect{xpos, ypos, xpos, ypos - t_row_height()};
 
   // Balance
-  xpos = r.right - TAmountWidth();
+  xpos = r.right - t_amount_width();
   cliprect.right = r.right;
   cliprect.left = xpos;
 
@@ -168,80 +168,80 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
         owner->DrawString(string.String(), BPoint(xpos + 5, ypos - 3));
     */
   // Line between Balance and Amount
-  StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()},
-             gfx::Point{xpos, ypos}, borderColor);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Amount
-  xpos -= TAmountWidth();
+  xpos -= t_amount_width();
   cliprect.right = cliprect.left;
   cliprect.left = xpos;
 
-  drawString(fAmount, gfx::Point{xpos + 5, ypos - 3}, textColor, &cliprect);
+  draw_string(amount_, gfx::Point{xpos + 5, ypos - 3}, text_color, &cliprect);
 
   // Line between Amount and Payee
-  StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()},
-             gfx::Point{xpos, ypos}, borderColor);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Payee
   payee_rect.right = xpos;
-  payee_rect.top = ypos - TRowHeight();
+  payee_rect.top = ypos - t_row_height();
   payee_rect.bottom = ypos;
   xpos = payee_rect.left;
 
-  drawString(fPayee, gfx::Point{xpos + 5, ypos - 3}, textColor, &payee_rect);
+  draw_string(payee_, gfx::Point{xpos + 5, ypos - 3}, text_color, &payee_rect);
 
-  StrokeLine(canvas, gfx::Point{r.left, ypos}, gfx::Point{r.right, ypos},
-             borderColor);
+  stroke_line(canvas, gfx::Point{r.left, ypos}, gfx::Point{r.right, ypos},
+              border_color);
 
   // Category
-  ypos += TRowHeight();
-  xpos = TLeftPadding();
-  cliprect.left = TLeftPadding();
+  ypos += t_row_height();
+  xpos = t_left_padding();
+  cliprect.left = t_left_padding();
   cliprect.right = r.right / 2;
   cliprect.top = cliprect.bottom;
-  cliprect.bottom += TRowHeight();
-  drawString(fCategory, gfx::Point{xpos, ypos - 3}, textColor, &cliprect);
+  cliprect.bottom += t_row_height();
+  draw_string(category_, gfx::Point{xpos, ypos - 3}, text_color, &cliprect);
 
   xpos = r.right / 2;
   cliprect.left = xpos;
   cliprect.right = r.right;
 
   // Line between Category and Memo
-  StrokeLine(canvas, gfx::Point{xpos, ypos - TRowHeight()},
-             gfx::Point{xpos, ypos}, borderColor);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Memo
-  if (CountChars(fMemo) > 0) {
-    drawString(fMemo, gfx::Point{xpos + 5, ypos - 3}, textColor, &cliprect);
+  if (count_chars(memo_) > 0) {
+    draw_string(memo_, gfx::Point{xpos + 5, ypos - 3}, text_color, &cliprect);
   } else {
     const gfx::Color muted =
-        TintColor(textColor, GetMutedTint(textColor, CB_MUTED_TEXT));
-    drawString(B_TRANSLATE("No memo"), gfx::Point{xpos + 5, ypos - 3}, muted,
-               &cliprect);
+        TintColor(text_color, get_muted_tint(text_color, cb_muted_text));
+    draw_string(B_TRANSLATE("No memo"), gfx::Point{xpos + 5, ypos - 3}, muted,
+                &cliprect);
   }
 }
 
 void ScheduledTransItem::Update(BView* owner, const TextSystem& text,
                                 const BFont* finfo) {
   BListItem::Update(owner, text, finfo);
-  SetHeight(TRowHeight() * 2);
+  SetHeight(t_row_height() * 2);
 }
 
-void ScheduledTransItem::SetData(const TransactionData& trans) {
-  fAccount = trans.GetAccount();
-  Locale locale = fAccount->GetLocale();
+void ScheduledTransItem::set_data(const TransactionData& trans) {
+  account_ = trans.get_account();
+  Locale locale = account_->get_locale();
 
-  gDefaultLocale.DateToString(trans.Date(), fDate);
-  fType = trans.Type().Type();
-  fPayee = trans.Payee();
-  locale.CurrencyToString(trans.Amount().AbsoluteValue(), fAmount);
-  if (trans.CountCategories() > 1) {
-    fCategory = B_TRANSLATE_ALL("Split", "CommonTerms",
+  default_locale.date_to_string(trans.date(), date_);
+  type_ = trans.type().type();
+  payee_ = trans.payee();
+  locale.currency_to_string(trans.amount().absolute_value(), amount_);
+  if (trans.count_categories() > 1) {
+    category_ = B_TRANSLATE_ALL("Split", "CommonTerms",
                                 "The noun 'split', as in 'a split-category'");
   } else {
-    fCategory = trans.NameAt(0);
+    category_ = trans.name_at(0);
   }
 
-  fMemo = trans.Memo();
-  fID = trans.GetID();
+  memo_ = trans.memo();
+  id_ = trans.get_id();
 }

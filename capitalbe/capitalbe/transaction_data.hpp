@@ -26,89 +26,91 @@ class TransactionData {
   virtual ~TransactionData();
   TransactionData& operator=(const TransactionData& from);
 
-  status_t Set(Account* account, const char* date, const char* type,
-               const char* payee, const char* amount, const char* category,
-               const char* memo, uint8 status = TRANS_OPEN);
+  Status set(Account* account, const char* date, const char* type,
+             const char* payee, const char* amount, const char* category,
+             const char* memo, uint8 status = TRANS_OPEN);
 
-  uint8 Month();
-  uint8 Year();
+  uint8 month();
+  uint8 year();
 
-  time_t Date() const { return fDate; }
-  void SetDate(const time_t& t) { fDate = t; }
+  time_t date() const { return date_; }
+  void set_date(const time_t& t) { date_ = t; }
 
-  TransactionType Type() const { return fType; }
+  TransactionType type() const { return type_; }
 
-  void SetType(const TransactionType& type);
-  void SetType(const char* type);
+  void set_type(const TransactionType& type);
+  void set_type(const char* type);
 
-  const char* Payee() const { return fPayee.c_str(); }
-  void SetPayee(const char* payee) { fPayee = payee != NULL ? payee : ""; }
+  const char* payee() const { return payee_.c_str(); }
+  void set_payee(const char* payee) { payee_ = payee != NULL ? payee : ""; }
 
-  Fixed Amount() const { return fAmount; }
-  void SetAmount(const Fixed& fixed) { fAmount = fixed; }
+  Fixed amount() const { return amount_; }
+  void set_amount(const Fixed& fixed) { amount_ = fixed; }
 
-  void PrintToStream();
+  void print_to_stream();
 
-  void SetCategory(const char* cat);
-  void SetCategory(const Category& cat);
-  void AddCategory(const char* name, const Fixed& amount = 0,
-                   const bool& recalculate = true);
-  void RemoveCategory(const int32& index) { fCategory.RemoveItem(index); }
+  void set_category(const char* cat);
+  void set_category(const Category& cat);
+  void add_category(const char* name, const Fixed& amount = 0,
+                    const bool& recalculate = true);
+  void remove_category(const int32& index) { category_.remove_item(index); }
 
-  void SetNameAt(const int32& index, const char* name) {
-    fCategory.SetNameAt(index, name);
+  void set_name_at(const int32& index, const char* name) {
+    category_.set_name_at(index, name);
   }
-  const char* NameAt(const int32& index) const {
-    return fCategory.NameAt(index);
-  }
-
-  void SetAmountAt(const int32& index, const Fixed& amount) {
-    fCategory.SetAmountAt(index, amount);
+  const char* name_at(const int32& index) const {
+    return category_.name_at(index);
   }
 
-  Fixed AmountAt(const int32& index) const { return fCategory.AmountAt(index); }
-
-  void SetMemoAt(const int32& index, const char* memo) {
-    fCategory.SetMemoAt(index, memo);
-  }
-  const char* MemoAt(const int32& index) const {
-    return fCategory.MemoAt(index);
+  void set_amount_at(const int32& index, const Fixed& amount) {
+    category_.set_amount_at(index, amount);
   }
 
-  int32 CountCategories() const { return fCategory.CountItems(); }
-  Category GetCategory() { return fCategory; }
+  Fixed amount_at(const int32& index) const {
+    return category_.amount_at(index);
+  }
 
-  const char* Memo() const { return fMemo.c_str(); }
-  void SetMemo(const char* memo) { fMemo = memo != NULL ? memo : ""; }
+  void set_memo_at(const int32& index, const char* memo) {
+    category_.set_memo_at(index, memo);
+  }
+  const char* memo_at(const int32& index) const {
+    return category_.memo_at(index);
+  }
 
-  Account* GetAccount() const { return fAccount; }
-  void SetAccount(Account* acc) { fAccount = acc; }
+  int32 count_categories() const { return category_.count_items(); }
+  Category get_category() { return category_; }
 
-  uint32 GetID() const { return fID; }
-  void SetID(const uint32 value) { fID = value; }
+  const char* memo() const { return memo_.c_str(); }
+  void set_memo(const char* memo) { memo_ = memo != NULL ? memo : ""; }
+
+  Account* get_account() const { return account_; }
+  void set_account(Account* acc) { account_ = acc; }
+
+  uint32 get_id() const { return id_; }
+  void set_id(const uint32 value) { id_ = value; }
 
   // Cleared, Reconciled, etc.
-  uint8 Status() const { return fStatus; }
-  void SetStatus(uint8 value) { fStatus = value; }
+  uint8 status() const { return status_; }
+  void set_status(uint8 value) { status_ = value; }
 
-  void SetTimeStamp(const bigtime_t& time) { fTimeStamp = time; }
-  bigtime_t GetTimeStamp() const { return fTimeStamp; }
+  void set_time_stamp(const std::int64_t& time) { time_stamp_ = time; }
+  std::int64_t get_time_stamp() const { return time_stamp_; }
 
-  virtual void MakeEmpty();
+  virtual void make_empty();
   // If everything which needs to be in a transaction is there and valid, it
   // returns true
-  virtual bool IsValid() const;
+  virtual bool is_valid() const;
 
  private:
-  time_t fDate;
-  TransactionType fType;
+  time_t date_;
+  TransactionType type_;
 
-  Account* fAccount;
-  std::string fPayee;
-  Fixed fAmount;
-  Category fCategory;
-  std::string fMemo;
-  uint8 fStatus;
-  uint32 fID;
-  bigtime_t fTimeStamp;
+  Account* account_;
+  std::string payee_;
+  Fixed amount_;
+  Category category_;
+  std::string memo_;
+  uint8 status_;
+  uint32 id_;
+  std::int64_t time_stamp_;
 };

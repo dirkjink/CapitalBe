@@ -18,25 +18,25 @@
 
 #include <filesystem>
 
-extern ngui::BLocker prefsLock;
-extern ngui::BMessage gPreferences;
-extern std::filesystem::path gSettingsPath;
-extern ngui::gfx::Color gNegativeColor;
+extern ngui::BLocker prefs_lock;
+extern ngui::BMessage preferences;
+extern std::filesystem::path settings_path;
+extern ngui::gfx::Color negative_color;
 
-status_t SavePreferences();
-status_t LoadPreferences();
+Status save_preferences();
+Status load_preferences();
 
 // The directory for CapitalBe's settings and data (Haiku's
 // B_USER_SETTINGS_DIRECTORY): XDG_CONFIG_HOME or ~/.config under Linux,
 // %APPDATA% under Windows, ~/Library/Application Support under macOS.
-std::filesystem::path UserSettingsDirectory();
+std::filesystem::path user_settings_directory();
 
-typedef enum { CB_MUTED_TEXT = 0, CB_MUTED_BG, CB_ALT_ROW } CapitalBeMuted;
+typedef enum { cb_muted_text = 0, cb_muted_bg, cb_alt_row } CapitalBeMuted;
 
-float GetMutedTint(const ngui::gfx::Color& color, const CapitalBeMuted& type);
+float get_muted_tint(const ngui::gfx::Color& color, const CapitalBeMuted& type);
 
 // Haiku's ui_color() and rgb_color::IsDark() for NewGUI's colors.
 ngui::gfx::Color ui_color(ngui::BColorWhich which);
-bool IsDark(const ngui::gfx::Color& color);
+bool is_dark(const ngui::gfx::Color& color);
 // Haiku's B_FAILURE_COLOR, which NewGUI's palette lacks.
-ngui::gfx::Color FailureColor();
+ngui::gfx::Color failure_color();

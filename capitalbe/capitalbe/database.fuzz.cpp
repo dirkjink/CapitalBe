@@ -2,7 +2,7 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
-// Fuzz target of opening a ledger file (Database::OpenFile()) and of what
+// Fuzz target of opening a ledger file (Database::open_file()) and of what
 // the application reads from it afterwards. A ledger is a SQLite database;
 // random bytes would hardly ever be one, and SQLite itself is fuzzed
 // elsewhere. What matters here is a valid file with hostile content, so the
@@ -32,9 +32,9 @@
 
 namespace {
 
-bool sBugReported = false;
+bool bug_reported = false;
 
-void RecordBug(const char*) { sBugReported = true; }
+void record_bug(const char*) { bug_reported = true; }
 
 // A directory of this process for the ledgers, removed when it ends.
 struct WorkDirectoryHolder {
@@ -54,69 +54,71 @@ struct WorkDirectoryHolder {
   std::filesystem::path path;
 };
 
-const std::filesystem::path& WorkDirectory() {
+const std::filesystem::path& work_directory() {
   static const WorkDirectoryHolder holder;
   return holder.path;
 }
 
 // Removes everything but the template: the ledger of the last input and
 // the backups a migration of an old version makes beside it.
-void ClearWorkDirectory(const std::filesystem::path& keep) {
+void clear_work_directory(const std::filesystem::path& keep) {
   std::error_code error;
   for (const auto& entry :
-       std::filesystem::directory_iterator(WorkDirectory(), error)) {
+       std::filesystem::directory_iterator(work_directory(), error)) {
     if (entry.path() != keep) {
       std::filesystem::remove_all(entry.path(), error);
     }
   }
 }
 
-TransactionData MakeTransaction(Account* account, const char* payee, long cents,
-                                const char* category, time_t date) {
+TransactionData make_transaction(Account* account, const char* payee,
+                                 long cents, const char* category,
+                                 time_t date) {
   TransactionData data;
-  data.SetAccount(account);
-  data.SetDate(date);
-  data.SetType(cents < 0 ? "ATM" : "DEP");
-  data.SetPayee(payee);
-  data.AddCategory(category, Fixed(cents, true), true);
-  data.SetMemo("memo");
+  data.set_account(account);
+  data.set_date(date);
+  data.set_type(cents < 0 ? "ATM" : "DEP");
+  data.set_payee(payee);
+  data.add_category(category, Fixed(cents, true), true);
+  data.set_memo("memo");
   return data;
 }
 
 // A ledger as CapitalBe writes it: accounts of three types, transactions
 // with a split, a closed account, a budget entry and a scheduled transaction.
-const std::filesystem::path& TemplateLedger() {
+const std::filesystem::path& template_ledger() {
   static const std::filesystem::path path = [] {
-    const std::filesystem::path file = WorkDirectory() / "template";
-    gDatabase.CreateFile(file.string().c_str());
-    Account* checking = gDatabase.AddAccount("Checking", ACCOUNT_BANK);
-    Account* card = gDatabase.AddAccount("Card", ACCOUNT_CREDIT);
-    Account* wallet = gDatabase.AddAccount("Wallet", ACCOUNT_CASH);
+    const std::filesystem::path file = work_directory() / "template";
+    database.create_file(file.string().c_str());
+    Account* checking = database.add_account("Checking", account_bank);
+    Account* card = database.add_account("Card", account_credit);
+    Account* wallet = database.add_account("Wallet", account_cash);
 
     TransactionData groceries =
-        MakeTransaction(checking, "Grocer", -1234, "Food", 1700000000);
-    gDatabase.AddTransaction(groceries);
+        make_transaction(checking, "Grocer", -1234, "Food", 1700000000);
+    database.add_transaction(groceries);
     TransactionData salary =
-        MakeTransaction(checking, "Employer", 250000, "Salary", 1700100000);
-    gDatabase.AddTransaction(salary);
+        make_transaction(checking, "Employer", 250000, "Salary", 1700100000);
+    database.add_transaction(salary);
     TransactionData split =
-        MakeTransaction(card, "Store", -1000, "Garden", 1700200000);
-    split.AddCategory("Home", Fixed(-500L, true), true);
-    gDatabase.AddTransaction(split);
+        make_transaction(card, "Store", -1000, "Garden", 1700200000);
+    split.add_category("Home", Fixed(-500L, true), true);
+    database.add_transaction(split);
     TransactionData coffee =
-        MakeTransaction(wallet, "Cafe", -350, "Food", 1700300000);
-    gDatabase.AddTransaction(coffee);
-    gDatabase.CloseAccount(wallet);
+        make_transaction(wallet, "Cafe", -350, "Food", 1700300000);
+    database.add_transaction(coffee);
+    database.close_account(wallet);
 
-    gDatabase.AddBudgetEntry(
-        BudgetEntry("Food", Fixed(300), BUDGET_MONTHLY, true));
+    database.add_budget_entry(
+        BudgetEntry("Food", Fixed(300), budget_monthly, true));
 
     TransactionData rent =
-        MakeTransaction(checking, "Landlord", -80000, "Rent", 1700400000);
-    ScheduledTransData scheduled(rent, SCHEDULED_MONTHLY, 0);
-    scheduled.SetNextDueDate(4102444800);  // 2100-01-01: not due while fuzzing
-    gDatabase.AddScheduledTransaction(scheduled);
-    gDatabase.CloseFile();
+        make_transaction(checking, "Landlord", -80000, "Rent", 1700400000);
+    ScheduledTransData scheduled(rent, scheduled_monthly, 0);
+    scheduled.set_next_due_date(
+        4102444800);  // 2100-01-01: not due while fuzzing
+    database.add_scheduled_transaction(scheduled);
+    database.close_file();
     return file;
   }();
   return path;
@@ -124,7 +126,7 @@ const std::filesystem::path& TemplateLedger() {
 
 // What the SQL of an input may do to the ledger: change its content, not
 // reach other files, not run for long and not allocate much.
-int Authorize(void*, int action, const char* argument1, const char* argument2,
+int authorize(void*, int action, const char* argument1, const char* argument2,
               const char*, const char*) {
   switch (action) {
     case SQLITE_ATTACH:
@@ -146,13 +148,13 @@ int Authorize(void*, int action, const char* argument1, const char* argument2,
   }
 }
 
-int StopLongStatements(void* steps) {
+int stop_long_statements(void* steps) {
   return ++*static_cast<int*>(steps) > 1000;
 }
 
 // Applies each line of \a text as SQL to the ledger at \a path; errors are
 // part of the game and ignored.
-void Prepare(const std::filesystem::path& path, std::string_view text) {
+void prepare(const std::filesystem::path& path, std::string_view text) {
   sqlite3* db = nullptr;
   if (sqlite3_open_v2(path.string().c_str(), &db, SQLITE_OPEN_READWRITE,
                       nullptr) != SQLITE_OK) {
@@ -162,7 +164,7 @@ void Prepare(const std::filesystem::path& path, std::string_view text) {
   (void)sqlite3_exec(db, "PRAGMA max_page_count = 1024;", nullptr, nullptr,
                      nullptr);
   sqlite3_limit(db, SQLITE_LIMIT_LENGTH, 1 << 20);
-  sqlite3_set_authorizer(db, &Authorize, nullptr);
+  sqlite3_set_authorizer(db, &authorize, nullptr);
 
   std::size_t start = 0;
   while (start < text.size()) {
@@ -172,77 +174,77 @@ void Prepare(const std::filesystem::path& path, std::string_view text) {
     }
     const std::string line(text.substr(start, end - start));
     int steps = 0;
-    sqlite3_progress_handler(db, 1000, &StopLongStatements, &steps);
+    sqlite3_progress_handler(db, 1000, &stop_long_statements, &steps);
     (void)sqlite3_exec(db, line.c_str(), nullptr, nullptr, nullptr);
     start = end + 1;
   }
   sqlite3_close(db);
 }
 
-void VisitTransaction(const TransactionData& data, void*) {
+void visit_transaction(const TransactionData& data, void*) {
   TransactionData copy;
-  (void)gDatabase.GetTransaction(data.GetID(), copy);
-  if (data.GetAccount() != nullptr) {
-    (void)gDatabase.GetTransferDestination(data.GetID(),
-                                           data.GetAccount()->GetID());
+  (void)database.get_transaction(data.get_id(), copy);
+  if (data.get_account() != nullptr) {
+    (void)database.get_transfer_destination(data.get_id(),
+                                            data.get_account()->get_id());
   }
 }
 
 // Reads what the application reads after opening a ledger: the accounts
 // with their balances, transactions and autocompletion, the categories,
 // the budget and the scheduled transactions.
-void ReadLedger() {
-  HandleScheduledTransactions();
+void read_ledger() {
+  handle_scheduled_transactions();
 
   const time_t now = 1750000000;
-  for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
-    Account* account = gDatabase.AccountAt(i);
-    (void)account->Balance();
-    (void)account->BalanceAt(now);
-    (void)account->BalanceAtTransaction(now, "Grocer");
-    (void)account->CountTransactions();
-    (void)account->AutocompletePayee("G");
-    (void)account->AutocompleteCategory("F");
-    (void)account->GetLocale();
-    account->DoForEachTransaction(&VisitTransaction, nullptr);
-    (void)gDatabase.CountScheduledTransactions(
-        static_cast<int>(account->GetID()));
+  for (int32 i = 0; i < database.count_accounts(); i++) {
+    Account* account = database.account_at(i);
+    (void)account->balance();
+    (void)account->balance_at(now);
+    (void)account->balance_at_transaction(now, "Grocer");
+    (void)account->count_transactions();
+    (void)account->autocomplete_payee("G");
+    (void)account->autocomplete_category("F");
+    (void)account->get_locale();
+    account->do_for_each_transaction(&visit_transaction, nullptr);
+    (void)database.count_scheduled_transactions(
+        static_cast<int>(account->get_id()));
   }
 
   CppSQLite3Query categories =
-      gDatabase.DBQuery("SELECT name FROM categorylist", "fuzz");
+      database.db_query("SELECT name FROM categorylist", "fuzz");
   while (!categories.eof()) {
-    const std::string name = categories.getStringField(0);
-    (void)gDatabase.IsCategoryExpense(name.c_str());
-    categories.nextRow();
+    const std::string name = categories.get_string_field(0);
+    (void)database.is_category_expense(name.c_str());
+    categories.next_row();
   }
   categories.finalize();
 
-  (void)gDatabase.CountBudgetEntries();
+  (void)database.count_budget_entries();
   CppSQLite3Query budget =
-      gDatabase.DBQuery("SELECT category FROM budgetlist", "fuzz");
+      database.db_query("SELECT category FROM budgetlist", "fuzz");
   while (!budget.eof()) {
     BudgetEntry entry;
-    (void)gDatabase.GetBudgetEntry(budget.getStringField(0), entry);
-    budget.nextRow();
+    (void)database.get_budget_entry(budget.get_string_field(0), entry);
+    budget.next_row();
   }
   budget.finalize();
 
-  (void)gDatabase.CountScheduledTransactions();
+  (void)database.count_scheduled_transactions();
   CppSQLite3Query scheduled =
-      gDatabase.DBQuery("SELECT transid FROM scheduledlist", "fuzz");
+      database.db_query("SELECT transid FROM scheduledlist", "fuzz");
   while (!scheduled.eof()) {
     ScheduledTransData data;
-    (void)gDatabase.GetScheduledTransaction(
-        static_cast<uint32>(scheduled.getInt64Field(0)), data);
-    scheduled.nextRow();
+    (void)database.get_scheduled_transaction(
+        static_cast<uint32>(scheduled.get_int64_field(0)), data);
+    scheduled.next_row();
   }
   scheduled.finalize();
 }
 
 // Aborts on a broken invariant: a finding in the fuzz build, a failed test
 // in the regression run.
-void Check(bool invariant,
+void check(bool invariant,
            std::source_location where = std::source_location::current()) {
   if (!invariant) {
     std::fprintf(stderr, "%s:%u: fuzz invariant failed\n", where.file_name(),
@@ -257,41 +259,41 @@ void Check(bool invariant,
 // NOLINTNEXTLINE(readability-identifier-naming)
 extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
                                       std::size_t size) {
-  // What is tested: opening a ledger (Database::OpenFile()) that a line-by-line
-  //   SQL input changed after CapitalBe wrote it (accounts of three types, a
-  //   split, a closed account, a budget entry, a scheduled transaction), then
-  //   what the application reads from it: the scheduled transactions that are
-  //   due, the accounts with their balances, transactions and transfer
-  //   destinations, the categories and the budget.
+  // What is tested: opening a ledger (Database::open_file()) that a
+  //   line-by-line SQL input changed after CapitalBe wrote it (accounts of
+  //   three types, a split, a closed account, a budget entry, a scheduled
+  //   transaction), then what the application reads from it: the scheduled
+  //   transactions that are due, the accounts with their balances, transactions
+  //   and transfer destinations, the categories and the budget.
   // Success criteria: the ledger as CapitalBe wrote it (the empty input) opens
-  //   and reads without a database error (ShowBug()); with any input, opening
+  //   and reads without a database error (show_bug()); with any input, opening
   //   and reading end, without a crash and, under the sanitizers of the
   //   libFuzzer build, without a memory error or undefined behavior.
   // Why it matters: a ledger file can come from elsewhere (a backup, a
   //   download, a file written by another version) and is read without further
   //   checks; its content decides the queries and the amounts CapitalBe works
   //   with.
-  SetBugHandler(&RecordBug);
-  const std::filesystem::path& source = TemplateLedger();
-  const std::filesystem::path ledger = WorkDirectory() / "ledger";
-  ClearWorkDirectory(source);
+  set_bug_handler(&record_bug);
+  const std::filesystem::path& source = template_ledger();
+  const std::filesystem::path ledger = work_directory() / "ledger";
+  clear_work_directory(source);
   std::error_code error;
   std::filesystem::copy_file(source, ledger, error);
-  Check(!error);
+  check(!error);
 
-  Prepare(ledger, std::string_view(reinterpret_cast<const char*>(data), size));
+  prepare(ledger, std::string_view(reinterpret_cast<const char*>(data), size));
 
-  sBugReported = false;
-  if (gDatabase.OpenFile(ledger.string().c_str()) == B_OK) {
+  bug_reported = false;
+  if (database.open_file(ledger.string().c_str()) == Status::ok) {
     // speed only: no waiting for the disk while due transactions are booked
-    gDatabase.DBCommand("PRAGMA synchronous = OFF;", "fuzz");
-    ReadLedger();
+    database.db_command("PRAGMA synchronous = OFF;", "fuzz");
+    read_ledger();
   }
   if (size == 0) {
-    Check(!sBugReported);
+    check(!bug_reported);
   }
 
-  gDatabase.CloseFile();
-  SetBugHandler(nullptr);
+  database.close_file();
+  set_bug_handler(nullptr);
   return 0;
 }

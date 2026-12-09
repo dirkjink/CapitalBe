@@ -9,29 +9,29 @@
 
 using namespace ngui;
 
-static uint8 sLeftPadding = 5;
-static uint8 sRowHeight = 0;
-static uint8 sNumWidth = 0;
-static uint8 sDateWidth = 0;
-static uint8 sAmountWidth = 0;
+static uint8 left_padding = 5;
+static uint8 row_height = 0;
+static uint8 num_width = 0;
+static uint8 date_width = 0;
+static uint8 amount_width = 0;
 
-void InitTransactionItemLayout(BView* owner) {
+void init_transaction_item_layout(BView* owner) {
   FontHeight fh;
   owner->GetFontHeight(&fh);
   float fontheight = fh.ascent + fh.descent + fh.leading;
-  sRowHeight = (uint8)fontheight + 2;
+  row_height = (uint8)fontheight + 2;
 
-  sNumWidth = (uint8)owner->StringWidth("000000");
-  sDateWidth = (uint8)owner->StringWidth("0000000000");
-  sAmountWidth = (uint8)owner->StringWidth("00,000,000.00");
+  num_width = (uint8)owner->StringWidth("000000");
+  date_width = (uint8)owner->StringWidth("0000000000");
+  amount_width = (uint8)owner->StringWidth("00,000,000.00");
 }
 
-float TLeftPadding() { return sLeftPadding; }
+float t_left_padding() { return left_padding; }
 
-float TRowHeight() { return sRowHeight; }
+float t_row_height() { return row_height; }
 
-float TNumWidth() { return sNumWidth; }
+float t_num_width() { return num_width; }
 
-float TDateWidth() { return sDateWidth; }
+float t_date_width() { return date_width; }
 
-float TAmountWidth() { return sAmountWidth; }
+float t_amount_width() { return amount_width; }

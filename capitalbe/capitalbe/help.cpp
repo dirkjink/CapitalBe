@@ -32,7 +32,7 @@ namespace {
 
 // NewGUI port: the help icon of CapitalBe's resources ("help-icon", HVIF),
 // redrawn as SVG: a blue ball with a white question mark.
-constexpr std::string_view kHelpIcon =
+constexpr std::string_view help_icon =
     R"svg(<svg xmlns="http://www.w3.org/2000/svg"
     width="16" height="16" viewBox="0 0 16 16">
 <defs>
@@ -52,7 +52,7 @@ constexpr std::string_view kHelpIcon =
 
 // NewGUI port: the directory of the running executable (NewGUI tells it only
 // through a BApplication, BAppInfo::executable); empty if unknown.
-std::filesystem::path ExecutableDirectory() {
+std::filesystem::path executable_directory() {
   std::error_code error;
 #if defined(_WIN32)
   std::vector<wchar_t> buffer(MAX_PATH);
@@ -88,7 +88,7 @@ std::filesystem::path ExecutableDirectory() {
 
 // A file: URL of \a path, which is made absolute; bytes other than letters,
 // digits and "-._~/:" are percent-encoded.
-std::string FileUrl(const std::filesystem::path& path) {
+std::string file_url(const std::filesystem::path& path) {
   std::error_code error;
   std::filesystem::path absolute = std::filesystem::absolute(path, error);
   if (error) {
@@ -107,7 +107,7 @@ std::string FileUrl(const std::filesystem::path& path) {
         byte == '_' || byte == '~' || byte == '/' || byte == ':') {
       url += static_cast<char>(byte);
     } else {
-      url += Format("%%%02X", byte);
+      url += format("%%%02X", byte);
     }
   }
   return url;
@@ -115,17 +115,17 @@ std::string FileUrl(const std::filesystem::path& path) {
 
 }  // namespace
 
-static bool getLocalHelpFile(std::filesystem::path& ref,
-                             const char* helpfilename,
-                             const std::string& language = "en") {
+static bool get_local_help_file(std::filesystem::path& ref,
+                                const char* helpfilename,
+                                const std::string& language = "en") {
   // NewGUI port: Haiku looked in its documentation directory
   // (B_FIND_PATH_DOCUMENTATION_DIRECTORY, "packages/capitalbe/"); here the
   // documentation lies beside the executable.
   std::error_code error;
-  const std::filesystem::path executableDirectory = ExecutableDirectory();
-  if (!executableDirectory.empty()) {
+  const std::filesystem::path exe_directory = executable_directory();
+  if (!exe_directory.empty()) {
     std::filesystem::path path =
-        executableDirectory / "documentation" / language / helpfilename;
+        exe_directory / "documentation" / language / helpfilename;
     if (std::filesystem::exists(path, error)) {
       ref = path;
       return true;
@@ -133,48 +133,48 @@ static bool getLocalHelpFile(std::filesystem::path& ref,
   }
 
   // nothing beside the executable, try a local file
-  std::filesystem::path helpFile =
+  std::filesystem::path help_file =
       std::filesystem::path("documentation") / language / helpfilename;
-  ref = helpFile;
+  ref = help_file;
 
-  return std::filesystem::exists(helpFile, error);
+  return std::filesystem::exists(help_file, error);
 }
 
-std::filesystem::path getHelpFile(const char* helpfilename) {
+std::filesystem::path get_help_file(const char* helpfilename) {
   std::filesystem::path ref;
   // NewGUI's preferred languages follow each "de_DE" with "de" already
   for (const std::string& language :
        BLocaleRoster::Default()->PreferredLanguages()) {
     // in case of the current locale is a subset like "es_419", remove the
     // "_419"
-    if (getLocalHelpFile(ref, helpfilename, language) ||
-        getLocalHelpFile(ref, helpfilename,
-                         language.substr(0, language.find('_')))) {
+    if (get_local_help_file(ref, helpfilename, language) ||
+        get_local_help_file(ref, helpfilename,
+                            language.substr(0, language.find('_')))) {
       return ref;
     }
   }
-  getLocalHelpFile(ref, helpfilename);
+  get_local_help_file(ref, helpfilename);
 
   return ref;
 }
 
-void openDocumentation(const char* helpfilename, const char* anchor = NULL) {
-  std::filesystem::path path = getHelpFile(helpfilename);
-  std::string url = FileUrl(path);
+void open_documentation(const char* helpfilename, const char* anchor = NULL) {
+  std::filesystem::path path = get_help_file(helpfilename);
+  std::string url = file_url(path);
   if (anchor != NULL) {
     url += anchor;
   }
 
-  (void)OpenUrl(url);
+  (void)open_url(url);
 }
 
-std::unique_ptr<BBitmap> getHelpIcon() {
-  const float size = ComposeIconSize(kMiniIconSize);
+std::unique_ptr<BBitmap> get_help_icon() {
+  const float size = compose_icon_size(mini_icon_size);
   auto icon = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
                                         BColorSpace::RGBA32);
   const std::span<const std::uint8_t> data(
-      reinterpret_cast<const std::uint8_t*>(kHelpIcon.data()),
-      kHelpIcon.size());
+      reinterpret_cast<const std::uint8_t*>(help_icon.data()),
+      help_icon.size());
   if (!BIconUtils::GetVectorIcon(data, icon.get()).has_value()) {
     return nullptr;
   }
@@ -183,18 +183,18 @@ std::unique_ptr<BBitmap> getHelpIcon() {
 
 HelpButton::HelpButton(const char* helpfilename, const char* anchor = NULL)
     : BButton(helpfilename, "", std::make_unique<BMessage>(M_HELP)),
-      fHelpfile(helpfilename),
-      fAnchor(anchor != NULL ? anchor : "") {
-  std::unique_ptr<BBitmap> icon = getHelpIcon();
-  float iconWidth = ComposeIconSize(kMiniIconSize);
+      helpfile_(helpfilename),
+      anchor_(anchor != NULL ? anchor : "") {
+  std::unique_ptr<BBitmap> icon = get_help_icon();
+  float icon_width = compose_icon_size(mini_icon_size);
   if (icon != nullptr) {
     (void)SetIcon(icon.get());
-    iconWidth = icon->Bounds().Width();
+    icon_width = icon->Bounds().Width();
   } else {
     // NewGUI port: without a vector icon renderer, a "?"
     SetLabel("?");
   }
-  float width = iconWidth + BLayoutUtils::ComposeSpacing(8);
+  float width = icon_width + BLayoutUtils::ComposeSpacing(8);
   SetExplicitSize(gfx::Size{width, width});
 }
 
@@ -207,8 +207,8 @@ void HelpButton::AttachedToWindow() {
 
 void HelpButton::MessageReceived(BMessage* msg) {
   if (msg->what == M_HELP) {
-    openDocumentation(fHelpfile.c_str(),
-                      fAnchor.empty() ? NULL : fAnchor.c_str());
+    open_documentation(helpfile_.c_str(),
+                       anchor_.empty() ? NULL : anchor_.c_str());
   } else {
     BButton::MessageReceived(msg);
   }

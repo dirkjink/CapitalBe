@@ -29,7 +29,7 @@ class DateBox;
 class CurrencyBox;
 class ReconcileItem;
 
-void _AddReconcileItems(const TransactionData& data, void* recwin);
+void add_reconcile_items(const TransactionData& data, void* recwin);
 
 class ReconcileWindow : public ngui::BWindow, public Observer {
  public:
@@ -38,35 +38,35 @@ class ReconcileWindow : public ngui::BWindow, public Observer {
 
   void MessageReceived(ngui::BMessage* msg) override;
 
-  void HandleNotify(const uint64& value, const ngui::BMessage* msg) override;
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
   bool QuitRequested() override;
 
  private:
   friend class _ReconcileFilter;
-  friend void _AddReconcileItems(const TransactionData& data, void* ptr);
+  friend void add_reconcile_items(const TransactionData& data, void* ptr);
 
-  void _ApplyChargesAndInterest();
-  bool _AutoReconcile();
-  ReconcileItem* _FindItemForID(ngui::BListView* target, const uint32& id);
-  void _InsertTransactionItem(ngui::BListView* target,
-                              std::unique_ptr<ReconcileItem> item);
+  void apply_charges_and_interest();
+  bool auto_reconcile();
+  ReconcileItem* find_item_for_id(ngui::BListView* target, const uint32& id);
+  void insert_transaction_item(ngui::BListView* target,
+                               std::unique_ptr<ReconcileItem> item);
 
-  Account* fAccount;
+  Account* account_;
 
-  ngui::BListView *fDepositList, *fChargeList;
-  CurrencyBox *fOpening, *fClosing, *fCharges, *fInterest;
-  DateBox* fDate;
-  ngui::BButton *fReset, *fReconcile, *fCancel, *fAutoReconcile;
+  ngui::BListView *deposit_list_, *charge_list_;
+  CurrencyBox *opening_, *closing_, *charges_, *interest_;
+  DateBox* date_;
+  ngui::BButton *reset_, *reconcile_, *cancel_, *auto_reconcile_;
 
-  // fTotal is the sum of all of the deposits, checks, and charges
+  // total_ is the sum of all of the deposits, checks, and charges
   // The way to tell if we are done is if fDifference + fTotal == 0
-  Fixed fDepositTotal, fChargeTotal, fDifference, fTotal;
-  ngui::BStringView *fDepLabel, *fChargeLabel, *fTotalLabel, *fDateLabel,
-      *fChargesLabel;
-  ngui::BScrollView *fDepScroll, *fChargeScroll;
+  Fixed deposit_total_, charge_total_, difference_, total_;
+  ngui::BStringView *dep_label_, *charge_label_, *total_label_, *date_label_,
+      *charges_label_;
+  ngui::BScrollView *dep_scroll_, *charge_scroll_;
 
-  HelpButton* fHelpButton;
+  HelpButton* help_button_;
 
-  float fDateMultiplier, fOpeningMultiplier, fClosingMultiplier;
-  time_t fCurrentDate;
+  float date_multiplier_, opening_multiplier_, closing_multiplier_;
+  time_t current_date_;
 };

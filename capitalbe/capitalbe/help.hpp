@@ -24,14 +24,14 @@ class HelpButton : public ngui::BButton {
   virtual void MessageReceived(ngui::BMessage* msg) override;
 
  private:
-  std::string fHelpfile;
-  std::string fAnchor;
+  std::string helpfile_;
+  std::string anchor_;
 };
 
 // Opens documentation/<language>/<helpfilename> beside the executable (in the
 // user's language, else English) at \a anchor ("#section", or NULL) in the
 // system's browser.
-void openDocumentation(const char* helpfilename, const char* anchor);
+void open_documentation(const char* helpfilename, const char* anchor);
 // The help icon at the size of a mini icon; nullptr without a vector icon
 // renderer (NewGUI's BIconUtils draws SVG only with one).
-std::unique_ptr<ngui::BBitmap> getHelpIcon();
+std::unique_ptr<ngui::BBitmap> get_help_icon();

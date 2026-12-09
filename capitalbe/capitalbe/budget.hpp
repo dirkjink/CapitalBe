@@ -15,11 +15,11 @@
 // Note that if this is changed, you need to also change the SUBTOTAL_ enum in
 // ReportWindow.h. The BudgetReport code depends on them having the same values
 typedef enum {
-  BUDGET_WEEKLY = 0,
-  BUDGET_MONTHLY,
-  BUDGET_QUARTERLY,
-  BUDGET_ANNUALLY,
-  BUDGET_UNKNOWN
+  budget_weekly = 0,
+  budget_monthly,
+  budget_quarterly,
+  budget_annually,
+  budget_unknown
 } BudgetPeriod;
 
 class BudgetEntry {
@@ -29,7 +29,7 @@ class BudgetEntry {
               const bool& isexpense);
   BudgetEntry(const BudgetEntry& from);
   BudgetEntry& operator=(const BudgetEntry& from);
-  void Set(const char* name, const Fixed& amount, const BudgetPeriod& period,
+  void set(const char* name, const Fixed& amount, const BudgetPeriod& period,
            const bool& isexpense);
 
   std::string name;
@@ -38,5 +38,5 @@ class BudgetEntry {
   bool isexpense;
 };
 
-std::string BudgetPeriodToString(const BudgetPeriod& period);
-BudgetPeriod StringToBudgetPeriod(const char* string);
+std::string budget_period_to_string(const BudgetPeriod& period);
+BudgetPeriod string_to_budget_period(const char* string);

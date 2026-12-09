@@ -28,46 +28,46 @@ using namespace ngui;
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CashFlowReport"
 
-void ReportWindow::_ComputeCashFlow() {
+void ReportWindow::compute_cash_flow() {
   // Calculate the number of columns and the starting date for each one
   std::vector<time_t> timelist;
 
-  for (time_t t = fStartDate; t < fEndDate;) {
+  for (time_t t = start_date_; t < end_date_;) {
     timelist.push_back(t);
 
-    switch (fSubtotalMode) {
-      case SUBTOTAL_MONTH: {
-        t = IncrementDateByMonth(t);
+    switch (subtotal_mode_) {
+      case subtotal_month: {
+        t = increment_date_by_month(t);
         break;
       }
-      case SUBTOTAL_QUARTER: {
-        t = IncrementDateByQuarter(t);
+      case subtotal_quarter: {
+        t = increment_date_by_quarter(t);
         break;
       }
-      case SUBTOTAL_YEAR: {
-        t = IncrementDateByYear(t);
+      case subtotal_year: {
+        t = increment_date_by_year(t);
         break;
       }
       default: {
-        t = fEndDate;
+        t = end_date_;
         break;
       }
     }
   }
-  timelist.push_back(fEndDate);
+  timelist.push_back(end_date_);
   const int32 timecount = static_cast<int32>(timelist.size());
 
   ReportGrid incomegrid(static_cast<uint32>(timecount - 1), 0),
       expensegrid(static_cast<uint32>(timecount - 1), 0);
   std::string longestname("");
 
-  for (int32 i = 0; i < fCategoryList->CountItems(); i++) {
-    BStringItem* catitem = (BStringItem*)fCategoryList->ItemAt(i);
+  for (int32 i = 0; i < category_list_->CountItems(); i++) {
+    BStringItem* catitem = (BStringItem*)category_list_->ItemAt(i);
     if (!catitem || !catitem->IsSelected() || catitem->Text().empty()) {
       continue;
     }
 
-    if (CountChars(longestname) < CountChars(catitem->Text())) {
+    if (count_chars(longestname) < count_chars(catitem->Text())) {
       longestname = catitem->Text();
     }
 
@@ -82,10 +82,10 @@ void ReportWindow::_ComputeCashFlow() {
 
     // Add one row per category, prefill with "<emptyrow> so it
     // can be filtered out later
-    incomegrid.AddItem();
-    incomegrid.SetRowTitle(incomegrid.CountItems() - 1, "<emptyrow>");
-    expensegrid.AddItem();
-    expensegrid.SetRowTitle(incomegrid.CountItems() - 1, "<emptyrow>");
+    incomegrid.add_item();
+    incomegrid.set_row_title(incomegrid.count_items() - 1, "<emptyrow>");
+    expensegrid.add_item();
+    expensegrid.set_row_title(incomegrid.count_items() - 1, "<emptyrow>");
 
     for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
       time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
@@ -93,10 +93,10 @@ void ReportWindow::_ComputeCashFlow() {
 
       accountcount = 0;
       command = expcommand = "";
-      CppSQLite3Buffer commandBuffer, expcommandBuffer;
+      CppSQLite3Buffer command_buffer, expcommand_buffer;
 
-      for (int32 i = 0; i < fAccountList->CountItems(); i++) {
-        AccountItem* item = (AccountItem*)fAccountList->ItemAt(i);
+      for (int32 i = 0; i < account_list_->CountItems(); i++) {
+        AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
         if (!item || !item->IsSelected()) {
           continue;
         }
@@ -107,22 +107,22 @@ void ReportWindow::_ComputeCashFlow() {
         }
 
         std::string account =
-            "account_" + std::to_string(item->account->GetID());
-        commandBuffer.format(
+            "account_" + std::to_string(item->account->get_id());
+        command_buffer.format(
             "SELECT SUM(amount) from %s WHERE category = %Q AND amount > "
             "0 AND date >= %" PRId64 " AND date < %" PRId64,
             account.c_str(), escaped.c_str(),
             static_cast<int64_t>(subtotal_start),
             static_cast<int64_t>(subtotal_end));
-        command += commandBuffer;
+        command += command_buffer;
 
-        expcommandBuffer.format(
+        expcommand_buffer.format(
             "SELECT SUM(amount) from %s WHERE category = %Q AND amount "
             "< 0 AND date >= %" PRId64 " AND date < %" PRId64,
             account.c_str(), escaped.c_str(),
             static_cast<int64_t>(subtotal_start),
             static_cast<int64_t>(subtotal_end));
-        expcommand += expcommandBuffer;
+        expcommand += expcommand_buffer;
 
         accountcount++;
       }
@@ -130,81 +130,81 @@ void ReportWindow::_ComputeCashFlow() {
       expcommand += ";";
 
       // query for income in this category
-      query = gDatabase.DBQuery(command.c_str(),
+      query = database.db_query(command.c_str(),
                                 "ReportWindow::ComputeCashFlow:income");
 
       if (!query.eof()) {
         Fixed inctotal, f;
 
         while (!query.eof()) {
-          f.SetPremultiplied(query.getInt64Field(0));
+          f.set_premultiplied(query.get_int64_field(0));
           inctotal += f;
-          query.nextRow();
+          query.next_row();
         }
         if (inctotal > 0) {
-          incomegrid.SetRowTitle(incomegrid.CountItems() - 1,
-                                 catitem->Text().c_str());
-          incomegrid.SetValue(static_cast<uint32>(subtotal_index),
-                              static_cast<uint32>(incomegrid.CountItems() - 1),
-                              inctotal);
+          incomegrid.set_row_title(incomegrid.count_items() - 1,
+                                   catitem->Text().c_str());
+          incomegrid.set_value(
+              static_cast<uint32>(subtotal_index),
+              static_cast<uint32>(incomegrid.count_items() - 1), inctotal);
         }
       } else {
-        incomegrid.SetValue(static_cast<uint32>(subtotal_index),
-                            static_cast<uint32>(incomegrid.CountItems() - 1),
-                            Fixed());
+        incomegrid.set_value(static_cast<uint32>(subtotal_index),
+                             static_cast<uint32>(incomegrid.count_items() - 1),
+                             Fixed());
       }
 
       // query for expenses in this category
-      query = gDatabase.DBQuery(expcommand.c_str(),
+      query = database.db_query(expcommand.c_str(),
                                 "ReportWindow::ComputeCashFlow:expense");
 
       if (!query.eof()) {
         Fixed exptotal, f;
 
         while (!query.eof()) {
-          f.SetPremultiplied(query.getInt64Field(0));
-          exptotal += f.AbsoluteValue();
-          query.nextRow();
+          f.set_premultiplied(query.get_int64_field(0));
+          exptotal += f.absolute_value();
+          query.next_row();
         }
         if (exptotal > 0) {
-          expensegrid.SetRowTitle(expensegrid.CountItems() - 1,
-                                  catitem->Text().c_str());
-          expensegrid.SetValue(
+          expensegrid.set_row_title(expensegrid.count_items() - 1,
+                                    catitem->Text().c_str());
+          expensegrid.set_value(
               static_cast<uint32>(subtotal_index),
-              static_cast<uint32>(expensegrid.CountItems() - 1), exptotal);
+              static_cast<uint32>(expensegrid.count_items() - 1), exptotal);
         }
       } else {
-        expensegrid.SetValue(static_cast<uint32>(subtotal_index),
-                             static_cast<uint32>(expensegrid.CountItems() - 1),
-                             Fixed());
+        expensegrid.set_value(
+            static_cast<uint32>(subtotal_index),
+            static_cast<uint32>(expensegrid.count_items() - 1), Fixed());
       }
 
       query.finalize();
     }
   }
 
-  incomegrid.Sort();
-  expensegrid.Sort();
+  incomegrid.sort();
+  expensegrid.sort();
 
   // Now that we have all the data, we need to set up the rows and columns for
   // the report grid
-  fGridView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
-                           fGridView->StringWidth(longestname) + 20, 10, 300,
-                           TruncationMode::End),
-                       0);
+  grid_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
+                            grid_view_->StringWidth(longestname) + 20, 10, 300,
+                            TruncationMode::End),
+                        0);
 
   int32 i;
   for (i = 0; i < timecount - 1; i++) {
     char columntitle[128];
     struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
 
-    switch (fSubtotalMode) {
-      case SUBTOTAL_MONTH: {
+    switch (subtotal_mode_) {
+      case subtotal_month: {
         strftime(columntitle, 128, "%b %Y", timestruct);
         break;
       }
-      case SUBTOTAL_QUARTER: {
+      case subtotal_quarter: {
         char year[10];
         int quarternumber = timestruct->tm_mon / 3 + 1;
         strftime(year, 10, "%Y", timestruct);
@@ -212,7 +212,7 @@ void ReportWindow::_ComputeCashFlow() {
                  year);
         break;
       }
-      case SUBTOTAL_YEAR: {
+      case subtotal_year: {
         strftime(columntitle, 128, "%Y", timestruct);
         break;
       }
@@ -223,77 +223,78 @@ void ReportWindow::_ComputeCashFlow() {
       }
     }
 
-    fGridView->AddColumn(
-        std::make_unique<BStringColumn>(columntitle,
-                                        fGridView->StringWidth("$1,000,000.00"),
-                                        10, 300, TruncationMode::End),
+    grid_view_->AddColumn(
+        std::make_unique<BStringColumn>(
+            columntitle, grid_view_->StringWidth("$1,000,000.00"), 10, 300,
+            TruncationMode::End),
         i + 1);
   }
 
-  _AddRow();
-  BRow* titlerow = _AddRow();
+  add_row();
+  BRow* titlerow = add_row();
   titlerow->SetField(std::make_unique<BStringField>(
                          B_TRANSLATE_CONTEXT("Income", "CommonTerms")),
                      0);
-  _AddRow();
+  add_row();
 
-  if (!fGridView->IsHidden()) {
+  if (!grid_view_->IsHidden()) {
     // Now that the grid is set up, start adding data to the grid
-    for (i = 0; i < incomegrid.CountItems(); i++) {
+    for (i = 0; i < incomegrid.count_items(); i++) {
       // Don't output empty rows,
       // e.g. if the previously queried category wasn't of type 'income'
-      if (strcmp(incomegrid.RowTitle(i), "<emptyrow>") == 0) {
+      if (strcmp(incomegrid.row_title(i), "<emptyrow>") == 0) {
         continue;
       }
 
-      BRow* row = _AddRow();
+      BRow* row = add_row();
 
-      row->SetField(std::make_unique<BStringField>(incomegrid.RowTitle(i)), 0);
+      row->SetField(std::make_unique<BStringField>(incomegrid.row_title(i)), 0);
 
       for (int32 columnindex = 0; columnindex < timecount; columnindex++) {
         std::string temp;
         Fixed f;
 
-        incomegrid.ValueAt(static_cast<uint32>(columnindex),
-                           static_cast<uint32>(i), f);
+        incomegrid.value_at(static_cast<uint32>(columnindex),
+                            static_cast<uint32>(i), f);
         if (f == 0) {
           temp = "-";
         } else {
-          gCurrentLocale.CurrencyToString(f, temp);
+          current_locale.currency_to_string(f, temp);
         }
 
         row->SetField(std::make_unique<BStringField>(temp), columnindex + 1);
       }
     }
 
-    _AddRow();
-    titlerow = _AddRow();
+    add_row();
+    titlerow = add_row();
     titlerow->SetField(std::make_unique<BStringField>(
                            B_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
                        0);
-    _AddRow();
+    add_row();
 
-    for (i = 0; i < expensegrid.CountItems(); i++) {
+    for (i = 0; i < expensegrid.count_items(); i++) {
       // Don't output empty rows,
       // e.g. if the previously queried category wasn't of type 'expense'
-      if (strcmp(expensegrid.RowTitle(i), "<emptyrow>") == 0) {
+      if (strcmp(expensegrid.row_title(i), "<emptyrow>") == 0) {
         continue;
       }
 
-      BRow* row = _AddRow();
+      BRow* row = add_row();
 
-      row->SetField(std::make_unique<BStringField>(expensegrid.RowTitle(i)), 0);
+      row->SetField(std::make_unique<BStringField>(expensegrid.row_title(i)),
+                    0);
 
       for (int32 columnindex = 0; columnindex < timecount; columnindex++) {
         std::string temp;
         Fixed f;
 
-        expensegrid.ValueAt(static_cast<uint32>(columnindex),
-                            static_cast<uint32>(i), f);
+        expensegrid.value_at(static_cast<uint32>(columnindex),
+                             static_cast<uint32>(i), f);
         if (f == 0) {
           temp = "-";
         } else {
-          gCurrentLocale.CurrencyToString(f, temp);
+          current_locale.currency_to_string(f, temp);
         }
 
         row->SetField(std::make_unique<BStringField>(temp), columnindex + 1);

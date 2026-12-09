@@ -42,22 +42,22 @@ using namespace ngui;
 int compare_stringitem(const BListItem* item1, const BListItem* item2);
 
 enum {
-  M_REPORT_CASH_FLOW = 'csfl',
-  M_REPORT_NET_WORTH,
-  M_REPORT_TRANSACTIONS,
-  M_REPORT_BUDGET,
+  m_report_cash_flow = 'csfl',
+  m_report_net_worth,
+  m_report_transactions,
+  m_report_budget,
 
-  M_START_DATE_CHANGED,
-  M_END_DATE_CHANGED,
-  M_CATEGORIES_CHANGED,
+  m_start_date_changed,
+  m_end_date_changed,
+  m_categories_changed,
 
-  M_SUBTOTAL_NONE,
-  M_SUBTOTAL_MONTH,
-  M_SUBTOTAL_QUARTER,
-  M_SUBTOTAL_YEAR,
+  m_subtotal_none,
+  m_subtotal_month,
+  m_subtotal_quarter,
+  m_subtotal_year,
 
-  M_TOGGLE_ACCOUNT,
-  M_TOGGLE_GRAPH
+  m_toggle_account,
+  m_toggle_graph
 };
 
 ReportWindow::ReportWindow(gfx::Rect frame)
@@ -65,27 +65,27 @@ ReportWindow::ReportWindow(gfx::Rect frame)
     // are)
     : BWindow(frame, B_TRANSLATE("Reports"), BWindowLook::Document,
               BWindowFlag::AutoUpdateSizeLimits),
-      fGraphView(NULL),
-      fGraphButton(NULL),
-      fSubtotalMode(SUBTOTAL_NONE),
-      fReportMode(REPORT_CASH_FLOW),
-      fStartDate(GetCurrentYear()),
-      fEndDate(GetCurrentDate()),
-      fTitleFont(BFont::Bold()),
-      fHeaderFont(BFont::Plain()) {
+      graph_view_(NULL),
+      graph_button_(NULL),
+      subtotal_mode_(subtotal_none),
+      report_mode_(report_cash_flow),
+      start_date_(get_current_year()),
+      end_date_(get_current_date()),
+      title_font_(BFont::Bold()),
+      header_font_(BFont::Plain()) {
   std::string temp;
 
-  fHeaderFont.SetFace(BFontFace::Italic);
+  header_font_.SetFace(BFontFace::Italic);
 
   // NewGUI port: the nested layouts are made by the builder (a nested layout
   // must be in its layout before views are added to it)
-  BGroupLayout* accountsLayout = NULL;
-  BGroupLayout* subtotalLayout = NULL;
-  BGroupLayout* categoriesLayout = NULL;
-  BGroupLayout* reportsLayout = NULL;
-  BGridLayout* datesLayout = NULL;
+  BGroupLayout* accounts_layout = NULL;
+  BGroupLayout* subtotal_layout = NULL;
+  BGroupLayout* categories_layout = NULL;
+  BGroupLayout* reports_layout = NULL;
+  BGridLayout* dates_layout = NULL;
 
-  BGroupLayout* listLayout = NULL;
+  BGroupLayout* list_layout = NULL;
 
   auto help = std::make_unique<HelpButton>("reports.html", nullptr);
 
@@ -93,30 +93,30 @@ ReportWindow::ReportWindow(gfx::Rect frame)
       .SetInsets(kUseWindowInsets)
       .AddGroup(BOrientation::Vertical, kUseSmallSpacing)
       .AddGroup(BOrientation::Vertical, 0, 5)
-      .GetLayout(&accountsLayout)
+      .GetLayout(&accounts_layout)
       .End()
       .AddGroup(BOrientation::Vertical, 0, 1)
-      .GetLayout(&subtotalLayout)
+      .GetLayout(&subtotal_layout)
       .End()
       .AddGroup(BOrientation::Vertical, 0, 5)
-      .GetLayout(&categoriesLayout)
+      .GetLayout(&categories_layout)
       .End()
       .End()
       .AddGroup(BOrientation::Vertical)
       .AddGroup(BOrientation::Horizontal, kUseBigSpacing)
       .AddGroup(BOrientation::Vertical, 0)
-      .GetLayout(&reportsLayout)
+      .GetLayout(&reports_layout)
       .End()
       .Add(std::make_unique<BSeparatorView>(BOrientation::Vertical,
                                             BBorderStyle::Plain))
       .AddGrid(kUseDefaultSpacing, 1.0f)
-      .GetLayout(&datesLayout)
+      .GetLayout(&dates_layout)
       .End()
       .AddGlue()
       .Add(std::move(help))
       .End()
       .AddGroup(BOrientation::Vertical, 1.0f)
-      .GetLayout(&listLayout)
+      .GetLayout(&list_layout)
       .End()
       .End();
 
@@ -130,139 +130,143 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   temp = std::string(B_TRANSLATE_CONTEXT("Income", "CommonTerms")) + " / " +
          B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
   reportmenu->AddItem(std::make_unique<BMenuItem>(
-      temp, std::make_unique<BMessage>(M_REPORT_CASH_FLOW)));
+      temp, std::make_unique<BMessage>(m_report_cash_flow)));
   reportmenu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Total worth"),
-      std::make_unique<BMessage>(M_REPORT_NET_WORTH)));
+      std::make_unique<BMessage>(m_report_net_worth)));
   reportmenu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Transactions"),
-      std::make_unique<BMessage>(M_REPORT_TRANSACTIONS)));
+      std::make_unique<BMessage>(m_report_transactions)));
   reportmenu->SetRadioMode(true);
   reportmenu->ItemAt(0L)->SetMarked(true);
 
-  fReportMode = REPORT_CASH_FLOW;
+  report_mode_ = report_cash_flow;
 
-  reportsLayout->AddView(
+  reports_layout->AddView(
       std::make_unique<BStringView>("reportsv", B_TRANSLATE("Reports:")));
-  reportsLayout->SetExplicitSize(
+  reports_layout->SetExplicitSize(
       {BFont::Plain().StringWidth(temp) + 64, kSizeUnset});
 
-  auto reportField =
+  auto report_field =
       std::make_unique<BMenuField>("reportfield", "", std::move(reportmenu));
-  fReportField = reportField.get();
-  reportsLayout->AddView(std::move(reportField));
+  report_field_ = report_field.get();
+  reports_layout->AddView(std::move(report_field));
 
   // Accounts
-  accountsLayout->AddView(
+  accounts_layout->AddView(
       std::make_unique<BStringView>("accountsv", B_TRANSLATE("Accounts:")));
 
-  auto accountList = std::make_unique<BListView>(
+  auto account_list = std::make_unique<BListView>(
       "reportaccountlist", BListViewType::MultipleSelection);
-  fAccountList = accountList.get();
+  account_list_ = account_list.get();
   auto scrollview = std::make_unique<BScrollView>(
-      "accountscroller", std::move(accountList), BViewFlags{}, false, true);
+      "accountscroller", std::move(account_list), BViewFlags{}, false, true);
   scrollview->SetExplicitSize(
       {BFont::Plain().StringWidth("aQuiteLongishAccountName"), kSizeUnset});
-  accountsLayout->AddView(std::move(scrollview));
+  accounts_layout->AddView(std::move(scrollview));
 
   //  This is disabled because otherwise the report is rendered once for each
   //  account added when the report window is shown initially
 
   // Subtotal
-  subtotalLayout->AddView(
+  subtotal_layout->AddView(
       std::make_unique<BStringView>("subtotalsv", B_TRANSLATE("Subtotal:")));
 
   auto subtotalmenu = std::make_unique<BMenu>("Subtotal");
   subtotalmenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("None"), std::make_unique<BMessage>(M_SUBTOTAL_NONE)));
+      B_TRANSLATE("None"), std::make_unique<BMessage>(m_subtotal_none)));
   subtotalmenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Month"), std::make_unique<BMessage>(M_SUBTOTAL_MONTH)));
+      B_TRANSLATE("Month"), std::make_unique<BMessage>(m_subtotal_month)));
   subtotalmenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Quarter"), std::make_unique<BMessage>(M_SUBTOTAL_QUARTER)));
+      B_TRANSLATE("Quarter"), std::make_unique<BMessage>(m_subtotal_quarter)));
   subtotalmenu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Year"), std::make_unique<BMessage>(M_SUBTOTAL_YEAR)));
+      B_TRANSLATE("Year"), std::make_unique<BMessage>(m_subtotal_year)));
   subtotalmenu->SetLabelFromMarked(true);
   subtotalmenu->SetRadioMode(true);
   subtotalmenu->ItemAt(0)->SetMarked(true);
 
-  auto subtotalField = std::make_unique<BMenuField>("subtotalfield", "",
-                                                    std::move(subtotalmenu));
-  fSubtotalField = subtotalField.get();
-  subtotalLayout->AddView(std::move(subtotalField));
+  auto subtotal_field = std::make_unique<BMenuField>("subtotalfield", "",
+                                                     std::move(subtotalmenu));
+  subtotal_field_ = subtotal_field.get();
+  subtotal_layout->AddView(std::move(subtotal_field));
 
   // Categories
-  categoriesLayout->AddView(
+  categories_layout->AddView(
       std::make_unique<BStringView>("catsv", B_TRANSLATE("Categories:")));
 
   // NewGUI port: with frame events, so that the list keeps its scroll bar
   // right when the window is resized (Haiku: ReportWindow::FrameResized())
-  auto categoryList = std::make_unique<BListView>(
+  auto category_list = std::make_unique<BListView>(
       "reportcattlist", BListViewType::MultipleSelection,
       BViewFlag::WillDraw | BViewFlag::FullUpdateOnResize |
           BViewFlag::Navigable | BViewFlag::FrameEvents);
-  fCategoryList = categoryList.get();
-  auto categoryScroller = std::make_unique<BScrollView>(
-      "catscroller", std::move(categoryList), BViewFlags{}, false, true);
-  fCategoryScroller = categoryScroller.get();
-  categoriesLayout->AddView(std::move(categoryScroller));
-  fCategoryList->SetSelectionMessage(
-      std::make_unique<BMessage>(M_CATEGORIES_CHANGED));
-  fCategoryList->SetInvocationMessage(
-      std::make_unique<BMessage>(M_CATEGORIES_CHANGED));
+  category_list_ = category_list.get();
+  auto category_scroller = std::make_unique<BScrollView>(
+      "catscroller", std::move(category_list), BViewFlags{}, false, true);
+  category_scroller_ = category_scroller.get();
+  categories_layout->AddView(std::move(category_scroller));
+  category_list_->SetSelectionMessage(
+      std::make_unique<BMessage>(m_categories_changed));
+  category_list_->SetInvocationMessage(
+      std::make_unique<BMessage>(m_categories_changed));
 
   // Dates
   std::string datestring;
-  gDefaultLocale.DateToString(GetCurrentYear(), datestring);
+  default_locale.date_to_string(get_current_year(), datestring);
 
   temp = B_TRANSLATE("Starting date:");
 
-  auto startDateBox = std::make_unique<DateBox>(
+  auto start_date_box = std::make_unique<DateBox>(
       "startdate", temp.c_str(), datestring.c_str(),
-      std::make_unique<BMessage>(M_START_DATE_CHANGED));
-  fStartDateBox = startDateBox.get();
-  fStartDateBox->SetDate(GetCurrentYear());
-  auto calendarStartButton = std::make_unique<CalendarButton>(fStartDateBox);
+      std::make_unique<BMessage>(m_start_date_changed));
+  start_date_box_ = start_date_box.get();
+  start_date_box_->set_date(get_current_year());
+  auto calendar_start_button =
+      std::make_unique<CalendarButton>(start_date_box_);
 
   // NewGUI port: the item holds the date box until the layout makes it a
   // child of the widget (Haiku's layout adopted the parentless view itself)
-  std::unique_ptr<BLayoutItem> startDateItem =
-      fStartDateBox->CreateTextViewLayoutItem();
-  (void)startDateItem->TakeView(std::move(startDateBox));
+  std::unique_ptr<BLayoutItem> start_date_item =
+      start_date_box_->CreateTextViewLayoutItem();
+  (void)start_date_item->TakeView(std::move(start_date_box));
 
-  auto calendarStartWidget =
+  auto calendar_start_widget =
       std::make_unique<BView>("calendarstartwidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(calendarStartWidget.get(), BOrientation::Horizontal,
+  BLayoutBuilder::Group<>(calendar_start_widget.get(), BOrientation::Horizontal,
                           -2)
-      .Add(std::move(startDateItem))
-      .Add(std::move(calendarStartButton));
+      .Add(std::move(start_date_item))
+      .Add(std::move(calendar_start_button));
 
-  datesLayout->AddView(std::make_unique<BStringView>("startdate", temp), 0, 0);
-  datesLayout->AddView(std::move(calendarStartWidget), 1, 0);
-  fStartDateBox->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+  dates_layout->AddView(std::make_unique<BStringView>("startdate", temp), 0, 0);
+  dates_layout->AddView(std::move(calendar_start_widget), 1, 0);
+  start_date_box_->get_filter()->set_messenger(
+      std::make_unique<BMessenger>(this));
 
-  gDefaultLocale.DateToString(GetCurrentDate(), datestring);
+  default_locale.date_to_string(get_current_date(), datestring);
   temp = B_TRANSLATE("Ending date:");
 
-  auto endDateBox =
+  auto end_date_box =
       std::make_unique<DateBox>("enddate", temp.c_str(), datestring.c_str(),
-                                std::make_unique<BMessage>(M_END_DATE_CHANGED));
-  fEndDateBox = endDateBox.get();
-  fEndDateBox->SetDate(GetCurrentDate());
-  auto calendarEndButton = std::make_unique<CalendarButton>(fEndDateBox);
+                                std::make_unique<BMessage>(m_end_date_changed));
+  end_date_box_ = end_date_box.get();
+  end_date_box_->set_date(get_current_date());
+  auto calendar_end_button = std::make_unique<CalendarButton>(end_date_box_);
 
-  std::unique_ptr<BLayoutItem> endDateItem =
-      fEndDateBox->CreateTextViewLayoutItem();
-  (void)endDateItem->TakeView(std::move(endDateBox));
+  std::unique_ptr<BLayoutItem> end_date_item =
+      end_date_box_->CreateTextViewLayoutItem();
+  (void)end_date_item->TakeView(std::move(end_date_box));
 
-  auto calendarEndWidget =
+  auto calendar_end_widget =
       std::make_unique<BView>("calendarendwidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(calendarEndWidget.get(), BOrientation::Horizontal, -2)
-      .Add(std::move(endDateItem))
-      .Add(std::move(calendarEndButton));
+  BLayoutBuilder::Group<>(calendar_end_widget.get(), BOrientation::Horizontal,
+                          -2)
+      .Add(std::move(end_date_item))
+      .Add(std::move(calendar_end_button));
 
-  datesLayout->AddView(std::make_unique<BStringView>("enddate", temp), 0, 1);
-  datesLayout->AddView(std::move(calendarEndWidget), 1, 1);
-  fEndDateBox->GetFilter()->SetMessenger(std::make_unique<BMessenger>(this));
+  dates_layout->AddView(std::make_unique<BStringView>("enddate", temp), 0, 1);
+  dates_layout->AddView(std::move(calendar_end_widget), 1, 1);
+  end_date_box_->get_filter()->set_messenger(
+      std::make_unique<BMessenger>(this));
 
   // TODO: Implement graph support
   // BBitmap *up, *down;
@@ -281,54 +285,54 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   // new BMessage(M_TOGGLE_GRAPH), B_FOLLOW_TOP | B_FOLLOW_RIGHT, B_WILL_DRAW);
   //  view->AddChild(fGraphButton);
 
-  auto gridView = std::make_unique<BColumnListView>(
+  auto grid_view = std::make_unique<BColumnListView>(
       "gridview", BViewFlag::WillDraw, BBorderStyle::Fancy);
-  fGridView = gridView.get();
-  listLayout->AddView(std::move(gridView));
+  grid_view_ = grid_view.get();
+  list_layout->AddView(std::move(grid_view));
 
   // Configuring to make it look good and not like a grid
   // NewGUI port: NewGUI's BColumnListView has no SetEditMode() (it never edits)
-  fGridView->SetColumnFlags(BColumnFlag::Resize);
-  fGridView->SetSortingEnabled(false);
+  grid_view_->SetColumnFlags(BColumnFlag::Resize);
+  grid_view_->SetSortingEnabled(false);
 
-  SetNotifyTarget(this);
-  gDatabase.AddObserver(this);
-  for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
-    Account* acc = gDatabase.AccountAt(i);
+  set_notify_target(this);
+  database.add_observer(this);
+  for (int32 i = 0; i < database.count_accounts(); i++) {
+    Account* acc = database.account_at(i);
     if (!acc) {
       continue;
     }
 
-    _AddAccount(acc);
+    add_account(acc);
   }
 
-  fAccountList->SortItems(compare_stringitem);
-  fCategoryList->SortItems(compare_stringitem);
+  account_list_->SortItems(compare_stringitem);
+  category_list_->SortItems(compare_stringitem);
 
-  for (int32 i = 0; i < fAccountList->CountItems(); i++) {
-    BStringItem* item = (BStringItem*)fAccountList->ItemAt(i);
+  for (int32 i = 0; i < account_list_->CountItems(); i++) {
+    BStringItem* item = (BStringItem*)account_list_->ItemAt(i);
     if (!item) {
       continue;
     }
 
-    Account* itemaccount = gDatabase.AccountByName(item->Text().c_str());
-    if (itemaccount && (!itemaccount->IsClosed())) {
-      fAccountList->Select(i, true);
+    Account* itemaccount = database.account_by_name(item->Text().c_str());
+    if (itemaccount && (!itemaccount->is_closed())) {
+      account_list_->Select(i, true);
     }
   }
   //  fAccountList->Select(0,fAccountList->CountItems()-1,true);
-  fCategoryList->Select(0, fCategoryList->CountItems() - 1, true);
+  category_list_->Select(0, category_list_->CountItems() - 1, true);
 
-  _CalcCategoryString();
+  calc_category_string();
 
-  fReportField->MakeFocus(true);
+  report_field_->MakeFocus(true);
 
-  fAccountList->SetSelectionMessage(
-      std::make_unique<BMessage>(M_TOGGLE_ACCOUNT));
+  account_list_->SetSelectionMessage(
+      std::make_unique<BMessage>(m_toggle_account));
 }
 
-void ReportWindow::HandleNotify(const uint64& value, const BMessage* msg) {
-  // NewGUI port: runs on this window's thread (DispatchNotification()), so
+void ReportWindow::handle_notify(const uint64& value, const BMessage* msg) {
+  // NewGUI port: runs on this window's thread (dispatch_notification()), so
   // the window is not locked any more
 
   if (value & WATCH_ACCOUNT) {
@@ -342,155 +346,158 @@ void ReportWindow::HandleNotify(const uint64& value, const BMessage* msg) {
     // a deleted, renamed or changed account changes nothing here, as in
     // Haiku's code
     if (value & WATCH_CREATE) {
-      _AddAccount(acc);
+      add_account(acc);
     }
   } else if (value & WATCH_TRANSACTION) {
   }
-  _RenderReport();
+  render_report();
 }
 
 void ReportWindow::MessageReceived(BMessage* msg) {
-  if (DispatchNotification(msg)) {
+  if (dispatch_notification(msg)) {
     return;
   }
 
   switch (msg->what) {
-    case M_PREVIOUS_FIELD: {
-      if (fStartDateBox->TextView()->IsFocus()) {
-        fCategoryList->MakeFocus();
-      } else if (fEndDateBox->TextView()->IsFocus()) {
-        fStartDateBox->MakeFocus();
+    case m_previous_field: {
+      if (start_date_box_->TextView()->IsFocus()) {
+        category_list_->MakeFocus();
+      } else if (end_date_box_->TextView()->IsFocus()) {
+        start_date_box_->MakeFocus();
       }
       break;
     }
-    case M_NEXT_FIELD: {
-      if (fStartDateBox->TextView()->IsFocus()) {
-        fEndDateBox->MakeFocus();
-      } else if (fEndDateBox->TextView()->IsFocus()) {
-        fGridView->MakeFocus();
+    case m_next_field: {
+      if (start_date_box_->TextView()->IsFocus()) {
+        end_date_box_->MakeFocus();
+      } else if (end_date_box_->TextView()->IsFocus()) {
+        grid_view_->MakeFocus();
       }
       break;
     }
-    case M_REPORT_CASH_FLOW: {
-      fReportMode = REPORT_CASH_FLOW;
-      _RenderReport();
+    case m_report_cash_flow: {
+      report_mode_ = report_cash_flow;
+      render_report();
       break;
     }
-    case M_REPORT_NET_WORTH: {
-      fReportMode = REPORT_NET_WORTH;
-      _RenderReport();
+    case m_report_net_worth: {
+      report_mode_ = report_net_worth;
+      render_report();
       break;
     }
-    case M_REPORT_TRANSACTIONS: {
-      fReportMode = REPORT_TRANSACTIONS;
-      _RenderReport();
+    case m_report_transactions: {
+      report_mode_ = report_transactions;
+      render_report();
       break;
     }
-    case M_REPORT_BUDGET: {
-      fReportMode = REPORT_BUDGET;
-      _RenderReport();
-      break;
-    }
-
-    case M_SUBTOTAL_NONE: {
-      fSubtotalMode = SUBTOTAL_NONE;
-      _RenderReport();
-      break;
-    }
-    case M_SUBTOTAL_MONTH: {
-      fSubtotalMode = SUBTOTAL_MONTH;
-      _RenderReport();
-      break;
-    }
-    case M_SUBTOTAL_QUARTER: {
-      fSubtotalMode = SUBTOTAL_QUARTER;
-      _RenderReport();
-      break;
-    }
-    case M_SUBTOTAL_YEAR: {
-      fSubtotalMode = SUBTOTAL_YEAR;
-      _RenderReport();
+    case m_report_budget: {
+      report_mode_ = report_budget;
+      render_report();
       break;
     }
 
-    case M_START_DATE_CHANGED: {
+    case m_subtotal_none: {
+      subtotal_mode_ = subtotal_none;
+      render_report();
+      break;
+    }
+    case m_subtotal_month: {
+      subtotal_mode_ = subtotal_month;
+      render_report();
+      break;
+    }
+    case m_subtotal_quarter: {
+      subtotal_mode_ = subtotal_quarter;
+      render_report();
+      break;
+    }
+    case m_subtotal_year: {
+      subtotal_mode_ = subtotal_year;
+      render_report();
+      break;
+    }
+
+    case m_start_date_changed: {
       time_t temp;
-      if (gDefaultLocale.StringToDate(
-              std::string(fStartDateBox->Text()).c_str(), temp) == B_OK) {
-        fStartDate = temp;
-        if (fStartDate > fEndDate) {
-          fStartDate = fEndDate;
+      if (default_locale.string_to_date(
+              std::string(start_date_box_->Text()).c_str(), temp) ==
+          Status::ok) {
+        start_date_ = temp;
+        if (start_date_ > end_date_) {
+          start_date_ = end_date_;
         }
-        _RenderReport();
+        render_report();
       } else {
-        ShowAlert(B_TRANSLATE_CONTEXT(
-                      "CapitalBe didn't understand the date you entered",
-                      "TextInput"),
-                  B_TRANSLATE_CONTEXT("CapitalBe understands lots of different "
-                                      "ways of entering dates. "
-                                      "Apparently, this wasn't one of them. "
-                                      "You'll need to change how you "
-                                      "entered this date. Sorry.",
-                                      "TextInput"));
-        fStartDateBox->MakeFocus(true);
+        show_alert(
+            B_TRANSLATE_CONTEXT(
+                "CapitalBe didn't understand the date you entered",
+                "TextInput"),
+            B_TRANSLATE_CONTEXT("CapitalBe understands lots of different "
+                                "ways of entering dates. "
+                                "Apparently, this wasn't one of them. "
+                                "You'll need to change how you "
+                                "entered this date. Sorry.",
+                                "TextInput"));
+        start_date_box_->MakeFocus(true);
         break;
       }
 
       std::string formatted;
-      gDefaultLocale.DateToString(fStartDate, formatted);
-      fStartDateBox->SetText(formatted);
+      default_locale.date_to_string(start_date_, formatted);
+      start_date_box_->SetText(formatted);
 
       break;
     }
-    case M_END_DATE_CHANGED: {
+    case m_end_date_changed: {
       time_t temp;
-      if (gDefaultLocale.StringToDate(std::string(fEndDateBox->Text()).c_str(),
-                                      temp) == B_OK) {
-        fEndDate = temp;
-        if (fStartDate > fEndDate) {
-          fStartDate = fEndDate;
+      if (default_locale.string_to_date(
+              std::string(end_date_box_->Text()).c_str(), temp) == Status::ok) {
+        end_date_ = temp;
+        if (start_date_ > end_date_) {
+          start_date_ = end_date_;
         }
-        _RenderReport();
+        render_report();
       } else {
-        ShowAlert(B_TRANSLATE_CONTEXT(
-                      "CapitalBe didn't understand the date you entered",
-                      "TextInput"),
-                  B_TRANSLATE_CONTEXT("CapitalBe understands lots of different "
-                                      "ways of entering dates. "
-                                      "Apparently, this wasn't one of them. "
-                                      "You'll need to change how you "
-                                      "entered this date. Sorry.",
-                                      "TextInput"));
-        fEndDateBox->MakeFocus(true);
+        show_alert(
+            B_TRANSLATE_CONTEXT(
+                "CapitalBe didn't understand the date you entered",
+                "TextInput"),
+            B_TRANSLATE_CONTEXT("CapitalBe understands lots of different "
+                                "ways of entering dates. "
+                                "Apparently, this wasn't one of them. "
+                                "You'll need to change how you "
+                                "entered this date. Sorry.",
+                                "TextInput"));
+        end_date_box_->MakeFocus(true);
         break;
       }
 
       std::string formatted;
-      gDefaultLocale.DateToString(fEndDate, formatted);
-      fEndDateBox->SetText(formatted);
+      default_locale.date_to_string(end_date_, formatted);
+      end_date_box_->SetText(formatted);
       break;
     }
-    case M_CATEGORIES_CHANGED: {
-      _CalcCategoryString();
-      _RenderReport();
+    case m_categories_changed: {
+      calc_category_string();
+      render_report();
       break;
     }
-    case M_TOGGLE_ACCOUNT: {
-      _RenderReport();
+    case m_toggle_account: {
+      render_report();
       break;
     }
-    case M_TOGGLE_GRAPH: {
+    case m_toggle_graph: {
       // NewGUI port: there is no graph view yet (the original crashed here)
-      if (fGraphView == NULL) {
+      if (graph_view_ == NULL) {
         break;
       }
 
-      if (fGridView->IsHidden()) {
-        fGridView->Show();
-        fGraphView->Hide();
+      if (grid_view_->IsHidden()) {
+        grid_view_->Show();
+        graph_view_->Hide();
       } else {
-        fGridView->Hide();
-        fGraphView->Show();
+        grid_view_->Hide();
+        graph_view_->Show();
       }
       break;
     }
@@ -499,58 +506,58 @@ void ReportWindow::MessageReceived(BMessage* msg) {
   }
 }
 
-void ReportWindow::_AddAccount(Account* acc) {
+void ReportWindow::add_account(Account* acc) {
   if (!acc) {
     return;
   }
 
-  acc->AddObserver(this);
+  acc->add_observer(this);
 
-  fAccountList->AddItem(std::make_unique<AccountItem>(acc));
+  account_list_->AddItem(std::make_unique<AccountItem>(acc));
 
   std::string command =
-      "SELECT category FROM account_" + std::to_string(acc->GetID()) + ";";
+      "SELECT category FROM account_" + std::to_string(acc->get_id()) + ";";
   CppSQLite3Query query =
-      gDatabase.DBQuery(command.c_str(), "ReportWindow::AddAccount");
+      database.db_query(command.c_str(), "ReportWindow::AddAccount");
 
   while (!query.eof()) {
-    std::string catstr = query.getStringField(0);
-    if (CountChars(catstr) < 1 ||
+    std::string catstr = query.get_string_field(0);
+    if (count_chars(catstr) < 1 ||
         catstr == B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms")) {
-      query.nextRow();
+      query.next_row();
       continue;
     }
 
     // Make sure that the category is not already in the list.
     BStringItem* existing = NULL;
-    for (int32 k = 0; k < fCategoryList->CountItems(); k++) {
-      BStringItem* item = (BStringItem*)fCategoryList->ItemAt(k);
+    for (int32 k = 0; k < category_list_->CountItems(); k++) {
+      BStringItem* item = (BStringItem*)category_list_->ItemAt(k);
       if (!item) {
         continue;
       }
 
-      if (ICompare(catstr, item->Text()) == 0) {
+      if (i_compare(catstr, item->Text()) == 0) {
         existing = item;
         break;
       }
     }
 
     if (existing) {
-      query.nextRow();
+      query.next_row();
       continue;
     }
 
-    fCategoryList->AddItem(std::make_unique<BStringItem>(catstr));
+    category_list_->AddItem(std::make_unique<BStringItem>(catstr));
 
-    query.nextRow();
+    query.next_row();
   }
 }
 
-BRow* ReportWindow::_AddRow() {
+BRow* ReportWindow::add_row() {
   // NewGUI port: the grid owns its rows; the reports fill them after adding
   auto row = std::make_unique<BRow>();
   BRow* added = row.get();
-  fGridView->AddRow(std::move(row));
+  grid_view_->AddRow(std::move(row));
   return added;
 }
 
@@ -572,50 +579,51 @@ void ReportWindow::CalcAccountString()
     }
 }
 */
-void ReportWindow::_CalcCategoryString() {
+void ReportWindow::calc_category_string() {
   // Compile list of selected categories
-  fCategoryString = "";
-  CppSQLite3Buffer bufSQL;
-  for (int32 i = 0; i < fCategoryList->CountItems(); i++) {
-    BStringItem* catitem = (BStringItem*)fCategoryList->ItemAt(i);
+  category_string_ = "";
+  CppSQLite3Buffer buf_sql;
+  for (int32 i = 0; i < category_list_->CountItems(); i++) {
+    BStringItem* catitem = (BStringItem*)category_list_->ItemAt(i);
     if (catitem && catitem->IsSelected()) {
-      if (CountChars(fCategoryString) > 0) {
-        fCategoryString += bufSQL.format(",%Q", catitem->Text().c_str());
+      if (count_chars(category_string_) > 0) {
+        category_string_ += buf_sql.format(",%Q", catitem->Text().c_str());
       } else {
-        fCategoryString += bufSQL.format("%Q", catitem->Text().c_str());
+        category_string_ += buf_sql.format("%Q", catitem->Text().c_str());
       }
     }
   }
 }
 
-void ReportWindow::_RenderReport() {
-  fGridView->Clear();
+void ReportWindow::render_report() {
+  grid_view_->Clear();
   // NewGUI port: RemoveColumn() gives the column back, dropping it deletes it
-  BColumn* column = fGridView->ColumnAt(0);
+  BColumn* column = grid_view_->ColumnAt(0);
   while (column) {
-    fGridView->RemoveColumn(column);
-    column = fGridView->ColumnAt(0);
+    grid_view_->RemoveColumn(column);
+    column = grid_view_->ColumnAt(0);
   }
 
-  if (fAccountList->CountItems() < 1 || fAccountList->CurrentSelection() < 0) {
+  if (account_list_->CountItems() < 1 ||
+      account_list_->CurrentSelection() < 0) {
     return;
   }
 
-  switch (fReportMode) {
-    case REPORT_CASH_FLOW: {
-      _ComputeCashFlow();
+  switch (report_mode_) {
+    case report_cash_flow: {
+      compute_cash_flow();
       break;
     }
-    case REPORT_NET_WORTH: {
-      _ComputeNetWorth();
+    case report_net_worth: {
+      compute_net_worth();
       break;
     }
-    case REPORT_TRANSACTIONS: {
-      _ComputeTransactions();
+    case report_transactions: {
+      compute_transactions();
       break;
     }
-    case REPORT_BUDGET: {
-      _ComputeBudget();
+    case report_budget: {
+      compute_budget();
       break;
     }
     default:
@@ -628,15 +636,15 @@ bool ReportWindow::QuitRequested() {
   // notifier, or else we will crash the app after closing the window and
   // selecting an account
 
-  for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
-    Account* acc = gDatabase.AccountAt(i);
+  for (int32 i = 0; i < database.count_accounts(); i++) {
+    Account* acc = database.account_at(i);
     if (!acc) {
       continue;
     }
 
-    acc->RemoveObserver(this);
+    acc->remove_observer(this);
   }
-  gDatabase.RemoveObserver(this);
+  database.remove_observer(this);
   return true;
 }
 

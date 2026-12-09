@@ -7,4 +7,4 @@
  */
 #pragma once
 
-void HandleScheduledTransactions();
+void handle_scheduled_transactions();

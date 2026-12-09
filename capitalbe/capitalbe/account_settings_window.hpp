@@ -30,17 +30,17 @@ class AccountSettingsWindow : public ngui::BWindow {
  private:
   friend class NewAccountFilter;
 
-  bool _GetOpeningTransaction();
-  void _UpdateStates();
+  bool get_opening_transaction();
+  void update_states();
 
-  bool fOpeningTransactionExists;
-  AutoTextControl* fAccountName;
-  DateBox* fOpeningDate;
-  CurrencyBox* fOpeningAmount;
-  ngui::BButton* fNegativeButton;
-  ngui::BButton* fOK;
-  CurrencyPrefView* fPrefView;
-  Account* fAccount;
-  TransactionData fOpeningTransaction;
-  ngui::BCheckBox* fUseDefault;
+  bool opening_transaction_exists_;
+  AutoTextControl* account_name_;
+  DateBox* opening_date_;
+  CurrencyBox* opening_amount_;
+  ngui::BButton* negative_button_;
+  ngui::BButton* ok_;
+  CurrencyPrefView* pref_view_;
+  Account* account_;
+  TransactionData opening_transaction_;
+  ngui::BCheckBox* use_default_;
 };

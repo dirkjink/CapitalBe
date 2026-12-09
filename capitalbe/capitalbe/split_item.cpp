@@ -10,35 +10,35 @@
 
 using namespace ngui;
 
-SplitItem::SplitItem() : BStringItem(""), fName(""), fAmount(0L), fMemo("") {}
+SplitItem::SplitItem() : BStringItem(""), name_(""), amount_(0L), memo_("") {}
 
 SplitItem::~SplitItem() {}
 
-void SplitItem::SetCategory(const char* value) {
-  fName = value != NULL ? value : "";
-  _UpdateLabel();
+void SplitItem::set_category(const char* value) {
+  name_ = value != NULL ? value : "";
+  update_label();
 }
 
-const char* SplitItem::GetCategory() const { return fName.c_str(); }
+const char* SplitItem::get_category() const { return name_.c_str(); }
 
-void SplitItem::SetAmount(const Fixed& fixed) {
-  fAmount = fixed;
-  _UpdateLabel();
+void SplitItem::set_amount(const Fixed& fixed) {
+  amount_ = fixed;
+  update_label();
 }
 
-Fixed SplitItem::GetAmount() const { return fAmount; }
+Fixed SplitItem::get_amount() const { return amount_; }
 
-void SplitItem::SetMemo(const char* value) {
-  fMemo = value != NULL ? value : "";
-  _UpdateLabel();
+void SplitItem::set_memo(const char* value) {
+  memo_ = value != NULL ? value : "";
+  update_label();
 }
 
-const char* SplitItem::GetMemo() const { return fMemo.c_str(); }
+const char* SplitItem::get_memo() const { return memo_.c_str(); }
 
-void SplitItem::_UpdateLabel() {
-  std::string text = fName;
+void SplitItem::update_label() {
+  std::string text = name_;
   std::string amount;
-  gCurrentLocale.CurrencyToString(fAmount.AbsoluteValue(), amount);
-  text += "    " + amount + "    " + fMemo;
+  current_locale.currency_to_string(amount_.absolute_value(), amount);
+  text += "    " + amount + "    " + memo_;
   SetText(text);
 }

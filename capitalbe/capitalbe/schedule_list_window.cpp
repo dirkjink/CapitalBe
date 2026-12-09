@@ -39,73 +39,73 @@ using namespace ngui;
 
 // NewGUI port: Haiku's B_SECONDARY_MOUSE_BUTTON (the bits of "buttons"), which
 // NewGUI does not name
-static constexpr uint32 kSecondaryMouseButton = 2;
+static constexpr uint32 secondary_mouse_button = 2;
 
 ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
-    : BView(name, flags), fShowingPopUpMenu(false) {
+    : BView(name, flags), showing_pop_up_menu_(false) {
   // the buttons
-  auto removeButton =
+  auto remove_button =
       std::make_unique<BButton>("removebutton", B_TRANSLATE("Remove"),
-                                std::make_unique<BMessage>(M_REMOVE_ITEM));
-  fRemoveButton = removeButton.get();
+                                std::make_unique<BMessage>(m_remove_item));
+  remove_button_ = remove_button.get();
 
   // the transaction list
   // NewGUI port: no SetEditMode() (NewGUI's list has no edit mode)
-  auto listView = std::make_unique<BColumnListView>("listview", BViewFlags{},
-                                                    BBorderStyle::Fancy);
-  fListView = listView.get();
-  fListView->SetSelectionMessage(std::make_unique<BMessage>(M_SELECTION));
-  fListView->SetSortingEnabled(false);
+  auto list_view = std::make_unique<BColumnListView>("listview", BViewFlags{},
+                                                     BBorderStyle::Fancy);
+  list_view_ = list_view.get();
+  list_view_->SetSelectionMessage(std::make_unique<BMessage>(m_selection));
+  list_view_->SetSortingEnabled(false);
 
   const TruncationMode truncate = TruncationMode::Middle;
-  fListView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 100, 25,
-                           300, truncate, BHorizontalAlignment::Left),
-                       0);
+  list_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 100,
+                            25, 300, truncate, BHorizontalAlignment::Left),
+                        0);
 
   float amountwidth = StringWidth("$000,000.00");
   float amountlabelwidth =
       StringWidth(B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
-  fListView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
-                           std::max(amountwidth, amountlabelwidth) + 20, 25,
-                           300, truncate, BHorizontalAlignment::Left),
-                       1);
-  fListView->AddColumn(
+  list_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
+                            std::max(amountwidth, amountlabelwidth) + 20, 25,
+                            300, truncate, BHorizontalAlignment::Left),
+                        1);
+  list_view_->AddColumn(
       std::make_unique<BStringColumn>(
           B_TRANSLATE("Repeats"), StringWidth(B_TRANSLATE("Repeats")) + 30, 25,
           300, truncate, BHorizontalAlignment::Left),
       2);
-  fListView->AddColumn(
+  list_view_->AddColumn(
       std::make_unique<BStringColumn>(
           B_TRANSLATE("Frequency"), StringWidth(B_TRANSLATE("Frequency")) + 30,
           25, 300, truncate, BHorizontalAlignment::Left),
       3);
-  fListView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE("Next payment"),
-                           StringWidth(B_TRANSLATE("Next payment")) + 20, 25,
-                           300, truncate, BHorizontalAlignment::Left),
-                       4);
-  fListView->AddColumn(std::make_unique<BStringColumn>(
-                           B_TRANSLATE("Memo"),
-                           StringWidth("This is a relatively long memo text"),
-                           25, 300, truncate, BHorizontalAlignment::Left),
-                       5);
-  float maxwidth = _RefreshScheduleList();
-  fBestWidth = (fRemoveButton->Frame().Width() * 2) + 45;
-  fBestWidth = std::max(fBestWidth, maxwidth + 35);
-  fBestWidth = std::max(fBestWidth, 400.0f);
+  list_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE("Next payment"),
+                            StringWidth(B_TRANSLATE("Next payment")) + 20, 25,
+                            300, truncate, BHorizontalAlignment::Left),
+                        4);
+  list_view_->AddColumn(std::make_unique<BStringColumn>(
+                            B_TRANSLATE("Memo"),
+                            StringWidth("This is a relatively long memo text"),
+                            25, 300, truncate, BHorizontalAlignment::Left),
+                        5);
+  float maxwidth = refresh_schedule_list();
+  best_width_ = (remove_button_->Frame().Width() * 2) + 45;
+  best_width_ = std::max(best_width_, maxwidth + 35);
+  best_width_ = std::max(best_width_, 400.0f);
 
-  auto helpButton =
+  auto help_button =
       std::make_unique<HelpButton>("menus.html", "#scheduled-transactions");
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical)
       .SetInsets(kUseDefaultSpacing)
-      .Add(std::move(listView))
+      .Add(std::move(list_view))
       .AddGroup(BOrientation::Horizontal)
       .AddGlue()
-      .Add(std::move(helpButton))
-      .Add(std::move(removeButton))
+      .Add(std::move(help_button))
+      .Add(std::move(remove_button))
       .End();
 }
 
@@ -113,44 +113,45 @@ ScheduleListView::~ScheduleListView() {}
 
 void ScheduleListView::AttachedToWindow() {
   BView::AttachedToWindow();
-  fListView->SetTarget(this);
-  fRemoveButton->SetTarget(this);
+  list_view_->SetTarget(this);
+  remove_button_->SetTarget(this);
 
-  Window()->ResizeTo(fBestWidth, Window()->Frame().Height());
-  fListView->MakeFocus(true);
+  Window()->ResizeTo(best_width_, Window()->Frame().Height());
+  list_view_->MakeFocus(true);
 }
 
 void ScheduleListView::MessageReceived(BMessage* msg) {
   switch (msg->what) {
-    case M_REMOVE_ITEM: {
-      int32 selection = fListView->IndexOf(fListView->CurrentSelection());
-      if (selection < 0 || selection >= static_cast<int32>(fTransList.size())) {
+    case m_remove_item: {
+      int32 selection = list_view_->IndexOf(list_view_->CurrentSelection());
+      if (selection < 0 ||
+          selection >= static_cast<int32>(trans_list_.size())) {
         break;
       }
 
       ScheduledTransData* data =
-          fTransList[static_cast<size_t>(selection)].get();
-      gDatabase.RemoveScheduledTransaction(data->GetID());
+          trans_list_[static_cast<size_t>(selection)].get();
+      database.remove_scheduled_transaction(data->get_id());
 
-      fTransList.erase(fTransList.begin() + selection);
+      trans_list_.erase(trans_list_.begin() + selection);
 
       // NewGUI port: the list gives the row back; dropping it deletes it
-      fListView->RemoveRow(fListView->CurrentSelection());
+      list_view_->RemoveRow(list_view_->CurrentSelection());
       break;
     }
-    case M_SELECTION: {
+    case m_selection: {
       gfx::Point where;
       uint32 buttons;
-      fListView->GetMouse(&where, &buttons);
+      list_view_->GetMouse(&where, &buttons);
       where.x += 2;  // to prevent occasional select
-      if (buttons & kSecondaryMouseButton) {
-        _ShowPopUpMenu(where);
+      if (buttons & secondary_mouse_button) {
+        show_pop_up_menu(where);
       }
 
       break;
     }
-    case M_CLOSE_CONTEXT: {
-      fShowingPopUpMenu = false;
+    case m_close_context: {
+      showing_pop_up_menu_ = false;
       break;
     }
     default: {
@@ -160,11 +161,11 @@ void ScheduleListView::MessageReceived(BMessage* msg) {
   }
 }
 
-float ScheduleListView::_RefreshScheduleList() {
-  fTransList.clear();
-  fListView->Clear();
+float ScheduleListView::refresh_schedule_list() {
+  trans_list_.clear();
+  list_view_->Clear();
 
-  CppSQLite3Query query = gDatabase.DBQuery(
+  CppSQLite3Query query = database.db_query(
       "SELECT COUNT(*) FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
       "a.accountid = "
       "b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
@@ -174,7 +175,7 @@ float ScheduleListView::_RefreshScheduleList() {
     return 0;
   }
 
-  int transcount = query.getIntField(0);
+  int transcount = query.get_int_field(0);
   query.finalize();
 
   if (transcount < 1) {
@@ -183,22 +184,22 @@ float ScheduleListView::_RefreshScheduleList() {
 
   std::vector<uint32> idlist(static_cast<size_t>(transcount));
 
-  query = gDatabase.DBQuery(
+  query = database.db_query(
       "SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
       "a.accountid = "
       "b.accountid WHERE b.status = \"open\" OR b.status = \"Open\";",
       "ScheduleListView::RefreshScheduleList: get transids");
   uint32 count = 0;
-  idlist[count] = static_cast<uint32>(query.getInt64Field(0));
-  query.nextRow();
+  idlist[count] = static_cast<uint32>(query.get_int64_field(0));
+  query.next_row();
 
   while (!query.eof()) {
-    uint32 value = static_cast<uint32>(query.getInt64Field(0));
+    uint32 value = static_cast<uint32>(query.get_int64_field(0));
     if (value != idlist[count]) {
       count++;
       idlist[count] = value;
     }
-    query.nextRow();
+    query.next_row();
   }
   query.finalize();
 
@@ -209,50 +210,50 @@ float ScheduleListView::_RefreshScheduleList() {
 
   for (uint32 i = 0; i <= count; i++) {
     auto sdata = std::make_unique<ScheduledTransData>();
-    if (!gDatabase.GetScheduledTransaction(idlist[i], *sdata)) {
+    if (!database.get_scheduled_transaction(idlist[i], *sdata)) {
       continue;
     }
 
-    float width = StringWidth(sdata->Payee());
+    float width = StringWidth(sdata->payee());
     maxwidth = std::max(maxwidth, width);
 
-    fTransList.push_back(std::move(sdata));
+    trans_list_.push_back(std::move(sdata));
   }
 
-  for (const auto& sdata : fTransList) {
-    auto newRow = std::make_unique<BRow>();
-    BRow* row = newRow.get();
-    fListView->AddRow(std::move(newRow));
+  for (const auto& sdata : trans_list_) {
+    auto new_row = std::make_unique<BRow>();
+    BRow* row = new_row.get();
+    list_view_->AddRow(std::move(new_row));
 
     std::string string;
-    Locale locale = sdata->GetAccount()->GetLocale();
-    locale.CurrencyToString(sdata->Amount().AbsoluteValue(), string);
+    Locale locale = sdata->get_account()->get_locale();
+    locale.currency_to_string(sdata->amount().absolute_value(), string);
 
-    row->SetField(std::make_unique<BStringField>(sdata->Payee()), 0);
+    row->SetField(std::make_unique<BStringField>(sdata->payee()), 0);
     row->SetField(std::make_unique<BStringField>(string), 1);
 
-    if (sdata->GetCount() > 0) {
-      string = std::to_string(sdata->GetCount());
+    if (sdata->get_count() > 0) {
+      string = std::to_string(sdata->get_count());
     } else {
       string = B_TRANSLATE("Unlimited");
     }
 
     row->SetField(std::make_unique<BStringField>(string), 2);
 
-    switch (sdata->GetInterval()) {
-      case SCHEDULED_WEEKLY: {
+    switch (sdata->get_interval()) {
+      case scheduled_weekly: {
         string = B_TRANSLATE("Weekly");
         break;
       }
-      case SCHEDULED_MONTHLY: {
+      case scheduled_monthly: {
         string = B_TRANSLATE("Monthly");
         break;
       }
-      case SCHEDULED_QUARTERLY: {
+      case scheduled_quarterly: {
         string = B_TRANSLATE("Quarterly");
         break;
       }
-      case SCHEDULED_ANNUALLY: {
+      case scheduled_annually: {
         string = B_TRANSLATE("Annually");
         break;
       }
@@ -266,32 +267,32 @@ float ScheduleListView::_RefreshScheduleList() {
     row->SetField(std::make_unique<BStringField>(string), 3);
 
     // next pay date
-    gDefaultLocale.DateToString(sdata->GetNextDueDate(), string);
+    default_locale.date_to_string(sdata->get_next_due_date(), string);
     row->SetField(std::make_unique<BStringField>(string), 4);
 
     // memo
-    row->SetField(std::make_unique<BStringField>(sdata->Memo()), 5);
+    row->SetField(std::make_unique<BStringField>(sdata->memo()), 5);
   }
 
-  fListView->ColumnAt(0)->SetWidth(maxwidth + 30);
-  return fListView->PreferredSize().w;
+  list_view_->ColumnAt(0)->SetWidth(maxwidth + 30);
+  return list_view_->PreferredSize().w;
 }
 
-void ScheduleListView::_ShowPopUpMenu(gfx::Point position) {
-  if (fShowingPopUpMenu || fListView->CountRows() == 0) {
+void ScheduleListView::show_pop_up_menu(gfx::Point position) {
+  if (showing_pop_up_menu_ || list_view_->CountRows() == 0) {
     return;
   }
 
   auto menu = std::make_unique<ScheduleContext>("PopUpMenu", BMessenger(this));
 
   menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Remove"), std::make_unique<BMessage>(M_REMOVE_ITEM)));
+      B_TRANSLATE("Remove"), std::make_unique<BMessage>(m_remove_item)));
   menu->SetTargetForItems(this);
   // NewGUI port: Go() is asynchronous; the menu sends M_CLOSE_CONTEXT when
   // it is destroyed after it closed (Haiku: SetAsyncAutoDestruct())
-  if (BPopUpMenu::Go(std::move(menu), fListView->ConvertToScreen(position),
+  if (BPopUpMenu::Go(std::move(menu), list_view_->ConvertToScreen(position),
                      {.autoInvoke = true})) {
-    fShowingPopUpMenu = true;
+    showing_pop_up_menu_ = true;
   }
 }
 
@@ -313,8 +314,8 @@ ScheduleListWindow::ScheduleListWindow(const gfx::Rect& frame)
 }
 
 ScheduleContext::ScheduleContext(const char* name, BMessenger target)
-    : BPopUpMenu(name, false, false), fTarget(std::move(target)) {}
+    : BPopUpMenu(name, false, false), target_(std::move(target)) {}
 
 ScheduleContext::~ScheduleContext() {
-  (void)fTarget.SendMessage(M_CLOSE_CONTEXT);
+  (void)target_.SendMessage(m_close_context);
 }

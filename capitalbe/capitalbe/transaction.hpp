@@ -19,36 +19,36 @@ class Account;
 #define TRANS_CLEARED 1
 #define TRANS_RECONCILED 2
 
-enum { TRANS_ATM = 0, TRANS_XFER, TRANS_DEP, TRANS_OTHER, TRANS_INIT };
+enum { trans_atm = 0, trans_xfer, trans_dep, trans_other, trans_init };
 
 typedef enum {
-  SCHEDULED_MONTHLY = 0,
-  SCHEDULED_WEEKLY,
-  SCHEDULED_QUARTERLY,
-  SCHEDULED_ANNUALLY,
-  SCHEDULED_UNKNOWN
+  scheduled_monthly = 0,
+  scheduled_weekly,
+  scheduled_quarterly,
+  scheduled_annually,
+  scheduled_unknown
 } TransactionInterval;
 
 class TransactionType {
  public:
-  TransactionType(const char* data) { SetType(data); }
+  TransactionType(const char* data) { set_type(data); }
 
-  void SetType(const char* data);
-  const char* Type() const { return fTypeData.c_str(); }
-  uint8 TypeCode() const { return fTypeCode; }
+  void set_type(const char* data);
+  const char* type() const { return type_data_.c_str(); }
+  uint8 type_code() const { return type_code_; }
 
  private:
-  uint8 fTypeCode;
-  std::string fTypeData;
+  uint8 type_code_;
+  std::string type_data_;
 };
 
 class Transaction {
  public:
   Transaction();
 
-  void SetID(const time_t& id) { fID = id; }
-  time_t GetID() const { return fID; }
+  void set_id(const time_t& id) { id_ = id; }
+  time_t get_id() const { return id_; }
 
  private:
-  bigtime_t fID;
+  std::int64_t id_;
 };

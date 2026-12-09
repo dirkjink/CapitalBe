@@ -15,7 +15,7 @@ class NumBox;
 class NumBoxFilter : public AutoTextControlFilter {
  public:
   NumBoxFilter(NumBox* box);
-  ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
+  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
 };
 
 class NumBox : public AutoTextControl {
@@ -25,16 +25,16 @@ class NumBox : public AutoTextControl {
          ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
                                   ngui::BViewFlag::Navigable);
 
-  bool Validate(bool alert = true);
+  bool validate(bool alert = true);
 
-  void UseTabFiltering(const bool& value) { fFilterTab = value; }
-  bool IsTabFiltering() const { return fFilterTab; }
+  void use_tab_filtering(const bool& value) { filter_tab_ = value; }
+  bool is_tab_filtering() const { return filter_tab_; }
 
-  void AllowNegatives(const bool& value);
-  bool AllowsNegatives() const { return fAllowNegatives; }
+  void allow_negatives(const bool& value);
+  bool allows_negatives() const { return allow_negatives_; }
 
  private:
   friend NumBoxFilter;
-  bool fFilterTab;
-  bool fAllowNegatives;
+  bool filter_tab_;
+  bool allow_negatives_;
 };

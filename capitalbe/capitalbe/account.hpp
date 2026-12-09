@@ -15,50 +15,50 @@
 
 #include <string>
 
-typedef enum { ACCOUNT_BANK = 0, ACCOUNT_CASH, ACCOUNT_CREDIT } AccountType;
+typedef enum { account_bank = 0, account_cash, account_credit } AccountType;
 
 class Account : public Notifier {
  public:
   Account(const char* name = NULL, const bool& isclosed = false);
   ~Account();
 
-  void SetName(const char* name);
-  const char* Name() const { return fName.c_str(); }
+  void set_name(const char* name);
+  const char* name() const { return name_.c_str(); }
 
-  void SetID(const uint32 id) { fID = id; }
-  uint32 GetID() const { return fID; }
+  void set_id(const uint32 id) { id_ = id; }
+  uint32 get_id() const { return id_; }
 
-  void SetClosed(const bool& value) { fClosed = value; }
-  bool IsClosed() const { return fClosed; }
+  void set_closed(const bool& value) { closed_ = value; }
+  bool is_closed() const { return closed_; }
 
-  uint32 CurrentTransaction() const { return fCurrentTransaction; }
-  bool SetCurrentTransaction(const uint32& id);
+  uint32 current_transaction() const { return current_transaction_; }
+  bool set_current_transaction(const uint32& id);
 
-  std::string AutocompleteCategory(const char* input);
-  std::string AutocompletePayee(const char* input);
+  std::string autocomplete_category(const char* input);
+  std::string autocomplete_payee(const char* input);
   // std::string AutocompleteType(const char* input);
 
-  Fixed Balance();
-  Fixed BalanceAt(const time_t& time);
-  Fixed BalanceAtTransaction(const time_t& time, const char* payee);
+  Fixed balance();
+  Fixed balance_at(const time_t& time);
+  Fixed balance_at_transaction(const time_t& time, const char* payee);
 
-  Locale GetLocale() const;
-  void SetLocale(const Locale& locale);
+  Locale get_locale() const;
+  void set_locale(const Locale& locale);
 
-  uint32 CountTransactions();
+  uint32 count_transactions();
 
-  void DoForEachTransaction(
-      void (*TransactionIteratorFunc)(const TransactionData&, void*),
+  void do_for_each_transaction(
+      void (*transaction_iterator_func)(const TransactionData&, void*),
       void* ptr);
 
-  void UseDefaultLocale(const bool& usedefault);
-  bool IsUsingDefaultLocale() const { return fUseDefaultLocale; }
+  void use_default_locale(const bool& usedefault);
+  bool is_using_default_locale() const { return use_default_locale_; }
 
  private:
-  std::string fName;
-  uint32 fID;
-  bool fClosed;
-  uint32 fCurrentTransaction;
-  Locale fLocale;
-  bool fUseDefaultLocale;
+  std::string name_;
+  uint32 id_;
+  bool closed_;
+  uint32 current_transaction_;
+  Locale locale_;
+  bool use_default_locale_;
 };

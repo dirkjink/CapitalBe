@@ -22,8 +22,8 @@ namespace {
 
 // Whether menus of \a window are open: in NewGUI they are popups of the window
 // and their keys pass its filters (Haiku: menus had windows of their own).
-bool MenusOpen(const BWindow* window) {
-  const auto containsMenu = [](const auto& self, const BView* view) -> bool {
+bool menus_open(const BWindow* window) {
+  const auto contains_menu = [](const auto& self, const BView* view) -> bool {
     if (dynamic_cast<const BMenu*>(view) != nullptr) {
       return true;
     }
@@ -35,7 +35,7 @@ bool MenusOpen(const BWindow* window) {
     return false;
   };
   for (int32 i = 0; i < window->CountPopups(); i++) {
-    if (containsMenu(containsMenu, window->PopupAt(i))) {
+    if (contains_menu(contains_menu, window->PopupAt(i))) {
       return true;
     }
   }
@@ -54,78 +54,79 @@ AutoTextControl::AutoTextControl(const char* name, const char* label,
                                  BViewFlags flags)
     : BTextControl(name != NULL ? name : "", label != NULL ? label : "",
                    text != NULL ? text : "", std::move(msg), flags),
-      fFilter(nullptr),
-      fWindowFilter(nullptr),
-      fCharLimit(0) {
-  SetFilter(std::make_unique<AutoTextControlFilter>(this));
+      filter_(nullptr),
+      window_filter_(nullptr),
+      char_limit_(0) {
+  set_filter(std::make_unique<AutoTextControlFilter>(this));
 }
 
-AutoTextControl::~AutoTextControl() { _RemoveFilter(); }
+AutoTextControl::~AutoTextControl() { remove_filter(); }
 
 void AutoTextControl::AttachedToWindow() {
   BTextControl::AttachedToWindow();
-  if (fFilter) {
-    _InstallFilter();
+  if (filter_) {
+    install_filter();
     // Haiku: BMessenger(NULL, Window()), the window's preferred handler,
     // its focus view: this control's text view, which passed the messages
     // on to the control and its parents. NewGUI's windows have no such
     // preferred handler, so the messages go to the control.
-    fFilter->SetMessenger(std::make_unique<BMessenger>(this));
+    filter_->set_messenger(std::make_unique<BMessenger>(this));
   }
 }
 
 void AutoTextControl::DetachedFromWindow() {
-  if (fFilter) {
-    fFilter->SetMessenger(nullptr);
-    _RemoveFilter();
+  if (filter_) {
+    filter_->set_messenger(nullptr);
+    remove_filter();
   }
   BTextControl::DetachedFromWindow();
 }
 
-void AutoTextControl::SetCharacterLimit(const uint32& limit) {
-  fCharLimit = limit;
+void AutoTextControl::set_character_limit(const uint32& limit) {
+  char_limit_ = limit;
 }
 
-uint32 AutoTextControl::GetCharacterLimit(const uint32& /*limit*/) {
-  return fCharLimit;
+uint32 AutoTextControl::get_character_limit(const uint32& /*limit*/) {
+  return char_limit_;
 }
 
-void AutoTextControl::SetFilter(std::unique_ptr<AutoTextControlFilter> filter) {
-  fFilter = std::move(filter);
-  if (Window() != nullptr && fWindowFilter == nullptr) {
-    _InstallFilter();
+void AutoTextControl::set_filter(
+    std::unique_ptr<AutoTextControlFilter> filter) {
+  filter_ = std::move(filter);
+  if (Window() != nullptr && window_filter_ == nullptr) {
+    install_filter();
   }
 }
 
-void AutoTextControl::_InstallFilter() {
-  if (fWindowFilter != nullptr || Window() == nullptr) {
+void AutoTextControl::install_filter() {
+  if (window_filter_ != nullptr || Window() == nullptr) {
     return;
   }
 
   // The window owns this filter; it hands the key-down messages to the
   // control's current filter.
-  fWindowFilter = Window()->AddCommonFilter(std::make_unique<BMessageFilter>(
+  window_filter_ = Window()->AddCommonFilter(std::make_unique<BMessageFilter>(
       kKeyDown, [this](BMessage* message, BHandler** target, BMessageFilter*) {
-        if (fFilter == nullptr) {
+        if (filter_ == nullptr) {
           return BFilterResult::Dispatch;
         }
-        return fFilter->Filter(message, target);
+        return filter_->Filter(message, target);
       }));
 }
 
-void AutoTextControl::_RemoveFilter() {
-  if (fWindowFilter != nullptr && Window() != nullptr) {
-    (void)Window()->RemoveCommonFilter(fWindowFilter);
+void AutoTextControl::remove_filter() {
+  if (window_filter_ != nullptr && Window() != nullptr) {
+    (void)Window()->RemoveCommonFilter(window_filter_);
   }
-  fWindowFilter = nullptr;
+  window_filter_ = nullptr;
 }
 
 AutoTextControlFilter::AutoTextControlFilter(AutoTextControl* box)
     : BMessageFilter(BMessageDelivery::Programmed, BMessageSource::Any,
                      kKeyDown),
-      fBox(box),
-      fCurrentMessage(NULL),
-      fMessenger(nullptr) {}
+      box_(box),
+      current_message_(NULL),
+      messenger_(nullptr) {}
 
 AutoTextControlFilter::~AutoTextControlFilter() {}
 
@@ -138,21 +139,21 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
 
   // NewGUI: key-down messages go to the window, which gives them to its
   // focus view (Haiku: the target was the focus view, "_input_")
-  BWindow* window = fBox->Window();
-  if (window == nullptr || window->CurrentFocus() != fBox->TextView() ||
-      MenusOpen(window)) {
+  BWindow* window = box_->Window();
+  if (window == nullptr || window->CurrentFocus() != box_->TextView() ||
+      menus_open(window)) {
     return BFilterResult::Dispatch;
   }
 
-  AutoTextControl* text = fBox;
+  AutoTextControl* text = box_;
 
-  fCurrentMessage = msg;
-  BFilterResult result = KeyFilter(rawchar, mod);
-  fCurrentMessage = NULL;
+  current_message_ = msg;
+  BFilterResult result = key_filter(rawchar, mod);
+  current_message_ = NULL;
 
-  if (fBox->fCharLimit && result == BFilterResult::Dispatch) {
+  if (box_->char_limit_ && result == BFilterResult::Dispatch) {
     // See to it that we still allow shortcut keys
-    if (HasModifier(mod, BModifier::Command)) {
+    if (has_modifier(mod, BModifier::Command)) {
       return BFilterResult::Dispatch;
     }
 
@@ -162,7 +163,7 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
     // so that UTF-8 characters count as well (isprint() of the first
     // byte rejected them)
     bool printable = rawchar >= 0x20 && rawchar != keys::kDelete;
-    if (printable && (uint32)CountChars(text->Text()) == text->fCharLimit) {
+    if (printable && (uint32)count_chars(text->Text()) == text->char_limit_) {
       return BFilterResult::Skip;
     }
   }
@@ -170,23 +171,23 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
   return result;
 }
 
-BFilterResult AutoTextControlFilter::KeyFilter(const int32& /*rawchar*/,
-                                               const int32& /*mod*/) {
-  if (fBox) {
-    (void)fBox->Invoke();
+BFilterResult AutoTextControlFilter::key_filter(const int32& /*rawchar*/,
+                                                const int32& /*mod*/) {
+  if (box_) {
+    (void)box_->Invoke();
   }
 
   return BFilterResult::Dispatch;
 }
 
-void AutoTextControlFilter::SendMessage(const BMessage& msg) {
-  if (fMessenger) {
-    (void)fMessenger->SendMessage(msg);
+void AutoTextControlFilter::send_message(const BMessage& msg) {
+  if (messenger_) {
+    (void)messenger_->SendMessage(msg);
   }
 }
 
-void AutoTextControlFilter::SetMessenger(std::unique_ptr<BMessenger> msgr) {
-  fMessenger = std::move(msgr);
+void AutoTextControlFilter::set_messenger(std::unique_ptr<BMessenger> msgr) {
+  messenger_ = std::move(msgr);
 }
 
-BMessenger* AutoTextControlFilter::GetMessenger() { return fMessenger.get(); }
+BMessenger* AutoTextControlFilter::get_messenger() { return messenger_.get(); }

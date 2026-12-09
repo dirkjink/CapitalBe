@@ -27,28 +27,28 @@ using namespace ngui;
 
 DateBoxFilter::DateBoxFilter(DateBox* box) : AutoTextControlFilter(box) {}
 
-BFilterResult DateBoxFilter::KeyFilter(const int32& key, const int32& mod) {
+BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
   // Here is where all the *real* work for a date box is done.
-  if (HasModifier(mod, BModifier::Command)) {
+  if (has_modifier(mod, BModifier::Command)) {
     return BFilterResult::Dispatch;
   }
 
   if (key == keys::kTab) {
-    if (!((DateBox*)TextControl())->IsTabFiltering()) {
+    if (!((DateBox*)text_control())->is_tab_filtering()) {
       return BFilterResult::Dispatch;
     }
 
-    if (HasModifier(mod, BModifier::Shift)) {
-      SendMessage(BMessage(M_PREVIOUS_FIELD));
+    if (has_modifier(mod, BModifier::Shift)) {
+      send_message(BMessage(m_previous_field));
     } else {
-      SendMessage(BMessage(M_NEXT_FIELD));
+      send_message(BMessage(m_next_field));
     }
     return BFilterResult::Skip;
   }
 
 #ifdef ENTER_NAVIGATION
   if (key == keys::kEnter) {
-    SendMessage(BMessage(M_ENTER_NAVIGATION));
+    send_message(BMessage(M_ENTER_NAVIGATION));
     return BFilterResult::Skip;
   }
 #endif
@@ -60,51 +60,51 @@ BFilterResult DateBoxFilter::KeyFilter(const int32& key, const int32& mod) {
   }
 
   int32 start, end;
-  DateBox* box = (DateBox*)TextControl();
+  DateBox* box = (DateBox*)text_control();
   box->TextView()->GetSelection(&start, &end);
 
   std::string string;
   if (key == keys::kUpArrow) {
     if (!box->Text().empty()) {
-      if (HasModifier(mod, BModifier::Shift)) {
-        box->fCurrentDate = IncrementDateByMonth(box->fCurrentDate);
+      if (has_modifier(mod, BModifier::Shift)) {
+        box->current_date_ = increment_date_by_month(box->current_date_);
       } else {
-        box->fCurrentDate = IncrementDateByDay(box->fCurrentDate);
+        box->current_date_ = increment_date_by_day(box->current_date_);
       }
     }
   } else if (key == keys::kDownArrow) {
     if (!box->Text().empty()) {
-      if (HasModifier(mod, BModifier::Shift)) {
-        box->fCurrentDate = DecrementDateByMonth(box->fCurrentDate);
+      if (has_modifier(mod, BModifier::Shift)) {
+        box->current_date_ = decrement_date_by_month(box->current_date_);
       } else {
-        box->fCurrentDate = DecrementDateByDay(box->fCurrentDate);
+        box->current_date_ = decrement_date_by_day(box->current_date_);
       }
     }
   } else if (key == keys::kPageUp) {
     if (!box->Text().empty()) {
-      box->fCurrentDate = IncrementDateByYear(box->fCurrentDate);
+      box->current_date_ = increment_date_by_year(box->current_date_);
     }
   } else if (key == keys::kPageDown) {
     if (!box->Text().empty()) {
-      box->fCurrentDate = DecrementDateByYear(box->fCurrentDate);
+      box->current_date_ = decrement_date_by_year(box->current_date_);
     }
   } else {
     return BFilterResult::Dispatch;
   }
 
-  gDefaultLocale.DateToString(box->fCurrentDate, string);
+  default_locale.date_to_string(box->current_date_, string);
   box->SetText(string);
   box->TextView()->SelectAll();
-  (void)TextControl()->Invoke();
+  (void)text_control()->Invoke();
   return BFilterResult::Skip;
 }
 
 DateBox::DateBox(const char* name, const char* label, const char* text,
                  std::unique_ptr<BMessage> msg, BViewFlags flags)
     : AutoTextControl(name, label, text, std::move(msg), flags),
-      fFilterTab(true) {
-  SetFilter(std::make_unique<DateBoxFilter>(this));
-  fCurrentDate = GetCurrentDate();
+      filter_tab_(true) {
+  set_filter(std::make_unique<DateBoxFilter>(this));
+  current_date_ = get_current_date();
 
   const char date_disallowed[] =
       "`~!@#$%^&*()_=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
@@ -117,20 +117,20 @@ DateBox::DateBox(const char* name, const char* label, const char* text,
 
   // Even though dates should have a limit of 10 characters, we want to give
   // the user a little elbow room. ;^)
-  SetCharacterLimit(15);
+  set_character_limit(15);
 }
 
-bool DateBox::Validate(const bool& alert) {
+bool DateBox::validate(const bool& alert) {
   std::string date;
   time_t tdate;
   if (Text().empty()) {
     std::string date;
-    gDefaultLocale.DateToString(fCurrentDate, date);
+    default_locale.date_to_string(current_date_, date);
     SetText(date);
-  } else if (gDefaultLocale.StringToDate(std::string(Text()).c_str(), tdate) !=
-             B_OK) {
+  } else if (default_locale.string_to_date(std::string(Text()).c_str(),
+                                           tdate) != Status::ok) {
     if (alert) {
-      ShowAlert(
+      show_alert(
           B_TRANSLATE("CapitalBe didn't understand the date you entered"),
           B_TRANSLATE(
               "CapitalBe understands lots of different ways of entering dates. "
@@ -141,12 +141,12 @@ bool DateBox::Validate(const bool& alert) {
     }
     return false;
   } else {
-    fCurrentDate = tdate;
-    gDefaultLocale.DateToString(fCurrentDate, date);
+    current_date_ = tdate;
+    default_locale.date_to_string(current_date_, date);
     SetText(date);
   }
 
-  bool valid = fCurrentDate > GetCurrentDate();
+  bool valid = current_date_ > get_current_date();
   MarkAsInvalid(valid);
 
   return true;

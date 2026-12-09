@@ -20,29 +20,29 @@ class Category {
   Category(const Category& from);
   ~Category();
 
-  void SetNameAt(const int32& index, const char* string);
-  void SetAmountAt(const int32& index, const Fixed& fixed);
-  void SetMemoAt(const int32& index, const char* string);
+  void set_name_at(const int32& index, const char* string);
+  void set_amount_at(const int32& index, const Fixed& fixed);
+  void set_memo_at(const int32& index, const char* string);
 
-  const char* NameAt(const int32& index) const;
-  const char* MemoAt(const int32& index) const;
-  Fixed AmountAt(const int32& index) const;
+  const char* name_at(const int32& index) const;
+  const char* memo_at(const int32& index) const;
+  Fixed amount_at(const int32& index) const;
 
-  bool AddItem(const char* name, const Fixed& amount, const char* memo = NULL);
-  bool HasItem(const char* name);
-  bool RemoveItem(const char* name);
-  bool RemoveItem(const int32& index);
+  bool add_item(const char* name, const Fixed& amount, const char* memo = NULL);
+  bool has_item(const char* name);
+  bool remove_item(const char* name);
+  bool remove_item(const int32& index);
 
-  int32 CountItems() const { return static_cast<int32>(fList.size()); }
+  int32 count_items() const { return static_cast<int32>(list_.size()); }
 
   // Appends the XML of the category to \a out (the original wrote it to a
   // BFile).
-  void Flatten(std::string& out);
-  void PrintToStream() const;
-  void Sort();
+  void flatten(std::string& out);
+  void print_to_stream() const;
+  void sort();
 
   Category& operator=(const Category& from);
-  void MakeEmpty();
+  void make_empty();
 
  private:
   class CatItem {
@@ -65,7 +65,7 @@ class Category {
     std::string memo;
   };
 
-  static int CompareCatItem(const CatItem* item1, const CatItem* item2);
-  CatItem* _ItemAt(const int32& index) const;
-  std::vector<std::unique_ptr<Category::CatItem>> fList;
+  static int compare_cat_item(const CatItem* item1, const CatItem* item2);
+  CatItem* item_at(const int32& index) const;
+  std::vector<std::unique_ptr<Category::CatItem>> list_;
 };

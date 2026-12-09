@@ -10,14 +10,14 @@
 
 #include <capitalbe/auto_text_control.hpp>
 
-enum { M_PAYEE_AUTOCOMPLETE = 'acpy' };
+enum { m_payee_autocomplete = 'acpy' };
 
 class PayeeBox;
 
 class PayeeBoxFilter : public AutoTextControlFilter {
  public:
   PayeeBoxFilter(PayeeBox* box);
-  ngui::BFilterResult KeyFilter(const int32& key, const int32& mod) override;
+  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
 };
 
 class PayeeBox : public AutoTextControl {
@@ -27,7 +27,7 @@ class PayeeBox : public AutoTextControl {
            ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
                                     ngui::BViewFlag::Navigable);
 
-  bool Validate(const bool& showalert = true);
+  bool validate(const bool& showalert = true);
 
  private:
   friend PayeeBoxFilter;

@@ -21,23 +21,23 @@
 #define STRACE(x) /* nothing */
 #endif
 
-Transaction::Transaction() : fID(0) {}
+Transaction::Transaction() : id_(0) {}
 
-void TransactionType::SetType(const char* data) {
+void TransactionType::set_type(const char* data) {
   if (!data) {
-    fTypeCode = TRANS_INIT;
-    fTypeData = "";
+    type_code_ = trans_init;
+    type_data_ = "";
     return;
   }
 
-  fTypeData = data;
-  if (ICompare(fTypeData, "ATM") == 0) {
-    fTypeCode = TRANS_ATM;
-  } else if (ICompare(fTypeData, "DEP") == 0) {
-    fTypeCode = TRANS_DEP;
-  } else if (ICompare(fTypeData, "XFER") == 0) {
-    fTypeCode = TRANS_XFER;
+  type_data_ = data;
+  if (i_compare(type_data_, "ATM") == 0) {
+    type_code_ = trans_atm;
+  } else if (i_compare(type_data_, "DEP") == 0) {
+    type_code_ = trans_dep;
+  } else if (i_compare(type_data_, "XFER") == 0) {
+    type_code_ = trans_xfer;
   } else {
-    fTypeCode = TRANS_OTHER;
+    type_code_ = trans_other;
   }
 }

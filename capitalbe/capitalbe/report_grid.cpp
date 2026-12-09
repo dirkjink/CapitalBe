@@ -14,119 +14,119 @@
 #include <stdio.h>
 
 ReportGrid::ReportGrid(const uint32& width, const uint32& height)
-    : fWidth(width) {
-  fList.reserve(20);
+    : width_(width) {
+  list_.reserve(20);
   for (uint32 i = 0; i < height; i++) {
-    AddItem();
+    add_item();
   }
 }
 
 ReportGrid::~ReportGrid() {}
 
 // NewGUI port: BObjectList::ItemAt() returned NULL for an index out of range.
-ReportGrid::GridRecord* ReportGrid::_RecordAt(const int32& index) const {
-  if (index < 0 || index >= CountItems()) {
+ReportGrid::GridRecord* ReportGrid::record_at(const int32& index) const {
+  if (index < 0 || index >= count_items()) {
     return NULL;
   }
-  return fList[static_cast<size_t>(index)].get();
+  return list_[static_cast<size_t>(index)].get();
 }
 
-const char* ReportGrid::RowTitle(const int32& index) {
-  ReportGrid::GridRecord* record = _RecordAt(index);
+const char* ReportGrid::row_title(const int32& index) {
+  ReportGrid::GridRecord* record = record_at(index);
 
-  return (record) ? record->Title() : NULL;
+  return (record) ? record->title() : NULL;
 }
 
-void ReportGrid::SetRowTitle(const int32& index, const char* title) {
-  ReportGrid::GridRecord* record = _RecordAt(index);
+void ReportGrid::set_row_title(const int32& index, const char* title) {
+  ReportGrid::GridRecord* record = record_at(index);
 
   if (record) {
-    record->SetTitle(title);
+    record->set_title(title);
   }
 }
 
-int32 ReportGrid::FindTitle(const char* title) {
-  if (!title || fList.empty()) {
+int32 ReportGrid::find_title(const char* title) {
+  if (!title || list_.empty()) {
     return -1;
   }
 
-  for (int32 i = 0; i < CountItems(); i++) {
-    ReportGrid::GridRecord* record = fList[static_cast<size_t>(i)].get();
-    if (strcmp(record->Title(), title) == 0) {
+  for (int32 i = 0; i < count_items(); i++) {
+    ReportGrid::GridRecord* record = list_[static_cast<size_t>(i)].get();
+    if (strcmp(record->title(), title) == 0) {
       return i;
     }
   }
   return -1;
 }
 
-status_t ReportGrid::ValueAt(const uint32& x, const uint32& y, Fixed& fixed) {
-  if (y >= (uint32)fList.size() || x >= fWidth) {
-    return B_ERROR;
+Status ReportGrid::value_at(const uint32& x, const uint32& y, Fixed& fixed) {
+  if (y >= (uint32)list_.size() || x >= width_) {
+    return Status::error;
   }
 
-  ReportGrid::GridRecord* record = fList[y].get();
+  ReportGrid::GridRecord* record = list_[y].get();
 
   if (!record) {
-    return B_ERROR;
+    return Status::error;
   }
 
-  return record->ValueAt(x, fixed);
+  return record->value_at(x, fixed);
 }
 
-status_t ReportGrid::SetValue(const uint32& x, const uint32& y,
-                              const Fixed& fixed) {
-  if (y >= (uint32)fList.size() || x >= fWidth) {
-    return B_ERROR;
+Status ReportGrid::set_value(const uint32& x, const uint32& y,
+                             const Fixed& fixed) {
+  if (y >= (uint32)list_.size() || x >= width_) {
+    return Status::error;
   }
 
-  ReportGrid::GridRecord* record = fList[y].get();
+  ReportGrid::GridRecord* record = list_[y].get();
 
   if (!record) {
-    return B_ERROR;
+    return Status::error;
   }
 
-  return record->SetValue(x, fixed);
+  return record->set_value(x, fixed);
 }
 
-bool ReportGrid::CompareGridrecord(
+bool ReportGrid::compare_gridrecord(
     const std::unique_ptr<ReportGrid::GridRecord>& item1,
     const std::unique_ptr<ReportGrid::GridRecord>& item2) {
-  return strcmp(item1->Title(), item2->Title()) < 0;
+  return strcmp(item1->title(), item2->title()) < 0;
 }
 
-void ReportGrid::AddItem(const int32& index) {
-  if (index < 0 || index > CountItems()) {
-    fList.push_back(std::make_unique<ReportGrid::GridRecord>(fWidth));
+void ReportGrid::add_item(const int32& index) {
+  if (index < 0 || index > count_items()) {
+    list_.push_back(std::make_unique<ReportGrid::GridRecord>(width_));
   } else {
-    fList.insert(fList.begin() + index,
-                 std::make_unique<ReportGrid::GridRecord>(fWidth));
+    list_.insert(list_.begin() + index,
+                 std::make_unique<ReportGrid::GridRecord>(width_));
   }
 }
 
-void ReportGrid::RemoveItem(const int32& index) {
-  if (index >= 0 && index < CountItems()) {
-    fList.erase(fList.begin() + index);
+void ReportGrid::remove_item(const int32& index) {
+  if (index >= 0 && index < count_items()) {
+    list_.erase(list_.begin() + index);
   }
 }
 
-void ReportGrid::MakeEmpty() { fList.clear(); }
+void ReportGrid::make_empty() { list_.clear(); }
 
-void ReportGrid::Sort() {
-  std::stable_sort(fList.begin(), fList.end(), CompareGridrecord);
+void ReportGrid::sort() {
+  std::stable_sort(list_.begin(), list_.end(), compare_gridrecord);
 }
 
-void ReportGrid::PrintToStream() {
-  if (CountItems() == 0) {
+void ReportGrid::print_to_stream() {
+  if (count_items() == 0) {
     printf("Grid is empty\n");
   } else {
-    for (int32 i = 0; i < CountItems(); i++) {
-      ReportGrid::GridRecord* item = fList[static_cast<size_t>(i)].get();
+    for (int32 i = 0; i < count_items(); i++) {
+      ReportGrid::GridRecord* item = list_[static_cast<size_t>(i)].get();
 
-      printf("Row %" PRId32 ": %s ", i, item->Title());
-      for (uint32 j = 0; j < fWidth; j++) {
+      printf("Row %" PRId32 ": %s ", i, item->title());
+      for (uint32 j = 0; j < width_; j++) {
         Fixed f;
-        item->ValueAt(j, f);
-        printf("%.2f ", f.AsFloat());
+        item->value_at(j, f);
+        printf("%.2f ", f.as_float());
       }
       printf("\n");
     }
@@ -137,25 +137,25 @@ void ReportGrid::PrintToStream() {
 //------------------------------------------------------------------------------
 
 ReportGrid::GridRecord::GridRecord(const uint32& size, const char* title)
-    : fList(size), fTitle(title != NULL ? title : "") {}
+    : list_(size), title_(title != NULL ? title : "") {}
 
 ReportGrid::GridRecord::~GridRecord() {}
 
-status_t ReportGrid::GridRecord::ValueAt(const uint32& index, Fixed& fixed) {
-  if (index >= fList.size()) {
-    return B_ERROR;
+Status ReportGrid::GridRecord::value_at(const uint32& index, Fixed& fixed) {
+  if (index >= list_.size()) {
+    return Status::error;
   }
 
-  fixed = fList[index];
-  return B_OK;
+  fixed = list_[index];
+  return Status::ok;
 }
 
-status_t ReportGrid::GridRecord::SetValue(const uint32& index,
-                                          const Fixed& fixed) {
-  if (index >= fList.size()) {
-    return B_ERROR;
+Status ReportGrid::GridRecord::set_value(const uint32& index,
+                                         const Fixed& fixed) {
+  if (index >= list_.size()) {
+    return Status::error;
   }
 
-  fList[index] = fixed;
-  return B_OK;
+  list_[index] = fixed;
+  return Status::ok;
 }

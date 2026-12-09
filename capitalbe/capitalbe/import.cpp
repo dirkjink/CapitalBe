@@ -55,107 +55,107 @@ bool debuggerflag = false;
 
 // NewGUI port: TextFile's ReadLine() and IsEOF() for a std::istream. As
 // with TextFile, the end of the file is reached once a line was read past it.
-static std::string ReadLine(std::istream& file) {
+static std::string read_line(std::istream& file) {
   std::string line;
   std::getline(file, line);
   return line;
 }
 
-static bool IsEOF(std::istream& file) { return !file.good(); }
+static bool is_eof(std::istream& file) { return !file.good(); }
 
 // BString::ReplaceFirst()
-static void ReplaceFirst(std::string& string, const char* from,
-                         const char* to) {
+static void replace_first(std::string& string, const char* from,
+                          const char* to) {
   if (const auto at = string.find(from); at != std::string::npos) {
     string.replace(at, strlen(from), to);
   }
 }
 
-std::string ReadCategories(std::vector<std::unique_ptr<Category>>& list,
-                           std::istream& file);
-std::string ReadTransactions(Account* account, std::istream& file);
-std::string ReadAccounts(std::vector<Account*>& list, std::istream& file);
+std::string read_categories(std::vector<std::unique_ptr<Category>>& list,
+                            std::istream& file);
+std::string read_transactions(Account* account, std::istream& file);
+std::string read_accounts(std::vector<Account*>& list, std::istream& file);
 
-std::string DateToQIFDate(const time_t& date);
-time_t QIFDateToDate(const std::string& date);
-std::string MakeCategoryString(const std::vector<std::string>& list,
-                               const bool& isexpense);
+std::string date_to_qif_date(const time_t& date);
+time_t qif_date_to_date(const std::string& date);
+std::string make_category_string(const std::vector<std::string>& list,
+                                 const bool& isexpense);
 
-bool ImportQIF(const std::filesystem::path& path) {
+bool import_qif(const std::filesystem::path& path) {
   std::ifstream file(path, std::ios::binary);
-  return ImportQIF(file);
+  return import_qif(file);
 }
 
 // NewGUI port: from a stream, so that the fuzz target (import.fuzz.cpp)
 // can feed it without a file
-bool ImportQIF(std::istream& file) {
+bool import_qif(std::istream& file) {
   STRACE(("Importing QIF file\n"));
   std::vector<std::unique_ptr<Category>> catlist;
   std::vector<Account*> accountlist;
   int32 accountindex = 0;
-  bool importSuccess = false;
+  bool import_success = false;
 
-  std::string string = ReadLine(file);
+  std::string string = read_line(file);
 
-  while (!IsEOF(file)) {
+  while (!is_eof(file)) {
     Account* currentaccount;
     std::string accountname;
 
-    if (CountChars(string) < 1) {
+    if (count_chars(string) < 1) {
       break;
     }
 
-    RemoveAll(string, "\r");
+    remove_all(string, "\r");
 
     if (string.find("!Type:Cat") != std::string::npos) {
-      string = ReadCategories(catlist, file);
-      importSuccess = true;
+      string = read_categories(catlist, file);
+      import_success = true;
     } else if (string.find("!Type:Bank") != std::string::npos) {
       STRACE(("Bank Account\n"));
       accountindex++;
       accountname =
-          Format("<%s %i>", B_TRANSLATE("Bank account"), accountindex);
+          format("<%s %i>", B_TRANSLATE("Bank account"), accountindex);
 
       currentaccount =
-          gDatabase.AddAccount(accountname.c_str(), ACCOUNT_BANK, "Open");
-      string = ReadTransactions(currentaccount, file);
-      importSuccess = true;
+          database.add_account(accountname.c_str(), account_bank, "Open");
+      string = read_transactions(currentaccount, file);
+      import_success = true;
     } else if (string.find("!Type:Cash") != std::string::npos) {
       accountindex++;
       accountname =
-          Format("<%s %i>", B_TRANSLATE("Cash account"), accountindex);
+          format("<%s %i>", B_TRANSLATE("Cash account"), accountindex);
 
       currentaccount =
-          gDatabase.AddAccount(accountname.c_str(), ACCOUNT_CASH, "Open");
-      string = ReadTransactions(currentaccount, file);
-      importSuccess = true;
+          database.add_account(accountname.c_str(), account_cash, "Open");
+      string = read_transactions(currentaccount, file);
+      import_success = true;
     } else if (string.find("!Type:CCard") != std::string::npos) {
       accountindex++;
       accountname =
-          Format("<%s %i>", B_TRANSLATE("Credit card account"), accountindex);
+          format("<%s %i>", B_TRANSLATE("Credit card account"), accountindex);
 
       currentaccount =
-          gDatabase.AddAccount(accountname.c_str(), ACCOUNT_CREDIT, "Open");
-      string = ReadTransactions(currentaccount, file);
-      importSuccess = true;
+          database.add_account(accountname.c_str(), account_credit, "Open");
+      string = read_transactions(currentaccount, file);
+      import_success = true;
     } else {
       //          STRACE(("Line %s\n",string.String()));
-      string = ReadLine(file);
+      string = read_line(file);
     }
   }
 
-  return importSuccess;
+  return import_success;
 }
 
-std::string ReadCategories(
+std::string read_categories(
     [[maybe_unused]] std::vector<std::unique_ptr<Category>>& list,
     std::istream& file) {
   STRACE(("Importing category list\n"));
-  std::string catdata = ReadLine(file);
-  RemoveAll(catdata, "\r");
+  std::string catdata = read_line(file);
+  remove_all(catdata, "\r");
 
   Category* cat = new Category();
-  while (catdata[0] != '!' && !IsEOF(file)) {
+  while (catdata[0] != '!' && !is_eof(file)) {
     /*      switch(catdata.ByteAt(0))
                 {
                     case 'N':
@@ -189,33 +189,33 @@ std::string ReadCategories(
                         break;
                 }
         */
-    catdata = ReadLine(file);
-    RemoveAll(catdata, "\r");
+    catdata = read_line(file);
+    remove_all(catdata, "\r");
   }
   delete cat;
   // STRACE(("Added %i categories\n", list.CountItems()));
   return catdata;
 }
 
-std::string ReadAccounts(std::vector<Account*>& list, std::istream& file) {
+std::string read_accounts(std::vector<Account*>& list, std::istream& file) {
   STRACE(("Importing accounts\n"));
-  std::string accdata = ReadLine(file);
+  std::string accdata = read_line(file);
 
   std::string accname = "";
 
-  while (accdata[0] != '!' && !IsEOF(file)) {
-    RemoveAll(accdata, "\r");
+  while (accdata[0] != '!' && !is_eof(file)) {
+    remove_all(accdata, "\r");
     switch (accdata[0]) {
       case 'N': {
         accname = accdata.c_str() + 1;
         break;
       }
       case '^': {
-        if (CountChars(accname) < 1) {
+        if (count_chars(accname) < 1) {
           break;
         }
 
-        Account* acc = gDatabase.AddAccount(accname.c_str(), ACCOUNT_BANK);
+        Account* acc = database.add_account(accname.c_str(), account_bank);
         list.push_back(acc);
         accname = "";
         break;
@@ -224,25 +224,25 @@ std::string ReadAccounts(std::vector<Account*>& list, std::istream& file) {
         break;
     }
 
-    accdata = ReadLine(file);
+    accdata = read_line(file);
   }
   return accdata;
 }
 
-std::string ReadTransactions(Account* account, std::istream& file) {
-  gDatabase.SetNotify(false);
-  gDatabase.DBCommand("BEGIN EXCLUSIVE", "Import:Turn off autocommit");
+std::string read_transactions(Account* account, std::istream& file) {
+  database.set_notify(false);
+  database.db_command("BEGIN EXCLUSIVE", "Import:Turn off autocommit");
   STRACE(("Importing bank transactions to %s\n",
-          account ? account->Name() : "<unnamed>"));
+          account ? account->name() : "<unnamed>"));
 
   TransactionData data;
-  data.SetAccount(account);
+  data.set_account(account);
 
-  std::string transdata = ReadLine(file);
+  std::string transdata = read_line(file);
 
   bool splitmode = false;
-  while (transdata[0] != '!' && !IsEOF(file)) {
-    RemoveAll(transdata, "\r");
+  while (transdata[0] != '!' && !is_eof(file)) {
+    remove_all(transdata, "\r");
 
     switch (transdata[0]) {
       case 'D': {
@@ -251,45 +251,45 @@ std::string ReadTransactions(Account* account, std::istream& file) {
         // StringToDate - MM/DD/YY. The other is downright
         // funky: MM/DD/' F . F is an offset from the year 2000,
         // so a line reading D1/23' 5 is 1/23/2005.
-        RemoveFirst(transdata, "D");
-        ReplaceFirst(transdata, "' ", "/200");
-        ReplaceFirst(transdata, "'", "/20");
-        data.SetDate(QIFDateToDate(transdata));
+        remove_first(transdata, "D");
+        replace_first(transdata, "' ", "/200");
+        replace_first(transdata, "'", "/20");
+        data.set_date(qif_date_to_date(transdata));
         break;
       }
       case 'C': {
         // apparently a check can be cleared or not - no reconciliation
         // done :/
-        data.SetStatus(TRANS_RECONCILED);
+        data.set_status(TRANS_RECONCILED);
         break;
       }
       case 'M': {
-        data.SetMemo(transdata.c_str() + 1);
+        data.set_memo(transdata.c_str() + 1);
         break;
       }
       case 'N': {
-        data.SetType(transdata.c_str() + 1);
+        data.set_type(transdata.c_str() + 1);
         break;
       }
       case 'P': {
         // Payee
-        data.SetPayee(transdata.c_str() + 1);
+        data.set_payee(transdata.c_str() + 1);
         break;
       }
       case 'S': {
         if (splitmode == false) {
-          data.SetCategory("");
+          data.set_category("");
           splitmode = true;
         }
 
-        std::string splitamount = ReadLine(file);
+        std::string splitamount = read_line(file);
         std::string splitmemo;
         if (splitamount[0] == 'E') {
           splitmemo = splitamount.c_str() + 1;
-          RemoveAll(splitmemo, "\r");
+          remove_all(splitmemo, "\r");
 
-          splitamount = ReadLine(file);
-          RemoveAll(splitamount, "\r");
+          splitamount = read_line(file);
+          remove_all(splitamount, "\r");
         }
 
         if (splitamount[0] != '$') {
@@ -297,14 +297,14 @@ std::string ReadTransactions(Account* account, std::istream& file) {
         }
 
         Fixed splitfixed;
-        if (gCurrentLocale.StringToCurrency(splitamount.c_str() + 1,
-                                            splitfixed) != B_OK) {
+        if (current_locale.string_to_currency(splitamount.c_str() + 1,
+                                              splitfixed) != Status::ok) {
           break;
         }
 
-        data.AddCategory(transdata.c_str() + 1, splitfixed, false);
-        if (CountChars(splitmemo) > 0) {
-          data.SetMemoAt(data.CountCategories() - 1, splitmemo.c_str());
+        data.add_category(transdata.c_str() + 1, splitfixed, false);
+        if (count_chars(splitmemo) > 0) {
+          data.set_memo_at(data.count_categories() - 1, splitmemo.c_str());
         }
 
         break;
@@ -312,58 +312,59 @@ std::string ReadTransactions(Account* account, std::istream& file) {
       case 'U':
       case 'T': {
         Fixed amount;
-        if (gCurrentLocale.StringToCurrency(transdata.c_str() + 1, amount) ==
-            B_OK) {
-          data.SetAmount(amount);
+        if (current_locale.string_to_currency(transdata.c_str() + 1, amount) ==
+            Status::ok) {
+          data.set_amount(amount);
         }
 
-        if (amount.IsPositive()) {
-          data.SetType("DEP");
-        } else if (data.Type().TypeCode() == TRANS_INIT) {
-          data.SetType("ATM");
+        if (amount.is_positive()) {
+          data.set_type("DEP");
+        } else if (data.type().type_code() == trans_init) {
+          data.set_type("ATM");
         }
         break;
       }
       case 'L': {
         // Category
-        data.SetCategory(transdata.c_str() + 1);
+        data.set_category(transdata.c_str() + 1);
         break;
       }
       case '^': {
-        if (strlen(data.Payee()) < 1) {
+        if (strlen(data.payee()) < 1) {
           // There shouldn't be a transaction without a payee. Apparently,
           // though, things aren't so pretty, necessarily. We will handle this
           // with two conditions - skip the thing entirely if the amount is 0
           // and use [No Payee Entered] otherwise
-          if (data.Amount().AsLong() == 0) {
+          if (data.amount().as_long() == 0) {
             break;
           } else {
-            data.SetPayee(B_TRANSLATE("<No payee entered>"));
+            data.set_payee(B_TRANSLATE("<No payee entered>"));
           }
         }
 
-        if (data.CountCategories() < 1) {
-          data.SetCategory(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
+        if (data.count_categories() < 1) {
+          data.set_category(
+              B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
         }
 
-        gDatabase.AddTransaction(data);
-        STRACE(("Added transaction %s\n", data.Payee()));
-        data.MakeEmpty();
-        data.SetAccount(account);
+        database.add_transaction(data);
+        STRACE(("Added transaction %s\n", data.payee()));
+        data.make_empty();
+        data.set_account(account);
         splitmode = false;
         break;
       }
       default:
         break;
     }
-    transdata = ReadLine(file);
+    transdata = read_line(file);
   }
-  gDatabase.SetNotify(true);
-  gDatabase.DBCommand("COMMIT", "turn on autocommit");
+  database.set_notify(true);
+  database.db_command("COMMIT", "turn on autocommit");
   return transdata;
 }
 
-bool ExportQIF(const std::filesystem::path& path) {
+bool export_qif(const std::filesystem::path& path) {
   std::ofstream file(path, std::ios::binary | std::ios::trunc);
   if (!file) {
     return false;
@@ -375,15 +376,15 @@ bool ExportQIF(const std::filesystem::path& path) {
 
   // Export categories and budget
   std::vector<std::string> incomelist, expenselist;
-  query = gDatabase.DBQuery("SELECT * FROM categorylist ORDER BY name",
+  query = database.db_query("SELECT * FROM categorylist ORDER BY name",
                             "ExportQIF:get category list");
   while (!query.eof()) {
-    if (query.getIntField(1) == 1) {
-      incomelist.push_back(query.getStringField(0));
+    if (query.get_int_field(1) == 1) {
+      incomelist.push_back(query.get_string_field(0));
     } else {
-      expenselist.push_back(query.getStringField(0));
+      expenselist.push_back(query.get_string_field(0));
     }
-    query.nextRow();
+    query.next_row();
   }
   query.finalize();
 
@@ -391,56 +392,56 @@ bool ExportQIF(const std::filesystem::path& path) {
     text += "!Type:Cat\n";
   }
 
-  text += MakeCategoryString(incomelist, false);
-  text += MakeCategoryString(expenselist, true);
+  text += make_category_string(incomelist, false);
+  text += make_category_string(expenselist, true);
 
-  if (CountChars(text) > 0) {
+  if (count_chars(text) > 0) {
     file.write(text.data(), static_cast<std::streamsize>(text.size()));
   }
   text = "";
 
   // Export account list
   text += "!Account\n";
-  for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
-    Account* account = gDatabase.AccountAt(i);
-    text += std::string("N") + account->Name() + "\nBank\n^\n";
+  for (int32 i = 0; i < database.count_accounts(); i++) {
+    Account* account = database.account_at(i);
+    text += std::string("N") + account->name() + "\nBank\n^\n";
   }
 
   file.write(text.data(), static_cast<std::streamsize>(text.size()));
   text = "";
 
   // Export accounts
-  for (int32 i = 0; i < gDatabase.CountAccounts(); i++) {
-    Account* account = gDatabase.AccountAt(i);
-    text += std::string("!Account\n") + "N" + account->Name() +
+  for (int32 i = 0; i < database.count_accounts(); i++) {
+    Account* account = database.account_at(i);
+    text += std::string("!Account\n") + "N" + account->name() +
             "\nTBank\n^\n!Type:Bank\n";
 
     command = "SELECT * FROM account_";
-    command += std::to_string(account->GetID()) + " ORDER BY date;";
-    query = gDatabase.DBQuery(command.c_str(),
+    command += std::to_string(account->get_id()) + " ORDER BY date;";
+    query = database.db_query(command.c_str(),
                               "ExportQIF:get transactions from accounts");
 
     while (!query.eof()) {
-      time_t date = query.getInt64Field(2);
-      text += "D" + DateToQIFDate(date) + "\n";
+      time_t date = query.get_int64_field(2);
+      text += "D" + date_to_qif_date(date) + "\n";
 
-      int64 amount = query.getInt64Field(5);
+      int64 amount = query.get_int64_field(5);
       Fixed fixed(amount, true);
       std::string temp;
-      gDefaultLocale.CurrencyToString(fixed, temp);
-      RemoveFirst(temp, gDefaultLocale.CurrencySymbol());
+      default_locale.currency_to_string(fixed, temp);
+      remove_first(temp, default_locale.currency_symbol());
       text.append("U").append(temp).append("\nT").append(temp).append("\n");
 
-      text += std::string("N") + query.getStringField(3) + "\n";
-      text += std::string("P") + query.getStringField(4) + "\n";
+      text += std::string("N") + query.get_string_field(3) + "\n";
+      text += std::string("P") + query.get_string_field(4) + "\n";
 
-      temp = query.getStringField(7);
-      if (CountChars(temp) > 0) {
+      temp = query.get_string_field(7);
+      if (count_chars(temp) > 0) {
         text += "M" + temp + "\n";
       }
 
-      text += std::string("L") + query.getStringField(6) + "\n^\n";
-      query.nextRow();
+      text += std::string("L") + query.get_string_field(6) + "\n^\n";
+      query.next_row();
     }
     file.write(text.data(), static_cast<std::streamsize>(text.size()));
     text = "";
@@ -452,7 +453,7 @@ bool ExportQIF(const std::filesystem::path& path) {
   return true;
 }
 
-std::string DateToQIFDate(const time_t& date) {
+std::string date_to_qif_date(const time_t& date) {
   struct tm* timestruct;
 
   timestruct = localtime(&date);
@@ -481,7 +482,7 @@ std::string DateToQIFDate(const time_t& date) {
   return qifdate;
 }
 
-time_t QIFDateToDate(const std::string& date) {
+time_t qif_date_to_date(const std::string& date) {
   // BString::Split("/", true, list): the parts between the slashes
   std::vector<std::string> list;
   std::string::size_type start = 0;
@@ -504,8 +505,8 @@ time_t QIFDateToDate(const std::string& date) {
   return mktime(timestruct);
 }
 
-std::string MakeCategoryString(const std::vector<std::string>& list,
-                               const bool& isexpense) {
+std::string make_category_string(const std::vector<std::string>& list,
+                                 const bool& isexpense) {
   std::string text;
   CppSQLite3Query query;
 
@@ -519,24 +520,24 @@ std::string MakeCategoryString(const std::vector<std::string>& list,
     // See if the category is in the budget and, if so, write it to disk if
     // nonzero
     BudgetEntry entry;
-    if (gDatabase.GetBudgetEntry(unescaped.c_str(), entry)) {
+    if (database.get_budget_entry(unescaped.c_str(), entry)) {
       Fixed f = entry.amount;
 
       [[maybe_unused]] bool error = false;
       switch (entry.period) {
-        case BUDGET_WEEKLY: {
+        case budget_weekly: {
           f *= 52;
           f /= 12;
           break;
         }
-        case BUDGET_MONTHLY: {
+        case budget_monthly: {
           break;
         }
-        case BUDGET_QUARTERLY: {
+        case budget_quarterly: {
           f /= 3;
           break;
         }
-        case BUDGET_ANNUALLY: {
+        case budget_annually: {
           f /= 12;
           break;
         }
@@ -547,8 +548,8 @@ std::string MakeCategoryString(const std::vector<std::string>& list,
       }
 
       std::string temp;
-      gDefaultLocale.CurrencyToString(f, temp);
-      RemoveFirst(temp, gDefaultLocale.CurrencySymbol());
+      default_locale.currency_to_string(f, temp);
+      remove_first(temp, default_locale.currency_symbol());
       temp.insert(0, "B");
       temp += "\n";
 
