@@ -19,6 +19,7 @@
 #include <ngui/TextView.h>
 
 #include <string>
+#include <string_view>
 
 using namespace ngui;
 
@@ -54,13 +55,11 @@ CurrencyBox::CurrencyBox(const char* name, const char* label, const char* text,
     : NavTextBox(name, label, text, std::move(msg), flags) {
   set_filter(std::make_unique<CurrencyBoxFilter>(this));
 
-  const char amount_disallowed[] =
+  constexpr std::string_view amount_disallowed =
       " `~!@#%^&*()_-+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
       "ZXCVBNM<>?/qwertyuiopasdfghjklzxcvbnm";
-  int32 i = 0;
-  while (amount_disallowed[i] != 0) {
-    TextView()->DisallowChar(static_cast<unsigned char>(amount_disallowed[i]));
-    i++;
+  for (const char c : amount_disallowed) {
+    TextView()->DisallowChar(static_cast<unsigned char>(c));
   }
   set_character_limit(20);
 }
@@ -83,12 +82,11 @@ bool CurrencyBox::validate(const bool& alert) {
       MakeFocus(true);
     }
     return false;
-  } else {
-    std::string string;
-    current_locale.currency_to_string(amount, string);
-    SetText(string);
   }
 
+  std::string string;
+  current_locale.currency_to_string(amount, string);
+  SetText(string);
   return true;
 }
 

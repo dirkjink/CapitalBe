@@ -51,7 +51,7 @@ class TransactionList : public ngui::BListView {
   void MouseDown(ngui::gfx::Point position) override;
 
  private:
-  void show_pop_up_menu(ngui::gfx::Point screen);
+  void show_pop_up_menu(ngui::gfx::Point position);
   bool showing_pop_up_menu_{false};
 };
 
@@ -100,9 +100,10 @@ class TransactionView : public ngui::BView, public Observer {
  private:
   int32 find_item_for_id(const uint32& id);
   int32 find_index_for_date(const time_t& time, const char* payee);
-  void calculate_period(FilterPeriodField period, time_t& start, time_t& end);
-  std::string generate_query_command(int32 account_id,
-                                     ngui::BMessage* message = nullptr);
+  static void calculate_period(FilterPeriodField period, time_t& start,
+                               time_t& end);
+  static std::string generate_query_command(int32 account_id,
+                                            ngui::BMessage* message = nullptr);
 
   // NewGUI port: the list owns its items; the original's second, owning
   // list of them (fItemList) is gone

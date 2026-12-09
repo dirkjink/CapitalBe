@@ -16,7 +16,7 @@ namespace capitalbe_app {
 
 class ReconcileItem : public ngui::BStringItem {
  public:
-  ReconcileItem(const TransactionData& trans);
+  ReconcileItem(TransactionData trans);
 
   void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
                 ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,

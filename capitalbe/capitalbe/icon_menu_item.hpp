@@ -45,7 +45,7 @@ class IconMenuItem : public ngui::BMenuItem {
   void SetMarked(bool mark) override;
 
  private:
-  virtual void set_icon(const ngui::BBitmap* icon);
+  void set_icon(const ngui::BBitmap* icon);
   void set_icon_from_type(const char* icon_type);
 
   std::unique_ptr<ngui::BBitmap> device_icon_;

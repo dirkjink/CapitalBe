@@ -153,7 +153,7 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
       "startdate", nullptr, "", std::make_unique<BMessage>(m_date_changed));
   start_date_ = start_date.get();
   start_date_->use_tab_filtering(false);
-  default_locale.date_to_string(data.date(), temp);
+  Locale::date_to_string(data.date(), temp);
   start_date_->SetText(temp);
   start_date_->set_date(data.date());
 
@@ -314,8 +314,7 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
       time_t tempdate = 0;
       const std::string datestr(start_date_->Text());
       if (count_chars(datestr) < 3 ||
-          default_locale.string_to_date(datestr.c_str(), tempdate) !=
-              Status::ok) {
+          Locale::string_to_date(datestr.c_str(), tempdate) != Status::ok) {
         show_alert(
             B_TRANSLATE_CONTEXT(
                 "CapitalBe didn't understand the date you entered",

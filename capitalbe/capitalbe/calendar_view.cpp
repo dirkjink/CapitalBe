@@ -42,6 +42,11 @@ namespace capitalbe_app {
 
 namespace {
 
+// A row, column or day as an index of the std::arrays.
+constexpr std::size_t index(int32 value) {
+  return static_cast<std::size_t>(value);
+}
+
 // The number of day name styles _PopulateDayNames() knows (Haiku:
 // B_DATE_FORMAT_STYLE_COUNT).
 const int32 day_name_style_count = 3;
@@ -606,12 +611,12 @@ int32 CalendarView::locale_start_of_week() {
 #if defined(__GLIBC__)
   // glibc: _NL_TIME_FIRST_WEEKDAY counts from the day _NL_TIME_WEEK_1STDAY
   // names (19971130, a Sunday, in most locales), 1 for that day
-  locale_t locale = newlocale(LC_TIME_MASK, "", (locale_t) nullptr);
-  if (locale == (locale_t) nullptr) {
+  locale_t locale = newlocale(LC_TIME_MASK, "", nullptr);
+  if (locale == nullptr) {
     return 1;
   }
   const int first_weekday = static_cast<unsigned char>(
-      nl_langinfo_l(_NL_TIME_FIRST_WEEKDAY, locale)[0]);
+      *nl_langinfo_l(_NL_TIME_FIRST_WEEKDAY, locale));
   // glibc returns this item as a number (yyyymmdd) in place of the string
   // pointer (langinfo.h).
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
@@ -757,7 +762,8 @@ void CalendarView::setup_day_names() {
 
 void CalendarView::populate_day_names(int32 style) {
   for (int32 i = 0; i <= 6; ++i) {
-    day_names_[i] = day_name(1 + ((start_of_week_ - 1 + i) % 7), style);
+    day_names_.at(index(i)) =
+        day_name(1 + ((start_of_week_ - 1 + i) % 7), style);
   }
 }
 
@@ -803,7 +809,7 @@ void CalendarView::setup_day_numbers() {
       }
 
       counter++;
-      day_numbers_[row][column] = std::to_string(day);
+      day_numbers_.at(index(row)).at(index(column)) = std::to_string(day);
     }
   }
 }
@@ -867,7 +873,7 @@ void CalendarView::draw_days(DrawContext& context) {
     gfx::Rect tmp = frame;
     for (int32 column = 0; column < 7; ++column) {
       counter++;
-      const char* day = day_numbers_[row][column].c_str();
+      const char* day = day_numbers_.at(index(row)).at(index(column)).c_str();
       const bool focus = is_focus && focus_row == row && focus_column == column;
       const bool highlight = highlight_row == row && highlight_column == column;
       draw_day_cell(context, curr_row, curr_column, row, column, counter, tmp,
@@ -900,7 +906,7 @@ void CalendarView::draw_day_header(DrawContext& context) {
       frame.OffsetBy(frame.Width(), 0.0);
       continue;
     }
-    draw_day_name(context, frame, day_names_[i - offset].c_str());
+    draw_day_name(context, frame, day_names_.at(index(i - offset)).c_str());
     frame.OffsetBy(frame.Width(), 0.0);
   }
 }
@@ -1057,7 +1063,8 @@ gfx::Rect CalendarView::set_new_selected_day(const gfx::Point& where) {
         if (month == this->month()) {
           // only change date if a day in the current month has been
           // selected
-          const int32 day = atoi(day_numbers_[row][column].c_str());
+          const int32 day =
+              atoi(day_numbers_.at(index(row)).at(index(column)).c_str());
           date_ = make_date(year, month, day);
         }
         return tmp;

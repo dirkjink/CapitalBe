@@ -44,7 +44,7 @@ class App : public ngui::BApplication {
   static constexpr std::uint32_t m_welcome_answer = ngui::FourCharCode("wlca");
   static constexpr std::uint32_t m_locked_answer = ngui::FourCharCode("lcka");
 
-  bool is_file_locked(const std::filesystem::path& path);
+  static bool is_file_locked(const std::filesystem::path& path);
   void show_alert(const std::string& text);
   void show_main_window(const std::filesystem::path& path,
                         bool lock_checked = false);

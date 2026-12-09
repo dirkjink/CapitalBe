@@ -43,7 +43,11 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
+namespace {
+
 int compare_stringitem(const BListItem* item1, const BListItem* item2);
+
+}  // namespace
 
 constexpr std::uint32_t m_report_cash_flow = ngui::FourCharCode("csfl");
 constexpr std::uint32_t m_report_net_worth = m_report_cash_flow + 1;
@@ -207,7 +211,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 
   // Dates
   std::string datestring;
-  default_locale.date_to_string(get_current_year(), datestring);
+  Locale::date_to_string(get_current_year(), datestring);
 
   temp = B_TRANSLATE("Starting date:");
 
@@ -237,7 +241,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   start_date_box_->get_filter()->set_messenger(
       std::make_unique<BMessenger>(this));
 
-  default_locale.date_to_string(get_current_date(), datestring);
+  Locale::date_to_string(get_current_date(), datestring);
   temp = B_TRANSLATE("Ending date:");
 
   auto end_date_box =
@@ -414,9 +418,8 @@ void ReportWindow::MessageReceived(BMessage* msg) {
 
     case m_start_date_changed: {
       time_t temp = 0;
-      if (default_locale.string_to_date(
-              std::string(start_date_box_->Text()).c_str(), temp) ==
-          Status::ok) {
+      if (Locale::string_to_date(std::string(start_date_box_->Text()).c_str(),
+                                 temp) == Status::ok) {
         start_date_ = temp;
         start_date_ = std::min(start_date_, end_date_);
         render_report();
@@ -436,15 +439,15 @@ void ReportWindow::MessageReceived(BMessage* msg) {
       }
 
       std::string formatted;
-      default_locale.date_to_string(start_date_, formatted);
+      Locale::date_to_string(start_date_, formatted);
       start_date_box_->SetText(formatted);
 
       break;
     }
     case m_end_date_changed: {
       time_t temp = 0;
-      if (default_locale.string_to_date(
-              std::string(end_date_box_->Text()).c_str(), temp) == Status::ok) {
+      if (Locale::string_to_date(std::string(end_date_box_->Text()).c_str(),
+                                 temp) == Status::ok) {
         end_date_ = temp;
         start_date_ = std::min(start_date_, end_date_);
         render_report();
@@ -464,7 +467,7 @@ void ReportWindow::MessageReceived(BMessage* msg) {
       }
 
       std::string formatted;
-      default_locale.date_to_string(end_date_, formatted);
+      Locale::date_to_string(end_date_, formatted);
       end_date_box_->SetText(formatted);
       break;
     }
@@ -639,6 +642,8 @@ bool ReportWindow::QuitRequested() {
   return true;
 }
 
+namespace {
+
 int compare_stringitem(const BListItem* listitem1, const BListItem* listitem2) {
   const auto* stritem1 = dynamic_cast<const BStringItem*>(listitem1);
   const auto* stritem2 = dynamic_cast<const BStringItem*>(listitem2);
@@ -657,5 +662,7 @@ int compare_stringitem(const BListItem* listitem1, const BListItem* listitem2) {
 
   return stritem1->Text().compare(stritem2->Text());
 }
+
+}  // namespace
 
 }  // namespace capitalbe_app

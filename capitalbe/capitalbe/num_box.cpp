@@ -13,6 +13,8 @@
 #include <ngui/InterfaceDefs.h>
 #include <ngui/TextView.h>
 
+#include <string_view>
+
 using namespace ngui;
 
 namespace capitalbe_app {
@@ -45,13 +47,11 @@ NumBox::NumBox(const char* name, const char* label, const char* text,
     : AutoTextControl(name, label, text, std::move(msg), flags) {
   set_filter(std::make_unique<NumBoxFilter>(this));
 
-  const char num_disallowed[] =
+  constexpr std::string_view num_disallowed =
       " `~!@#%^&*()_+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
       "ZXCVBNM<>?/qwertyuiopasdfghjklzxcvbnm$¥£";
-  int32 i = 0;
-  while (num_disallowed[i] != 0) {
-    TextView()->DisallowChar(static_cast<unsigned char>(num_disallowed[i]));
-    i++;
+  for (const char c : num_disallowed) {
+    TextView()->DisallowChar(static_cast<unsigned char>(c));
   }
 }
 

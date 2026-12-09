@@ -119,9 +119,10 @@ std::string file_url(const std::filesystem::path& path) {
 
 }  // namespace
 
-static bool get_local_help_file(std::filesystem::path& ref,
-                                const char* helpfilename,
-                                const std::string& language = "en") {
+namespace {
+
+bool get_local_help_file(std::filesystem::path& ref, const char* helpfilename,
+                         const std::string& language = "en") {
   // NewGUI port: Haiku looked in its documentation directory
   // (B_FIND_PATH_DOCUMENTATION_DIRECTORY, "packages/capitalbe/"); here the
   // documentation lies beside the executable.
@@ -161,6 +162,8 @@ std::filesystem::path get_help_file(const char* helpfilename) {
 
   return ref;
 }
+
+}  // namespace
 
 void open_documentation(const char* helpfilename,
                         const char* anchor = nullptr) {

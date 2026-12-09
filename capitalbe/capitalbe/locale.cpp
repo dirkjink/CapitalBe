@@ -43,10 +43,14 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
+namespace {
+
 // NewGUI port: MainWindow.h's issues_url, without including the GUI's
 // headers into the data core.
-static const char issues_url[] =
+constexpr const char* issues_url =
     "https://github.com/HaikuArchives/CapitalBe/issues/";
+
+}  // namespace
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Locale"
@@ -129,29 +133,33 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
   return Status::ok;
 }
 
+namespace {
+
 // NewGUI port: the largest amount string_to_currency() accepts, in cents:
 // Fixed's range (ninety trillion currency units).
-static constexpr long max_currency_cents = Fixed::max_cents;
+constexpr long max_currency_cents = Fixed::max_cents;
 
 // NewGUI port: the leading integer of \a text as atol() reads it (spaces, a
 // sign, digits; the rest is ignored, no digits give 0), but nullopt when it
 // does not fit in a long, where atol()'s behavior is undefined.
-static std::optional<long> leading_integer(const std::string& text) {
-  const char* begin = text.c_str();
-  const char* end = begin + text.size();
-  while (begin < end && (isspace(static_cast<unsigned char>(*begin)) != 0)) {
-    begin++;
+std::optional<long> leading_integer(std::string_view text) {
+  while (!text.empty() &&
+         (isspace(static_cast<unsigned char>(text.front())) != 0)) {
+    text.remove_prefix(1);
   }
-  if (begin < end && *begin == '+') {
-    begin++;
+  if (!text.empty() && text.front() == '+') {
+    text.remove_prefix(1);
   }
   long value = 0;
-  const std::from_chars_result result = std::from_chars(begin, end, value);
+  const std::from_chars_result result = std::from_chars(
+      std::to_address(text.begin()), std::to_address(text.end()), value);
   if (result.ec == std::errc::result_out_of_range) {
     return std::nullopt;
   }
   return result.ec == std::errc() ? value : 0;
 }
+
+}  // namespace
 
 Status Locale::string_to_currency(const char* string, Fixed& amount) {
   // This is going to be a royal pain. We have to deal with separators (or lack
@@ -284,11 +292,13 @@ struct MonetaryFormat {
   int negative_sign_position = 1;
 };
 
-static int lconv_value(char value, int unspecified) {
+namespace {
+
+int lconv_value(char value, int unspecified) {
   return value == CHAR_MAX ? unspecified : static_cast<int>(value);
 }
 
-static MonetaryFormat read_monetary_format() {
+MonetaryFormat read_monetary_format() {
   MonetaryFormat format;
 #ifndef _WIN32
   // The categories of the environment for this thread only: setlocale()
@@ -336,6 +346,8 @@ static MonetaryFormat read_monetary_format() {
   }
   return format;
 }
+
+}  // namespace
 
 std::string format_monetary(double amount) {
   static const MonetaryFormat format = read_monetary_format();
@@ -413,12 +425,14 @@ struct ShortDateOrder {
   int year = 2;
 };
 
-static std::vector<std::string> digit_groups(const char* text) {
+namespace {
+
+std::vector<std::string> digit_groups(const char* text) {
   std::vector<std::string> groups;
   std::string group;
-  for (const char* c = text; *c != '\0'; c++) {
-    if (isdigit(static_cast<unsigned char>(*c)) != 0) {
-      group += *c;
+  for (const char c : std::string_view(text)) {
+    if (isdigit(static_cast<unsigned char>(c)) != 0) {
+      group += c;
     } else if (!group.empty()) {
       groups.push_back(group);
       group.clear();
@@ -430,7 +444,7 @@ static std::vector<std::string> digit_groups(const char* text) {
   return groups;
 }
 
-static ShortDateOrder learn_short_date_order() {
+ShortDateOrder learn_short_date_order() {
   // 22 November 2033 tells day (22), month (11) and year (33 or 2033) apart.
   struct tm known = {};
   known.tm_year = 2033 - 1900;
@@ -461,6 +475,8 @@ static ShortDateOrder learn_short_date_order() {
   }
   return order;
 }
+
+}  // namespace
 
 Status parse_short_date(const char* text, time_t& date) {
   if (text == nullptr) {
@@ -529,6 +545,8 @@ void get_version_string(std::string& string) {
 #endif
 }
 
+namespace {
+
 // This function saves typing and makes debug messages more friendly and easier
 // to test
 //
@@ -538,7 +556,9 @@ void get_version_string(std::string& string) {
 // issue tracker" opens it in the browser (the original's "Save bugreport"
 // saved and then opened it), and either button quits the application, as in
 // the original.
-static BugHandler bug_handler = nullptr;
+BugHandler bug_handler = nullptr;
+
+}  // namespace
 
 void set_bug_handler(BugHandler handler) { bug_handler = handler; }
 
@@ -594,20 +614,18 @@ void capitalize_each_word(std::string& string) {
     return;
   }
 
-  char* index = string.data();
+  std::size_t count = 0;
+  const std::size_t length = string.size();
 
-  int32 count = 0;
-  const auto length = static_cast<int32>(string.size());
-
-  do {
+  while (count < length) {
     // Find the first alphabetical character...
     for (; count < length; count++) {
       // <cctype> takes an unsigned char's value: a byte of a UTF-8
       // sequence as a negative char is undefined behavior.
-      const auto c = static_cast<unsigned char>(index[count]);
+      const auto c = static_cast<unsigned char>(string[count]);
       if (isalpha(c) != 0) {
         // ...found! Convert it to uppercase.
-        index[count] = static_cast<char>(toupper(c));
+        string[count] = static_cast<char>(toupper(c));
         count++;
         break;
       }
@@ -615,14 +633,14 @@ void capitalize_each_word(std::string& string) {
     // Now find the first non-alphabetical character,
     // and meanwhile, turn to lowercase all the alphabetical ones
     for (; count < length; count++) {
-      const auto c = static_cast<unsigned char>(index[count]);
+      const auto c = static_cast<unsigned char>(string[count]);
       if (isalpha(c) != 0) {
-        index[count] = static_cast<char>(tolower(c));
+        string[count] = static_cast<char>(tolower(c));
       } else {
         break;
       }
     }
-  } while (count < length);
+  }
 }
 
 void Locale::set_currency_symbol(const char* symbol) {

@@ -71,7 +71,7 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
 
     string.insert(0, text_control()->Text());
 
-    std::string autocomplete = acc->autocomplete_category(string.c_str());
+    std::string autocomplete = Account::autocomplete_category(string.c_str());
     if (count_chars(autocomplete) == 0 ||
         is_internal_category(autocomplete.c_str())) {
       autocomplete = string;

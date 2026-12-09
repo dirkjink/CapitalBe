@@ -12,6 +12,7 @@
 #include <ngui/Invoker.h>
 #include <ngui/View.h>
 
+#include <array>
 #include <chrono>
 #include <memory>
 #include <string>
@@ -52,6 +53,8 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
                                         ngui::BViewFlag::PulseNeeded);
 
   ~CalendarView() override;
+  CalendarView(const CalendarView&) = delete;
+  CalendarView& operator=(const CalendarView&) = delete;
   CalendarView(CalendarView&&) = delete;
   CalendarView& operator=(CalendarView&&) = delete;
 
@@ -72,7 +75,7 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
 
   [[nodiscard]] uint32 selection_command() const;
   [[nodiscard]] ngui::BMessage* selection_message() const;
-  virtual void set_selection_message(std::unique_ptr<ngui::BMessage> message);
+  void set_selection_message(std::unique_ptr<ngui::BMessage> message);
 
   [[nodiscard]] uint32 invocation_command() const;
   [[nodiscard]] ngui::BMessage* invocation_message() const;
@@ -164,8 +167,8 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   void draw_days(ngui::DrawContext& context);
   void draw_day_header(ngui::DrawContext& context);
   void draw_week_header(ngui::DrawContext& context);
-  void draw_day_cell(ngui::DrawContext& context, int32 cur_row,
-                     int32 cur_column, int32 row, int32 column, int32 counter,
+  void draw_day_cell(ngui::DrawContext& context, int32 curr_row,
+                     int32 curr_column, int32 row, int32 column, int32 counter,
                      ngui::gfx::Rect frame, const char* text,
                      bool focus = false, bool highlight = false);
   void draw_item(ngui::DrawContext& context, ngui::gfx::Rect frame,
@@ -194,13 +197,9 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   bool day_name_header_visible_;
   bool week_number_header_visible_;
 
-  std::string day_names_[7];
-  std::string week_numbers_[6];
-  std::string day_numbers_[6][7];
-
-  // hide copy constructor & assignment
-  CalendarView(const CalendarView& view) = delete;
-  CalendarView& operator=(const CalendarView& view) = delete;
+  std::array<std::string, 7> day_names_;
+  std::array<std::string, 6> week_numbers_;
+  std::array<std::array<std::string, 7>, 6> day_numbers_;
 };
 
 }  // namespace capitalbe_app

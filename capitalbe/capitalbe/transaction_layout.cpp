@@ -11,11 +11,15 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-static uint8 left_padding = 5;
-static uint8 row_height = 0;
-static uint8 num_width = 0;
-static uint8 date_width = 0;
-static uint8 amount_width = 0;
+namespace {
+
+uint8 left_padding = 5;
+uint8 row_height = 0;
+uint8 num_width = 0;
+uint8 date_width = 0;
+uint8 amount_width = 0;
+
+}  // namespace
 
 void init_transaction_item_layout(BView* owner) {
   FontHeight fh{};

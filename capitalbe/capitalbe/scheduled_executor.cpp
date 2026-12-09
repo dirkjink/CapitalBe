@@ -6,6 +6,8 @@
  *  darkwyrm (Jon Yoder)
  *  dospuntos (Johan Wagenheim)
  */
+#include <capitalbe/scheduled_executor.hpp>
+
 #include <capitalbe/database.hpp>
 #include <capitalbe/scheduled_trans_data.hpp>
 #include <capitalbe/time_support.hpp>

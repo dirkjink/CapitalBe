@@ -110,12 +110,10 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
   const Locale locale = acc->get_locale();
 
   uint32 currentid = 0;
-  uint32 newid = 0;
   if (!query.eof()) {
     TransactionData data;
 
     currentid = static_cast<uint32>(query.get_int_field(1));
-    newid = static_cast<uint32>(query.get_int_field(1));
     data.set_id(currentid);
     data.set_date(query.get_int64_field(2));
     data.set_type(query.get_string_field(3));
@@ -142,7 +140,7 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
     query.next_row();
 
     while (!query.eof()) {
-      newid = static_cast<uint32>(query.get_int_field(1));
+      const auto newid = static_cast<uint32>(query.get_int_field(1));
 
       if (currentid != newid) {
         if (data.count_categories() == 1) {
@@ -153,7 +151,6 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
         data.make_empty();
 
         currentid = newid;
-        newid = static_cast<uint32>(query.get_int_field(1));
         data.set_id(currentid);
         data.set_date(query.get_int64_field(2));
         data.set_type(query.get_string_field(3));
@@ -706,7 +703,6 @@ std::string TransactionView::generate_query_command(int32 account_id,
 
       command += "date > " + std::to_string(period_start) + " AND date < " +
                  std::to_string(period_end);
-      has_conditions = true;
     }
 
     command += " ORDER BY date, payee;";

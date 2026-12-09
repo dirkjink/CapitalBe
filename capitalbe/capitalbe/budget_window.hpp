@@ -42,7 +42,7 @@ class BudgetWindow : public ngui::BWindow {
   void refresh_budget_grid();
 
   void generate_budget(const bool& zero);
-  void calc_stats(const char* cat, Fixed& high, Fixed& low, Fixed& avg);
+  static void calc_stats(const char* cat, Fixed& high, Fixed& low, Fixed& avg);
   void handle_category_selection();
   void set_period(const BudgetPeriod& period);
 

@@ -37,7 +37,7 @@ std::filesystem::path user_settings_directory() {
 #else
   if (const char* config = std::getenv("XDG_CONFIG_HOME");
       config != nullptr && *config != '\0') {
-    return std::filesystem::path(config);
+    return {config};
   }
   if (const char* home = std::getenv("HOME");
       home != nullptr && *home != '\0') {

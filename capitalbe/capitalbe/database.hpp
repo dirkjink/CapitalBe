@@ -36,7 +36,7 @@ bool is_internal_category(const char* category);
 
 class Database : public Notifier {
  public:
-  Database(const char* file = nullptr);
+  Database(const char* path = nullptr);
 
   // ---------------------------------------------------------------------------
   // Old API functions (list-based)
@@ -44,7 +44,7 @@ class Database : public Notifier {
   Account* set_current_account(const int32& index);
   int32 set_current_account(Account* account);
 
-  Account* current_account() const { return current_; }
+  [[nodiscard]] Account* current_account() const { return current_; }
 
   Account* account_at(int32 index) {
     return index >= 0 && index < count_accounts()
@@ -65,7 +65,7 @@ class Database : public Notifier {
   void reopen_account(Account* item);
 
   bool import_file(const std::filesystem::path& path);
-  bool export_file(const std::filesystem::path& path);
+  static bool export_file(const std::filesystem::path& path);
 
   // ---------------------------------------------------------------------------
   // SQLite-based functions
@@ -78,7 +78,7 @@ class Database : public Notifier {
                        const char* status = "Open",
                        const Locale* locale = nullptr);
   bool remove_account(const int& accountid);
-  void remove_account(Account* item);
+  void remove_account(Account* account);
   void rename_account(Account* item, const char* name);
 
   void add_budget_entry(const BudgetEntry& entry);
@@ -156,8 +156,8 @@ class Database : public Notifier {
   CppSQLite3DB db_;
 };
 
-std::string escape_illegal_characters(const char* string);
-std::string deescape_illegal_characters(const char* string);
+std::string escape_illegal_characters(const char* instr);
+std::string deescape_illegal_characters(const char* instr);
 
 // NewGUI port: what a bug report (show_bug()) may say about a failed database
 // call: SQLite's error code and its fixed name, e.g. "SQLITE_CONSTRAINT[19]".

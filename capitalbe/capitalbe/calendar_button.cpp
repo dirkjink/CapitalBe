@@ -61,7 +61,7 @@ void CalendarButton::MessageReceived(BMessage* msg) {
       thedate.tm_mon = month - 1;
       thedate.tm_mday = day;
       thedate.tm_isdst = -1;
-      default_locale.date_to_string(mktime(&thedate), date);
+      Locale::date_to_string(mktime(&thedate), date);
 
       date_box_->SetText(date);
       std::ignore = date_box_->Invoke();

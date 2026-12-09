@@ -47,8 +47,8 @@ class CalendarMenuWindow : public ngui::BWindow {
 
  private:
   void update_date(int32 year, int32 month, int32 day);
-  std::unique_ptr<ngui::BButton> setup_button(const char* label, uint32 what,
-                                              float height);
+  static std::unique_ptr<ngui::BButton> setup_button(const char* label,
+                                                     uint32 what, float height);
 
   static constexpr int invokation_message = 1000;
   static const int month_down_message = 1001;

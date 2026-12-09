@@ -26,7 +26,7 @@ class Account;
 
 class AccountSettingsWindow : public ngui::BWindow {
  public:
-  AccountSettingsWindow(Account* name);
+  AccountSettingsWindow(Account* account);
   void MessageReceived(ngui::BMessage* msg) override;
 
  private:

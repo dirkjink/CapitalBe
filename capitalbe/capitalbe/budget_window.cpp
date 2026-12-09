@@ -54,8 +54,6 @@ constexpr std::uint32_t m_set_period_year = m_set_period_quarter + 1;
 constexpr std::uint32_t m_amount_changed = m_set_period_year + 1;
 constexpr std::uint32_t m_select_category = m_amount_changed + 1;
 
-extern int compare_stringitem(const void* item1, const void* item2);
-
 namespace {
 
 // NewGUI port: BString::Truncate(FindFirst(decimal)); a string without the
@@ -112,6 +110,8 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
       .Add(std::move(quarterly_owner_), 0, 1)
       .Add(std::move(annually_owner_), 1, 1)
       .End();
+  // BLayoutBuilder::Add() took the box over; the analyzer does not see it.
+  // NOLINTNEXTLINE(clang-analyzer-cplusplus.NewDelete)
   amount_box_->SetText("");
   // NewGUI port: the box sends M_NEXT_FIELD … to itself (its
   // AttachedToWindow()), which passes them on to its parents and this window

@@ -9,9 +9,11 @@
  *  dospuntos (Johan Wagenheim)
  */
 #include <algorithm>
+#include <array>
 #include <capitalbe/database.hpp>
 #include <format>
 #include <iostream>
+#include <string_view>
 #include <tuple>
 
 #include <ngui/Catalog.h>
@@ -545,8 +547,7 @@ bool Database::get_budget_entry(const char* name, BudgetEntry& entry) {
   buf_sql.format(
       "SELECT amount,period,isexpense FROM budgetlist WHERE category = %Q;",
       name);
-  CppSQLite3Query query =
-      database.db_query(buf_sql, "Database::GetBudgetEntry");
+  CppSQLite3Query query = db_query(buf_sql, "Database::GetBudgetEntry");
 
   if (!query.eof()) {
     entry.name = name;
@@ -559,8 +560,8 @@ bool Database::get_budget_entry(const char* name, BudgetEntry& entry) {
 }
 
 int32 Database::count_budget_entries() {
-  CppSQLite3Query query = database.db_query("SELECT COUNT(*) FROM budgetlist",
-                                            "Database::CountBudgetEntries");
+  CppSQLite3Query query = db_query("SELECT COUNT(*) FROM budgetlist",
+                                   "Database::CountBudgetEntries");
 
   if (query.eof()) {
     return 0;
@@ -1114,9 +1115,9 @@ bool Database::get_scheduled_transaction(const uint32& transid,
 }
 
 uint32 Database::count_scheduled_transactions() {
-  CppSQLite3Query query = database.db_query(
-      "SELECT COUNT(*) FROM scheduledlist",
-      "ScheduleListView::RefreshScheduleList: count transactions");
+  CppSQLite3Query query =
+      db_query("SELECT COUNT(*) FROM scheduledlist",
+               "ScheduleListView::RefreshScheduleList: count transactions");
   if (query.eof()) {
     return 0;
   }
@@ -1130,8 +1131,8 @@ uint32 Database::count_scheduled_transactions(int accountid) {
       "SELECT COUNT(*) FROM scheduledlist WHERE accountid = {} OR destination "
       "= {};",
       accountid, accountid);
-  CppSQLite3Query query = database.db_query(
-      command.c_str(), "Database::CountScheduledTransactions");
+  CppSQLite3Query query =
+      db_query(command.c_str(), "Database::CountScheduledTransactions");
 
   if (query.eof()) {
     return 0;
@@ -1161,8 +1162,8 @@ bool Database::insert_sched_transaction(
                  type.type(), payee, amount.as_fixed(), category,
                  memo_text.c_str(), static_cast<uint32>(interval), count,
                  static_cast<int64>(nextdate), destination);
-  const CppSQLite3Query query = database.db_query(
-      buf_sql, "Database::InsertSchedTransaction:insert into table");
+  const CppSQLite3Query query =
+      db_query(buf_sql, "Database::InsertSchedTransaction:insert into table");
   // TODO: Implement destination for transfers between accounts (WIP)
 
   return true;
@@ -1208,8 +1209,7 @@ void Database::add_category(const char* name, const bool& isexpense) {
   CppSQLite3Buffer buf_sql;
   buf_sql.format("INSERT INTO categorylist VALUES(%Q, %i)", name,
                  (isexpense ? 0 : 1));
-  const CppSQLite3Query query =
-      database.db_query(buf_sql, "Database::AddCategory");
+  const CppSQLite3Query query = db_query(buf_sql, "Database::AddCategory");
 }
 
 void Database::remove_category(const char* name) {
@@ -1219,8 +1219,7 @@ void Database::remove_category(const char* name) {
 
   CppSQLite3Buffer buf_sql;
   buf_sql.format("DELETE FROM categorylist WHERE name = %Q;", name);
-  const CppSQLite3Query query =
-      database.db_query(buf_sql, "Database::RemoveCategory");
+  const CppSQLite3Query query = db_query(buf_sql, "Database::RemoveCategory");
 }
 
 bool Database::rename_category(const char* oldname, const char* newname) {
@@ -1239,8 +1238,7 @@ bool Database::rename_category(const char* oldname, const char* newname) {
   CppSQLite3Buffer buf_sql;
   buf_sql.format("UPDATE categorylist SET name = %Q WHERE name = %Q", newname,
                  oldname);
-  const CppSQLite3Query query =
-      database.db_query(buf_sql, "Database::RenameCategory");
+  const CppSQLite3Query query = db_query(buf_sql, "Database::RenameCategory");
 
   return true;
 }
@@ -1267,7 +1265,7 @@ bool Database::has_category(const char* name) {
 
   CppSQLite3Buffer buf_sql;
   buf_sql.format("SELECT name FROM categorylist WHERE name = %Q", name);
-  query = database.db_query(buf_sql, "Database::HasCategory:find category");
+  query = db_query(buf_sql, "Database::HasCategory:find category");
 
   return !query.eof();
 }
@@ -1283,8 +1281,7 @@ bool Database::is_category_expense(const char* name) {
 
   CppSQLite3Buffer buf_sql;
   buf_sql.format("SELECT type FROM categorylist WHERE name = %Q", name);
-  CppSQLite3Query query =
-      database.db_query(buf_sql, "Database::IsCategoryExpense");
+  CppSQLite3Query query = db_query(buf_sql, "Database::IsCategoryExpense");
 
   if (query.eof()) {
     show_bug("Called IsCategoryExpense and search had no results");
@@ -1302,7 +1299,7 @@ void Database::set_category_expense(const char* name, const bool& isexpense) {
   CppSQLite3Buffer buf_sql;
   buf_sql.format("UPDATE categorylist SET type = %i WHERE name = %Q;",
                  (isexpense ? 0 : 1), name);
-  database.db_command(buf_sql, "Database::SetCategoryExpense");
+  db_command(buf_sql, "Database::SetCategoryExpense");
 }
 
 void Database::recategorize_transactions(const char* from, const char* to) {
@@ -1327,7 +1324,7 @@ void Database::recategorize_transactions(const char* from, const char* to) {
     account += "account_" + std::to_string(acc->get_id());
     buf_sql.format("UPDATE %s SET category = %Q WHERE category = %Q;",
                    account.c_str(), to, from);
-    database.db_command(buf_sql, "Database::RecategorizeTransactions");
+    db_command(buf_sql, "Database::RecategorizeTransactions");
   }
 
   notify(watch_mass_edit, nullptr);
@@ -1336,37 +1333,80 @@ void Database::recategorize_transactions(const char* from, const char* to) {
 std::string account_type_to_string(const AccountType& type) {
   switch (type) {
     case AccountType::bank:
-      return std::string("Bank");
+      return "Bank";
     case AccountType::credit:
-      return std::string("Credit");
+      return "Credit";
     default:
-      return std::string("Unknown");
+      return "Unknown";
   }
 }
 
-// This will prevent SQL injection attacks
+namespace {
 
-static const char* illegal_characters[] = {
-    "!",  "@", "#", "$", "%", "^", "&",  "*", "(", ")", "-",
-    "+",  "=", "{", "}", "[", "]", "\\", "|", ";", ":", "'",
-    "\"", "<", ">", ",", ".", "/", "?",  "`", "~", " ", nullptr};
-static const char* replacement_characters[] = {
-    "£21£", "£40£", "£23£", "£24£", "£25£", "£5e£", "£26£", "£2a£", "£28£",
-    "£29£", "£2d£", "£2b£", "£3d£", "£7b£", "£7d£", "£5b£", "£5d£", "£5c£",
-    "£7c£", "£3b£", "£3a£", "£27£", "£22£", "£3c£", "£3e£", "£2c£", "£2e£",
-    "£2f£", "£3f£", "£60£", "£7e£", "£20£", nullptr};
+// This will prevent SQL injection attacks: a character or word and its
+// escaped form.
+struct Escape {
+  std::string_view plain;
+  std::string_view escaped;
+};
 
-static const char* illegal_words[] = {
-    " select ",  " drop ", " create ", " delete ", " where ",     " update ",
-    " order ",   " by ",   " and ",    " or ",     " in ",        " between ",
-    " aliases ", " join ", " union ",  " alter ",  " functions ", " group ",
-    " into ",    " view ", nullptr};
-static const char* replacement_words[] = {
-    " ¥select ", " ¥drop ",      " ¥create ",  " ¥delete ", " ¥where ",
-    " ¥update ", " ¥order ",     " ¥by ",      " ¥and ",    " ¥or ",
-    " ¥in ",     " ¥between ",   " ¥aliases ", " ¥join ",   " ¥union ",
-    " ¥alter ",  " ¥functions ", " ¥group ",   " ¥into ",   " ¥view ",
-    nullptr};
+constexpr std::array illegal_characters{
+    Escape{.plain = "!", .escaped = "£21£"},
+    Escape{.plain = "@", .escaped = "£40£"},
+    Escape{.plain = "#", .escaped = "£23£"},
+    Escape{.plain = "$", .escaped = "£24£"},
+    Escape{.plain = "%", .escaped = "£25£"},
+    Escape{.plain = "^", .escaped = "£5e£"},
+    Escape{.plain = "&", .escaped = "£26£"},
+    Escape{.plain = "*", .escaped = "£2a£"},
+    Escape{.plain = "(", .escaped = "£28£"},
+    Escape{.plain = ")", .escaped = "£29£"},
+    Escape{.plain = "-", .escaped = "£2d£"},
+    Escape{.plain = "+", .escaped = "£2b£"},
+    Escape{.plain = "=", .escaped = "£3d£"},
+    Escape{.plain = "{", .escaped = "£7b£"},
+    Escape{.plain = "}", .escaped = "£7d£"},
+    Escape{.plain = "[", .escaped = "£5b£"},
+    Escape{.plain = "]", .escaped = "£5d£"},
+    Escape{.plain = "\\", .escaped = "£5c£"},
+    Escape{.plain = "|", .escaped = "£7c£"},
+    Escape{.plain = ";", .escaped = "£3b£"},
+    Escape{.plain = ":", .escaped = "£3a£"},
+    Escape{.plain = "'", .escaped = "£27£"},
+    Escape{.plain = "\"", .escaped = "£22£"},
+    Escape{.plain = "<", .escaped = "£3c£"},
+    Escape{.plain = ">", .escaped = "£3e£"},
+    Escape{.plain = ",", .escaped = "£2c£"},
+    Escape{.plain = ".", .escaped = "£2e£"},
+    Escape{.plain = "/", .escaped = "£2f£"},
+    Escape{.plain = "?", .escaped = "£3f£"},
+    Escape{.plain = "`", .escaped = "£60£"},
+    Escape{.plain = "~", .escaped = "£7e£"},
+    Escape{.plain = " ", .escaped = "£20£"}};
+
+constexpr std::array illegal_words{
+    Escape{.plain = " select ", .escaped = " ¥select "},
+    Escape{.plain = " drop ", .escaped = " ¥drop "},
+    Escape{.plain = " create ", .escaped = " ¥create "},
+    Escape{.plain = " delete ", .escaped = " ¥delete "},
+    Escape{.plain = " where ", .escaped = " ¥where "},
+    Escape{.plain = " update ", .escaped = " ¥update "},
+    Escape{.plain = " order ", .escaped = " ¥order "},
+    Escape{.plain = " by ", .escaped = " ¥by "},
+    Escape{.plain = " and ", .escaped = " ¥and "},
+    Escape{.plain = " or ", .escaped = " ¥or "},
+    Escape{.plain = " in ", .escaped = " ¥in "},
+    Escape{.plain = " between ", .escaped = " ¥between "},
+    Escape{.plain = " aliases ", .escaped = " ¥aliases "},
+    Escape{.plain = " join ", .escaped = " ¥join "},
+    Escape{.plain = " union ", .escaped = " ¥union "},
+    Escape{.plain = " alter ", .escaped = " ¥alter "},
+    Escape{.plain = " functions ", .escaped = " ¥functions "},
+    Escape{.plain = " group ", .escaped = " ¥group "},
+    Escape{.plain = " into ", .escaped = " ¥into "},
+    Escape{.plain = " view ", .escaped = " ¥view "}};
+
+}  // namespace
 
 std::string reportable_error(CppSQLite3Exception& exception) {
   const int code = exception.error_code();
@@ -1386,18 +1426,14 @@ std::string escape_illegal_characters(const char* instr) {
   remove_all(string, "£");
   remove_all(string, "¥");
 
-  int32 i = 0;
-  while (illegal_characters[i] != nullptr) {
-    replace_all(string, illegal_characters[i], replacement_characters[i]);
-    i++;
+  for (const auto& [plain, escaped] : illegal_characters) {
+    replace_all(string, plain, escaped);
   }
 
   // Just to make sure that reserved words aren't used, we'll prefix them with
   // the ¥ character for the same reasons that we used £ with bad characters
-  i = 0;
-  while (illegal_words[i] != nullptr) {
-    replace_all(string, illegal_words[i], replacement_words[i]);
-    i++;
+  for (const auto& [plain, escaped] : illegal_words) {
+    replace_all(string, plain, escaped);
   }
   return string;
 }
@@ -1408,18 +1444,14 @@ std::string deescape_illegal_characters(const char* instr) {
     return string;
   }
 
-  int32 i = 0;
-  while (illegal_characters[i] != nullptr) {
-    replace_all(string, replacement_characters[i], illegal_characters[i]);
-    i++;
+  for (const auto& [plain, escaped] : illegal_characters) {
+    replace_all(string, escaped, plain);
   }
 
   // Just to make sure that reserved words aren't used, we'll prefix them with
   // the ¥ character for the same reasons that we used £ with bad characters
-  i = 0;
-  while (illegal_words[i] != nullptr) {
-    replace_all(string, replacement_words[i], illegal_words[i]);
-    i++;
+  for (const auto& [plain, escaped] : illegal_words) {
+    replace_all(string, escaped, plain);
   }
   return string;
 }
@@ -1663,23 +1695,20 @@ Status Database::deescape_database() {
 }
 
 bool is_internal_category(const char* category) {
-  const char* internal_categories[] = {
+  if (category == nullptr) {
+    return false;
+  }
+  const std::array internal_categories{
       B_TRANSLATE_CONTEXT("Income", "CommonTerms"),
       B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"),
       B_TRANSLATE_ALL("Split", "CommonTerms",
                       "The noun 'split', as in 'a split-category'"),
       B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"),
       B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"),
-      B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms"),
-      nullptr};
-
-  for (int32 i = 0; internal_categories[i] != nullptr; i++) {
-    if (category != nullptr &&
-        i_compare(internal_categories[i], category) == 0) {
-      return true;
-    }
-  }
-  return false;
+      B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms")};
+  return std::ranges::any_of(internal_categories, [category](const char* name) {
+    return i_compare(name, category) == 0;
+  });
 }
 
 }  // namespace capitalbe_app

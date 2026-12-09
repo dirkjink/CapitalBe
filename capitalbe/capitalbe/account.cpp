@@ -197,12 +197,10 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
       database.db_query(command.c_str(), "Account::DoForEachTransaction");
 
   uint32 currentid = 0;
-  uint32 newid = 0;
   if (!query.eof()) {
     TransactionData data;
 
     currentid = static_cast<uint32>(query.get_int_field(1));
-    newid = static_cast<uint32>(query.get_int_field(1));
     data.set_id(currentid);
     data.set_date(query.get_int64_field(2));
     data.set_type(query.get_string_field(3));
@@ -228,7 +226,7 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
     query.next_row();
 
     while (!query.eof()) {
-      newid = static_cast<uint32>(query.get_int_field(1));
+      const auto newid = static_cast<uint32>(query.get_int_field(1));
 
       if (currentid != newid) {
         if (data.count_categories() == 1) {
@@ -239,7 +237,6 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
         data.make_empty();
 
         currentid = newid;
-        newid = static_cast<uint32>(query.get_int_field(1));
         data.set_id(currentid);
         data.set_date(query.get_int64_field(2));
         data.set_type(query.get_string_field(3));

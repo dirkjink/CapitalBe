@@ -71,7 +71,7 @@ ScheduledTransItem::ScheduledTransItem(const ScheduledTransData& data)
       id_(data.get_id()) {
   Locale locale = data.get_account()->get_locale();
   locale.currency_to_string(data.amount().absolute_value(), amount_);
-  default_locale.date_to_string(data.date(), date_);
+  Locale::date_to_string(data.date(), date_);
 
   if (data.count_categories() > 1) {
     category_ = B_TRANSLATE_ALL("Split", "CommonTerms",
@@ -243,7 +243,7 @@ void ScheduledTransItem::set_data(const TransactionData& trans) {
   account_ = trans.get_account();
   Locale locale = account_->get_locale();
 
-  default_locale.date_to_string(trans.date(), date_);
+  Locale::date_to_string(trans.date(), date_);
   type_ = trans.type().type();
   payee_ = trans.payee();
   locale.currency_to_string(trans.amount().absolute_value(), amount_);

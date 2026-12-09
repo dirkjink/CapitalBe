@@ -68,7 +68,7 @@ void ReportWindow::compute_net_worth() {
     const time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
 
     std::string datestring;
-    default_locale.date_to_string(subtotal_start, datestring);
+    Locale::date_to_string(subtotal_start, datestring);
     accountgrid.set_row_title(subtotal_index, datestring.c_str());
 
     // NewGUI port: measures the row title (the original measured an

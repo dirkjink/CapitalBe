@@ -123,8 +123,7 @@ void App::MessageReceived(BMessage* msg) {
       if (auto found = msg->FindString("paths"); found.has_value()) {
         const std::filesystem::path path(
             std::u8string(found->begin(), found->end()));
-        const LedgerFileFilter filter;
-        if (!filter.is_valid(path)) {
+        if (!LedgerFileFilter::is_valid(path)) {
           std::string text(B_TRANSLATE(
               "The file '%filename%' appears not to be a CapitalBe ledger.\n"
               "Or it doesn't have the 'CapitalBe ledger' filetype.\n"));

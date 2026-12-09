@@ -211,7 +211,7 @@ void read_ledger() {
     std::ignore = account->balance_at_transaction(now, "Grocer");
     std::ignore = account->count_transactions();
     std::ignore = account->autocomplete_payee("G");
-    std::ignore = account->autocomplete_category("F");
+    std::ignore = Account::autocomplete_category("F");
     std::ignore = account->get_locale();
     account->do_for_each_transaction(&visit_transaction, nullptr);
     std::ignore = database.count_scheduled_transactions(

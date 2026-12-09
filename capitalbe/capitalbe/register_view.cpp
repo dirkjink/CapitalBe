@@ -261,7 +261,7 @@ void RegisterView::set_check_fields(const TransactionData& data) {
   current_locale.currency_to_string(data.amount().absolute_value(), amount);
 
   std::string date;
-  default_locale.date_to_string(get_current_date(), date);
+  Locale::date_to_string(get_current_date(), date);
 
   check_view_->set_fields(date.c_str(), data.type().type(), data.payee(),
                           amount.c_str(), data.name_at(0), data.memo_at(0));

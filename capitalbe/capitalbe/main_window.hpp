@@ -24,14 +24,15 @@
 #include <filesystem>
 #include <memory>
 #include <string>
+#include <string_view>
 
 namespace capitalbe_app {
 
 class RegisterView;
 
-static const char application_signature[] = "application/x-vnd.wgp-CapitalBe";
-static const char ledger_mime_type[] = "application/x-vnd.wgp-CapitalBe-ledger";
-static const char issues_url[] =
+inline constexpr std::string_view application_signature =
+    "application/x-vnd.wgp-CapitalBe";
+inline constexpr const char* issues_url =
     "https://github.com/HaikuArchives/CapitalBe/issues/";
 
 // NewGUI port: App closes the ledger of the main window (and waits for
@@ -91,7 +92,7 @@ inline constexpr std::uint32_t m_open_recent = ngui::FourCharCode("orec");
 // SQLite 3 database (and the panels filter by the extension).
 class LedgerFileFilter {
  public:
-  [[nodiscard]] bool is_valid(const std::filesystem::path& path) const;
+  [[nodiscard]] static bool is_valid(const std::filesystem::path& path);
 };
 
 // NewGUI port: the lock that Haiku kept in the attribute "filelock" of the
@@ -124,10 +125,10 @@ class MainWindow : public ngui::BWindow, public Observer {
   void load_data();
   void set_file_lock(bool state);
   void close_ledger();
-  std::unique_ptr<ngui::BMenu> recent_ledgers_menu();
+  static std::unique_ptr<ngui::BMenu> recent_ledgers_menu();
   void add_recent_ledger();
 
-  void create_transfer(ngui::BMessage* msg);
+  static void create_transfer(ngui::BMessage* msg);
 
   RegisterView* register_view_;
   std::unique_ptr<ngui::BFilePanel> new_panel_, open_panel_, import_panel_,

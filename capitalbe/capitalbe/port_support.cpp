@@ -3,6 +3,7 @@
  * Distributed under the terms of the MIT license.
  */
 #include <algorithm>
+#include <array>
 #include <capitalbe/port_support.hpp>
 #include <tuple>
 
@@ -44,9 +45,9 @@ Status open_url(const std::string& url) {
   // posix_spawnp() without a shell: the URL is one argument, never parsed
   std::string program(opener);
   std::string argument(url);
-  char* argv[] = {program.data(), argument.data(), nullptr};
+  std::array<char*, 3> argv{program.data(), argument.data(), nullptr};
   pid_t pid = 0;
-  if (posix_spawnp(&pid, opener, nullptr, nullptr, argv, environ) != 0) {
+  if (posix_spawnp(&pid, opener, nullptr, nullptr, argv.data(), environ) != 0) {
     return Status::error;
   }
   // xdg-open returns quickly; reap it so no zombie is left

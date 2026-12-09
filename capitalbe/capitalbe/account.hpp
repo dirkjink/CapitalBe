@@ -37,12 +37,12 @@ class Account : public Notifier {
   }
   bool set_current_transaction(const uint32& id);
 
-  std::string autocomplete_category(const char* input);
+  static std::string autocomplete_category(const char* input);
   std::string autocomplete_payee(const char* input) const;
   // std::string AutocompleteType(const char* input);
 
   [[nodiscard]] Fixed balance() const;
-  [[nodiscard]] Fixed balance_at(const time_t& time) const;
+  [[nodiscard]] Fixed balance_at(const time_t& date) const;
   Fixed balance_at_transaction(const time_t& time, const char* payee) const;
 
   [[nodiscard]] Locale get_locale() const;

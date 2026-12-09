@@ -48,9 +48,13 @@ enum class MapStatus : std::int8_t {
   bad_value = -1
 };
 
+namespace {
+
 MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
                                  Subtotal subtotal, const time_t& start,
                                  const time_t& end);
+
+}  // namespace
 
 void ReportWindow::compute_budget() {
   std::vector<time_t> timelist;
@@ -283,6 +287,8 @@ void ReportWindow::compute_budget() {
   add_row();
 }
 
+namespace {
+
 MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
                                  Subtotal subtotal, const time_t& start,
                                  const time_t& end) {
@@ -439,5 +445,7 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
   }
   return MapStatus::changed;
 }
+
+}  // namespace
 
 }  // namespace capitalbe_app

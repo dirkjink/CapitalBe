@@ -21,7 +21,7 @@ class CalendarButton : public ngui::BButton {
   CalendarButton(DateBox* box);
 
   void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* message) override;
+  void MessageReceived(ngui::BMessage* msg) override;
   // NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
   void Draw(ngui::DrawContext& context) override;
 

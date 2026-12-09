@@ -46,7 +46,7 @@ Status TransactionData::set(Account* account, const char* date,
   account_ = account;
 
   type_.set_type(type);
-  default_locale.string_to_date(date, date_);
+  Locale::string_to_date(date, date_);
 
   payee_ = payee != nullptr ? payee : "";
   if (current_locale.string_to_currency(amount, amount_) != Status::ok) {
@@ -82,7 +82,7 @@ uint8 TransactionData::year() {
 
 void TransactionData::print_to_stream() {
   std::string str;
-  default_locale.date_to_string(date_, str);
+  Locale::date_to_string(date_, str);
 
   str.insert(0, "<TRANS>");
 

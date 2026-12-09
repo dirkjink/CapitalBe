@@ -19,6 +19,7 @@
 #include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
 
+#include <array>
 #include <cmath>
 #include <string>
 #include <tuple>
@@ -120,9 +121,9 @@ void CategoryButton::draw_icon(DrawContext& context, gfx::Rect rect) {
 
   canvas.FillRect(rect, gfx::Paint{.color = background});
   canvas.StrokeRect(rect, gfx::Paint{.color = high, .strokeWidth = 1.0});
-  const gfx::Point triangle[] = {{.x = rect.x0, .y = rect.y1},
-                                 {.x = rect.x1, .y = rect.y0},
-                                 {.x = rect.x0, .y = rect.y0}};
+  const std::array<gfx::Point, 3> triangle{{{.x = rect.x0, .y = rect.y1},
+                                            {.x = rect.x1, .y = rect.y0},
+                                            {.x = rect.x0, .y = rect.y0}}};
   canvas.FillConvexPolygon(triangle, gfx::Paint{.color = high});
 
   const float bar = std::max(1.0F, roundf(rect.Width() / 10));

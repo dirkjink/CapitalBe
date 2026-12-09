@@ -86,7 +86,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
   auto date_label = std::make_unique<BStringView>(
       "datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
   std::string datestr;
-  default_locale.date_to_string(current_date_, datestr);
+  Locale::date_to_string(current_date_, datestr);
   // NewGUI port: the boxes send M_NEXT_FIELD … to themselves (their
   // AttachedToWindow()), which pass them on to this window
   auto date =
@@ -583,7 +583,7 @@ bool ReconcileWindow::auto_reconcile() {
   const std::string charges(charges_->Text());
   const std::string interests(interest_->Text());
 
-  if (default_locale.string_to_date(date.c_str(), statdate) != Status::ok) {
+  if (Locale::string_to_date(date.c_str(), statdate) != Status::ok) {
     // Do we have an empty date box?
     if (date.empty()) {
       show_alert(B_TRANSLATE("Date is missing"),

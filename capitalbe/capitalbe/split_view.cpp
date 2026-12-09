@@ -89,7 +89,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   date_ = date.get();
   date_->set_date(trans.date());
   std::string tempstr;
-  default_locale.date_to_string(transaction_.date(), tempstr);
+  Locale::date_to_string(transaction_.date(), tempstr);
   date_->SetText(tempstr);
 
   auto calendar_button = std::make_unique<CalendarButton>(date_);
@@ -809,12 +809,11 @@ bool SplitView::validate_split_amount_field() {
                    "TextInput"));
     split_amount_->MakeFocus(true);
     return false;
-  } else {
-    std::string string;
-    current_locale.currency_to_string(amount, string);
-    split_amount_->SetText(string);
   }
 
+  std::string string;
+  current_locale.currency_to_string(amount, string);
+  split_amount_->SetText(string);
   return true;
 }
 
@@ -866,7 +865,7 @@ bool SplitView::validate_split_items() {
 bool SplitView::validate_all_fields() {
   std::string date;
   if (date_->Text().empty()) {
-    default_locale.date_to_string(current_date_, date);
+    Locale::date_to_string(current_date_, date);
     date_->SetText(date);
   } else if (!date_->validate()) {
     return false;

@@ -35,8 +35,6 @@
 
 namespace capitalbe_app {
 
-bool debuggerflag = false;
-
 // These functions are called by the global database object to remove all the
 // messy import code from the rest of the otherwise-clean OOP code. This code is
 // not likely to be pretty, especially the code for importing BeFinancial files
@@ -48,19 +46,25 @@ bool debuggerflag = false;
     All I know is that they exist when Business Lists are exported from Q2004.
 */
 
+namespace {
+
 // NewGUI port: TextFile's ReadLine() and IsEOF() for a std::istream. As
 // with TextFile, the end of the file is reached once a line was read past it.
-static std::string read_line(std::istream& file) {
+std::string read_line(std::istream& file) {
   std::string line;
   std::getline(file, line);
   return line;
 }
 
-static bool is_eof(std::istream& file) { return !file.good(); }
+bool is_eof(std::istream& file) { return !file.good(); }
+
+// The text of a QIF line after its one-letter code.
+std::string field_text(const std::string& line) {
+  return line.empty() ? std::string() : line.substr(1);
+}
 
 // BString::ReplaceFirst()
-static void replace_first(std::string& string, const char* from,
-                          const char* to) {
+void replace_first(std::string& string, const char* from, const char* to) {
   if (const auto at = string.find(from); at != std::string::npos) {
     string.replace(at, strlen(from), to);
   }
@@ -73,6 +77,8 @@ std::string date_to_qif_date(const time_t& date);
 time_t qif_date_to_date(const std::string& date);
 std::string make_category_string(const std::vector<std::string>& list,
                                  const bool& isexpense);
+
+}  // namespace
 
 bool import_qif(const std::filesystem::path& path) {
   std::ifstream file(path, std::ios::binary);
@@ -135,6 +141,8 @@ bool import_qif(std::istream& file) {
   return import_success;
 }
 
+namespace {
+
 // Skips the list of categories: the import takes the categories from the
 // transactions, and not their budget amounts.
 std::string read_categories(std::istream& file) {
@@ -180,16 +188,16 @@ std::string read_transactions(Account* account, std::istream& file) {
         break;
       }
       case 'M': {
-        data.set_memo(transdata.c_str() + 1);
+        data.set_memo(field_text(transdata).c_str());
         break;
       }
       case 'N': {
-        data.set_type(transdata.c_str() + 1);
+        data.set_type(field_text(transdata).c_str());
         break;
       }
       case 'P': {
         // Payee
-        data.set_payee(transdata.c_str() + 1);
+        data.set_payee(field_text(transdata).c_str());
         break;
       }
       case 'S': {
@@ -201,7 +209,7 @@ std::string read_transactions(Account* account, std::istream& file) {
         std::string splitamount = read_line(file);
         std::string splitmemo;
         if (splitamount[0] == 'E') {
-          splitmemo = splitamount.c_str() + 1;
+          splitmemo = field_text(splitamount);
           remove_all(splitmemo, "\r");
 
           splitamount = read_line(file);
@@ -213,12 +221,12 @@ std::string read_transactions(Account* account, std::istream& file) {
         }
 
         Fixed splitfixed;
-        if (current_locale.string_to_currency(splitamount.c_str() + 1,
+        if (current_locale.string_to_currency(field_text(splitamount).c_str(),
                                               splitfixed) != Status::ok) {
           break;
         }
 
-        data.add_category(transdata.c_str() + 1, splitfixed, false);
+        data.add_category(field_text(transdata).c_str(), splitfixed, false);
         if (count_chars(splitmemo) > 0) {
           data.set_memo_at(data.count_categories() - 1, splitmemo.c_str());
         }
@@ -228,8 +236,8 @@ std::string read_transactions(Account* account, std::istream& file) {
       case 'U':
       case 'T': {
         Fixed amount;
-        if (current_locale.string_to_currency(transdata.c_str() + 1, amount) ==
-            Status::ok) {
+        if (current_locale.string_to_currency(field_text(transdata).c_str(),
+                                              amount) == Status::ok) {
           data.set_amount(amount);
         }
 
@@ -242,7 +250,7 @@ std::string read_transactions(Account* account, std::istream& file) {
       }
       case 'L': {
         // Category
-        data.set_category(transdata.c_str() + 1);
+        data.set_category(field_text(transdata).c_str());
         break;
       }
       case '^': {
@@ -277,6 +285,8 @@ std::string read_transactions(Account* account, std::istream& file) {
   database.db_command("COMMIT", "turn on autocommit");
   return transdata;
 }
+
+}  // namespace
 
 bool export_qif(const std::filesystem::path& path) {
   std::ofstream file(path, std::ios::binary | std::ios::trunc);
@@ -367,6 +377,8 @@ bool export_qif(const std::filesystem::path& path) {
 
   return true;
 }
+
+namespace {
 
 std::string date_to_qif_date(const time_t& date) {
   struct tm* timestruct = nullptr;
@@ -478,5 +490,7 @@ std::string make_category_string(const std::vector<std::string>& list,
 
   return text;
 }
+
+}  // namespace
 
 }  // namespace capitalbe_app

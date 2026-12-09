@@ -130,11 +130,11 @@ void TransferWindow::init_object(Account* src, Account* dest,
 
   if ((src != nullptr) && (dest != nullptr)) {
     std::string datestr;
-    default_locale.date_to_string(date_->get_date(), datestr);
+    Locale::date_to_string(date_->get_date(), datestr);
     date_->SetText(datestr);
   } else {
     std::string datestr;
-    default_locale.date_to_string(date_->get_date(), datestr);
+    Locale::date_to_string(date_->get_date(), datestr);
     date_->SetText(datestr);
   }
 

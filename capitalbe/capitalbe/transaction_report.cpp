@@ -132,11 +132,11 @@ void ReportWindow::compute_transactions() {
 
     std::string datestring;
     std::string tempstr;
-    default_locale.date_to_string(subtotal_start, datestring);
+    Locale::date_to_string(subtotal_start, datestring);
     row->SetField(std::make_unique<BStringField>(datestring), 0);
     row->SetField(std::make_unique<BStringField>("-"), 1);
     row = add_row();
-    default_locale.date_to_string(subtotal_end, datestring);
+    Locale::date_to_string(subtotal_end, datestring);
     row->SetField(std::make_unique<BStringField>(datestring), 0);
 
     add_row();
@@ -179,7 +179,7 @@ void ReportWindow::compute_transactions() {
         row->SetField(std::make_unique<BStringField>(""), 0);
 
         // date
-        default_locale.date_to_string(query.get_int64_field(0), tempstr);
+        Locale::date_to_string(query.get_int64_field(0), tempstr);
         row->SetField(std::make_unique<BStringField>(tempstr), 1);
 
         // type

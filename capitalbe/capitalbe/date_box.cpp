@@ -19,6 +19,7 @@
 #include <ngui/TextView.h>
 
 #include <string>
+#include <string_view>
 #include <tuple>
 
 using namespace ngui;
@@ -89,7 +90,7 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
     return BFilterResult::Dispatch;
   }
 
-  default_locale.date_to_string(box->current_date_, string);
+  Locale::date_to_string(box->current_date_, string);
   box->SetText(string);
   box->TextView()->SelectAll();
   std::ignore = text_control()->Invoke();
@@ -102,13 +103,11 @@ DateBox::DateBox(const char* name, const char* label, const char* text,
       current_date_(get_current_date()) {
   set_filter(std::make_unique<DateBoxFilter>(this));
 
-  const char date_disallowed[] =
+  constexpr std::string_view date_disallowed =
       "`~!@#$%^&*()_=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
       "ZXCVBNM,<>?qwertyuiopasdfghjklzxcvbnm";
-  int32 i = 0;
-  while (date_disallowed[i] != 0) {
-    TextView()->DisallowChar(static_cast<unsigned char>(date_disallowed[i]));
-    i++;
+  for (const char c : date_disallowed) {
+    TextView()->DisallowChar(static_cast<unsigned char>(c));
   }
 
   // Even though dates should have a limit of 10 characters, we want to give
@@ -121,10 +120,10 @@ bool DateBox::validate(const bool& alert) {
   time_t tdate = 0;
   if (Text().empty()) {
     std::string date;
-    default_locale.date_to_string(current_date_, date);
+    Locale::date_to_string(current_date_, date);
     SetText(date);
-  } else if (default_locale.string_to_date(std::string(Text()).c_str(),
-                                           tdate) != Status::ok) {
+  } else if (Locale::string_to_date(std::string(Text()).c_str(), tdate) !=
+             Status::ok) {
     if (alert) {
       show_alert(
           B_TRANSLATE("CapitalBe didn't understand the date you entered"),
@@ -138,7 +137,7 @@ bool DateBox::validate(const bool& alert) {
     return false;
   } else {
     current_date_ = tdate;
-    default_locale.date_to_string(current_date_, date);
+    Locale::date_to_string(current_date_, date);
     SetText(date);
   }
 

@@ -29,10 +29,10 @@ class Locale {
   void flatten(std::string& out);
 
   Status currency_to_string(const Fixed& amount, std::string& string);
-  Status date_to_string(time_t date, std::string& string);
+  static Status date_to_string(time_t date, std::string& string);
   Status string_to_currency(const char* string, Fixed& amount);
   Status premultiplied_string_to_currency(const char* string, Fixed& amount);
-  Status string_to_date(const char* instring, time_t& date);
+  static Status string_to_date(const char* instring, time_t& date);
   void number_to_currency(const Fixed& number, std::string& string);
 
   void set_currency_symbol(const char* symbol);

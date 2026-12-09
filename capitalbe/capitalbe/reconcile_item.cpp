@@ -25,13 +25,16 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/transaction_data.hpp>
+#include <utility>
 
 using namespace ngui;
 
 namespace capitalbe_app {
 
-ReconcileItem::ReconcileItem(const TransactionData& trans)
-    : BStringItem(""), transaction_(trans), value_(transaction_.status()) {}
+ReconcileItem::ReconcileItem(TransactionData trans)
+    : BStringItem(""),
+      transaction_(std::move(trans)),
+      value_(transaction_.status()) {}
 
 void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
                              gfx::Rect frame, const gfx::Color& /*textColor*/,

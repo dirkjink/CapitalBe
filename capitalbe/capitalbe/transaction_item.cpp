@@ -35,10 +35,12 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
+namespace {
+
 // NewGUI port: Haiku's StrokeLine() of a one pixel wide horizontal or vertical
 // line between the pixels \a a and \a b (both included, as in Haiku)
-static void stroke_line(DrawContext& context, gfx::Point a, gfx::Point b,
-                        const gfx::Color& color) {
+void stroke_line(DrawContext& context, gfx::Point a, gfx::Point b,
+                 const gfx::Color& color) {
   context.canvas.FillRect(gfx::Rect{.x0 = std::min(a.x, b.x),
                                     .y0 = std::min(a.y, b.y),
                                     .x1 = std::max(a.x, b.x) + 1,
@@ -47,21 +49,22 @@ static void stroke_line(DrawContext& context, gfx::Point a, gfx::Point b,
 }
 
 // NewGUI port: Haiku's DrawString() at the baseline point \a where
-static void draw_string(BView* owner, DrawContext& context,
-                        const std::string& text, gfx::Point where,
-                        const gfx::Color& color) {
+void draw_string(BView* owner, DrawContext& context, const std::string& text,
+                 gfx::Point where, const gfx::Color& color) {
   owner->Look().DrawLabel(context, text, ui_color(BColorWhich::ListBackground),
                           {}, where, &color);
 }
 
 // NewGUI port: Haiku's ConstrainClippingRegion() with the pixels of \a left
 // to \a right and \a top to \a bottom (all included); Restore() ends it
-static void clip_to(DrawContext& context, float left, float top, float right,
-                    float bottom) {
+void clip_to(DrawContext& context, float left, float top, float right,
+             float bottom) {
   context.canvas.Save();
   context.canvas.ClipRect(
       gfx::Rect{.x0 = left, .y0 = top, .x1 = right + 1, .y1 = bottom + 1});
 }
+
+}  // namespace
 
 TransactionItem::TransactionItem(const TransactionData& trans)
     : account_(trans.get_account()),
@@ -92,7 +95,7 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
   const int32 index = list->IndexOf(this);
 
   // NewGUI port: the frame is half-open; r has Haiku's inclusive edges
-  struct {
+  const struct {
     float left, top, right, bottom;
   } r = {.left = frame.x0,
          .top = frame.y0,
@@ -162,7 +165,7 @@ void TransactionItem::DrawItem(BView* owner, DrawContext& context,
 
   // Date
   clip_to(context, xpos, ypos - t_row_height(), xpos + t_date_width(), ypos);
-  locale.date_to_string(date_, string);
+  Locale::date_to_string(date_, string);
 
   if (date_ > get_current_date()) {
     high_color = negative_color;

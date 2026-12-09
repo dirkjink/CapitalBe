@@ -26,7 +26,7 @@ class AccountList : public ngui::BListView {
   void MouseDown(ngui::gfx::Point position) override;
 
  private:
-  void show_pop_up_menu(ngui::gfx::Point screen);
+  void show_pop_up_menu(ngui::gfx::Point position);
   bool showing_pop_up_menu_{false};
 };
 

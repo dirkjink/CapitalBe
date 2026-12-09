@@ -32,6 +32,7 @@
 using namespace ngui;
 
 int main(int argc, char** argv) {
+  const std::span<char* const> args(argv, static_cast<std::size_t>(argc));
   gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
 
   auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
@@ -45,8 +46,8 @@ int main(int argc, char** argv) {
 
   const svg::LunaSvgRenderer icons;
   VectorIconRenderer::SetDefault(&icons);
-  if (argc > 0) {
-    const std::string executable(argv[0]);
+  if (!args.empty()) {
+    const std::string executable(args.front());
     const std::filesystem::path directory =
         std::filesystem::path(
             std::u8string(executable.begin(), executable.end()))

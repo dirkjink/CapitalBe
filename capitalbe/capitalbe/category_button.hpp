@@ -20,12 +20,12 @@ class CategoryButton : public ngui::BButton {
   CategoryButton(CategoryBox* box);
 
   void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* message) override;
+  void MessageReceived(ngui::BMessage* msg) override;
   // NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
   void Draw(ngui::DrawContext& context) override;
 
  private:
-  void draw_icon(ngui::DrawContext& context, ngui::gfx::Rect rect);
+  static void draw_icon(ngui::DrawContext& context, ngui::gfx::Rect rect);
   void show_pop_up_menu();
 
   CategoryBox* category_box_;

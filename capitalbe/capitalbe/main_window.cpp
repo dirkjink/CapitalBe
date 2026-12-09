@@ -33,6 +33,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <fstream>
+#include <string_view>
 #include <system_error>
 #include <tuple>
 
@@ -79,11 +80,11 @@ void show_window(std::unique_ptr<BWindow> window) {
 
 std::string path_string(const std::filesystem::path& path) {
   const std::u8string utf8 = path.u8string();
-  return std::string(utf8.begin(), utf8.end());
+  return {utf8.begin(), utf8.end()};
 }
 
 std::filesystem::path path_from_string(std::string_view string) {
-  return std::filesystem::path(std::u8string(string.begin(), string.end()));
+  return {std::u8string(string.begin(), string.end())};
 }
 
 // The settings of a ledger (Haiku: attributes of the file) are fields of the
@@ -97,7 +98,7 @@ const int32 max_recent_ledgers = 9;
 
 }  // namespace
 
-bool LedgerFileFilter::is_valid(const std::filesystem::path& path) const {
+bool LedgerFileFilter::is_valid(const std::filesystem::path& path) {
   std::error_code error;
   if (!std::filesystem::is_regular_file(path, error)) {
     return false;
@@ -109,14 +110,14 @@ bool LedgerFileFilter::is_valid(const std::filesystem::path& path) const {
   }
 
   // a ledger is an SQLite 3 database
-  static const char sq_lite_header[] = "SQLite format 3";
-  std::array<char, sizeof(sq_lite_header)> header{};
+  // with its terminating NUL, as in the file
+  constexpr std::string_view sqlite_header("SQLite format 3", 16);
+  std::array<char, sqlite_header.size()> header{};
   std::ifstream file(path, std::ios::binary);
   if (!file.read(header.data(), header.size())) {
     return false;
   }
-  return std::memcmp(header.data(), sq_lite_header, sizeof(sq_lite_header)) ==
-         0;
+  return std::string_view(header.data(), header.size()) == sqlite_header;
 }
 
 std::filesystem::path ledger_lock_path(const std::filesystem::path& ledger) {
@@ -588,7 +589,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       const std::filesystem::path path =
           path_from_string(*dir) / path_from_string(*name);
 
-      if (!database.export_file(path)) {
+      if (!Database::export_file(path)) {
         std::string errmsg(B_TRANSLATE(
             "Could not export your financial data to the file '%%FILENAME%%'"));
         replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
@@ -971,7 +972,7 @@ void MainWindow::create_transfer(BMessage* msg) {
       !amount.has_value() || !datestr.has_value() ||
       current_locale.string_to_currency(std::string(*amount).c_str(), fixed) !=
           Status::ok ||
-      default_locale.string_to_date(std::string(*datestr).c_str(), date) !=
+      Locale::string_to_date(std::string(*datestr).c_str(), date) !=
           Status::ok) {
     return;
   }

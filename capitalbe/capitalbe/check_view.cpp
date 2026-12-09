@@ -225,7 +225,7 @@ void CheckView::MessageReceived(BMessage* msg) {
       date_->set_date(trans.date());
 
       std::string str;
-      default_locale.date_to_string(date_->get_date(), str);
+      Locale::date_to_string(date_->get_date(), str);
       date_->SetText(str);
       date_->MakeFocus(true);
       break;
@@ -236,8 +236,7 @@ void CheckView::MessageReceived(BMessage* msg) {
           if ((database.current_account() != nullptr) &&
               !date_->Text().empty()) {
             time_t date = 0;
-            default_locale.string_to_date(std::string(date_->Text()).c_str(),
-                                          date);
+            Locale::string_to_date(std::string(date_->Text()).c_str(), date);
             date_->set_date(date);
           }
           memo_->MakeFocus(true);
@@ -283,7 +282,7 @@ void CheckView::set_fields(const char* date, const char* /*type*/,
                            const char* payee, const char* amount,
                            const char* category, const char* memo) {
   time_t t_date = 0;
-  default_locale.string_to_date(date, t_date);
+  Locale::string_to_date(date, t_date);
   date_->set_date(t_date);
   date_->SetText(date);
   payee_->SetText(payee);
@@ -318,11 +317,11 @@ void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
         date_->set_date(data.date());
 
         std::string text;
-        default_locale.date_to_string(data.date(), text);
+        Locale::date_to_string(data.date(), text);
         date_->SetText(text);
       } else {
         std::string text;
-        default_locale.date_to_string(get_current_date(), text);
+        Locale::date_to_string(get_current_date(), text);
         date_->SetText(text);
       }
 
@@ -337,7 +336,7 @@ void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
           date_->set_date(data.date());
 
           std::string text;
-          default_locale.date_to_string(data.date(), text);
+          Locale::date_to_string(data.date(), text);
           date_->SetText(text);
         }
       }
@@ -362,7 +361,7 @@ void CheckView::do_next_field() {
     if (date_->validate(false)) {
       if ((database.current_account() != nullptr) && !date_->Text().empty()) {
         time_t date = 0;
-        default_locale.string_to_date(std::string(date_->Text()).c_str(), date);
+        Locale::string_to_date(std::string(date_->Text()).c_str(), date);
         date_->set_date(date);
       }
     }

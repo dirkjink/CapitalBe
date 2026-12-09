@@ -10,6 +10,7 @@
 
 #include <array>
 #include <cstddef>
+#include <ranges>
 
 namespace capitalbe_app {
 
@@ -275,11 +276,12 @@ int day_of_year(int day, int month, int year) {
     year += 1900;
   }
 
-  const int daysinmonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  constexpr std::array daysinmonth{31, 28, 31, 30, 31, 30,
+                                   31, 31, 30, 31, 30, 31};
 
   int days = 0;
-  for (int i = 0; i < month; i++) {
-    days += daysinmonth[i];
+  for (const int month_days : daysinmonth | std::views::take(month)) {
+    days += month_days;
   }
 
   if (is_leap_year(year)) {

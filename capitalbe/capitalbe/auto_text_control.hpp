@@ -86,7 +86,7 @@ class AutoTextControl : public ngui::BTextControl {
 */
 class AutoTextControlFilter : public ngui::BMessageFilter {
  public:
-  AutoTextControlFilter(AutoTextControl* checkview);
+  AutoTextControlFilter(AutoTextControl* box);
   ngui::BFilterResult Filter(ngui::BMessage* msg,
                              ngui::BHandler** target) override;
   virtual ngui::BFilterResult key_filter(const int32& key, const int32& mod);

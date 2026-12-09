@@ -31,7 +31,7 @@ class DateBox;
 class CurrencyBox;
 class ReconcileItem;
 
-void add_reconcile_items(const TransactionData& data, void* recwin);
+void add_reconcile_items(const TransactionData& data, void* ptr);
 
 class ReconcileWindow : public ngui::BWindow, public Observer {
  public:
@@ -48,14 +48,14 @@ class ReconcileWindow : public ngui::BWindow, public Observer {
   bool QuitRequested() override;
 
  private:
-  friend class _ReconcileFilter;
   friend void add_reconcile_items(const TransactionData& data, void* ptr);
 
   void apply_charges_and_interest();
   bool auto_reconcile();
-  ReconcileItem* find_item_for_id(ngui::BListView* target, const uint32& id);
-  void insert_transaction_item(ngui::BListView* target,
-                               std::unique_ptr<ReconcileItem> item);
+  static ReconcileItem* find_item_for_id(ngui::BListView* target,
+                                         const uint32& id);
+  static void insert_transaction_item(ngui::BListView* target,
+                                      std::unique_ptr<ReconcileItem> item);
 
   Account* account_;
 
@@ -67,13 +67,11 @@ class ReconcileWindow : public ngui::BWindow, public Observer {
   // total_ is the sum of all of the deposits, checks, and charges
   // The way to tell if we are done is if fDifference + fTotal == 0
   Fixed deposit_total_, charge_total_, difference_, total_;
-  ngui::BStringView *dep_label_, *charge_label_, *total_label_, *date_label_{},
-      *charges_label_{};
+  ngui::BStringView *dep_label_, *charge_label_, *total_label_;
   ngui::BScrollView *dep_scroll_, *charge_scroll_;
 
   HelpButton* help_button_;
 
-  float date_multiplier_{}, opening_multiplier_{}, closing_multiplier_{};
   time_t current_date_;
 };
 

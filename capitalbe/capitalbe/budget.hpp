@@ -28,16 +28,16 @@ enum class BudgetPeriod : std::uint8_t {
 
 class BudgetEntry {
  public:
-  BudgetEntry();
-  BudgetEntry(const char* name, const Fixed& amount, const BudgetPeriod& period,
-              const bool& isexpense);
-  void set(const char* name, const Fixed& amount, const BudgetPeriod& period,
-           const bool& isexpense);
+  BudgetEntry() = default;
+  BudgetEntry(const char* new_name, const Fixed& new_amount,
+              BudgetPeriod new_period, bool new_isexpense);
+  void set(const char* new_name, const Fixed& new_amount,
+           BudgetPeriod new_period, bool new_isexpense);
 
   std::string name;
   Fixed amount;
-  BudgetPeriod period;
-  bool isexpense{};
+  BudgetPeriod period{BudgetPeriod::monthly};
+  bool isexpense{true};
 };
 
 std::string budget_period_to_string(const BudgetPeriod& period);

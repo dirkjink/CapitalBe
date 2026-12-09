@@ -16,42 +16,35 @@
 
 namespace capitalbe_app {
 
-BudgetEntry::BudgetEntry() { set("", 0, BudgetPeriod::monthly, true); }
-
-BudgetEntry::BudgetEntry(const char* nm, const Fixed& amt,
-                         const BudgetPeriod& per, const bool& isexp) {
-  set(nm, amt, per, isexp);
+BudgetEntry::BudgetEntry(const char* new_name, const Fixed& new_amount,
+                         BudgetPeriod new_period, bool new_isexpense) {
+  set(new_name, new_amount, new_period, new_isexpense);
 }
 
-void BudgetEntry::set(const char* nm, const Fixed& amt, const BudgetPeriod& per,
-                      const bool& isexp) {
-  name = nm != nullptr ? nm : "";
-  amount = amt;
-  period = per;
-  isexpense = isexp;
+void BudgetEntry::set(const char* new_name, const Fixed& new_amount,
+                      BudgetPeriod new_period, bool new_isexpense) {
+  name = new_name != nullptr ? new_name : "";
+  amount = new_amount;
+  period = new_period;
+  isexpense = new_isexpense;
 }
 
 std::string budget_period_to_string(const BudgetPeriod& period) {
   switch (period) {
     case BudgetPeriod::monthly: {
-      return std::string(B_TRANSLATE("Monthly"));
-      break;
+      return B_TRANSLATE("Monthly");
     }
     case BudgetPeriod::weekly: {
-      return std::string(B_TRANSLATE("Weekly"));
-      break;
+      return B_TRANSLATE("Weekly");
     }
     case BudgetPeriod::quarterly: {
-      return std::string(B_TRANSLATE("Quarterly"));
-      break;
+      return B_TRANSLATE("Quarterly");
     }
     case BudgetPeriod::annually: {
-      return std::string(B_TRANSLATE("Annually"));
-      break;
+      return B_TRANSLATE("Annually");
     }
     default: {
-      return std::string(B_TRANSLATE("Unknown"));
-      break;
+      return B_TRANSLATE("Unknown");
     }
   }
 }

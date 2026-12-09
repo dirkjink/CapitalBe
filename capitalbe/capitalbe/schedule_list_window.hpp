@@ -49,7 +49,7 @@ class ScheduleListView : public ngui::BView {
  private:
   // This is a float so we can get the maximum string width for payees.
   float refresh_schedule_list();
-  void show_pop_up_menu(ngui::gfx::Point screen);
+  void show_pop_up_menu(ngui::gfx::Point position);
 
   ngui::BColumnListView* list_view_;
   bool showing_pop_up_menu_{false};

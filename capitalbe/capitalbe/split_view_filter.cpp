@@ -145,8 +145,6 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   int32 end = 0;
   text->TextView()->GetSelection(&start, &end);
 
-  Account* acc = database.current_account();
-
   if (text == view_->split_category_ || text == view_->split_amount_ ||
       text == view_->split_memo_) {
     switch (rawchar) {
@@ -204,7 +202,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       string.insert(0, text->Text());
 
       const std::string autocomplete =
-          acc->autocomplete_category(string.c_str());
+          Account::autocomplete_category(string.c_str());
 
       if (count_chars(autocomplete) > 0 &&
           autocomplete !=

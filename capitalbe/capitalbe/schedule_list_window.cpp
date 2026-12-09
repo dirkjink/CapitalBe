@@ -269,7 +269,7 @@ float ScheduleListView::refresh_schedule_list() {
     row->SetField(std::make_unique<BStringField>(string), 3);
 
     // next pay date
-    default_locale.date_to_string(sdata->get_next_due_date(), string);
+    Locale::date_to_string(sdata->get_next_due_date(), string);
     row->SetField(std::make_unique<BStringField>(string), 4);
 
     // memo
