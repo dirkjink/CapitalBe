@@ -5,13 +5,17 @@
  * Authors:
  *  darkwyrm (Jon Yoder)
  */
+#include <capitalbe/transaction_data.hpp>
+
 #include <capitalbe/account.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
-#include <capitalbe/transaction_data.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/transaction.hpp>
 
 #include <cstdio>
 #include <cstdlib>
+#include <ctime>
 #include <format>
 #include <iostream>
 

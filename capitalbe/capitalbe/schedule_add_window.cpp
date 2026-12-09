@@ -11,33 +11,44 @@
  */
 #include <capitalbe/schedule_add_window.hpp>
 
-#include <ngui/AppDefs.h>
-#include <ngui/Box.h>
-#include <ngui/Button.h>
-#include <ngui/Catalog.h>
-#include <ngui/Font.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/MenuBar.h>
-#include <ngui/MenuField.h>
-#include <ngui/MenuItem.h>
-#include <ngui/SeparatorView.h>
-#include <ngui/StringView.h>
-#include <ngui/TextControl.h>
-#include <cstdlib>
-#include <tuple>
-
-#include <memory>
-#include <string>
-
 #include <capitalbe/calendar_button.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/date_box.hpp>
 #include <capitalbe/help.hpp>
 #include <capitalbe/num_box.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/scheduled_executor.hpp>
 #include <capitalbe/scheduled_trans_data.hpp>
+#include <capitalbe/transaction.hpp>
+
+#include <ngui/AppDefs.h>
+#include <ngui/Button.h>
+#include <ngui/Catalog.h>
+#include <ngui/Control.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/MenuField.h>
+#include <ngui/MenuItem.h>
+#include <ngui/Message.h>
+#include <ngui/RadioButton.h>
+#include <ngui/SeparatorView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
+
+#include <cstdint>
+#include <cstdlib>
+#include <ctime>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
 
 using namespace ngui;
 

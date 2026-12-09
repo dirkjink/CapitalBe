@@ -7,12 +7,12 @@
  */
 #pragma once
 
+#include <capitalbe/date_box.hpp>
+
 #include <ngui/Button.h>
 #include <ngui/Messenger.h>
 
 #include <string>
-
-#include <capitalbe/date_box.hpp>
 
 namespace capitalbe_app {
 

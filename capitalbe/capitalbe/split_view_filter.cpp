@@ -8,24 +8,29 @@
  *  dospuntos (Johan Wagenheim)
  *  humdinger (Joachim Seemer)
  */
-#include <capitalbe/account.hpp>
-#include <capitalbe/category_box.hpp>
-#include <capitalbe/database.hpp>
-#include <capitalbe/msg_defs.hpp>
 #include <capitalbe/split_view_filter.hpp>
+
+#include <capitalbe/account.hpp>
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/category_box.hpp>
+#include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/split_view.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>
 #include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/MessageFilter.h>
 #include <ngui/TextControl.h>
 #include <ngui/TextView.h>
+#include <ngui/View.h>
 #include <ngui/Window.h>
 
+#include <cstring>
 #include <string>
 #include <string_view>
 #include <tuple>
-
-#include <cstring>
 
 using namespace ngui;
 

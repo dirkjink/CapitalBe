@@ -7,13 +7,13 @@
  */
 #pragma once
 
+#include <capitalbe/transaction_data.hpp>
+
 #include <ngui/Menu.h>
 #include <ngui/Message.h>
 #include <ngui/RadioButton.h>
 #include <ngui/View.h>
 #include <ngui/Window.h>
-
-#include <capitalbe/transaction_data.hpp>
 
 namespace capitalbe_app {
 

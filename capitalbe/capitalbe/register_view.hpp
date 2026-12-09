@@ -10,15 +10,15 @@
  */
 #pragma once
 
+#include <capitalbe/account_list_view.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/transaction_view.hpp>
+
 #include <ngui/Box.h>
 #include <ngui/ListView.h>
 #include <ngui/ScrollView.h>
 #include <ngui/StringView.h>
 #include <ngui/View.h>
-
-#include <capitalbe/account_list_view.hpp>
-#include <capitalbe/notifier.hpp>
-#include <capitalbe/transaction_view.hpp>
 
 namespace capitalbe_app {
 

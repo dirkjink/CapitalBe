@@ -11,9 +11,12 @@
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/scheduled_executor.hpp>
 #include <capitalbe/scheduled_trans_data.hpp>
+#include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
 #include <sqlite3.h>
@@ -23,6 +26,7 @@
 #include <cstdint>
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <iostream>
 #include <source_location>

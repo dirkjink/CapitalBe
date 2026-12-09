@@ -6,9 +6,13 @@
  *  darkwyrm (Jon Yoder)
  *  dospuntos (Johan Wagenheim)
  */
-#include <capitalbe/cb_locale.hpp>
 #include <capitalbe/scheduled_trans_data.hpp>
+
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
+#include <capitalbe/transaction.hpp>
+#include <capitalbe/transaction_data.hpp>
 
 namespace capitalbe_app {
 

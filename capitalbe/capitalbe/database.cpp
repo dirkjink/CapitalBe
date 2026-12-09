@@ -8,31 +8,40 @@
  *  humdinger (Joachim Seemer)
  *  dospuntos (Johan Wagenheim)
  */
-#include <algorithm>
-#include <array>
 #include <capitalbe/database.hpp>
-#include <format>
-#include <iostream>
-#include <string_view>
-#include <tuple>
-
-#include <ngui/Catalog.h>
 
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/import.hpp>
-#include <capitalbe/preferences.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/scheduled_trans_data.hpp>
 #include <capitalbe/time_support.hpp>
+#include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
+#include <ngui/Catalog.h>
+#include <ngui/Message.h>
+
+#include <algorithm>
+#include <array>
 #include <cinttypes>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
-#include <fstream>
+#include <filesystem>
+#include <format>
+#include <iostream>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <tuple>
 #include <utility>
 #include <vector>
 

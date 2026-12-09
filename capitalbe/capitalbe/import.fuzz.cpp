@@ -7,6 +7,7 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/import.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/transaction_data.hpp>
 
 #include <cstddef>

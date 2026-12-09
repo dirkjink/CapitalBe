@@ -5,6 +5,7 @@
 #include <capitalbe/app.hpp>
 #include <capitalbe/database.hpp>
 
+#include <gtest/gtest.h>
 #include <ngui/Bitmap.h>
 #include <ngui/Button.h>
 #include <ngui/ListView.h>
@@ -14,13 +15,14 @@
 #include <ngui/test/Driver.h>
 #include <ngui/text/FontTextSystem.h>
 
-#include <gtest/gtest.h>
-
 #include <array>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
+#include <ios>
+#include <memory>
 #include <string>
+#include <utility>
 
 using namespace ngui;
 using namespace ngui::test;
@@ -39,6 +41,8 @@ class AppSmokeTest : public ::testing::Test {
          std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
     std::filesystem::remove_all(directory_);
     std::filesystem::create_directories(directory_);
+    // setenv() is POSIX's addition to <cstdlib>.
+    // NOLINTNEXTLINE(misc-include-cleaner)
     ::setenv("XDG_CONFIG_HOME", directory_.string().c_str(), 1);
     gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
     auto fonts = text::FontTextSystem::CreateBundled();

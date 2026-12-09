@@ -8,36 +8,47 @@
  *  dospuntos (Johan Wagenheim)
  */
 #include <capitalbe/cb_locale.hpp>
+
+#include <capitalbe/fixed.hpp>
 #include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/time_support.hpp>
 
+#include <ngui/Alert.h>
 #include <ngui/Application.h>
 #include <ngui/Catalog.h>
 #include <ngui/DateFormat.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/Message.h>
 #include <ngui/NumberFormat.h>
 
+#include <cctype>
 #include <charconv>
 #include <climits>
 #include <clocale>
 #include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
 #include <filesystem>
 #include <format>
 #include <fstream>
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <string>
+#include <string_view>
+#include <system_error>
 #include <tuple>
 #include <utility>
 #include <vector>
 
-#include <cctype>
-#include <cstdio>
-#include <cstdlib>
-#include <cstring>
-#include <ctime>
-
 #ifndef _WIN32
+// POSIX declares newlocale(), uselocale() and freelocale() in <locale.h>;
+// <clocale> is only C's part of it.
+#include <locale.h>  // NOLINT(modernize-deprecated-headers)
 #endif
 
 using namespace ngui;
@@ -301,6 +312,9 @@ MonetaryFormat read_monetary_format() {
 #ifndef _WIN32
   // The categories of the environment for this thread only: setlocale()
   // would change them for the whole application.
+  // locale_t comes from glibc's internal <bits/types/locale_t.h>, which
+  // <locale.h> includes.
+  // NOLINTNEXTLINE(misc-include-cleaner)
   locale_t handle =
       newlocale(LC_MONETARY_MASK, "", static_cast<locale_t>(nullptr));
   if (handle == static_cast<locale_t>(nullptr)) {

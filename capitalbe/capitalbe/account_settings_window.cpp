@@ -11,29 +11,49 @@
  *  raefaldhia
  *  waddlesplash (Augustin Cavalier)
  */
+#include <capitalbe/account_settings_window.hpp>
+
+#include <capitalbe/account.hpp>
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/calendar_button.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
+#include <capitalbe/currency_box.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/date_box.hpp>
+#include <capitalbe/help.hpp>
+#include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/pref_window.hpp>
+#include <capitalbe/preferences.hpp>
+#include <capitalbe/transaction.hpp>
+
 #include <ngui/AppDefs.h>
+#include <ngui/Button.h>
 #include <ngui/Catalog.h>
+#include <ngui/CheckBox.h>
+#include <ngui/Control.h>
 #include <ngui/Font.h>
 #include <ngui/InterfaceDefs.h>
 #include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/Message.h>
 #include <ngui/MessageFilter.h>
+#include <ngui/Palette.h>
 #include <ngui/StringView.h>
 #include <ngui/TextView.h>
-#include <capitalbe/account_settings_window.hpp>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
 
+#include <cstdint>
 #include <cstring>
 #include <memory>
 #include <string>
 #include <tuple>
-
-#include <capitalbe/auto_text_control.hpp>
-#include <capitalbe/calendar_button.hpp>
-#include <capitalbe/cb_locale.hpp>
-#include <capitalbe/database.hpp>
-#include <capitalbe/help.hpp>
-#include <capitalbe/msg_defs.hpp>
-#include <capitalbe/pref_window.hpp>
-#include <capitalbe/preferences.hpp>
+#include <utility>
 
 using namespace ngui;
 

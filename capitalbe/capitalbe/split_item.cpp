@@ -5,8 +5,11 @@
  * Authors:
  *  darkwyrm (Jon Yoder)
  */
-#include <capitalbe/database.hpp>
 #include <capitalbe/split_item.hpp>
+
+#include <capitalbe/database.hpp>
+
+#include <ngui/StringItem.h>
 
 using namespace ngui;
 

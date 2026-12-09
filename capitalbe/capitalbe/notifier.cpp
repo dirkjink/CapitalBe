@@ -7,6 +7,10 @@
  */
 #include <capitalbe/notifier.hpp>
 
+#include <capitalbe/port_support.hpp>
+
+#include <ngui/Message.h>
+
 #include <cstdio>
 #include <iostream>
 #include <string>

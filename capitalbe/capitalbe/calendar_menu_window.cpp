@@ -4,22 +4,34 @@
  * Distributed under the terms of the MIT License.
  */
 #include <capitalbe/calendar_menu_window.hpp>
+
 #include <capitalbe/calendar_view.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>
 #include <ngui/ControlLook.h>
 #include <ngui/Font.h>
 #include <ngui/GridLayout.h>
+#include <ngui/Handler.h>
 #include <ngui/InterfaceDefs.h>
 #include <ngui/LayoutBuilder.h>
 #include <ngui/Message.h>
 #include <ngui/Palette.h>
 #include <ngui/StringView.h>
+#include <ngui/TextSystem.h>
+#include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
 
+#include <ctime>
+#include <memory>
 #include <string>
 #include <tuple>
+#include <utility>
 
 using namespace ngui;
 

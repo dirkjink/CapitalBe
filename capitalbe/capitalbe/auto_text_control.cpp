@@ -9,13 +9,21 @@
  */
 #include <capitalbe/auto_text_control.hpp>
 
+#include <capitalbe/port_support.hpp>
+
 #include <ngui/AppDefs.h>
 #include <ngui/InterfaceDefs.h>
 #include <ngui/Menu.h>
 #include <ngui/Message.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/Messenger.h>
+#include <ngui/TextControl.h>
 #include <ngui/TextView.h>
+#include <ngui/View.h>
 #include <ngui/Window.h>
 
+#include <cstddef>
+#include <memory>
 #include <tuple>
 #include <utility>
 #include <vector>
@@ -31,6 +39,7 @@ namespace {
 bool menus_open(const BWindow* window) {
   // Depth-first over the popups and their children, without recursion.
   std::vector<const BView*> pending;
+  pending.reserve(static_cast<std::size_t>(window->CountPopups()));
   for (int32 i = 0; i < window->CountPopups(); i++) {
     pending.push_back(window->PopupAt(i));
   }

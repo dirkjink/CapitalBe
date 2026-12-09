@@ -6,10 +6,10 @@
  *  darkwyrm (Jon Yoder)
  *  humdinger (Joachim Seemer)
  */
-#include <capitalbe/account.hpp>
-#include <capitalbe/cb_locale.hpp>
-#include <capitalbe/database.hpp>
 #include <capitalbe/transaction.hpp>
+
+#include <capitalbe/database.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <cstdio>
 #include <cstdlib>

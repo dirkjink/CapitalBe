@@ -9,17 +9,16 @@
  */
 #pragma once
 
-#include <filesystem>
-#include <memory>
-#include <string>
-#include <vector>
-
-#include <time.h>
-
 #include <capitalbe/account.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/notifier.hpp>
+
+#include <ctime>
+#include <filesystem>
+#include <memory>
+#include <string>
+#include <vector>
 
 namespace capitalbe_app {
 

@@ -7,11 +7,11 @@
  */
 #pragma once
 
+#include <capitalbe/split_view.hpp>
+
 #include <ngui/MessageFilter.h>
 
 #include <string>
-
-#include <capitalbe/split_view.hpp>
 
 namespace capitalbe_app {
 

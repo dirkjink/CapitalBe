@@ -15,8 +15,6 @@
 
 namespace capitalbe_app {
 
-void init_transaction_item_layout(ngui::BView* owner);
-
 class TransactionItem : public ngui::BListItem {
  public:
   TransactionItem(const TransactionData& trans);

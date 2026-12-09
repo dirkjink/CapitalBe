@@ -12,29 +12,44 @@
  */
 #include <capitalbe/budget_window.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/Font.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/MenuBar.h>
-#include <ngui/MenuItem.h>
-#include <ngui/Message.h>
-#include <ngui/NumberFormat.h>
-#include <ngui/StringView.h>
-#include <ngui/TextView.h>
-
-#include <algorithm>
-#include <memory>
-#include <string>
-
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/currency_box.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/help.hpp>
 #include <capitalbe/icon_menu_item.hpp>
 #include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
+
+#include <ngui/Catalog.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/ColumnTypes.h>
+#include <ngui/Control.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/MenuBar.h>
+#include <ngui/MenuItem.h>
+#include <ngui/Message.h>
+#include <ngui/NumberFormat.h>
+#include <ngui/StringView.h>
+#include <ngui/TextSystem.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
+
+#include <algorithm>
+#include <cstddef>
+#include <cstdint>
+#include <cstring>
+#include <memory>
+#include <string>
+#include <utility>
 
 using namespace ngui;
 

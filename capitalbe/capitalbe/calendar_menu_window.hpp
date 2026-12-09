@@ -10,9 +10,8 @@
 #include <ngui/Messenger.h>
 #include <ngui/Window.h>
 
+#include <ctime>
 #include <memory>
-
-#include <time.h>
 
 namespace ngui {
 class BButton;

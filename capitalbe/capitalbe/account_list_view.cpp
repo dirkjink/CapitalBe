@@ -7,27 +7,36 @@
  */
 #include <capitalbe/account_list_view.hpp>
 
+#include <capitalbe/account.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/main_window.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/preferences.hpp>
+#include <capitalbe/register_view.hpp>
+#include <capitalbe/transaction_layout.hpp>
+
 #include <ngui/Catalog.h>
 #include <ngui/ControlLook.h>
 #include <ngui/Font.h>
+#include <ngui/ListItem.h>
 #include <ngui/ListView.h>
 #include <ngui/MenuItem.h>
+#include <ngui/Messenger.h>
 #include <ngui/Palette.h>
+#include <ngui/PopUpMenu.h>
+#include <ngui/TextSystem.h>
 #include <ngui/View.h>
 #include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
 
 #include <cmath>
 #include <memory>
 #include <string>
 #include <tuple>
-
-#include <capitalbe/account.hpp>
-#include <capitalbe/cb_locale.hpp>
-#include <capitalbe/main_window.hpp>
-#include <capitalbe/preferences.hpp>
-#include <capitalbe/register_view.hpp>
-#include <capitalbe/transaction_layout.hpp>
+#include <utility>
 
 using namespace ngui;
 

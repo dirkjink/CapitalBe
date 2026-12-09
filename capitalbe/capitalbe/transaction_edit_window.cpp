@@ -11,16 +11,25 @@
  */
 #include <capitalbe/transaction_edit_window.hpp>
 
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/split_view.hpp>
+
 #include <ngui/AppDefs.h>
 #include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
 #include <ngui/LayoutBuilder.h>
+#include <ngui/Message.h>
 #include <ngui/MessageFilter.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Rect.h>
 
+#include <cstdint>
 #include <memory>
 #include <string_view>
 #include <tuple>
-
-#include <capitalbe/auto_text_control.hpp>
+#include <utility>
 
 using namespace ngui;
 

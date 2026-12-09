@@ -8,12 +8,16 @@
  */
 #include <capitalbe/scheduled_executor.hpp>
 
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/scheduled_trans_data.hpp>
 #include <capitalbe/time_support.hpp>
 
 #include <ngui/Catalog.h>
 
+#include <cstddef>
+#include <ctime>
 #include <string>
 #include <vector>
 

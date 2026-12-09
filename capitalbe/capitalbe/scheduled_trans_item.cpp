@@ -8,23 +8,32 @@
  *  dospuntos (Johan Wagenheim)
  *  humdinger (Joachim Seemer)
  */
+#include <capitalbe/scheduled_trans_item.hpp>
+
 #include <capitalbe/account.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/preferences.hpp>
-#include <capitalbe/scheduled_trans_item.hpp>
 #include <capitalbe/transaction_data.hpp>
 #include <capitalbe/transaction_layout.hpp>
 
 #include <ngui/Catalog.h>
-#include <ngui/ListView.h>
+#include <ngui/ControlLook.h>
+#include <ngui/ListItem.h>
 #include <ngui/Palette.h>
+#include <ngui/TextSystem.h>
 #include <ngui/View.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Line.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
 
 #include <array>
 #include <cstdio>
 #include <ctime>
+#include <string_view>
 
 using namespace ngui;
 

@@ -7,6 +7,8 @@
  */
 #include <capitalbe/fixed.hpp>
 
+#include <capitalbe/port_support.hpp>
+
 #include <algorithm>
 #include <cmath>
 

@@ -3,11 +3,12 @@
  * Distributed under the terms of the MIT license.
  */
 #include <capitalbe/cb_locale.hpp>
-
-#include <ngui/DateFormat.h>
-#include <ngui/NumberFormat.h>
+#include <capitalbe/fixed.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <gtest/gtest.h>
+#include <ngui/DateFormat.h>
+#include <ngui/NumberFormat.h>
 
 #include <cstdlib>
 #include <ctime>
@@ -210,9 +211,8 @@ TEST(LocaleTest, RefusesWhatIsNoDate) {
   EXPECT_NE(parse_short_date("31/31/31", parsed), Status::ok);
   EXPECT_NE(parse_short_date(nullptr, parsed), Status::ok);
 
-  Locale locale;
   time_t date = 0;
-  EXPECT_EQ(locale.string_to_date("not a date", date), Status::ok);
+  EXPECT_EQ(Locale::string_to_date("not a date", date), Status::ok);
   EXPECT_LE(std::abs(static_cast<long long>(date - time(nullptr))), 5LL);
 }
 

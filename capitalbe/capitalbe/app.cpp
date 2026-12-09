@@ -13,20 +13,32 @@
  * alert (NewGUI has no BAboutWindow). There is no MIME type to install:
  * ledgers are recognized by their content (LedgerFileFilter).
  */
+#include <capitalbe/app.hpp>
+
+#include <capitalbe/main_window.hpp>
+#include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/preferences.hpp>
+
 #include <ngui/Alert.h>
 #include <ngui/AppDefs.h>
 #include <ngui/Application.h>
 #include <ngui/Catalog.h>
 #include <ngui/FilePanel.h>
+#include <ngui/InterfaceDefs.h>
 #include <ngui/Invoker.h>
 #include <ngui/Looper.h>
+#include <ngui/Messenger.h>
+#include <ngui/gfx/Rect.h>
 
 #include <cstdio>
+#include <filesystem>
+#include <memory>
+#include <span>
+#include <string>
 #include <system_error>
 #include <tuple>
-
-#include <capitalbe/app.hpp>
-#include <capitalbe/preferences.hpp>
+#include <utility>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "App"

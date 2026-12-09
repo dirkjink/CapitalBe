@@ -7,10 +7,12 @@
  */
 #pragma once
 
+#include <capitalbe/scheduled_trans_data.hpp>
+
 #include <ngui/ControlLook.h>
 #include <ngui/ListItem.h>
-#include <time.h>
-#include <capitalbe/scheduled_trans_data.hpp>
+
+#include <ctime>
 #include <string>
 
 namespace capitalbe_app {

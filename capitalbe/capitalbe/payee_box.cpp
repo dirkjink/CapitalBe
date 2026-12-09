@@ -9,17 +9,25 @@
  *  humdinger (Joachim Seemer)
  *  raefaldhia (Raefaldhi Amartya Junior)
  */
+#include <capitalbe/payee_box.hpp>
+
+#include <capitalbe/account.hpp>
+#include <capitalbe/auto_text_control.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/msg_defs.hpp>
-#include <capitalbe/payee_box.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/InterfaceDefs.h>
+#include <ngui/MessageFilter.h>
 #include <ngui/TextView.h>
+#include <ngui/View.h>
 
+#include <memory>
 #include <string>
 #include <tuple>
+#include <utility>
 
 using namespace ngui;
 

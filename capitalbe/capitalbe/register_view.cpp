@@ -11,27 +11,38 @@
  */
 #include <capitalbe/register_view.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/Font.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/ScrollView.h>
-#include <ngui/StringView.h>
-#include <ngui/TextView.h>
-#include <ngui/Window.h>
-
-#include <memory>
-#include <string>
-#include <tuple>
-
 #include <capitalbe/account.hpp>
 #include <capitalbe/account_list_view.hpp>
 #include <capitalbe/check_view.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/filter_view.hpp>
 #include <capitalbe/main_window.hpp>
-#include <capitalbe/preferences.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/quick_tracker_item.hpp>
 #include <capitalbe/time_support.hpp>
+#include <capitalbe/transaction_view.hpp>
+
+#include <ngui/Box.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/Messenger.h>
+#include <ngui/Palette.h>
+#include <ngui/ScrollView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Size.h>
+
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
 
 using namespace ngui;
 

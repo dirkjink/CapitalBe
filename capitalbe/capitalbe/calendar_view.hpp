@@ -14,10 +14,9 @@
 
 #include <array>
 #include <chrono>
+#include <ctime>
 #include <memory>
 #include <string>
-
-#include <time.h>
 
 namespace capitalbe_app {
 

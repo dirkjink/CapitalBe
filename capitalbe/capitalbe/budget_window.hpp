@@ -8,6 +8,9 @@
  */
 #pragma once
 
+#include <capitalbe/budget.hpp>
+#include <capitalbe/report_grid.hpp>
+
 #include <ngui/Box.h>
 #include <ngui/Button.h>
 #include <ngui/ColumnListView.h>
@@ -15,13 +18,10 @@
 #include <ngui/RadioButton.h>
 #include <ngui/StringView.h>
 #include <ngui/Window.h>
-#include <time.h>
 
+#include <ctime>
 #include <memory>
 #include <string>
-
-#include <capitalbe/budget.hpp>
-#include <capitalbe/report_grid.hpp>
 
 namespace capitalbe_app {
 

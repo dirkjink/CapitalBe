@@ -8,15 +8,15 @@
  */
 #pragma once
 
-#include <ngui/Button.h>
-#include <ngui/CheckBox.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-
 #include <capitalbe/currency_box.hpp>
 #include <capitalbe/date_box.hpp>
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/transaction_data.hpp>
+
+#include <ngui/Button.h>
+#include <ngui/CheckBox.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
 
 namespace capitalbe_app {
 

@@ -11,27 +11,43 @@
  */
 #include <capitalbe/transaction_view.hpp>
 
+#include <capitalbe/account.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/main_window.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/transaction.hpp>
+#include <capitalbe/transaction_item.hpp>
+#include <capitalbe/transaction_layout.hpp>
+
 #include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
 #include <ngui/LayoutBuilder.h>
+#include <ngui/ListItem.h>
+#include <ngui/ListView.h>
 #include <ngui/MenuItem.h>
+#include <ngui/Message.h>
+#include <ngui/Messenger.h>
+#include <ngui/PopUpMenu.h>
 #include <ngui/ScrollBar.h>
-#include <ngui/StringView.h>
+#include <ngui/View.h>
 #include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
-
-#include <memory>
-#include <tuple>
-#include <vector>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Paint.h>
+#include <ngui/gfx/Point.h>
 
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
-
-#include <capitalbe/database.hpp>
-#include <capitalbe/main_window.hpp>
-#include <capitalbe/register_view.hpp>
-#include <capitalbe/transaction_item.hpp>
-#include <capitalbe/transaction_layout.hpp>
+#include <ctime>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 using namespace ngui;
 
@@ -635,78 +651,79 @@ std::string TransactionView::generate_query_command(int32 account_id,
     command += "SELECT * FROM account_" + std::to_string(account_id) +
                " ORDER BY date,payee";
     return command;
-  } else {  // generate filtering query based on message content
-    std::string payee;
-    std::string category;
-    std::string memo;
-    std::string amount;
-    CppSQLite3Buffer sql_buf;
-    bool has_conditions = false;
-
-    command += "SELECT * FROM account_" + std::to_string(account_id);
-
-    payee = message->GetString("payee", "");
-    if (!payee.empty()) {
-      payee = "%" + payee + "%";
-      sql_buf.format("%Q", payee.c_str());  // Make sure the string is escaped
-      command += std::string(" WHERE LOWER(payee) LIKE LOWER(") +
-                 (const char*)sql_buf + ")";
-      has_conditions = true;
-    }
-
-    category = message->GetString("category", "");
-    if (!category.empty()) {
-      command += (!has_conditions ? " WHERE " : " AND ");
-      category = "%" + category + "%";
-      sql_buf.format("%Q",
-                     category.c_str());  // Make sure the string is escaped
-      command += std::string(" LOWER(category) LIKE LOWER(") +
-                 (const char*)sql_buf + ")";
-      has_conditions = true;
-    }
-
-    memo = message->GetString("memo", "");
-    if (!memo.empty()) {
-      command += (!has_conditions ? " WHERE " : " AND ");
-      memo = "%" + memo + "%";
-      sql_buf.format("%Q", memo.c_str());  // Make sure the string is escaped
-      command +=
-          std::string(" LOWER(memo) LIKE LOWER(") + (const char*)sql_buf + ")";
-      has_conditions = true;
-    }
-
-    amount = message->GetString("amount", "");
-    if (!amount.empty()) {
-      Fixed converted_amount;  // To match how numbers are stored in DB
-      current_locale().string_to_currency(amount.c_str(), converted_amount);
-      command += (!has_conditions ? " WHERE " : " AND ");
-      std::string comp_symbol = "<=";
-      const int32 moreless = message->GetInt32("moreless", 0);
-      if (moreless != 0) {
-        comp_symbol = moreless == 1 ? "=" : ">=";
-      }
-
-      command += "ABS(amount) " + comp_symbol + " ABS(" +
-                 std::to_string(converted_amount.as_fixed()) + ")";
-      has_conditions = true;
-    }
-
-    const auto period =
-        static_cast<FilterPeriodField>(message->GetInt32("period", 0));
-    if (period != FilterPeriodField::all_transactions) {
-      time_t period_start = 0;
-      time_t period_end = 0;
-      // Calculate start and end timestamp for period
-      calculate_period(period, period_start, period_end);
-
-      command += (!has_conditions ? " WHERE " : " AND ");
-
-      command += "date > " + std::to_string(period_start) + " AND date < " +
-                 std::to_string(period_end);
-    }
-
-    command += " ORDER BY date, payee;";
   }
+
+  // generate filtering query based on message content
+  std::string payee;
+  std::string category;
+  std::string memo;
+  std::string amount;
+  CppSQLite3Buffer sql_buf;
+  bool has_conditions = false;
+
+  command += "SELECT * FROM account_" + std::to_string(account_id);
+
+  payee = message->GetString("payee", "");
+  if (!payee.empty()) {
+    payee = "%" + payee + "%";
+    sql_buf.format("%Q", payee.c_str());  // Make sure the string is escaped
+    command += std::string(" WHERE LOWER(payee) LIKE LOWER(") +
+               (const char*)sql_buf + ")";
+    has_conditions = true;
+  }
+
+  category = message->GetString("category", "");
+  if (!category.empty()) {
+    command += (!has_conditions ? " WHERE " : " AND ");
+    category = "%" + category + "%";
+    sql_buf.format("%Q",
+                   category.c_str());  // Make sure the string is escaped
+    command += std::string(" LOWER(category) LIKE LOWER(") +
+               (const char*)sql_buf + ")";
+    has_conditions = true;
+  }
+
+  memo = message->GetString("memo", "");
+  if (!memo.empty()) {
+    command += (!has_conditions ? " WHERE " : " AND ");
+    memo = "%" + memo + "%";
+    sql_buf.format("%Q", memo.c_str());  // Make sure the string is escaped
+    command +=
+        std::string(" LOWER(memo) LIKE LOWER(") + (const char*)sql_buf + ")";
+    has_conditions = true;
+  }
+
+  amount = message->GetString("amount", "");
+  if (!amount.empty()) {
+    Fixed converted_amount;  // To match how numbers are stored in DB
+    current_locale().string_to_currency(amount.c_str(), converted_amount);
+    command += (!has_conditions ? " WHERE " : " AND ");
+    std::string comp_symbol = "<=";
+    const int32 moreless = message->GetInt32("moreless", 0);
+    if (moreless != 0) {
+      comp_symbol = moreless == 1 ? "=" : ">=";
+    }
+
+    command += "ABS(amount) " + comp_symbol + " ABS(" +
+               std::to_string(converted_amount.as_fixed()) + ")";
+    has_conditions = true;
+  }
+
+  const auto period =
+      static_cast<FilterPeriodField>(message->GetInt32("period", 0));
+  if (period != FilterPeriodField::all_transactions) {
+    time_t period_start = 0;
+    time_t period_end = 0;
+    // Calculate start and end timestamp for period
+    calculate_period(period, period_start, period_end);
+
+    command += (!has_conditions ? " WHERE " : " AND ");
+
+    command += "date > " + std::to_string(period_start) + " AND date < " +
+               std::to_string(period_end);
+  }
+
+  command += " ORDER BY date, payee;";
 
   return command;
 }

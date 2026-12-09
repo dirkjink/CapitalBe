@@ -7,6 +7,10 @@
  */
 #pragma once
 
+#include <capitalbe/account.hpp>
+#include <capitalbe/help.hpp>
+#include <capitalbe/notifier.hpp>
+
 #include <ngui/Button.h>
 #include <ngui/MessageFilter.h>
 #include <ngui/Messenger.h>
@@ -14,11 +18,7 @@
 #include <ngui/TextControl.h>
 #include <ngui/View.h>
 
-#include <time.h>
-
-#include <capitalbe/account.hpp>
-#include <capitalbe/help.hpp>
-#include <capitalbe/notifier.hpp>
+#include <ctime>
 
 namespace capitalbe_app {
 

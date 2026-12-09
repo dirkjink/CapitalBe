@@ -9,6 +9,11 @@
  */
 #pragma once
 
+#include <capitalbe/category_button.hpp>
+#include <capitalbe/fixed.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/transaction_data.hpp>
+
 #include <ngui/Button.h>
 #include <ngui/CheckBox.h>
 #include <ngui/ListView.h>
@@ -19,11 +24,6 @@
 #include <ngui/View.h>
 
 #include <memory>
-
-#include <capitalbe/category_button.hpp>
-#include <capitalbe/fixed.hpp>
-#include <capitalbe/notifier.hpp>
-#include <capitalbe/transaction_data.hpp>
 
 namespace capitalbe_app {
 

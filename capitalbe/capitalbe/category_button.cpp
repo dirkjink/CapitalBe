@@ -6,23 +6,37 @@
  *  humdinger (Joachim Seemer)
  */
 #include <capitalbe/category_button.hpp>
+
 #include <capitalbe/category_window.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/split_view.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/ControlLook.h>
+#include <ngui/Looper.h>
 #include <ngui/Menu.h>
 #include <ngui/MenuItem.h>
 #include <ngui/Message.h>
+#include <ngui/Messenger.h>
 #include <ngui/Palette.h>
+#include <ngui/PopUpMenu.h>
+#include <ngui/TextSystem.h>
 #include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <cstdint>
+#include <memory>
 #include <string>
 #include <tuple>
+#include <utility>
 
 using namespace ngui;
 

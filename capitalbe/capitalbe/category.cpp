@@ -6,14 +6,17 @@
  *  darkwyrm (Jon Yoder)
  *  dospuntos (Johan Wagenheim)
  */
-#include <algorithm>
 #include <capitalbe/category.hpp>
+
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
-#include <iostream>
+#include <capitalbe/port_support.hpp>
 
+#include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <iostream>
+#include <string>
 
 namespace capitalbe_app {
 

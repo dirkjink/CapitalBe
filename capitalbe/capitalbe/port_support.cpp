@@ -2,13 +2,18 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
+#include <capitalbe/port_support.hpp>
+
 #include <algorithm>
 #include <array>
-#include <capitalbe/port_support.hpp>
+#include <cctype>
+#include <chrono>
+#include <cstdint>
+#include <cstdlib>
+#include <string>
+#include <string_view>
 #include <tuple>
 
-#include <chrono>
-#include <cstdlib>
 #if defined(_WIN32)
 // windows.h first: shellapi.h needs its types
 #include <windows.h>
@@ -16,10 +21,10 @@
 #include <shellapi.h>
 #else
 #include <spawn.h>
+#include <sys/types.h>
 #include <sys/wait.h>
-
+#include <unistd.h>
 #endif
-#include <vector>
 
 namespace capitalbe_app {
 

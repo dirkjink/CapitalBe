@@ -5,15 +5,17 @@
  * Authors:
  *  darkwyrm (Jon Yoder)
  */
-#include <algorithm>
 #include <capitalbe/report_grid.hpp>
+
+#include <capitalbe/fixed.hpp>
+#include <capitalbe/port_support.hpp>
+
+#include <algorithm>
+#include <cstdio>
+#include <cstring>
 #include <format>
 #include <iostream>
-
-#include <cinttypes>
-#include <cstring>
-
-#include <cstdio>
+#include <memory>
 
 namespace capitalbe_app {
 

@@ -11,13 +11,23 @@
  */
 #include <capitalbe/category_window.hpp>
 
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/help.hpp>
+#include <capitalbe/port_support.hpp>
+
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>
 #include <ngui/Catalog.h>
+#include <ngui/Control.h>
 #include <ngui/ControlLook.h>
 #include <ngui/Font.h>
 #include <ngui/InterfaceDefs.h>
 #include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/ListView.h>
 #include <ngui/Looper.h>
 #include <ngui/Message.h>
 #include <ngui/Messenger.h>
@@ -28,19 +38,23 @@
 #include <ngui/SpaceLayoutItem.h>
 #include <ngui/StringItem.h>
 #include <ngui/StringView.h>
+#include <ngui/TextSystem.h>
 #include <ngui/TextView.h>
 #include <ngui/View.h>
+#include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
 
 #include <cmath>
+#include <cstdint>
 #include <cstring>
 #include <memory>
 #include <string>
 #include <tuple>
-
-#include <capitalbe/auto_text_control.hpp>
-#include <capitalbe/database.hpp>
-#include <capitalbe/help.hpp>
+#include <utility>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "CategoryWindow"

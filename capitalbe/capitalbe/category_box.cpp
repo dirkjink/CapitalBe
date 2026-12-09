@@ -8,18 +8,30 @@
  *  dospuntos (Johan Wagenheim)
  */
 #include <capitalbe/category_box.hpp>
+
+#include <capitalbe/account.hpp>
+#include <capitalbe/auto_text_control.hpp>
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <ngui/Alert.h>
 #include <ngui/Catalog.h>
 #include <ngui/InterfaceDefs.h>
 #include <ngui/Invoker.h>
+#include <ngui/Message.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/Messenger.h>
 #include <ngui/TextView.h>
+#include <ngui/View.h>
 
+#include <cstdint>
+#include <memory>
 #include <string>
 #include <tuple>
+#include <utility>
 
 using namespace ngui;
 

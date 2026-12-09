@@ -7,6 +7,9 @@
  */
 #pragma once
 
+#include <capitalbe/main_window.hpp>
+#include <capitalbe/msg_defs.hpp>
+
 #include <ngui/Application.h>
 #include <ngui/FilePanel.h>
 #include <ngui/Message.h>
@@ -16,9 +19,6 @@
 #include <memory>
 #include <span>
 #include <string>
-
-#include <capitalbe/main_window.hpp>
-#include <capitalbe/msg_defs.hpp>
 
 namespace capitalbe_app {
 

@@ -10,35 +10,54 @@
  *  humdinger (Joachim Seemer)
  *  raefaldhia (Raefaldhi Amartya Junior)
  */
-#include <ngui/AppDefs.h>
-#include <ngui/Catalog.h>
-#include <ngui/Font.h>
-#include <ngui/GridLayout.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/ScrollView.h>
-#include <ngui/SeparatorView.h>
-#include <ngui/TextView.h>
+#include <capitalbe/reconcile_window.hpp>
 
-#include <algorithm>
-#include <cstring>
-#include <memory>
-#include <string>
-#include <tuple>
-#include <vector>
-
+#include <capitalbe/account.hpp>
 #include <capitalbe/calendar_button.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/currency_box.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/date_box.hpp>
+#include <capitalbe/help.hpp>
 #include <capitalbe/msg_defs.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/reconcile_item.hpp>
-#include <capitalbe/reconcile_window.hpp>
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction.hpp>
+
+#include <ngui/Alert.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Button.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/GridLayout.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/ListView.h>
+#include <ngui/Message.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/ScrollView.h>
+#include <ngui/SeparatorView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <cstring>
+#include <ctime>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ReconcileWindow"

@@ -9,7 +9,7 @@
 
 #include <capitalbe/auto_text_control.hpp>
 
-#include <time.h>
+#include <ctime>
 
 namespace capitalbe_app {
 

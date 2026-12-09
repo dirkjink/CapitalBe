@@ -11,8 +11,9 @@
  */
 #include <capitalbe/account.hpp>
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
-#include <capitalbe/report_grid.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/report_window.hpp>
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction.hpp>
@@ -20,9 +21,13 @@
 #include <ngui/Catalog.h>
 #include <ngui/ColumnListView.h>
 #include <ngui/ColumnTypes.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/TextSystem.h>
 
 #include <cstdlib>
-
+#include <ctime>
+#include <memory>
+#include <string>
 #include <vector>
 
 using namespace ngui;

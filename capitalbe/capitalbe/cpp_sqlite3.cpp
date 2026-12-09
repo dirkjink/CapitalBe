@@ -37,9 +37,10 @@
 ////////////////////////////////////////////////////////////////////////////////
 #include <capitalbe/cpp_sqlite3.hpp>
 
+#include <sqlite3.h>
+
 #include <cstdlib>
 #include <format>
-#include <string>
 #include <utility>
 
 namespace capitalbe_app {

@@ -8,19 +8,26 @@
  *  dospuntos (Johan Wagenheim)
  */
 
-#include <algorithm>
 #include <capitalbe/icon_menu_item.hpp>
-#include <tuple>
 
+#include <capitalbe/port_support.hpp>
+
+#include <ngui/Bitmap.h>
 #include <ngui/ControlLook.h>
 #include <ngui/Font.h>
 #include <ngui/IconUtils.h>
 #include <ngui/Menu.h>
 #include <ngui/MenuField.h>
+#include <ngui/Message.h>
 #include <ngui/MimeType.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Point.h>
 
+#include <algorithm>
 #include <cmath>
+#include <memory>
+#include <tuple>
+#include <utility>
 
 using namespace ngui;
 

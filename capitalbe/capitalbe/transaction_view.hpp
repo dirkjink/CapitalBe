@@ -10,6 +10,10 @@
  */
 #pragma once
 
+#include <capitalbe/account.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/transaction_data.hpp>
+
 #include <ngui/ListView.h>
 #include <ngui/Messenger.h>
 #include <ngui/PopUpMenu.h>
@@ -18,10 +22,6 @@
 #include <ngui/View.h>
 
 #include <string>
-
-#include <capitalbe/account.hpp>
-#include <capitalbe/notifier.hpp>
-#include <capitalbe/transaction_data.hpp>
 
 namespace capitalbe_app {
 

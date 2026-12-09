@@ -8,13 +8,21 @@
  *  dospuntos (Johan Wagenheim)
  */
 #include <capitalbe/account.hpp>
-#include <capitalbe/database.hpp>
 
-#include <ngui/Catalog.h>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/transaction.hpp>
+
+#include <ngui/Message.h>
 
 #include <cstdlib>
 #include <cstring>
+#include <ctime>
 #include <format>
+#include <string>
 #include <tuple>
 
 using namespace ngui;

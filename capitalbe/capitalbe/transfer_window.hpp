@@ -21,7 +21,7 @@
 #include <ngui/View.h>
 #include <ngui/Window.h>
 
-#include <time.h>
+#include <ctime>
 
 namespace capitalbe_app {
 

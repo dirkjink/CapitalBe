@@ -10,31 +10,48 @@
  *  raefaldhia (Raefaldhi Amartya Junior)
  *  waddlesplash (Augustin Cavalier)
  */
-#include <algorithm>
 #include <capitalbe/report_window.hpp>
-#include <tuple>
 
-#include <ngui/Catalog.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/GridLayout.h>
-#include <ngui/GroupLayout.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/Messenger.h>
-#include <ngui/SeparatorView.h>
-#include <ngui/StringView.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-
+#include <capitalbe/account.hpp>
 #include <capitalbe/calendar_button.hpp>
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/date_box.hpp>
 #include <capitalbe/help.hpp>
 #include <capitalbe/msg_defs.hpp>
-#include <capitalbe/preferences.hpp>
-#include <capitalbe/report_grid.hpp>
-#include <capitalbe/sticky_draw_button.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
+
+#include <ngui/Catalog.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/GridLayout.h>
+#include <ngui/GroupLayout.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/ListItem.h>
+#include <ngui/ListView.h>
+#include <ngui/MenuField.h>
+#include <ngui/Message.h>
+#include <ngui/Messenger.h>
+#include <ngui/SeparatorView.h>
+#include <ngui/StringItem.h>
+#include <ngui/StringView.h>
+#include <ngui/TextSystem.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Rect.h>
+
+#include <algorithm>
+#include <cstdint>
+#include <ctime>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
 
 using namespace ngui;
 

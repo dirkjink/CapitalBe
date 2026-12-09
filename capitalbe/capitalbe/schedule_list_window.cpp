@@ -11,28 +11,40 @@
  */
 #include <capitalbe/schedule_list_window.hpp>
 
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/help.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/scheduled_trans_data.hpp>
+#include <capitalbe/scheduled_trans_item.hpp>
+#include <capitalbe/transaction.hpp>
+
 #include <ngui/AppDefs.h>
 #include <ngui/Button.h>
 #include <ngui/Catalog.h>
+#include <ngui/ColumnListView.h>
 #include <ngui/ColumnTypes.h>
 #include <ngui/InterfaceDefs.h>
 #include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
 #include <ngui/Menu.h>
 #include <ngui/MenuItem.h>
 #include <ngui/Message.h>
 #include <ngui/Messenger.h>
+#include <ngui/PopUpMenu.h>
+#include <ngui/TextSystem.h>
 #include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Point.h>
 
 #include <algorithm>
+#include <cstddef>
+#include <memory>
 #include <string>
 #include <tuple>
 #include <utility>
 #include <vector>
-
-#include <capitalbe/database.hpp>
-#include <capitalbe/help.hpp>
-#include <capitalbe/scheduled_trans_data.hpp>
-#include <capitalbe/scheduled_trans_item.hpp>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "ScheduleListWindow"

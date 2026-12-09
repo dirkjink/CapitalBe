@@ -9,9 +9,19 @@
  */
 #include <capitalbe/preferences.hpp>
 
+#include <capitalbe/port_support.hpp>
+
+#include <ngui/Locker.h>
+#include <ngui/Message.h>
+#include <ngui/Palette.h>
+#include <ngui/gfx/Color.h>
+
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
+#include <ios>
 #include <iterator>
+#include <span>
 #include <vector>
 
 using namespace ngui;

@@ -8,32 +8,50 @@
  * Ported from Haiku: src/kits/shared/CalendarView.cpp (commit b1d497bb69).
  */
 
-#include <algorithm>
 #include <capitalbe/calendar_view.hpp>
-#include <tuple>
+
+#include <capitalbe/port_support.hpp>
 
 #include <ngui/Clock.h>
 #include <ngui/ControlLook.h>
+#include <ngui/Error.h>
 #include <ngui/Font.h>
 #include <ngui/InterfaceDefs.h>
+#include <ngui/Invoker.h>
 #include <ngui/LayoutUtils.h>
 #include <ngui/Message.h>
 #include <ngui/Palette.h>
+#include <ngui/TextSystem.h>
+#include <ngui/View.h>
 #include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
 
+#include <algorithm>
+#include <chrono>
+#include <clocale>
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
 #include <ctime>
+#include <expected>
 #include <iomanip>
 #include <locale>
+#include <memory>
 #include <sstream>
+#include <stdexcept>
+#include <string>
+#include <tuple>
+#include <utility>
 
 #if defined(__GLIBC__)
 #include <langinfo.h>
-#include <clocale>
-#include <utility>
+// POSIX declares newlocale(), uselocale() and freelocale() in <locale.h>;
+// <clocale> is only C's part of it.
+#include <locale.h>  // NOLINT(modernize-deprecated-headers)
 #endif
 
 using namespace ngui;
@@ -612,6 +630,9 @@ int32 CalendarView::locale_start_of_week() {
 #if defined(__GLIBC__)
   // glibc: _NL_TIME_FIRST_WEEKDAY counts from the day _NL_TIME_WEEK_1STDAY
   // names (19971130, a Sunday, in most locales), 1 for that day
+  // locale_t comes from glibc's internal <bits/types/locale_t.h>, which
+  // <locale.h> includes.
+  // NOLINTNEXTLINE(misc-include-cleaner)
   locale_t locale = newlocale(LC_TIME_MASK, "", nullptr);
   if (locale == nullptr) {
     return 1;

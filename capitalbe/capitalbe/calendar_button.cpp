@@ -6,18 +6,33 @@
  *  humdinger (Joachim Seemer)
  */
 #include <capitalbe/calendar_button.hpp>
+
 #include <capitalbe/calendar_menu_window.hpp>
-#include <capitalbe/database.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/date_box.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/ControlLook.h>
 #include <ngui/Font.h>
+#include <ngui/Looper.h>
 #include <ngui/Message.h>
 #include <ngui/Palette.h>
+#include <ngui/TextSystem.h>
+#include <ngui/Window.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
 
 #include <cmath>
+#include <cstdint>
+#include <ctime>
+#include <memory>
+#include <string>
 #include <tuple>
+#include <utility>
 
 using namespace ngui;
 

@@ -9,22 +9,29 @@
  */
 #include <capitalbe/reconcile_item.hpp>
 
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/preferences.hpp>
+#include <capitalbe/transaction.hpp>
+#include <capitalbe/transaction_data.hpp>
+
+#include <ngui/ControlLook.h>
 #include <ngui/Font.h>
 #include <ngui/ListView.h>
 #include <ngui/Palette.h>
+#include <ngui/StringItem.h>
 #include <ngui/TextSystem.h>
 #include <ngui/View.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
 
 #include <cmath>
 #include <cstdio>
 #include <ctime>
 #include <string>
-
-#include <capitalbe/cb_locale.hpp>
-#include <capitalbe/database.hpp>
-#include <capitalbe/preferences.hpp>
-#include <capitalbe/transaction_data.hpp>
 #include <utility>
 
 using namespace ngui;

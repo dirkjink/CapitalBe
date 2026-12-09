@@ -16,13 +16,13 @@
  */
 #pragma once
 
-#include <algorithm>
 #include <capitalbe/port_support.hpp>
 
 #include <ngui/Handler.h>
 #include <ngui/Message.h>
 #include <ngui/Messenger.h>
 
+#include <algorithm>
 #include <mutex>
 #include <vector>
 

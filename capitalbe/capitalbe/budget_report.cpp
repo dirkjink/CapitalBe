@@ -8,21 +8,30 @@
  *  dospuntos (Johan Wagenheim)
  *  waddlesplash (Augustin Cavalier)
  */
-#include <algorithm>
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/report_window.hpp>
 #include <capitalbe/time_support.hpp>
-#include <format>
-#include <iostream>
 
 #include <ngui/Catalog.h>
 #include <ngui/ColumnListView.h>
 #include <ngui/ColumnTypes.h>
+#include <ngui/StringItem.h>
+#include <ngui/TextSystem.h>
 
+#include <algorithm>
 #include <cinttypes>
+#include <cstddef>
+#include <cstdint>
+#include <ctime>
+#include <format>
+#include <iostream>
+#include <memory>
+#include <string>
 #include <vector>
 
 using namespace ngui;

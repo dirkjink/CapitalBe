@@ -3,6 +3,8 @@
  * Distributed under the terms of the MIT license.
  */
 #include <capitalbe/category.hpp>
+#include <capitalbe/fixed.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <gtest/gtest.h>
 

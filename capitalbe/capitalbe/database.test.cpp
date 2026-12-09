@@ -4,14 +4,20 @@
  */
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
 #include <gtest/gtest.h>
 #include <sqlite3.h>
 
+#include <ctime>
 #include <filesystem>
 #include <string>
+#include <system_error>
 
 namespace capitalbe_app {
 

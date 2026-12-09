@@ -7,10 +7,21 @@
  */
 #include <capitalbe/sticky_draw_button.hpp>
 
+#include <capitalbe/port_support.hpp>
+
+#include <ngui/Button.h>
 #include <ngui/Control.h>
 #include <ngui/ControlLook.h>
+#include <ngui/Message.h>
 #include <ngui/Palette.h>
+#include <ngui/View.h>
 #include <ngui/gfx/Canvas.h>
+#include <ngui/gfx/Paint.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
+
+#include <memory>
+#include <utility>
 
 using namespace ngui;
 

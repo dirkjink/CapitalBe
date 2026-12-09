@@ -11,21 +11,8 @@
  */
 #include <capitalbe/transfer_window.hpp>
 
-#include <ngui/AppDefs.h>
-#include <ngui/Catalog.h>
-#include <ngui/Font.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/Messenger.h>
-#include <ngui/ScrollView.h>
-#include <ngui/SpaceLayoutItem.h>
-#include <ngui/TextView.h>
-
-#include <memory>
-#include <string>
-#include <tuple>
-
+#include <capitalbe/account.hpp>
+#include <capitalbe/account_list_view.hpp>
 #include <capitalbe/calendar_button.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/currency_box.hpp>
@@ -34,6 +21,34 @@
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/help.hpp>
 #include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
+
+#include <ngui/AppDefs.h>
+#include <ngui/Button.h>
+#include <ngui/Catalog.h>
+#include <ngui/Font.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/ListView.h>
+#include <ngui/Message.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/Messenger.h>
+#include <ngui/ScrollView.h>
+#include <ngui/SpaceLayoutItem.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
+
+#include <cstdint>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
 
 using namespace ngui;
 

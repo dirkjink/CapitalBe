@@ -8,6 +8,8 @@
  * vector icons and the platform (SDL3, or the one NGUI_PLATFORM names, such
  * as headless for tests). Haiku did all of this in the system.
  */
+#include <capitalbe/app.hpp>
+
 #include <ngui/IconUtils.h>
 #include <ngui/LocaleRoster.h>
 #include <ngui/TextSystem.h>
@@ -20,14 +22,14 @@
 #include <ngui/platform/SdlPlatform.h>
 #endif
 
+#include <cstddef>
 #include <cstdio>
 #include <filesystem>
 #include <iostream>
+#include <span>
 #include <string>
 #include <string_view>
 #include <tuple>
-
-#include <capitalbe/app.hpp>
 
 using namespace ngui;
 

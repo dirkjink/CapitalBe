@@ -12,9 +12,8 @@
 
 #include <ngui/Alert.h>
 
+#include <ctime>
 #include <string>
-
-#include <time.h>
 
 namespace capitalbe_app {
 

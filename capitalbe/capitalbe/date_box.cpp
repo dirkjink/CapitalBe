@@ -8,19 +8,26 @@
  *  humdinger (Joachim Seemer)
  *  dospuntos (Johan Wagenheim)
  */
-#include <capitalbe/cb_locale.hpp>
-#include <capitalbe/database.hpp>
 #include <capitalbe/date_box.hpp>
+
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/cb_locale.hpp>
 #include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
 
 #include <ngui/Catalog.h>
 #include <ngui/InterfaceDefs.h>
+#include <ngui/MessageFilter.h>
 #include <ngui/TextView.h>
+#include <ngui/View.h>
 
+#include <ctime>
+#include <memory>
 #include <string>
 #include <string_view>
 #include <tuple>
+#include <utility>
 
 using namespace ngui;
 

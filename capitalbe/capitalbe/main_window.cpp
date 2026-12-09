@@ -18,32 +18,17 @@
  */
 #include <capitalbe/main_window.hpp>
 
-#include <ngui/Alert.h>
-#include <ngui/AppDefs.h>
-#include <ngui/Catalog.h>
-#include <ngui/Invoker.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/LayoutUtils.h>
-#include <ngui/ListView.h>
-#include <ngui/Looper.h>
-#include <ngui/MenuBar.h>
-#include <ngui/Messenger.h>
-
-#include <array>
-#include <cstdlib>
-#include <cstring>
-#include <fstream>
-#include <string_view>
-#include <system_error>
-#include <tuple>
-
+#include <capitalbe/account.hpp>
 #include <capitalbe/account_settings_window.hpp>
 #include <capitalbe/budget_window.hpp>
 #include <capitalbe/category_window.hpp>
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/database.hpp>
 #include <capitalbe/filter_view.hpp>
 #include <capitalbe/help.hpp>
 #include <capitalbe/icon_menu_item.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/pref_window.hpp>
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/reconcile_window.hpp>
@@ -52,8 +37,44 @@
 #include <capitalbe/schedule_add_window.hpp>
 #include <capitalbe/schedule_list_window.hpp>
 #include <capitalbe/scheduled_executor.hpp>
+#include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_edit_window.hpp>
 #include <capitalbe/transfer_window.hpp>
+
+#include <ngui/Alert.h>
+#include <ngui/AppDefs.h>
+#include <ngui/Application.h>
+#include <ngui/Catalog.h>
+#include <ngui/FilePanel.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/Invoker.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/ListView.h>
+#include <ngui/Looper.h>
+#include <ngui/Menu.h>
+#include <ngui/MenuBar.h>
+#include <ngui/MenuItem.h>
+#include <ngui/Messenger.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
+
+#include <array>
+#include <chrono>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
+#include <filesystem>
+#include <fstream>
+#include <ios>
+#include <memory>
+#include <string>
+#include <string_view>
+#include <system_error>
+#include <tuple>
+#include <utility>
+#include <vector>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "MainWindow"
@@ -111,7 +132,7 @@ bool LedgerFileFilter::is_valid(const std::filesystem::path& path) {
 
   // a ledger is an SQLite 3 database
   // with its terminating NUL, as in the file
-  constexpr std::string_view sqlite_header("SQLite format 3", 16);
+  constexpr std::string_view sqlite_header("SQLite format 3\0", 16);
   std::array<char, sqlite_header.size()> header{};
   std::ifstream file(path, std::ios::binary);
   if (!file.read(header.data(), header.size())) {

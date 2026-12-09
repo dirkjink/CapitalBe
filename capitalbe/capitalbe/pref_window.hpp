@@ -11,6 +11,10 @@
  */
 #pragma once
 
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/fixed.hpp>
+
 #include <ngui/Box.h>
 #include <ngui/Button.h>
 #include <ngui/CheckBox.h>
@@ -23,10 +27,6 @@
 #include <ngui/View.h>
 #include <ngui/Window.h>
 #include <ngui/gfx/Color.h>
-
-#include <capitalbe/auto_text_control.hpp>
-#include <capitalbe/cb_locale.hpp>
-#include <capitalbe/fixed.hpp>
 
 namespace capitalbe_app {
 

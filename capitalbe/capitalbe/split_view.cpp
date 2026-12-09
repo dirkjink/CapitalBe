@@ -9,36 +9,54 @@
  *  humdinger (Joachim Seemer)
  *  raefaldhia (Raefaldhi Amartya Junior)
  */
-#include <ngui/AppDefs.h>
-#include <ngui/Box.h>
-#include <ngui/Catalog.h>
-#include <ngui/ControlLook.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/Messenger.h>
-#include <ngui/SeparatorView.h>
-#include <ngui/StringView.h>
-#include <ngui/TextView.h>
-#include <ngui/Window.h>
 #include <capitalbe/split_view.hpp>
-
-#include <string>
-#include <tuple>
 
 #include <capitalbe/account.hpp>
 #include <capitalbe/calendar_button.hpp>
 #include <capitalbe/category_box.hpp>
+#include <capitalbe/category_button.hpp>
+#include <capitalbe/cb_locale.hpp>
 #include <capitalbe/check_view.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/currency_box.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/date_box.hpp>
 #include <capitalbe/help.hpp>
 #include <capitalbe/msg_defs.hpp>
 #include <capitalbe/nav_text_box.hpp>
+#include <capitalbe/notifier.hpp>
 #include <capitalbe/payee_box.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/split_item.hpp>
 #include <capitalbe/split_view_filter.hpp>
+
+#include <ngui/AppDefs.h>
+#include <ngui/Catalog.h>
+#include <ngui/CheckBox.h>
+#include <ngui/Control.h>
+#include <ngui/ControlLook.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/ListView.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/Messenger.h>
+#include <ngui/Palette.h>
+#include <ngui/SeparatorView.h>
+#include <ngui/StringView.h>
+#include <ngui/TextControl.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Size.h>
+
+#include <cstring>
+#include <memory>
+#include <string>
+#include <tuple>
+#include <utility>
 
 using namespace ngui;
 

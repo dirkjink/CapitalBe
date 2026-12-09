@@ -9,18 +9,24 @@
 #include <capitalbe/icon_menu_item.hpp>
 #include <capitalbe/port_support.hpp>
 
+#include <ngui/Bitmap.h>
+#include <ngui/Button.h>
 #include <ngui/IconUtils.h>
 #include <ngui/LayoutUtils.h>
 #include <ngui/LocaleRoster.h>
 #include <ngui/Message.h>
+#include <ngui/gfx/Rect.h>
+#include <ngui/gfx/Size.h>
 
+#include <cstdint>
 #include <filesystem>
 #include <format>
+#include <memory>
 #include <span>
+#include <string>
 #include <string_view>
 #include <system_error>
 #include <tuple>
-#include <vector>
 
 #if defined(_WIN32)
 #include <windows.h>

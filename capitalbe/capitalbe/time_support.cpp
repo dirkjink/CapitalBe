@@ -5,12 +5,16 @@
  * Authors:
  *  darkwyrm (Jon Yoder)
  */
-#include <capitalbe/cb_locale.hpp>
 #include <capitalbe/time_support.hpp>
+
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/port_support.hpp>
 
 #include <array>
 #include <cstddef>
+#include <ctime>
 #include <ranges>
+#include <string>
 
 namespace capitalbe_app {
 

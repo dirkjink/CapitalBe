@@ -9,6 +9,8 @@
  */
 #include <capitalbe/budget.hpp>
 
+#include <capitalbe/fixed.hpp>
+
 #include <ngui/Catalog.h>
 
 #undef B_TRANSLATION_CONTEXT

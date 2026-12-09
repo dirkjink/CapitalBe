@@ -8,15 +8,22 @@
  *  dospuntos (Johan Wagenheim)
  *  raefaldhia (Raefaldhi Amartya Junior)
  */
-#include <capitalbe/account.hpp>
-#include <capitalbe/cb_locale.hpp>
-#include <capitalbe/database.hpp>
-#include <capitalbe/fixed.hpp>
 #include <capitalbe/quick_tracker_item.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/Window.h>
+#include <capitalbe/account.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/fixed.hpp>
+#include <capitalbe/notifier.hpp>
+#include <capitalbe/port_support.hpp>
 
+#include <ngui/Catalog.h>
+#include <ngui/Palette.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+
+#include <optional>
 #include <string>
 #include <vector>
 

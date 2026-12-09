@@ -7,13 +7,20 @@
  *  dospuntos (Johan Wagenheim)
  *  raefaldhia (Raefaldhi Amartya Junior)
  */
-#include <capitalbe/msg_defs.hpp>
 #include <capitalbe/num_box.hpp>
 
-#include <ngui/InterfaceDefs.h>
-#include <ngui/TextView.h>
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/msg_defs.hpp>
+#include <capitalbe/port_support.hpp>
 
+#include <ngui/InterfaceDefs.h>
+#include <ngui/MessageFilter.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+
+#include <memory>
 #include <string_view>
+#include <utility>
 
 using namespace ngui;
 

@@ -23,9 +23,8 @@
 #include <ngui/TextControl.h>
 #include <ngui/Window.h>
 
+#include <ctime>
 #include <string>
-
-#include <time.h>
 
 namespace capitalbe_app {
 

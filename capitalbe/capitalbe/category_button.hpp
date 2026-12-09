@@ -7,11 +7,11 @@
  */
 #pragma once
 
+#include <capitalbe/category_box.hpp>
+
 #include <ngui/Button.h>
 #include <ngui/Messenger.h>
 #include <ngui/PopUpMenu.h>
-
-#include <capitalbe/category_box.hpp>
 
 namespace capitalbe_app {
 

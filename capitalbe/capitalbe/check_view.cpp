@@ -10,32 +10,42 @@
  *  emily
  *  raefaldhia
  */
-#include <ngui/Catalog.h>
-#include <ngui/DateFormat.h>
-#include <ngui/GridLayout.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/Messenger.h>
-#include <ngui/TextView.h>
-#include <ngui/Window.h>
-
-#include <memory>
-#include <string>
-
-#include <cstdlib>
+#include <capitalbe/check_view.hpp>
 
 #include <capitalbe/account.hpp>
 #include <capitalbe/calendar_button.hpp>
 #include <capitalbe/category_box.hpp>
 #include <capitalbe/category_button.hpp>
-#include <capitalbe/check_view.hpp>
+#include <capitalbe/cb_locale.hpp>
 #include <capitalbe/currency_box.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/date_box.hpp>
 #include <capitalbe/msg_defs.hpp>
 #include <capitalbe/nav_text_box.hpp>
+#include <capitalbe/notifier.hpp>
 #include <capitalbe/payee_box.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction_data.hpp>
+
+#include <ngui/Catalog.h>
+#include <ngui/InterfaceDefs.h>
+#include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/Message.h>
+#include <ngui/Messenger.h>
+#include <ngui/StringView.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Size.h>
+
+#include <cstdint>
+#include <cstdlib>
+#include <ctime>
+#include <memory>
+#include <string>
+#include <utility>
 
 using namespace ngui;
 

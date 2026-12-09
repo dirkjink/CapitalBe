@@ -7,6 +7,11 @@
  */
 #include <capitalbe/transaction_layout.hpp>
 
+#include <capitalbe/port_support.hpp>
+
+#include <ngui/TextSystem.h>
+#include <ngui/View.h>
+
 using namespace ngui;
 
 namespace capitalbe_app {

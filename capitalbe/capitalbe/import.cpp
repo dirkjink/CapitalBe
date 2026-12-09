@@ -7,28 +7,31 @@
  *  humdinger (Joachim Seemer)
  *  dospuntos (Johan Wagenheim)
  */
+#include <capitalbe/import.hpp>
+
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
-#include <capitalbe/category.hpp>
 #include <capitalbe/cb_locale.hpp>
+#include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
-#include <capitalbe/import.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
 #include <ngui/Catalog.h>
 
 #include <algorithm>
-#include <format>
-#include <fstream>
-#include <memory>
-#include <string>
-#include <vector>
-
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <filesystem>
+#include <format>
+#include <fstream>
+#include <ios>
+#include <istream>
+#include <string>
+#include <vector>
 
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "Import"

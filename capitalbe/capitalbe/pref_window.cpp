@@ -10,22 +10,41 @@
  *  raefaldhia (Raefaldhi Amartya Junior)
  */
 #include <capitalbe/pref_window.hpp>
+
+#include <capitalbe/auto_text_control.hpp>
+#include <capitalbe/cb_locale.hpp>
+#include <capitalbe/database.hpp>
+#include <capitalbe/help.hpp>
+#include <capitalbe/port_support.hpp>
 #include <capitalbe/preferences.hpp>
 
 #include <ngui/AppDefs.h>
 #include <ngui/Box.h>
+#include <ngui/Button.h>
 #include <ngui/Catalog.h>
+#include <ngui/CheckBox.h>
+#include <ngui/ColorControl.h>
+#include <ngui/Control.h>
 #include <ngui/Font.h>
 #include <ngui/InterfaceDefs.h>
 #include <ngui/LayoutBuilder.h>
+#include <ngui/LayoutUtils.h>
+#include <ngui/Messenger.h>
 #include <ngui/Palette.h>
+#include <ngui/Spinner.h>
+#include <ngui/StringView.h>
+#include <ngui/TextView.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
+#include <ngui/gfx/Color.h>
+#include <ngui/gfx/Point.h>
+#include <ngui/gfx/Rect.h>
 
+#include <cstring>
 #include <memory>
 #include <string>
 #include <tuple>
-
-#include <capitalbe/database.hpp>
-#include <capitalbe/help.hpp>
+#include <utility>
 
 using namespace ngui;
 
