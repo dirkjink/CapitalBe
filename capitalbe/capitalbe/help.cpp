@@ -203,8 +203,6 @@ HelpButton::HelpButton(const char* helpfilename, const char* anchor = nullptr)
   SetExplicitSize(gfx::Size{.w = width, .h = width});
 }
 
-HelpButton::~HelpButton() = default;
-
 void HelpButton::AttachedToWindow() {
   SetTarget(this);
   BButton::AttachedToWindow();

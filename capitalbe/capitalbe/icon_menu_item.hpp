@@ -39,7 +39,6 @@ class IconMenuItem : public ngui::BMenuItem {
   IconMenuItem(std::unique_ptr<ngui::BMenu> /*menu*/,
                std::unique_ptr<ngui::BMessage> /*message*/,
                const ngui::BBitmap* icon, int32 which = mini_icon_size);
-  ~IconMenuItem() override;
 
   void GetContentSize(float* width, float* height) override;
   void DrawContent(ngui::DrawContext& context) override;

@@ -23,15 +23,6 @@ BudgetEntry::BudgetEntry(const char* nm, const Fixed& amt,
   set(nm, amt, per, isexp);
 }
 
-BudgetEntry::BudgetEntry(const BudgetEntry& from) {
-  set(from.name.c_str(), from.amount, from.period, from.isexpense);
-}
-
-BudgetEntry& BudgetEntry::operator=(const BudgetEntry& from) {
-  set(from.name.c_str(), from.amount, from.period, from.isexpense);
-  return *this;
-}
-
 void BudgetEntry::set(const char* nm, const Fixed& amt, const BudgetPeriod& per,
                       const bool& isexp) {
   name = nm != nullptr ? nm : "";

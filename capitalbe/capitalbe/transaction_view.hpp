@@ -46,7 +46,6 @@ class TransactionItem;
 class TransactionList : public ngui::BListView {
  public:
   TransactionList();
-  ~TransactionList() override;
 
   void MessageReceived(ngui::BMessage* message) override;
   void MouseDown(ngui::gfx::Point position) override;
@@ -60,6 +59,10 @@ class TransactionContext : public ngui::BPopUpMenu {
  public:
   TransactionContext(const char* name, ngui::BMessenger target);
   ~TransactionContext() override;
+  TransactionContext(const TransactionContext&) = delete;
+  TransactionContext(TransactionContext&&) = delete;
+  TransactionContext& operator=(const TransactionContext&) = delete;
+  TransactionContext& operator=(TransactionContext&&) = delete;
 
  private:
   ngui::BMessenger target_;
@@ -69,6 +72,10 @@ class TransactionView : public ngui::BView, public Observer {
  public:
   TransactionView();
   ~TransactionView() override;
+  TransactionView(const TransactionView&) = delete;
+  TransactionView(TransactionView&&) = delete;
+  TransactionView& operator=(const TransactionView&) = delete;
+  TransactionView& operator=(TransactionView&&) = delete;
 
   void AttachedToWindow() override;
   void DetachedFromWindow() override;

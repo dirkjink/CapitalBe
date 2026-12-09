@@ -20,6 +20,10 @@ class QuickTrackerItem : public ngui::BTextView, public Observer {
   QuickTrackerItem(const char* name,
                    ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
   ~QuickTrackerItem() override;
+  QuickTrackerItem(const QuickTrackerItem&) = delete;
+  QuickTrackerItem(QuickTrackerItem&&) = delete;
+  QuickTrackerItem& operator=(const QuickTrackerItem&) = delete;
+  QuickTrackerItem& operator=(QuickTrackerItem&&) = delete;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* message) override;
@@ -33,6 +37,10 @@ class QTNetWorthItem : public QuickTrackerItem {
   QTNetWorthItem(const char* name,
                  ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
   ~QTNetWorthItem() override;
+  QTNetWorthItem(const QTNetWorthItem&) = delete;
+  QTNetWorthItem(QTNetWorthItem&&) = delete;
+  QTNetWorthItem& operator=(const QTNetWorthItem&) = delete;
+  QTNetWorthItem& operator=(QTNetWorthItem&&) = delete;
 
   void AttachedToWindow() override;
 
@@ -49,6 +57,10 @@ class QTBudgetCategoryItem : public QuickTrackerItem {
   QTBudgetCategoryItem(const char* category, const char* name,
                        ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
   ~QTBudgetCategoryItem() override;
+  QTBudgetCategoryItem(const QTBudgetCategoryItem&) = delete;
+  QTBudgetCategoryItem(QTBudgetCategoryItem&&) = delete;
+  QTBudgetCategoryItem& operator=(const QTBudgetCategoryItem&) = delete;
+  QTBudgetCategoryItem& operator=(QTBudgetCategoryItem&&) = delete;
 
   void AttachedToWindow() override;
   void handle_notify(const uint64& value, const ngui::BMessage* msg) override;

@@ -25,8 +25,6 @@ ReportGrid::ReportGrid(const uint32& width, const uint32& height)
   }
 }
 
-ReportGrid::~ReportGrid() = default;
-
 // NewGUI port: BObjectList::ItemAt() returned NULL for an index out of range.
 ReportGrid::GridRecord* ReportGrid::record_at(const int32& index) const {
   if (index < 0 || index >= count_items()) {
@@ -140,8 +138,6 @@ void ReportGrid::print_to_stream() {
 
 ReportGrid::GridRecord::GridRecord(const uint32& size, const char* title)
     : list_(size), title_(title != nullptr ? title : "") {}
-
-ReportGrid::GridRecord::~GridRecord() = default;
 
 Status ReportGrid::GridRecord::value_at(const uint32& index, Fixed& fixed) {
   if (index >= list_.size()) {

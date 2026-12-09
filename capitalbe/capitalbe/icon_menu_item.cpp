@@ -71,8 +71,6 @@ IconMenuItem::IconMenuItem(std::unique_ptr<BMenu> menu,
   set_icon(icon);
 }
 
-IconMenuItem::~IconMenuItem() = default;
-
 void IconMenuItem::GetContentSize(float* width, float* height) {
   Inherited::GetContentSize(width, height);
 

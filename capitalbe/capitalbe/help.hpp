@@ -20,7 +20,6 @@ inline constexpr std::uint32_t m_help = ngui::FourCharCode("help");
 class HelpButton : public ngui::BButton {
  public:
   HelpButton(const char* helpfilename, const char* anchor);
-  ~HelpButton() override;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;

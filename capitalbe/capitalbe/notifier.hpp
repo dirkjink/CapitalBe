@@ -58,6 +58,10 @@ class Observer {
   Observer(const uint64& flags = watch_all) { add_watch(flags); }
 
   virtual ~Observer() = default;
+  Observer(const Observer&) = delete;
+  Observer(Observer&&) = delete;
+  Observer& operator=(const Observer&) = delete;
+  Observer& operator=(Observer&&) = delete;
 
   void add_watch(const uint64& flags) { flags_ |= flags; }
   void remove_watch(const uint64& flags) { flags_ &= ~flags; }
@@ -97,6 +101,10 @@ class Notifier {
   Notifier() = default;
 
   virtual ~Notifier() = default;
+  Notifier(const Notifier&) = delete;
+  Notifier(Notifier&&) = delete;
+  Notifier& operator=(const Notifier&) = delete;
+  Notifier& operator=(Notifier&&) = delete;
 
   // If these methods are subclassed, please make sure that these versions
   // are also called.

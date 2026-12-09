@@ -133,8 +133,6 @@ void AccountListItem::Update(BView* owner, const TextSystem& text,
 
 AccountList::AccountList() : BListView("AccountList") {}
 
-AccountList::~AccountList() = default;
-
 void AccountList::MessageReceived(BMessage* message) {
   switch (message->what) {
     case m_context_close: {

@@ -31,15 +31,6 @@ ScheduledTransData::ScheduledTransData(Account* account, const char* date,
       next_date_(0),
       destination_(-1) {}
 
-ScheduledTransData::ScheduledTransData(const ScheduledTransData& trans)
-    : TransactionData(trans),
-      interval_(TransactionInterval::unknown),
-      count_(0),
-      next_date_(trans.get_next_due_date()),
-      destination_(-1) {
-  *this = trans;
-}
-
 ScheduledTransData::ScheduledTransData(const TransactionData& data,
                                        const TransactionInterval& interval,
                                        const int32& count)
@@ -48,17 +39,6 @@ ScheduledTransData::ScheduledTransData(const TransactionData& data,
       count_(count),
       next_date_(0),
       destination_(-1) {}
-
-ScheduledTransData::~ScheduledTransData() = default;
-
-ScheduledTransData& ScheduledTransData::operator=(
-    const ScheduledTransData& from) {
-  TransactionData::operator=(from);
-  interval_ = from.get_interval();
-  count_ = from.get_count();
-  destination_ = from.get_destination();
-  return *this;
-}
 
 void ScheduledTransData::calculate_next_due_date() {
   switch (get_interval()) {

@@ -30,6 +30,10 @@ class ScheduleContext : public ngui::BPopUpMenu {
  public:
   ScheduleContext(const char* name, ngui::BMessenger target);
   ~ScheduleContext() override;
+  ScheduleContext(const ScheduleContext&) = delete;
+  ScheduleContext(ScheduleContext&&) = delete;
+  ScheduleContext& operator=(const ScheduleContext&) = delete;
+  ScheduleContext& operator=(ScheduleContext&&) = delete;
 
  private:
   ngui::BMessenger target_;
@@ -38,7 +42,6 @@ class ScheduleContext : public ngui::BPopUpMenu {
 class ScheduleListView : public ngui::BView {
  public:
   ScheduleListView(const char* name, ngui::BViewFlags flags);
-  ~ScheduleListView() override;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;

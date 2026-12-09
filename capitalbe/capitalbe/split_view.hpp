@@ -57,7 +57,6 @@ class SplitView : public ngui::BView, public Observer {
  public:
   SplitView(const char* name, const TransactionData& trans,
             const ngui::BViewFlags& flags);
-  ~SplitView() override;
 
   void AttachedToWindow() override;
   void AllAttached() override;

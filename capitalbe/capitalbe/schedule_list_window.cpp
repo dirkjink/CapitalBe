@@ -112,8 +112,6 @@ ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
       .End();
 }
 
-ScheduleListView::~ScheduleListView() = default;
-
 void ScheduleListView::AttachedToWindow() {
   BView::AttachedToWindow();
   list_view_->SetTarget(this);

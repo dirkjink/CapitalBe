@@ -39,6 +39,10 @@ class CheckView : public ngui::BView, public Observer {
  public:
   CheckView(const char* name, ngui::BViewFlags flags);
   ~CheckView() override;
+  CheckView(const CheckView&) = delete;
+  CheckView(CheckView&&) = delete;
+  CheckView& operator=(const CheckView&) = delete;
+  CheckView& operator=(CheckView&&) = delete;
   void AttachedToWindow() override;
   void AllAttached() override;
   void MessageReceived(ngui::BMessage* msg) override;

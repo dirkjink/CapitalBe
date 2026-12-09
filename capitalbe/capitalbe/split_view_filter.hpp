@@ -22,7 +22,6 @@ namespace capitalbe_app {
 class SplitViewFilter : public ngui::BMessageFilter {
  public:
   SplitViewFilter(SplitView* checkview);
-  ~SplitViewFilter() override;
 
   ngui::BFilterResult Filter(ngui::BMessage* msg,
                              ngui::BHandler** target) override;

@@ -20,14 +20,10 @@ class ScheduledTransData : public TransactionData {
                      const char* category, const char* memo,
                      const TransactionInterval& interval,
                      const int32& count = 0);
-  ScheduledTransData(const ScheduledTransData& trans);
   ScheduledTransData(
       const TransactionData& data,
       const TransactionInterval& interval = TransactionInterval::monthly,
       const int32& count = 0);
-  ~ScheduledTransData() override;
-
-  ScheduledTransData& operator=(const ScheduledTransData& from);
 
   [[nodiscard]] TransactionInterval get_interval() const { return interval_; }
   void set_interval(const TransactionInterval& interval) {

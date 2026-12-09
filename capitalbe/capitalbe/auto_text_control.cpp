@@ -130,8 +130,6 @@ AutoTextControlFilter::AutoTextControlFilter(AutoTextControl* box)
 
       messenger_(nullptr) {}
 
-AutoTextControlFilter::~AutoTextControlFilter() = default;
-
 BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
                                             BHandler** /*target*/) {
   // Haiku's "raw_char": the first byte of what the key types

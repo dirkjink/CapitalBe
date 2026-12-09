@@ -31,7 +31,6 @@ class FlatButton : public BButton {
  public:
   FlatButton(const std::string& label, uint32 what)
       : BButton(label, std::make_unique<BMessage>(what)) {}
-  ~FlatButton() override = default;
 
   void Draw(DrawContext& context) override;
 };

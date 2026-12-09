@@ -52,6 +52,8 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
                                         ngui::BViewFlag::PulseNeeded);
 
   ~CalendarView() override;
+  CalendarView(CalendarView&&) = delete;
+  CalendarView& operator=(CalendarView&&) = delete;
 
   void AttachedToWindow() override;
 

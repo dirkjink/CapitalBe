@@ -40,6 +40,7 @@
 #include <cstdlib>
 #include <format>
 #include <string>
+#include <utility>
 
 namespace capitalbe_app {
 
@@ -245,14 +246,12 @@ void CppSQLite3Binary::clear() {
 CppSQLite3Query::CppSQLite3Query()
     : vm_(nullptr), eof_(true), cols_(0), own_vm_(false) {}
 
-CppSQLite3Query::CppSQLite3Query(const CppSQLite3Query& query)
-    : vm_(query.vm_),
+CppSQLite3Query::CppSQLite3Query(CppSQLite3Query&& query) noexcept
+    : db_(query.db_),
+      vm_(std::exchange(query.vm_, nullptr)),
       eof_(query.eof_),
       cols_(query.cols_),
-      own_vm_(query.own_vm_) {
-  // Only one object can own the VM
-  const_cast<CppSQLite3Query&>(query).vm_ = nullptr;
-}
+      own_vm_(query.own_vm_) {}
 
 CppSQLite3Query::CppSQLite3Query(sqlite3* db, sqlite3_stmt* vm, bool eof,
                                  bool own_vm /*=true*/)
@@ -271,7 +270,7 @@ CppSQLite3Query::~CppSQLite3Query() {
   }
 }
 
-CppSQLite3Query& CppSQLite3Query::operator=(const CppSQLite3Query& query) {
+CppSQLite3Query& CppSQLite3Query::operator=(CppSQLite3Query&& query) noexcept {
   // NewGUI port: self-assignment finalized the statement and lost it
   if (this == &query) {
     return *this;
@@ -282,9 +281,8 @@ CppSQLite3Query& CppSQLite3Query::operator=(const CppSQLite3Query& query) {
     // NOLINTNEXTLINE(bugprone-empty-catch)
   } catch (...) {
   }
-  vm_ = query.vm_;
-  // Only one object can own the VM
-  const_cast<CppSQLite3Query&>(query).vm_ = nullptr;
+  db_ = query.db_;
+  vm_ = std::exchange(query.vm_, nullptr);
   eof_ = query.eof_;
   cols_ = query.cols_;
   own_vm_ = query.own_vm_;
@@ -503,14 +501,11 @@ void CppSQLite3Query::check_vm() {
 CppSQLite3Table::CppSQLite3Table()
     : cols_(0), rows_(0), current_row_(0), results_(nullptr) {}
 
-CppSQLite3Table::CppSQLite3Table(const CppSQLite3Table& table)
+CppSQLite3Table::CppSQLite3Table(CppSQLite3Table&& table) noexcept
     : cols_(table.cols_),
       rows_(table.rows_),
       current_row_(table.current_row_),
-      results_(table.results_) {
-  // Only one object can own the results
-  const_cast<CppSQLite3Table&>(table).results_ = nullptr;
-}
+      results_(std::exchange(table.results_, nullptr)) {}
 
 CppSQLite3Table::CppSQLite3Table(char** results, int rows, int cols)
     : cols_(cols), rows_(rows), current_row_(0), results_(results) {}
@@ -524,7 +519,7 @@ CppSQLite3Table::~CppSQLite3Table() {
   }
 }
 
-CppSQLite3Table& CppSQLite3Table::operator=(const CppSQLite3Table& table) {
+CppSQLite3Table& CppSQLite3Table::operator=(CppSQLite3Table&& table) noexcept {
   // NewGUI port: self-assignment freed the results and lost them
   if (this == &table) {
     return *this;
@@ -535,9 +530,7 @@ CppSQLite3Table& CppSQLite3Table::operator=(const CppSQLite3Table& table) {
     // NOLINTNEXTLINE(bugprone-empty-catch)
   } catch (...) {
   }
-  results_ = table.results_;
-  // Only one object can own the results
-  const_cast<CppSQLite3Table&>(table).results_ = nullptr;
+  results_ = std::exchange(table.results_, nullptr);
   rows_ = table.rows_;
   cols_ = table.cols_;
   current_row_ = table.current_row_;
@@ -678,11 +671,9 @@ void CppSQLite3Table::check_results() {
 
 CppSQLite3Statement::CppSQLite3Statement() : db_(nullptr), vm_(nullptr) {}
 
-CppSQLite3Statement::CppSQLite3Statement(const CppSQLite3Statement& statement)
-    : db_(statement.db_), vm_(statement.vm_) {
-  // Only one object can own VM
-  const_cast<CppSQLite3Statement&>(statement).vm_ = nullptr;
-}
+CppSQLite3Statement::CppSQLite3Statement(
+    CppSQLite3Statement&& statement) noexcept
+    : db_(statement.db_), vm_(std::exchange(statement.vm_, nullptr)) {}
 
 CppSQLite3Statement::CppSQLite3Statement(sqlite3* db, sqlite3_stmt* vm)
     : db_(db), vm_(vm) {}
@@ -697,15 +688,13 @@ CppSQLite3Statement::~CppSQLite3Statement() {
 }
 
 CppSQLite3Statement& CppSQLite3Statement::operator=(
-    const CppSQLite3Statement& statement) {
+    CppSQLite3Statement&& statement) noexcept {
   // NewGUI port: self-assignment gave the statement up (mpVM = 0)
   if (this == &statement) {
     return *this;
   }
   db_ = statement.db_;
-  vm_ = statement.vm_;
-  // Only one object can own VM
-  const_cast<CppSQLite3Statement&>(statement).vm_ = nullptr;
+  vm_ = std::exchange(statement.vm_, nullptr);
   return *this;
 }
 
@@ -886,10 +875,6 @@ CppSQLite3DB::CppSQLite3DB() {
   // 60 seconds
 }
 
-CppSQLite3DB::CppSQLite3DB(const CppSQLite3DB& db) : db_(db.db_) {
-  // 60 seconds
-}
-
 CppSQLite3DB::~CppSQLite3DB() {
   try {
     close();
@@ -897,15 +882,6 @@ CppSQLite3DB::~CppSQLite3DB() {
     // NOLINTNEXTLINE(bugprone-empty-catch)
   } catch (...) {
   }
-}
-
-CppSQLite3DB& CppSQLite3DB::operator=(const CppSQLite3DB& db) {
-  if (this == &db) {
-    return *this;
-  }
-  db_ = db.db_;
-  busy_timeout_ms_ = 60000;  // 60 seconds
-  return *this;
 }
 
 void CppSQLite3DB::open(const char* file) {

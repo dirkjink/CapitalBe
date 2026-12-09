@@ -53,6 +53,10 @@ struct WorkDirectoryHolder {
     std::error_code error;
     std::filesystem::remove_all(path, error);
   }
+  WorkDirectoryHolder(const WorkDirectoryHolder&) = delete;
+  WorkDirectoryHolder(WorkDirectoryHolder&&) = delete;
+  WorkDirectoryHolder& operator=(const WorkDirectoryHolder&) = delete;
+  WorkDirectoryHolder& operator=(WorkDirectoryHolder&&) = delete;
 
   std::filesystem::path path;
 };

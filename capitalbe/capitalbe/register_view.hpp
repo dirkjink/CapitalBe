@@ -34,6 +34,10 @@ class RegisterView : public ngui::BView, public Observer {
  public:
   RegisterView(const char* name, int32 select);
   ~RegisterView() override;
+  RegisterView(const RegisterView&) = delete;
+  RegisterView(RegisterView&&) = delete;
+  RegisterView& operator=(const RegisterView&) = delete;
+  RegisterView& operator=(RegisterView&&) = delete;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;

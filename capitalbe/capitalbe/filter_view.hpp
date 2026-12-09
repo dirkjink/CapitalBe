@@ -25,7 +25,6 @@ inline constexpr std::uint32_t m_start_filter = ngui::FourCharCode("strt");
 class FilterView : public ngui::BView {
  public:
   FilterView(const char* name, ngui::BViewFlags flags);
-  ~FilterView() override;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;

@@ -331,8 +331,6 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
       .End();
 }
 
-SplitView::~SplitView() = default;
-
 void SplitView::AttachedToWindow() {
   SetViewUIColor(BColorWhich::PanelBackground);
   key_filter_ = static_cast<SplitViewFilter*>(

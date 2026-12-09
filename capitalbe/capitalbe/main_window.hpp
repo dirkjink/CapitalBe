@@ -104,6 +104,10 @@ class MainWindow : public ngui::BWindow, public Observer {
  public:
   MainWindow(ngui::gfx::Rect frame, const std::filesystem::path& last_file);
   ~MainWindow() override;
+  MainWindow(const MainWindow&) = delete;
+  MainWindow(MainWindow&&) = delete;
+  MainWindow& operator=(const MainWindow&) = delete;
+  MainWindow& operator=(MainWindow&&) = delete;
 
   bool QuitRequested() override;
   void MessageReceived(ngui::BMessage* msg) override;

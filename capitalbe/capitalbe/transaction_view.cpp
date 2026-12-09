@@ -469,8 +469,6 @@ TransactionList::TransactionList()
                 BViewFlag::WillDraw | BViewFlag::Navigable |
                     BViewFlag::FullUpdateOnResize) {}
 
-TransactionList::~TransactionList() = default;
-
 void TransactionList::MessageReceived(BMessage* message) {
   switch (message->what) {
     case m_context_close: {

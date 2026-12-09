@@ -52,8 +52,6 @@ Database database;
 
 Database::Database(const char* path) : path_(path != nullptr ? path : "") {}
 
-Database::~Database() = default;
-
 // NewGUI port: the accounts go to removed_accounts_ instead of being deleted,
 // as notifications may still carry their pointers to other threads.
 void Database::clear_accounts() {

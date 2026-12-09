@@ -33,8 +33,6 @@ namespace capitalbe_app {
 ReconcileItem::ReconcileItem(const TransactionData& trans)
     : BStringItem(""), transaction_(trans), value_(transaction_.status()) {}
 
-ReconcileItem::~ReconcileItem() = default;
-
 void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
                              gfx::Rect frame, const gfx::Color& /*textColor*/,
                              bool /*complete*/) {

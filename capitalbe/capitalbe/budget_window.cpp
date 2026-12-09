@@ -157,8 +157,6 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
   CenterIn(frame);
 }
 
-BudgetWindow::~BudgetWindow() = default;
-
 void BudgetWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_help: {

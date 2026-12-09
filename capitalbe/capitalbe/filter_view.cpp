@@ -160,8 +160,6 @@ FilterView::FilterView(const char* name, BViewFlags flags)
   filter_grid->SetMinColumnWidth(1, maxwidth);
 }
 
-FilterView::~FilterView() = default;
-
 void FilterView::AttachedToWindow() {
   period_menu_->SetTargetForItems(this);
   compare_menu_->SetTargetForItems(this);

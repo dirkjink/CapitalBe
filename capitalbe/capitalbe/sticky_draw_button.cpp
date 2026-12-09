@@ -39,8 +39,6 @@ StickyDrawButton::StickyDrawButton(gfx::Rect frame, const char* name,
       disabled_down_(nullptr),
       button_state_(kControlOff) {}
 
-StickyDrawButton::~StickyDrawButton() = default;
-
 void StickyDrawButton::ResizeToPreferred() {
   if (up_) {
     ResizeTo(up_->Bounds().Width(), up_->Bounds().Height());

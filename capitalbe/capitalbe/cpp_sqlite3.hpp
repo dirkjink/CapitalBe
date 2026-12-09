@@ -49,7 +49,7 @@ inline constexpr int cppsqlite_error = 1000;
 
 // An argument that SQLite's printf takes: a number or a C string.
 template <typename T>
-concept SqlFormatArgument =
+concept sql_format_argument =
     std::is_arithmetic_v<T> || std::is_same_v<T, const char*> ||
     std::is_same_v<T, char*>;
 
@@ -75,10 +75,14 @@ class CppSQLite3Buffer {
   CppSQLite3Buffer();
 
   ~CppSQLite3Buffer();
+  CppSQLite3Buffer(const CppSQLite3Buffer&) = delete;
+  CppSQLite3Buffer(CppSQLite3Buffer&&) = delete;
+  CppSQLite3Buffer& operator=(const CppSQLite3Buffer&) = delete;
+  CppSQLite3Buffer& operator=(CppSQLite3Buffer&&) = delete;
 
   // sqlite3_mprintf(): printf with SQLite's conversions %q and %Q, which
   // quote a string for SQL.
-  template <SqlFormatArgument... Args>
+  template <sql_format_argument... Args>
   const char* format(const char* format, Args... args) {
     clear();
     // The C API of SQLite is variadic; Args admits only what it can take.
@@ -100,6 +104,10 @@ class CppSQLite3Binary {
   CppSQLite3Binary();
 
   ~CppSQLite3Binary();
+  CppSQLite3Binary(const CppSQLite3Binary&) = delete;
+  CppSQLite3Binary(CppSQLite3Binary&&) = delete;
+  CppSQLite3Binary& operator=(const CppSQLite3Binary&) = delete;
+  CppSQLite3Binary& operator=(CppSQLite3Binary&&) = delete;
 
   void set_binary(const unsigned char* buf, int len);
   void set_encoded(const unsigned char* buf);
@@ -125,13 +133,14 @@ class CppSQLite3Query {
  public:
   CppSQLite3Query();
 
-  CppSQLite3Query(const CppSQLite3Query& query);
-
   CppSQLite3Query(sqlite3* db, sqlite3_stmt* vm, bool eof, bool own_vm = true);
 
-  CppSQLite3Query& operator=(const CppSQLite3Query& query);
-
-  virtual ~CppSQLite3Query();
+  // Only one object owns the statement: moving hands it on.
+  CppSQLite3Query(const CppSQLite3Query&) = delete;
+  CppSQLite3Query(CppSQLite3Query&& query) noexcept;
+  CppSQLite3Query& operator=(const CppSQLite3Query&) = delete;
+  CppSQLite3Query& operator=(CppSQLite3Query&& query) noexcept;
+  ~CppSQLite3Query();
 
   int num_fields();
 
@@ -182,13 +191,14 @@ class CppSQLite3Table {
  public:
   CppSQLite3Table();
 
-  CppSQLite3Table(const CppSQLite3Table& table);
-
   CppSQLite3Table(char** results, int rows, int cols);
 
-  virtual ~CppSQLite3Table();
-
-  CppSQLite3Table& operator=(const CppSQLite3Table& table);
+  // Only one object owns the results: moving hands them on.
+  CppSQLite3Table(const CppSQLite3Table&) = delete;
+  CppSQLite3Table(CppSQLite3Table&& table) noexcept;
+  CppSQLite3Table& operator=(const CppSQLite3Table&) = delete;
+  CppSQLite3Table& operator=(CppSQLite3Table&& table) noexcept;
+  ~CppSQLite3Table();
 
   int num_fields();
 
@@ -228,13 +238,14 @@ class CppSQLite3Statement {
  public:
   CppSQLite3Statement();
 
-  CppSQLite3Statement(const CppSQLite3Statement& statement);
-
   CppSQLite3Statement(sqlite3* db, sqlite3_stmt* vm);
 
-  virtual ~CppSQLite3Statement();
-
-  CppSQLite3Statement& operator=(const CppSQLite3Statement& statement);
+  // Only one object owns the statement: moving hands it on.
+  CppSQLite3Statement(const CppSQLite3Statement&) = delete;
+  CppSQLite3Statement(CppSQLite3Statement&& statement) noexcept;
+  CppSQLite3Statement& operator=(const CppSQLite3Statement&) = delete;
+  CppSQLite3Statement& operator=(CppSQLite3Statement&& statement) noexcept;
+  ~CppSQLite3Statement();
 
   int exec_dml();
 
@@ -269,7 +280,11 @@ class CppSQLite3DB {
  public:
   CppSQLite3DB();
 
-  virtual ~CppSQLite3DB();
+  CppSQLite3DB(const CppSQLite3DB&) = delete;
+  CppSQLite3DB(CppSQLite3DB&&) = delete;
+  CppSQLite3DB& operator=(const CppSQLite3DB&) = delete;
+  CppSQLite3DB& operator=(CppSQLite3DB&&) = delete;
+  ~CppSQLite3DB();
 
   void open(const char* file);
 
@@ -306,9 +321,6 @@ class CppSQLite3DB {
   bool is_auto_commit_on();
 
  private:
-  CppSQLite3DB(const CppSQLite3DB& db);
-  CppSQLite3DB& operator=(const CppSQLite3DB& db);
-
   sqlite3_stmt* compile(const char* sql);
 
   void check_db();

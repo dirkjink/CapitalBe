@@ -53,8 +53,6 @@ static const char issues_url[] =
 
 Locale::Locale() { set_defaults(); }
 
-Locale::~Locale() = default;
-
 bool Locale::operator!=(const Locale& other) const { return !(*this == other); }
 
 bool Locale::operator==(const Locale& other) const {

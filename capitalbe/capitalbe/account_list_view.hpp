@@ -21,7 +21,6 @@ class Account;
 class AccountList : public ngui::BListView {
  public:
   AccountList();
-  ~AccountList() override;
 
   void MessageReceived(ngui::BMessage* message) override;
   void MouseDown(ngui::gfx::Point position) override;
@@ -35,6 +34,10 @@ class AccountContext : public ngui::BPopUpMenu {
  public:
   AccountContext(const char* name, ngui::BMessenger target);
   ~AccountContext() override;
+  AccountContext(const AccountContext&) = delete;
+  AccountContext(AccountContext&&) = delete;
+  AccountContext& operator=(const AccountContext&) = delete;
+  AccountContext& operator=(AccountContext&&) = delete;
 
  private:
   ngui::BMessenger target_;

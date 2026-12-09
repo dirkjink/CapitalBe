@@ -31,8 +31,6 @@ class BudgetEntry {
   BudgetEntry();
   BudgetEntry(const char* name, const Fixed& amount, const BudgetPeriod& period,
               const bool& isexpense);
-  BudgetEntry(const BudgetEntry& from);
-  BudgetEntry& operator=(const BudgetEntry& from);
   void set(const char* name, const Fixed& amount, const BudgetPeriod& period,
            const bool& isexpense);
 

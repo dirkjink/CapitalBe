@@ -26,6 +26,10 @@ class App : public ngui::BApplication {
  public:
   App(int argc = 0, char** argv = nullptr);
   ~App() override;
+  App(const App&) = delete;
+  App(App&&) = delete;
+  App& operator=(const App&) = delete;
+  App& operator=(App&&) = delete;
 
   void AboutRequested() override;
   void MessageReceived(ngui::BMessage* msg) override;

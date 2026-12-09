@@ -37,7 +37,6 @@ bool is_internal_category(const char* category);
 class Database : public Notifier {
  public:
   Database(const char* file = nullptr);
-  ~Database() override;
 
   // ---------------------------------------------------------------------------
   // Old API functions (list-based)

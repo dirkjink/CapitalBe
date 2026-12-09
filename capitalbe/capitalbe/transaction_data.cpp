@@ -39,34 +39,6 @@ TransactionData::TransactionData(Account* account, const char* date,
   set(account, date, type, payee, amount, category, memo, status);
 }
 
-TransactionData::TransactionData(const TransactionData& trans)
-    : date_(0), type_(""), status_(TransactionStatus::open), time_stamp_(0) {
-  category_.make_empty();
-  *this = trans;
-}
-
-TransactionData::~TransactionData() = default;
-
-TransactionData& TransactionData::operator=(const TransactionData& from) {
-  if (this == &from) {
-    return *this;
-  }
-  date_ = from.date_;
-  type_ = from.type_;
-
-  account_ = from.account_;
-  payee_ = from.payee_;
-  amount_ = from.amount_;
-  category_ = from.category_;
-
-  memo_ = from.memo_;
-  status_ = from.status_;
-  id_ = from.id_;
-  time_stamp_ = from.time_stamp_;
-
-  return *this;
-}
-
 Status TransactionData::set(Account* account, const char* date,
                             const char* type, const char* payee,
                             const char* amount, const char* category,

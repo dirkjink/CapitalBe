@@ -30,7 +30,6 @@ class CurrencyBox;
 class BudgetWindow : public ngui::BWindow {
  public:
   BudgetWindow(const ngui::gfx::Rect& frame);
-  ~BudgetWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;
 
  private:

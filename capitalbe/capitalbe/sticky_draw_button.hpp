@@ -25,7 +25,6 @@ class StickyDrawButton : public ngui::BButton {
                    std::unique_ptr<ngui::BMessage> msg,
                    const ngui::BResizingMode& resize,
                    const ngui::BViewFlags& flags);
-  ~StickyDrawButton() override;
 
   void Draw(ngui::DrawContext& context) override;
 

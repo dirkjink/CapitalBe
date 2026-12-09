@@ -37,6 +37,10 @@ class ReconcileWindow : public ngui::BWindow, public Observer {
  public:
   ReconcileWindow(ngui::gfx::Rect frame, Account* account);
   ~ReconcileWindow() override;
+  ReconcileWindow(const ReconcileWindow&) = delete;
+  ReconcileWindow(ReconcileWindow&&) = delete;
+  ReconcileWindow& operator=(const ReconcileWindow&) = delete;
+  ReconcileWindow& operator=(ReconcileWindow&&) = delete;
 
   void MessageReceived(ngui::BMessage* msg) override;
 

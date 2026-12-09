@@ -21,7 +21,6 @@ namespace capitalbe_app {
 class Locale {
  public:
   Locale();
-  ~Locale();
 
   bool operator==(const Locale& other) const;
   bool operator!=(const Locale& other) const;

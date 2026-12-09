@@ -33,6 +33,10 @@ class CalendarMenuWindow : public ngui::BWindow {
  public:
   CalendarMenuWindow(ngui::BHandler* handler, ngui::gfx::Point where);
   ~CalendarMenuWindow() override;
+  CalendarMenuWindow(const CalendarMenuWindow&) = delete;
+  CalendarMenuWindow(CalendarMenuWindow&&) = delete;
+  CalendarMenuWindow& operator=(const CalendarMenuWindow&) = delete;
+  CalendarMenuWindow& operator=(CalendarMenuWindow&&) = delete;
 
   // NewGUI port: hides BWindow::Show(), which is not virtual
   void Show();

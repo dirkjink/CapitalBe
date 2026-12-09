@@ -39,8 +39,6 @@ SplitViewFilter::SplitViewFilter(SplitView* checkview)
                      kKeyDown),
       view_(checkview) {}
 
-SplitViewFilter::~SplitViewFilter() = default;
-
 BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   const int32 mod = msg->GetInt32("modifiers", 0);
   if (has_modifier(mod, BModifier::Command) ||

@@ -14,8 +14,6 @@ namespace capitalbe_app {
 
 SplitItem::SplitItem() : BStringItem(""), amount_(0L) {}
 
-SplitItem::~SplitItem() = default;
-
 void SplitItem::set_category(const char* value) {
   name_ = value != nullptr ? value : "";
   update_label();

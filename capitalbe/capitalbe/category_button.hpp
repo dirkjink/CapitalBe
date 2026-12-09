@@ -36,6 +36,10 @@ class CategoryPopUp : public ngui::BPopUpMenu {
  public:
   CategoryPopUp(const char* name, ngui::BMessenger target);
   ~CategoryPopUp() override;
+  CategoryPopUp(const CategoryPopUp&) = delete;
+  CategoryPopUp(CategoryPopUp&&) = delete;
+  CategoryPopUp& operator=(const CategoryPopUp&) = delete;
+  CategoryPopUp& operator=(CategoryPopUp&&) = delete;
 
  private:
   ngui::BMessenger target_;

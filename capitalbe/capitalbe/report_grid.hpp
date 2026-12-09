@@ -19,7 +19,6 @@ namespace capitalbe_app {
 class ReportGrid {
  public:
   ReportGrid(const uint32& width, const uint32& height);
-  ~ReportGrid();
 
   const char* row_title(const int32& index);
   void set_row_title(const int32& index, const char* title);
@@ -46,7 +45,6 @@ class ReportGrid {
   class GridRecord {
    public:
     GridRecord(const uint32& size, const char* title = nullptr);
-    ~GridRecord();
 
     [[nodiscard]] const char* title() const { return title_.c_str(); }
 

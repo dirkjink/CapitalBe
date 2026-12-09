@@ -22,7 +22,6 @@ enum class AccountType : std::uint8_t { bank, cash, credit };
 class Account : public Notifier {
  public:
   Account(const char* name = nullptr, const bool& isclosed = false);
-  ~Account() override;
 
   void set_name(const char* name);
   [[nodiscard]] const char* name() const { return name_.c_str(); }

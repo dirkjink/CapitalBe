@@ -25,9 +25,13 @@ class TransactionData {
                   const char* payee, const char* amount, const char* category,
                   const char* memo,
                   TransactionStatus status = TransactionStatus::open);
-  TransactionData(const TransactionData& trans);
-  virtual ~TransactionData();
-  TransactionData& operator=(const TransactionData& from);
+  // Copied by value, also into a ScheduledTransData (C.67 does not apply:
+  // the copy is meant to slice).
+  TransactionData(const TransactionData&) = default;
+  TransactionData(TransactionData&&) = default;
+  TransactionData& operator=(const TransactionData&) = default;
+  TransactionData& operator=(TransactionData&&) = default;
+  virtual ~TransactionData() = default;
 
   Status set(Account* account, const char* date, const char* type,
              const char* payee, const char* amount, const char* category,

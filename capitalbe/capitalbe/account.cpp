@@ -26,8 +26,6 @@ Account::Account(const char* name, const bool& isclosed)
 
       closed_(isclosed) {}
 
-Account::~Account() = default;
-
 void Account::set_name(const char* name) {
   name_ = name != nullptr ? name : "";
 }

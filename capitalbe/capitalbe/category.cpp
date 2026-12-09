@@ -19,27 +19,23 @@ namespace capitalbe_app {
 
 Category::Category(const char* string, const Fixed& fixed, const char* memo) {
   if (string != nullptr) {
-    list_.push_back(std::make_unique<CatItem>(string, fixed, memo));
+    list_.emplace_back(string, fixed, memo);
   }
 }
-
-Category::Category(const Category& from) {
-  for (int32 i = 0; i < from.count_items(); i++) {
-    CatItem* item = from.item_at(i);
-    if (item != nullptr) {
-      list_.push_back(std::make_unique<CatItem>(*item));
-    }
-  }
-}
-
-Category::~Category() = default;
 
 // BObjectList::ItemAt(): NULL outside the list.
-Category::CatItem* Category::item_at(const int32& index) const {
+Category::CatItem* Category::item_at(const int32& index) {
   if (index < 0 || index >= count_items()) {
     return nullptr;
   }
-  return list_[static_cast<size_t>(index)].get();
+  return &list_[static_cast<size_t>(index)];
+}
+
+const Category::CatItem* Category::item_at(const int32& index) const {
+  if (index < 0 || index >= count_items()) {
+    return nullptr;
+  }
+  return &list_[static_cast<size_t>(index)];
 }
 
 void Category::set_name_at(const int32& index, const char* string) {
@@ -67,19 +63,19 @@ void Category::set_memo_at(const int32& index, const char* string) {
 }
 
 const char* Category::name_at(const int32& index) const {
-  CatItem* item = item_at(index);
+  const CatItem* item = item_at(index);
 
   return (item != nullptr) ? item->string.c_str() : nullptr;
 }
 
 Fixed Category::amount_at(const int32& index) const {
-  CatItem* item = item_at(index);
+  const CatItem* item = item_at(index);
 
   return (item != nullptr) ? item->amount : Fixed(0);
 }
 
 const char* Category::memo_at(const int32& index) const {
-  CatItem* item = item_at(index);
+  const CatItem* item = item_at(index);
 
   return (item != nullptr) ? item->memo.c_str() : nullptr;
 }
@@ -96,7 +92,7 @@ bool Category::add_item(const char* name, const Fixed& amount,
       list_.erase(list_.begin());
     }
   }
-  list_.push_back(std::make_unique<CatItem>(name, amount, memo));
+  list_.emplace_back(name, amount, memo);
 
   return true;
 }
@@ -161,7 +157,7 @@ void Category::print_to_stream() const {
   std::string str("<CAT>  ");
 
   for (int32 i = 0; i < count_items(); i++) {
-    CatItem* data = item_at(i);
+    const CatItem* data = item_at(i);
     str += data->string + "  " + std::to_string(data->amount.as_fixed());
     if (i == count_items() - 1) {
       str += "  ";
@@ -173,45 +169,8 @@ void Category::print_to_stream() const {
   std::cout << str;
 }
 
-Category& Category::operator=(const Category& from) {
-  if (this == &from) {
-    return *this;
-  }
-
-  list_.clear();
-
-  for (int32 i = 0; i < from.count_items(); i++) {
-    CatItem* item = from.item_at(i);
-    list_.push_back(std::make_unique<CatItem>(
-        item->string.c_str(), item->amount, item->memo.c_str()));
-  }
-  return *this;
-}
-
 void Category::make_empty() { list_.clear(); }
 
-void Category::sort() {
-  std::ranges::stable_sort(list_, [](const std::unique_ptr<CatItem>& item1,
-                                     const std::unique_ptr<CatItem>& item2) {
-    return compare_cat_item(item1.get(), item2.get()) < 0;
-  });
-}
-
-int Category::compare_cat_item(const CatItem* item1, const CatItem* item2) {
-  if (item1 == nullptr) {
-    if (item2 != nullptr) {
-      return 1;
-    }
-    return 0;
-  }
-  if (item2 == nullptr) {
-    if (item1 != nullptr) {
-      return -1;
-    }
-    return 0;
-  }
-
-  return item1->string.compare(item2->string);
-}
+void Category::sort() { std::ranges::stable_sort(list_, {}, &CatItem::string); }
 
 }  // namespace capitalbe_app
