@@ -19,6 +19,7 @@
 #include <ngui/gfx/Canvas.h>
 
 #include <string>
+#include <tuple>
 
 using namespace ngui;
 
@@ -131,7 +132,7 @@ void CalendarMenuWindow::WindowActivated(bool active) {
   }
 
   if (!suppress_first_close_) {
-    (void)PostMessage(kQuitRequested);
+    std::ignore = PostMessage(kQuitRequested);
   }
 }
 
@@ -145,16 +146,16 @@ void CalendarMenuWindow::MessageReceived(BMessage* message) {
 
       if (invocation_message_ != nullptr) {
         BMessage invocation(*invocation_message_);
-        (void)invocation.AddInt32("day", day);
-        (void)invocation.AddInt32("month", month);
-        (void)invocation.AddInt32("year", year);
-        (void)handler_.SendMessage(invocation);
+        std::ignore = invocation.AddInt32("day", day);
+        std::ignore = invocation.AddInt32("month", month);
+        std::ignore = invocation.AddInt32("year", year);
+        std::ignore = handler_.SendMessage(invocation);
       }
 
       // NewGUI port: Haiku waited here 0.2 s, so that the MouseUp did
       // not reach the window underneath (Haiku ticket 19861).
 
-      (void)PostMessage(kQuitRequested);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
 

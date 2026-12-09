@@ -17,6 +17,7 @@
 #include <sstream>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 namespace capitalbe_app {
 
@@ -89,7 +90,7 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
 
   const std::string text(reinterpret_cast<const char*>(data), size);
   std::istringstream stream(text);
-  (void)import_qif(stream);
+  std::ignore = import_qif(stream);
   check(!bug_reported);
 
   check(database.count_accounts() <= count_account_headers(text));

@@ -23,6 +23,7 @@
 #include <capitalbe/split_view.hpp>
 
 #include <string>
+#include <tuple>
 
 #include <capitalbe/account.hpp>
 #include <capitalbe/calendar_button.hpp>
@@ -373,7 +374,7 @@ void SplitView::AllAttached() {
 
 void SplitView::DetachedFromWindow() {
   // the window gives the filter back, which destroys it
-  (void)Window()->RemoveCommonFilter(key_filter_);
+  std::ignore = Window()->RemoveCommonFilter(key_filter_);
   key_filter_ = nullptr;
 }
 
@@ -460,7 +461,7 @@ void SplitView::MessageReceived(BMessage* msg) {
       } catch (CppSQLite3Exception& e) {
         show_bug(e.error_message());
       }
-      (void)Window()->PostMessage(kQuitRequested);
+      std::ignore = Window()->PostMessage(kQuitRequested);
       break;
     }
     case m_previous_field: {
@@ -583,7 +584,7 @@ void SplitView::MessageReceived(BMessage* msg) {
       split_items_->Select(split_items_->IndexOf(item));
       split_category_->MakeFocus(true);
       split_category_->TextView()->SelectAll();
-      (void)messenger_.SendMessage(m_split_amount_changed);
+      std::ignore = messenger_.SendMessage(m_split_amount_changed);
       break;
     }
     case m_remove_split: {
@@ -608,7 +609,7 @@ void SplitView::MessageReceived(BMessage* msg) {
       split_items_->Select(newselection);
       split_category_->TextView()->SelectAll();
 
-      (void)messenger_.SendMessage(m_split_amount_changed);
+      std::ignore = messenger_.SendMessage(m_split_amount_changed);
       break;
     }
     case m_select_split: {
@@ -635,7 +636,7 @@ void SplitView::MessageReceived(BMessage* msg) {
       // filter to let the editing key pass through and still save the changes
       // to disk
       if (auto command = msg->FindInt32("command"); command.has_value()) {
-        (void)messenger_.SendMessage(static_cast<uint32>(*command));
+        std::ignore = messenger_.SendMessage(static_cast<uint32>(*command));
       }
       break;
     }

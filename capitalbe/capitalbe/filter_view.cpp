@@ -20,6 +20,7 @@
 #include <algorithm>
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include <cstdlib>
 
@@ -130,7 +131,7 @@ FilterView::FilterView(const char* name, BViewFlags flags)
   // NewGUI port: the layout item of the amount's text view takes the
   // control (TakeView()), as only that item is in the layout
   auto amount_item = amount_->CreateTextViewLayoutItem();
-  (void)amount_item->TakeView(std::move(amount));
+  std::ignore = amount_item->TakeView(std::move(amount));
 
   auto amount_widget =
       std::make_unique<BView>("amountWidget", BViewFlag::WillDraw);
@@ -228,14 +229,15 @@ bool FilterView::is_empty() {
 
 void FilterView::send_filter_message() {
   BMessage filter_msg(m_filter);
-  (void)filter_msg.AddString("payee", payee_->Text());
-  (void)filter_msg.AddString("category", category_->Text());
-  (void)filter_msg.AddString("memo", memo_->Text());
-  (void)filter_msg.AddString("amount", amount_->Text());
-  (void)filter_msg.AddInt32("moreless", compare_menu_->FindMarkedIndex());
-  (void)filter_msg.AddInt32("period", period_menu_->FindMarkedIndex());
+  std::ignore = filter_msg.AddString("payee", payee_->Text());
+  std::ignore = filter_msg.AddString("category", category_->Text());
+  std::ignore = filter_msg.AddString("memo", memo_->Text());
+  std::ignore = filter_msg.AddString("amount", amount_->Text());
+  std::ignore =
+      filter_msg.AddInt32("moreless", compare_menu_->FindMarkedIndex());
+  std::ignore = filter_msg.AddInt32("period", period_menu_->FindMarkedIndex());
 
-  (void)messenger_.SendMessage(filter_msg);
+  std::ignore = messenger_.SendMessage(filter_msg);
 }
 
 }  // namespace capitalbe_app

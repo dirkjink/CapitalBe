@@ -25,6 +25,7 @@
 
 #include <algorithm>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <capitalbe/database.hpp>
@@ -320,7 +321,7 @@ ScheduleContext::ScheduleContext(const char* name, BMessenger target)
     : BPopUpMenu(name, false, false), target_(std::move(target)) {}
 
 ScheduleContext::~ScheduleContext() {
-  (void)target_.SendMessage(m_close_context);
+  std::ignore = target_.SendMessage(m_close_context);
 }
 
 }  // namespace capitalbe_app

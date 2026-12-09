@@ -24,6 +24,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include <capitalbe/auto_text_control.hpp>
 #include <capitalbe/calendar_button.hpp>
@@ -110,7 +111,7 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
     opening_amount_->SetText(tempstr);
     if (negative) {
       negative_button_->SetValue(kControlOn);
-      (void)PostMessage(m_negative_amount);
+      std::ignore = PostMessage(m_negative_amount);
     }
   }
 
@@ -164,7 +165,7 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 
   // NewGUI port: the label's layout item takes the control (TakeView())
   auto name_label_item = account_name_->CreateLabelLayoutItem();
-  (void)name_label_item->TakeView(std::move(account_name));
+  std::ignore = name_label_item->TakeView(std::move(account_name));
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
       .SetInsets(kUseDefaultSpacing)
@@ -265,7 +266,7 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
         }
       }
 
-      (void)PostMessage(kQuitRequested);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     case m_toggle_use_default: {

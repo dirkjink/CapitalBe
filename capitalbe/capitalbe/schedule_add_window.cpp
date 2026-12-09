@@ -25,6 +25,7 @@
 #include <ngui/StringView.h>
 #include <ngui/TextControl.h>
 #include <cstdlib>
+#include <tuple>
 
 #include <memory>
 #include <string>
@@ -73,7 +74,7 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
   // item of each takes the control (TakeView())
   auto text_item = [](std::unique_ptr<BTextControl> control) {
     auto item = control->CreateTextViewLayoutItem();
-    (void)item->TakeView(std::move(control));
+    std::ignore = item->TakeView(std::move(control));
     return item;
   };
 
@@ -340,7 +341,7 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
 
       handle_scheduled_transactions();
 
-      (void)PostMessage(kQuitRequested);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     default:

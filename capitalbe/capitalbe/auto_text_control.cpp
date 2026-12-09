@@ -16,6 +16,8 @@
 #include <ngui/TextView.h>
 #include <ngui/Window.h>
 
+#include <tuple>
+
 using namespace ngui;
 
 namespace capitalbe_app {
@@ -116,7 +118,7 @@ void AutoTextControl::install_filter() {
 
 void AutoTextControl::remove_filter() {
   if (window_filter_ != nullptr && Window() != nullptr) {
-    (void)Window()->RemoveCommonFilter(window_filter_);
+    std::ignore = Window()->RemoveCommonFilter(window_filter_);
   }
   window_filter_ = nullptr;
 }
@@ -175,7 +177,7 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
 BFilterResult AutoTextControlFilter::key_filter(const int32& /*rawchar*/,
                                                 const int32& /*mod*/) {
   if (box_ != nullptr) {
-    (void)box_->Invoke();
+    std::ignore = box_->Invoke();
   }
 
   return BFilterResult::Dispatch;
@@ -183,7 +185,7 @@ BFilterResult AutoTextControlFilter::key_filter(const int32& /*rawchar*/,
 
 void AutoTextControlFilter::send_message(const BMessage& msg) {
   if (messenger_) {
-    (void)messenger_->SendMessage(msg);
+    std::ignore = messenger_->SendMessage(msg);
   }
 }
 

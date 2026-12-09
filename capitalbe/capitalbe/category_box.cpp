@@ -19,6 +19,7 @@
 #include <ngui/TextView.h>
 
 #include <string>
+#include <tuple>
 
 using namespace ngui;
 
@@ -77,8 +78,9 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
     }
 
     BMessage automsg(m_category_autocomplete);
-    (void)automsg.AddInt32("start", text_control()->TextLength() + char_length);
-    (void)automsg.AddString("string", autocomplete);
+    std::ignore =
+        automsg.AddInt32("start", text_control()->TextLength() + char_length);
+    std::ignore = automsg.AddString("string", autocomplete);
     send_message(automsg);
   }
 
@@ -162,7 +164,7 @@ void CategoryBox::MessageReceived(BMessage* message) {
   BMessenger* messenger =
       get_filter() != nullptr ? get_filter()->get_messenger() : nullptr;
   if (retry != nullptr && messenger != nullptr) {
-    (void)messenger->SendMessage(*retry);
+    std::ignore = messenger->SendMessage(*retry);
   }
 }
 
@@ -216,7 +218,7 @@ void CategoryBox::ask_for_type(const char* title, const std::string& text,
       BButtonWidth::AsUsual, BAlertType::Warning);
 
   auto answer = std::make_unique<BMessage>(m_category_type_chosen);
-  (void)answer->AddBool("uncategorized", uncategorized);
+  std::ignore = answer->AddBool("uncategorized", uncategorized);
   if (BAlert::Go(std::move(alert), std::make_unique<BInvoker>(std::move(answer),
                                                               BMessenger(this)))
           .has_value()) {

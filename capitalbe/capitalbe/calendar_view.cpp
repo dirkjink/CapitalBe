@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <capitalbe/calendar_view.hpp>
+#include <tuple>
 
 #include <ngui/Clock.h>
 #include <ngui/ControlLook.h>
@@ -262,13 +263,13 @@ std::expected<void, Error> CalendarView::Invoke(const BMessage* message) {
   }
 
   BMessage clone = *message;
-  (void)clone.AddPointer("source", this);
-  (void)clone.AddInt64("when", Clock::Default().Now().count());
-  (void)clone.AddMessenger("be:sender", BMessenger(this));
+  std::ignore = clone.AddPointer("source", this);
+  std::ignore = clone.AddInt64("when", Clock::Default().Now().count());
+  std::ignore = clone.AddMessenger("be:sender", BMessenger(this));
 
-  (void)clone.AddInt32("year", year());
-  (void)clone.AddInt32("month", month());
-  (void)clone.AddInt32("day", day());
+  std::ignore = clone.AddInt32("year", year());
+  std::ignore = clone.AddInt32("month", month());
+  std::ignore = clone.AddInt32("day", day());
 
   return BInvoker::Invoke(&clone);
 }
@@ -299,7 +300,7 @@ void CalendarView::MouseDown(gfx::Point where) {
 
     // notify that selection changed
     if (selection_message() != nullptr) {
-      (void)Invoke(selection_message());
+      std::ignore = Invoke(selection_message());
     }
   }
 
@@ -307,7 +308,7 @@ void CalendarView::MouseDown(gfx::Point where) {
   BMessage* message =
       Window() != nullptr ? Window()->CurrentMessage() : nullptr;
   if (message != nullptr && message->GetInt32("clicks", 1) > 1) {
-    (void)Invoke();
+    std::ignore = Invoke();
   }
 }
 
@@ -367,13 +368,13 @@ void CalendarView::KeyDown(std::string_view bytes) {
 
     case keys::kPageUp: {
       set_ymd(add_months(date_, -1));
-      (void)Invoke();
+      std::ignore = Invoke();
       break;
     }
 
     case keys::kPageDown: {
       set_ymd(add_months(date_, 1));
-      (void)Invoke();
+      std::ignore = Invoke();
       break;
     }
 
@@ -383,7 +384,7 @@ void CalendarView::KeyDown(std::string_view bytes) {
       set_new_selected_day(gfx::Point{.x = pt.x + 4.0F, .y = pt.y + 4.0F});
       Invalidate();
 
-      (void)Invoke();
+      std::ignore = Invoke();
       break;
     }
 

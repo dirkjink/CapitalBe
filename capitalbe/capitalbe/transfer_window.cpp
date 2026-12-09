@@ -24,6 +24,7 @@
 
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include <capitalbe/calendar_button.hpp>
 #include <capitalbe/cb_locale.hpp>
@@ -189,10 +190,10 @@ void TransferWindow::init_object(Account* src, Account* dest,
 
   // NewGUI port: the label's layout item takes the control (TakeView())
   auto amount_label_item = amount_->CreateLabelLayoutItem();
-  (void)amount_label_item->TakeView(std::move(amount_box));
+  std::ignore = amount_label_item->TakeView(std::move(amount_box));
   auto amount_text_item = amount_->CreateTextViewLayoutItem();
   auto memo_label_item = memo_->CreateLabelLayoutItem();
-  (void)memo_label_item->TakeView(std::move(memo));
+  std::ignore = memo_label_item->TakeView(std::move(memo));
   auto memo_text_item = memo_->CreateTextViewLayoutItem();
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseHalfItemSpacing)
@@ -309,15 +310,15 @@ void TransferWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      (void)message_.AddPointer("from", sitem->get_account());
-      (void)message_.AddPointer("to", ditem->get_account());
-      (void)message_.AddString("amount", amount_->Text());
-      (void)message_.AddString("memo", memo_->Text());
-      (void)message_.AddString("date", date_->Text());
-      (void)messenger_.SendMessage(message_);
+      std::ignore = message_.AddPointer("from", sitem->get_account());
+      std::ignore = message_.AddPointer("to", ditem->get_account());
+      std::ignore = message_.AddString("amount", amount_->Text());
+      std::ignore = message_.AddString("memo", memo_->Text());
+      std::ignore = message_.AddString("date", date_->Text());
+      std::ignore = messenger_.SendMessage(message_);
       message_.MakeEmpty();
 
-      (void)PostMessage(kQuitRequested);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     default: {

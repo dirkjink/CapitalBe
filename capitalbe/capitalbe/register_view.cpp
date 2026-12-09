@@ -21,6 +21,7 @@
 
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include <capitalbe/account.hpp>
 #include <capitalbe/account_list_view.hpp>
@@ -181,7 +182,7 @@ void RegisterView::MessageReceived(BMessage* msg) {
     }
     case m_show_account_settings: {
       if (Window() != nullptr) {
-        (void)Window()->PostMessage(m_show_account_settings);
+        std::ignore = Window()->PostMessage(m_show_account_settings);
       }
       break;
     }

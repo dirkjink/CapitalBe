@@ -25,6 +25,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <capitalbe/calendar_button.hpp>
@@ -212,7 +213,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
   // (TakeView()); the grid is built in place (no BGridLayoutBuilder)
   auto label_item = [](std::unique_ptr<BTextControl> control) {
     auto item = control->CreateLabelLayoutItem();
-    (void)item->TakeView(std::move(control));
+    std::ignore = item->TakeView(std::move(control));
     return item;
   };
   BGridLayout* grid_layout = nullptr;
@@ -265,7 +266,7 @@ ReconcileWindow::~ReconcileWindow() {
   database.remove_observer(this);
 
   prefs_lock.Lock();
-  (void)preferences.SetRect("reconcileframe", Frame());
+  std::ignore = preferences.SetRect("reconcileframe", Frame());
   prefs_lock.Unlock();
 }
 
@@ -330,7 +331,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
 
       const BMessage notify;
       account_->notify(watch_redraw | watch_account, &notify);
-      (void)PostMessage(kQuitRequested);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     case m_reset: {
@@ -484,7 +485,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
     if (auto item = msg->FindPointer("item"); item.has_value()) {
       acc = static_cast<Account*>(const_cast<void*>(*item));
       if (acc == account_) {
-        (void)PostMessage(kQuitRequested);
+        std::ignore = PostMessage(kQuitRequested);
       }
     }
   } else if ((value & watch_transaction) != 0U) {
@@ -508,7 +509,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
         }
 
         // the list gives the item back; dropping it deletes it
-        (void)itemlist->RemoveItem(deleteditem);
+        std::ignore = itemlist->RemoveItem(deleteditem);
       }
     } else if ((value & watch_create) != 0U) {
       auto accountid = msg->FindInt32("accountid");
@@ -658,7 +659,7 @@ bool ReconcileWindow::auto_reconcile() {
     apply_charges_and_interest();
     show_alert(B_TRANSLATE("Success!"),
                B_TRANSLATE("Quick balance successful!"), BAlertType::Idea);
-    (void)PostMessage(kQuitRequested);
+    std::ignore = PostMessage(kQuitRequested);
     return true;
   }
 

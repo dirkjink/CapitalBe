@@ -22,6 +22,7 @@
 
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include <capitalbe/database.hpp>
 #include <capitalbe/help.hpp>
@@ -81,13 +82,13 @@ void PrefWindow::MessageReceived(BMessage* msg) {
     case m_edit_options: {
       neg_number_view_->get_color(negative_color);
       prefs_lock.Lock();
-      (void)preferences.SetColor("negativecolor", negative_color);
+      std::ignore = preferences.SetColor("negativecolor", negative_color);
       prefs_lock.Unlock();
 
       BMessage changed(m_neg_color_changed);
-      (void)changed.AddColor("color", negative_color);
-      (void)target_.SendMessage(changed);
-      (void)PostMessage(kQuitRequested);
+      std::ignore = changed.AddColor("color", negative_color);
+      std::ignore = target_.SendMessage(changed);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     default:
@@ -131,7 +132,7 @@ CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale,
 
   // NewGUI port: the label's layout item takes the control (TakeView())
   auto symbol_label_item = currency_symbol_box_->CreateLabelLayoutItem();
-  (void)symbol_label_item->TakeView(std::move(currency_symbol_box));
+  std::ignore = symbol_label_item->TakeView(std::move(currency_symbol_box));
 
   BLayoutBuilder::Group<>(currency_box_, BOrientation::Vertical,
                           kUseDefaultSpacing)

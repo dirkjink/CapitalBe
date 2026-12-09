@@ -4,6 +4,7 @@
  */
 #include <algorithm>
 #include <capitalbe/port_support.hpp>
+#include <tuple>
 
 #include <chrono>
 #include <cstdlib>
@@ -48,7 +49,7 @@ Status open_url(const std::string& url) {
   }
   // xdg-open returns quickly; reap it so no zombie is left
   int status = 0;
-  (void)waitpid(pid, &status, 0);
+  std::ignore = waitpid(pid, &status, 0);
   return Status::ok;
 #endif
 }

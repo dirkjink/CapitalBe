@@ -29,6 +29,7 @@
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 
 namespace capitalbe_app {
 
@@ -128,7 +129,7 @@ const std::filesystem::path& template_ledger() {
 
 // What the SQL of an input may do to the ledger: change its content, not
 // reach other files, not run for long and not allocate much.
-int authorize(void* /*unused*/, int action, const char* argument1,
+int authorize(void* /*unused*/, int action, const char* /*unused*/,
               const char* argument2, const char* /*unused*/,
               const char* /*unused*/) {
   switch (action) {
@@ -146,7 +147,6 @@ int authorize(void* /*unused*/, int action, const char* argument1,
       return SQLITE_OK;
     }
     default:
-      (void)argument1;
       return SQLITE_OK;
   }
 }
@@ -164,8 +164,8 @@ void prepare(const std::filesystem::path& path, std::string_view text) {
     sqlite3_close(db);
     return;
   }
-  (void)sqlite3_exec(db, "PRAGMA max_page_count = 1024;", nullptr, nullptr,
-                     nullptr);
+  std::ignore = sqlite3_exec(db, "PRAGMA max_page_count = 1024;", nullptr,
+                             nullptr, nullptr);
   sqlite3_limit(db, SQLITE_LIMIT_LENGTH, 1 << 20);
   sqlite3_set_authorizer(db, &authorize, nullptr);
 
@@ -178,7 +178,7 @@ void prepare(const std::filesystem::path& path, std::string_view text) {
     const std::string line(text.substr(start, end - start));
     int steps = 0;
     sqlite3_progress_handler(db, 1000, &stop_long_statements, &steps);
-    (void)sqlite3_exec(db, line.c_str(), nullptr, nullptr, nullptr);
+    std::ignore = sqlite3_exec(db, line.c_str(), nullptr, nullptr, nullptr);
     start = end + 1;
   }
   sqlite3_close(db);
@@ -186,10 +186,10 @@ void prepare(const std::filesystem::path& path, std::string_view text) {
 
 void visit_transaction(const TransactionData& data, void* /*unused*/) {
   TransactionData copy;
-  (void)database.get_transaction(data.get_id(), copy);
+  std::ignore = database.get_transaction(data.get_id(), copy);
   if (data.get_account() != nullptr) {
-    (void)database.get_transfer_destination(data.get_id(),
-                                            data.get_account()->get_id());
+    std::ignore = database.get_transfer_destination(
+        data.get_id(), data.get_account()->get_id());
   }
 }
 
@@ -202,15 +202,15 @@ void read_ledger() {
   const time_t now = 1750000000;
   for (int32 i = 0; i < database.count_accounts(); i++) {
     Account* account = database.account_at(i);
-    (void)account->balance();
-    (void)account->balance_at(now);
-    (void)account->balance_at_transaction(now, "Grocer");
-    (void)account->count_transactions();
-    (void)account->autocomplete_payee("G");
-    (void)account->autocomplete_category("F");
-    (void)account->get_locale();
+    std::ignore = account->balance();
+    std::ignore = account->balance_at(now);
+    std::ignore = account->balance_at_transaction(now, "Grocer");
+    std::ignore = account->count_transactions();
+    std::ignore = account->autocomplete_payee("G");
+    std::ignore = account->autocomplete_category("F");
+    std::ignore = account->get_locale();
     account->do_for_each_transaction(&visit_transaction, nullptr);
-    (void)database.count_scheduled_transactions(
+    std::ignore = database.count_scheduled_transactions(
         static_cast<int>(account->get_id()));
   }
 
@@ -218,27 +218,27 @@ void read_ledger() {
       database.db_query("SELECT name FROM categorylist", "fuzz");
   while (!categories.eof()) {
     const std::string name = categories.get_string_field(0);
-    (void)database.is_category_expense(name.c_str());
+    std::ignore = database.is_category_expense(name.c_str());
     categories.next_row();
   }
   categories.finalize();
 
-  (void)database.count_budget_entries();
+  std::ignore = database.count_budget_entries();
   CppSQLite3Query budget =
       database.db_query("SELECT category FROM budgetlist", "fuzz");
   while (!budget.eof()) {
     BudgetEntry entry;
-    (void)database.get_budget_entry(budget.get_string_field(0), entry);
+    std::ignore = database.get_budget_entry(budget.get_string_field(0), entry);
     budget.next_row();
   }
   budget.finalize();
 
-  (void)database.count_scheduled_transactions();
+  std::ignore = database.count_scheduled_transactions();
   CppSQLite3Query scheduled =
       database.db_query("SELECT transid FROM scheduledlist", "fuzz");
   while (!scheduled.eof()) {
     ScheduledTransData data;
-    (void)database.get_scheduled_transaction(
+    std::ignore = database.get_scheduled_transaction(
         static_cast<uint32>(scheduled.get_int64_field(0)), data);
     scheduled.next_row();
   }

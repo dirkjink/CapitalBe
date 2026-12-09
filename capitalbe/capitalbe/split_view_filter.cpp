@@ -23,6 +23,7 @@
 
 #include <string>
 #include <string_view>
+#include <tuple>
 
 #include <cstring>
 
@@ -67,9 +68,9 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
 
   if (rawchar == keys::kTab) {
     if (has_modifier(mod, BModifier::Shift)) {
-      (void)view_->messenger_.SendMessage(m_previous_field);
+      std::ignore = view_->messenger_.SendMessage(m_previous_field);
     } else {
-      (void)view_->messenger_.SendMessage(m_next_field);
+      std::ignore = view_->messenger_.SendMessage(m_next_field);
     }
     return BFilterResult::Skip;
   }
@@ -87,7 +88,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   if (rawchar == keys::kEnter) {
     if (button != nullptr) {
       if (button == view_->enter_) {
-        (void)view_->messenger_.SendMessage(m_enter_transaction);
+        std::ignore = view_->messenger_.SendMessage(m_enter_transaction);
         return BFilterResult::Dispatch;
       }
     }
@@ -107,7 +108,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       //          }
 
       if (text == view_->split_memo_) {
-        (void)view_->messenger_.SendMessage(m_enter_transaction);
+        std::ignore = view_->messenger_.SendMessage(m_enter_transaction);
       }
     }
     return BFilterResult::Dispatch;
@@ -164,14 +165,14 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
         BMessage editmsg(m_edit_key);
 
         if (text == view_->split_category_) {
-          (void)editmsg.AddInt32("command", m_split_category_changed);
+          std::ignore = editmsg.AddInt32("command", m_split_category_changed);
         } else if (text == view_->split_amount_) {
-          (void)editmsg.AddInt32("command", m_split_amount_changed);
+          std::ignore = editmsg.AddInt32("command", m_split_amount_changed);
         } else if (text == view_->split_memo_) {
-          (void)editmsg.AddInt32("command", m_split_memo_changed);
+          std::ignore = editmsg.AddInt32("command", m_split_memo_changed);
         }
 
-        (void)view_->messenger_.SendMessage(editmsg);
+        std::ignore = view_->messenger_.SendMessage(editmsg);
         break;
       }
       default: {
@@ -187,14 +188,14 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
 
         BMessage keymsg(m_edit_key);
         if (text == view_->split_category_) {
-          (void)keymsg.AddInt32("command", m_split_category_changed);
+          std::ignore = keymsg.AddInt32("command", m_split_category_changed);
         } else if (text == view_->split_amount_) {
-          (void)keymsg.AddInt32("command", m_split_amount_changed);
+          std::ignore = keymsg.AddInt32("command", m_split_amount_changed);
         } else if (text == view_->split_memo_) {
-          (void)keymsg.AddInt32("command", m_split_memo_changed);
+          std::ignore = keymsg.AddInt32("command", m_split_memo_changed);
         }
 
-        (void)view_->messenger_.SendMessage(keymsg);
+        std::ignore = view_->messenger_.SendMessage(keymsg);
         break;
       }
     }
@@ -212,9 +213,9 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
               B_TRANSLATE_ALL("Split", "CommonTerms",
                               "The noun 'split', as in 'a split-category'")) {
         BMessage automsg(m_category_autocomplete);
-        (void)automsg.AddInt32("start", text->TextLength() + 1);
-        (void)automsg.AddString("string", autocomplete);
-        (void)view_->messenger_.SendMessage(automsg);
+        std::ignore = automsg.AddInt32("start", text->TextLength() + 1);
+        std::ignore = automsg.AddString("string", autocomplete);
+        std::ignore = view_->messenger_.SendMessage(automsg);
       }
     }
   }

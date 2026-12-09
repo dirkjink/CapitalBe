@@ -10,6 +10,7 @@
 #include <cstdio>
 #include <iostream>
 #include <string>
+#include <tuple>
 
 using namespace ngui;
 
@@ -60,12 +61,12 @@ void Observer::deliver(const uint64& value, const BMessage* msg) {
   }
 
   BMessage notification(m_observer_notify);
-  (void)notification.AddPointer("observer", this);
-  (void)notification.AddUInt64("value", value);
+  std::ignore = notification.AddPointer("observer", this);
+  std::ignore = notification.AddUInt64("value", value);
   if (msg != nullptr) {
-    (void)notification.AddMessage("message", *msg);
+    std::ignore = notification.AddMessage("message", *msg);
   }
-  (void)target_.SendMessage(notification);
+  std::ignore = target_.SendMessage(notification);
 }
 
 bool Observer::dispatch_notification(const BMessage* message) {

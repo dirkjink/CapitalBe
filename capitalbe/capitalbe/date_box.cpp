@@ -19,6 +19,7 @@
 #include <ngui/TextView.h>
 
 #include <string>
+#include <tuple>
 
 using namespace ngui;
 
@@ -91,7 +92,7 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
   default_locale.date_to_string(box->current_date_, string);
   box->SetText(string);
   box->TextView()->SelectAll();
-  (void)text_control()->Invoke();
+  std::ignore = text_control()->Invoke();
   return BFilterResult::Skip;
 }
 

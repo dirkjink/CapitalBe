@@ -20,6 +20,7 @@
 #include <cmath>
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include <capitalbe/account.hpp>
 #include <capitalbe/cb_locale.hpp>
@@ -206,7 +207,7 @@ void AccountList::show_pop_up_menu(gfx::Point position) {
 }
 
 AccountContext::~AccountContext() {
-  (void)target_.SendMessage(m_context_close);
+  std::ignore = target_.SendMessage(m_context_close);
 }
 
 AccountContext::AccountContext(const char* name, BMessenger target)

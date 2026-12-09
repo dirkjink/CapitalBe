@@ -25,6 +25,7 @@
 #include <iostream>
 #include <string>
 #include <string_view>
+#include <tuple>
 
 #include <capitalbe/app.hpp>
 
@@ -40,7 +41,7 @@ int main(int argc, char** argv) {
   }
   TextSystem::SetDefault(fonts->get());
 
-  (void)BLocaleRoster::Default()->LoadCatalog("capitalbe");
+  std::ignore = BLocaleRoster::Default()->LoadCatalog("capitalbe");
 
   const svg::LunaSvgRenderer icons;
   VectorIconRenderer::SetDefault(&icons);
@@ -54,7 +55,8 @@ int main(int argc, char** argv) {
   }
 
 #ifdef CAPITALBE_WITH_SDL3
-  (void)platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
+  std::ignore =
+      platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
 #endif
 
   int result = 1;

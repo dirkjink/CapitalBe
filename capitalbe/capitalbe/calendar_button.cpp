@@ -17,6 +17,7 @@
 #include <ngui/gfx/Canvas.h>
 
 #include <cmath>
+#include <tuple>
 
 using namespace ngui;
 
@@ -63,7 +64,7 @@ void CalendarButton::MessageReceived(BMessage* msg) {
       default_locale.date_to_string(mktime(&thedate), date);
 
       date_box_->SetText(date);
-      (void)date_box_->Invoke();
+      std::ignore = date_box_->Invoke();
       date_box_->validate();
 
       update_icon();
@@ -138,8 +139,8 @@ void CalendarButton::update_icon() {
 void CalendarButton::show_pop_up_calendar() {
   if (calendar_window_.IsValid()) {
     BMessage activate(kSetProperty);
-    (void)activate.AddSpecifier("Active");
-    (void)activate.AddBool("data", true);
+    std::ignore = activate.AddSpecifier("Active");
+    std::ignore = activate.AddBool("data", true);
 
     if (calendar_window_.SendMessage(activate).has_value()) {
       return;

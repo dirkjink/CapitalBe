@@ -20,6 +20,7 @@
 #include <ngui/gfx/Canvas.h>
 
 #include <memory>
+#include <tuple>
 #include <vector>
 
 #include <cstdio>
@@ -252,7 +253,7 @@ void TransactionView::MessageReceived(BMessage* message) {
       break;
     }
     case m_transaction_invoked: {
-      (void)Window()->PostMessage(m_edit_transaction);
+      std::ignore = Window()->PostMessage(m_edit_transaction);
       break;
     }
     case m_filter: {
@@ -539,7 +540,7 @@ TransactionContext::TransactionContext(const char* name, BMessenger target)
     : BPopUpMenu(name, false, false), target_(std::move(target)) {}
 
 TransactionContext::~TransactionContext() {
-  (void)target_.SendMessage(m_context_close);
+  std::ignore = target_.SendMessage(m_context_close);
 }
 
 void TransactionView::calculate_period(FilterPeriodField period, time_t& start,

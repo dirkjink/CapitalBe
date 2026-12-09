@@ -34,6 +34,7 @@
 #include <cstring>
 #include <fstream>
 #include <system_error>
+#include <tuple>
 
 #include <capitalbe/account_settings_window.hpp>
 #include <capitalbe/budget_window.hpp>
@@ -67,13 +68,13 @@ namespace {
 void show_centered(std::unique_ptr<BWindow> window, const gfx::Rect& frame) {
   window->CenterIn(frame);
   window->Show();
-  (void)BLooper::Run(std::move(window));
+  std::ignore = BLooper::Run(std::move(window));
 }
 
 // Shows \a window where it is.
 void show_window(std::unique_ptr<BWindow> window) {
   window->Show();
-  (void)BLooper::Run(std::move(window));
+  std::ignore = BLooper::Run(std::move(window));
 }
 
 std::string path_string(const std::filesystem::path& path) {
@@ -370,13 +371,13 @@ void MainWindow::close_ledger() {
 
 bool MainWindow::QuitRequested() {
   prefs_lock.Lock();
-  (void)preferences.RemoveName("mainframe");
-  (void)preferences.AddRect("mainframe", Frame());
-  (void)preferences.RemoveName("lastfile");
-  (void)preferences.AddString("lastfile", path_string(last_file_));
+  std::ignore = preferences.RemoveName("mainframe");
+  std::ignore = preferences.AddRect("mainframe", Frame());
+  std::ignore = preferences.RemoveName("lastfile");
+  std::ignore = preferences.AddString("lastfile", path_string(last_file_));
   prefs_lock.Unlock();
 
-  (void)AppMessenger().SendMessage(kQuitRequested);
+  std::ignore = AppMessenger().SendMessage(kQuitRequested);
   return true;
 }
 
@@ -393,7 +394,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       // that the app knows it is done, then quit without asking the
       // app to quit as well (QuitRequested() does that)
       close_ledger();
-      (void)msg->SendReply(kReply);
+      std::ignore = msg->SendReply(kReply);
       Quit();
       break;
     }
@@ -482,7 +483,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
           "account.");
 
       // the answer comes as M_DELETE_ACCOUNT_CONFIRMED (Go() is asynchronous)
-      (void)BAlert::Go(
+      std::ignore = BAlert::Go(
           std::make_unique<BAlert>(B_TRANSLATE("Really delete account?"), text,
                                    B_TRANSLATE("Delete"), B_TRANSLATE("Cancel"),
                                    std::string_view(), BButtonWidth::AsUsual,
@@ -529,27 +530,27 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case kSimpleData: {
-      (void)AppMessenger().SendMessage(*msg);
+      std::ignore = AppMessenger().SendMessage(*msg);
       break;
     }
     case m_file_new: {
-      (void)new_panel_->Show();
+      std::ignore = new_panel_->Show();
       break;
     }
     case m_file_open: {
-      (void)open_panel_->Show();
+      std::ignore = open_panel_->Show();
       break;
     }
     case m_open_recent: {
       // a ledger of the recent menu: the app opens it as from the panel
       BMessage open(m_file_open);
-      (void)open.AddString("paths",
-                           msg->GetString("paths", std::string_view()));
-      (void)AppMessenger().SendMessage(open);
+      std::ignore =
+          open.AddString("paths", msg->GetString("paths", std::string_view()));
+      std::ignore = AppMessenger().SendMessage(open);
       break;
     }
     case m_show_import_panel: {
-      (void)import_panel_->Show();
+      std::ignore = import_panel_->Show();
       break;
     }
     case m_import_account: {
@@ -574,7 +575,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
     }
     case m_show_export_panel: {
       export_panel_->SetSaveText(generate_file_name());
-      (void)export_panel_->Show();
+      std::ignore = export_panel_->Show();
       break;
     }
     case m_export_account: {
@@ -868,7 +869,7 @@ std::unique_ptr<BMenu> MainWindow::recent_ledgers_menu() {
   if (recent.has_value()) {
     for (const std::string& ledger : *recent) {
       auto message = std::make_unique<BMessage>(m_open_recent);
-      (void)message->AddString("paths", ledger);
+      std::ignore = message->AddString("paths", ledger);
       menu->AddItem(std::make_unique<BMenuItem>(
           path_string(path_from_string(ledger).filename()),
           std::move(message)));
@@ -890,8 +891,8 @@ void MainWindow::add_recent_ledger() {
   if (recent.size() > static_cast<size_t>(max_recent_ledgers)) {
     recent.resize(max_recent_ledgers);
   }
-  (void)preferences.RemoveName("recentledgers");
-  (void)preferences.AddStrings("recentledgers", recent);
+  std::ignore = preferences.RemoveName("recentledgers");
+  std::ignore = preferences.AddStrings("recentledgers", recent);
   prefs_lock.Unlock();
 }
 
@@ -927,9 +928,12 @@ void MainWindow::set_file_settings() {
   }
 
   prefs_lock.Lock();
-  (void)preferences.SetBool(ledger_key("window_zoom", last_file_), is_zoomed_);
-  (void)preferences.SetRect(ledger_key("window_frame", last_file_), frame);
-  (void)preferences.SetInt32(ledger_key("select_account", last_file_), select);
+  std::ignore =
+      preferences.SetBool(ledger_key("window_zoom", last_file_), is_zoomed_);
+  std::ignore =
+      preferences.SetRect(ledger_key("window_frame", last_file_), frame);
+  std::ignore =
+      preferences.SetInt32(ledger_key("select_account", last_file_), select);
   prefs_lock.Unlock();
 }
 
@@ -938,7 +942,7 @@ void MainWindow::load_data() {
     std::error_code error;
     if (!std::filesystem::exists(last_file_, error)) {
       database.create_file(path_string(last_file_).c_str());
-      PostMessage(m_show_new_account);
+      std::ignore = PostMessage(m_show_new_account);
     }
   }
   set_file_lock(true);

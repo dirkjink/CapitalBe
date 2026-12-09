@@ -19,6 +19,7 @@
 #include <span>
 #include <string_view>
 #include <system_error>
+#include <tuple>
 #include <vector>
 
 #if defined(_WIN32)
@@ -73,7 +74,7 @@ std::filesystem::path executable_directory() {
   }
 #elif defined(__APPLE__)
   uint32_t size = 0;
-  (void)_NSGetExecutablePath(nullptr, &size);
+  std::ignore = _NSGetExecutablePath(nullptr, &size);
   std::vector<char> buffer(size + 1);
   if (_NSGetExecutablePath(buffer.data(), &size) != 0) {
     return {};
@@ -169,7 +170,7 @@ void open_documentation(const char* helpfilename,
     url += anchor;
   }
 
-  (void)open_url(url);
+  std::ignore = open_url(url);
 }
 
 std::unique_ptr<BBitmap> get_help_icon() {
@@ -192,7 +193,7 @@ HelpButton::HelpButton(const char* helpfilename, const char* anchor = nullptr)
   std::unique_ptr<BBitmap> icon = get_help_icon();
   float icon_width = compose_icon_size(mini_icon_size);
   if (icon != nullptr) {
-    (void)SetIcon(icon.get());
+    std::ignore = SetIcon(icon.get());
     icon_width = icon->Bounds().Width();
   } else {
     // NewGUI port: without a vector icon renderer, a "?"

@@ -12,6 +12,7 @@
  */
 #include <algorithm>
 #include <capitalbe/report_window.hpp>
+#include <tuple>
 
 #include <ngui/Catalog.h>
 #include <ngui/ColumnTypes.h>
@@ -222,7 +223,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   // child of the widget (Haiku's layout adopted the parentless view itself)
   std::unique_ptr<BLayoutItem> start_date_item =
       start_date_box_->CreateTextViewLayoutItem();
-  (void)start_date_item->TakeView(std::move(start_date_box));
+  std::ignore = start_date_item->TakeView(std::move(start_date_box));
 
   auto calendar_start_widget =
       std::make_unique<BView>("calendarstartwidget", BViewFlag::WillDraw);
@@ -248,7 +249,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 
   std::unique_ptr<BLayoutItem> end_date_item =
       end_date_box_->CreateTextViewLayoutItem();
-  (void)end_date_item->TakeView(std::move(end_date_box));
+  std::ignore = end_date_item->TakeView(std::move(end_date_box));
 
   auto calendar_end_widget =
       std::make_unique<BView>("calendarendwidget", BViewFlag::WillDraw);

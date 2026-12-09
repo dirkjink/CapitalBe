@@ -21,6 +21,7 @@
 
 #include <cmath>
 #include <string>
+#include <tuple>
 
 using namespace ngui;
 
@@ -71,7 +72,7 @@ void CategoryButton::MessageReceived(BMessage* msg) {
         BMessenger* msgr(category_box_->get_filter()->get_messenger());
         const BMessage notice(m_split_category_changed);
         if (msgr != nullptr) {
-          (void)msgr->SendMessage(notice);
+          std::ignore = msgr->SendMessage(notice);
         }
       }
       break;
@@ -83,7 +84,7 @@ void CategoryButton::MessageReceived(BMessage* msg) {
       // button's frame, in its parent's coordinates)
       catwin->CenterIn(Window()->Frame());
       catwin->Show();
-      (void)BLooper::Run(std::move(catwin));
+      std::ignore = BLooper::Run(std::move(catwin));
       break;
     }
     default: {
@@ -177,7 +178,7 @@ void CategoryButton::show_pop_up_menu() {
       continue;
     }
     auto msg = std::make_unique<BMessage>(m_category_chosen);
-    (void)msg->AddString("category", name);
+    std::ignore = msg->AddString("category", name);
 
     if (expense == CategoryType::expenses) {
       expenses_menu->AddItem(std::make_unique<BMenuItem>(name, std::move(msg)));
@@ -214,6 +215,8 @@ CategoryPopUp::CategoryPopUp(const char* name, BMessenger target)
   // that takes the menu.
 }
 
-CategoryPopUp::~CategoryPopUp() { (void)target_.SendMessage(m_close_popup); }
+CategoryPopUp::~CategoryPopUp() {
+  std::ignore = target_.SendMessage(m_close_popup);
+}
 
 }  // namespace capitalbe_app

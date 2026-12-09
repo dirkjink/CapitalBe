@@ -23,6 +23,7 @@
 
 #include <cstdio>
 #include <system_error>
+#include <tuple>
 
 #include <capitalbe/app.hpp>
 #include <capitalbe/preferences.hpp>
@@ -70,7 +71,7 @@ void App::AboutRequested() {
       "Johan Wagenheim (Norwegian translation)\n"
       "Tanausú Gómez, Pintaio and cafeina (Spanish translation)\n"
       "Emir Sarı (Turkish translation)";
-  (void)BAlert::Go(std::make_unique<BAlert>(
+  std::ignore = BAlert::Go(std::make_unique<BAlert>(
       B_TRANSLATE("About CapitalBe"), text, B_TRANSLATE("OK"),
       std::string_view(), std::string_view(), BButtonWidth::AsUsual,
       BAlertType::Info));
@@ -128,7 +129,7 @@ void App::MessageReceived(BMessage* msg) {
               "The file '%filename%' appears not to be a CapitalBe ledger.\n"
               "Or it doesn't have the 'CapitalBe ledger' filetype.\n"));
           replace_all(text, "%filename%", path.filename().string());
-          (void)BAlert::Go(std::make_unique<BAlert>(
+          std::ignore = BAlert::Go(std::make_unique<BAlert>(
               B_TRANSLATE("CapitalBe"), text, B_TRANSLATE("OK"),
               std::string_view(), std::string_view(), BButtonWidth::AsUsual,
               BButtonSpacing::Offset, BAlertType::Info));
@@ -140,15 +141,15 @@ void App::MessageReceived(BMessage* msg) {
     case m_welcome_answer: {
       switch (msg->GetInt32("which", 0)) {
         case 0: {
-          PostMessage(kQuitRequested);
+          std::ignore = PostMessage(kQuitRequested);
         } break;
         case 1: {
           open_panel_->SetTitle(B_TRANSLATE("CapitalBe: Open ledger"));
-          (void)open_panel_->Show();
+          std::ignore = open_panel_->Show();
         } break;
         case 2: {
           new_panel_->SetTitle(B_TRANSLATE("CapitalBe: Create new ledger"));
-          (void)new_panel_->Show();
+          std::ignore = new_panel_->Show();
         } break;
         default:
           break;
@@ -156,7 +157,7 @@ void App::MessageReceived(BMessage* msg) {
     } break;
     case m_locked_answer: {
       if (msg->GetInt32("which", 0) == 0) {
-        PostMessage(kQuitRequested);
+        std::ignore = PostMessage(kQuitRequested);
         return;
       }
       show_main_window(pending_file_, true);
@@ -219,7 +220,7 @@ void App::show_alert(const std::string& text) {
       B_TRANSLATE("Open ledger"), B_TRANSLATE("Create new ledger"),
       BButtonWidth::AsUsual, BButtonSpacing::Offset, BAlertType::Info);
   alert->SetShortcut(0, keys::kEscape);
-  (void)BAlert::Go(
+  std::ignore = BAlert::Go(
       std::move(alert),
       std::make_unique<BInvoker>(std::make_unique<BMessage>(m_welcome_answer),
                                  BMessenger(this)));
@@ -239,7 +240,7 @@ void App::show_main_window(const std::filesystem::path& path,
         BButtonSpacing::Offset, BAlertType::Warning);
     alert->SetShortcut(0, keys::kEscape);
     pending_file_ = path;
-    (void)BAlert::Go(
+    std::ignore = BAlert::Go(
         std::move(alert),
         std::make_unique<BInvoker>(std::make_unique<BMessage>(m_locked_answer),
                                    BMessenger(this)));
@@ -253,7 +254,7 @@ void App::show_main_window(const std::filesystem::path& path,
     // one opens it. (Not kQuitRequested: the window would ask the
     // application to quit as well.)
     BMessage reply;
-    (void)main_window_.SendMessage(BMessage(m_close_ledger), &reply);
+    std::ignore = main_window_.SendMessage(BMessage(m_close_ledger), &reply);
     main_window_ = BMessenger();
   }
 

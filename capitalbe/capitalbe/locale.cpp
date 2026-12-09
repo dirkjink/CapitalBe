@@ -27,6 +27,7 @@
 #include <iostream>
 #include <memory>
 #include <optional>
+#include <tuple>
 #include <vector>
 
 #include <cctype>
@@ -147,12 +148,11 @@ static std::optional<long> leading_integer(const std::string& text) {
     begin++;
   }
   long value = 0;
-  const auto [stop, error] = std::from_chars(begin, end, value);
-  (void)stop;
-  if (error == std::errc::result_out_of_range) {
+  const std::from_chars_result result = std::from_chars(begin, end, value);
+  if (result.ec == std::errc::result_out_of_range) {
     return std::nullopt;
   }
-  return error == std::errc() ? value : 0;
+  return result.ec == std::errc() ? value : 0;
 }
 
 Status Locale::string_to_currency(const char* string, Fixed& amount) {
@@ -517,7 +517,7 @@ void show_alert(const char* header, const char* message, BAlertType type) {
   auto alert = std::make_unique<BAlert>(header != nullptr ? header : "",
                                         message != nullptr ? message : "", "OK",
                                         "", "", BButtonWidth::AsUsual, type);
-  (void)BAlert::Go(std::move(alert));
+  std::ignore = BAlert::Go(std::move(alert));
 }
 
 // NewGUI port: the version comes from the build (CAPITALBE_VERSION, the
@@ -581,12 +581,12 @@ void show_bug(const char* string) {
   auto alert = std::make_unique<BAlert>(B_TRANSLATE("Agh! Bug!"), message,
                                         B_TRANSLATE("Open issue tracker"),
                                         B_TRANSLATE("Quit"));
-  (void)BAlert::Go(std::move(alert), [](int32 which) {
+  std::ignore = BAlert::Go(std::move(alert), [](int32 which) {
     // Open issue tracker in browser
     if (which == 0) {
-      (void)open_url(issues_url);
+      std::ignore = open_url(issues_url);
     }
-    (void)AppMessenger().SendMessage(BMessage(m_quit_now));
+    std::ignore = AppMessenger().SendMessage(BMessage(m_quit_now));
   });
 }
 

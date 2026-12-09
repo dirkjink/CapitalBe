@@ -36,6 +36,7 @@
 #include <cstring>
 #include <memory>
 #include <string>
+#include <tuple>
 
 #include <capitalbe/auto_text_control.hpp>
 #include <capitalbe/database.hpp>
@@ -132,7 +133,7 @@ namespace {
 void show_centered(std::unique_ptr<BWindow> window, const gfx::Rect& frame) {
   window->CenterIn(frame);
   window->Show();
-  (void)BLooper::Run(std::move(window));
+  std::ignore = BLooper::Run(std::move(window));
 }
 
 }  // namespace
@@ -468,7 +469,7 @@ CategoryInputWindow::CategoryInputWindow(BMessenger target)
 
   // NewGUI port: the label's layout item takes the control (TakeView())
   auto name_label_item = name_box_->CreateLabelLayoutItem();
-  (void)name_label_item->TakeView(std::move(name_box));
+  std::ignore = name_label_item->TakeView(std::move(name_box));
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
       .SetInsets(kUseDefaultSpacing)
@@ -503,10 +504,10 @@ void CategoryInputWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_add_category: {
-      (void)msg->AddString("name", name_box_->Text());
-      (void)msg->AddBool("expense", expenses_->Value() == kControlOn);
-      (void)target_.SendMessage(*msg);
-      (void)PostMessage(kQuitRequested);
+      std::ignore = msg->AddString("name", name_box_->Text());
+      std::ignore = msg->AddBool("expense", expenses_->Value() == kControlOn);
+      std::ignore = target_.SendMessage(*msg);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     default: {
@@ -631,10 +632,10 @@ void CategoryRemoveWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      (void)msg->AddString("newcat", item->Text());
-      (void)target_.SendMessage(*msg);
+      std::ignore = msg->AddString("newcat", item->Text());
+      std::ignore = target_.SendMessage(*msg);
 
-      (void)PostMessage(kQuitRequested);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     default: {
@@ -687,7 +688,7 @@ CategoryEditWindow::CategoryEditWindow(const char* oldname, BMessenger target)
 
   // NewGUI port: the label's layout item takes the control (TakeView())
   auto name_label_item = name_box_->CreateLabelLayoutItem();
-  (void)name_label_item->TakeView(std::move(name_box));
+  std::ignore = name_label_item->TakeView(std::move(name_box));
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical)
       .SetInsets(kUseDefaultSpacing)
@@ -721,9 +722,9 @@ void CategoryEditWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_edit_category: {
-      (void)msg->AddString("newname", name_box_->Text());
-      (void)target_.SendMessage(*msg);
-      (void)PostMessage(kQuitRequested);
+      std::ignore = msg->AddString("newname", name_box_->Text());
+      std::ignore = target_.SendMessage(*msg);
+      std::ignore = PostMessage(kQuitRequested);
       break;
     }
     default: {

@@ -12,6 +12,7 @@
 #include <capitalbe/database.hpp>
 #include <format>
 #include <iostream>
+#include <tuple>
 
 #include <ngui/Catalog.h>
 
@@ -84,7 +85,7 @@ void Database::close_account(Account* item) {
   item->set_closed(true);
 
   BMessage msg;
-  (void)msg.AddPointer("item", (void*)item);
+  std::ignore = msg.AddPointer("item", (void*)item);
   notify(watch_change | watch_account, &msg);
 }
 
@@ -98,7 +99,7 @@ void Database::rename_account(Account* item, const char* name) {
     item->set_name(name);
 
     BMessage msg;
-    (void)msg.AddPointer("item", (void*)item);
+    std::ignore = msg.AddPointer("item", (void*)item);
     notify(watch_change | watch_account, &msg);
   }
 }
@@ -115,7 +116,7 @@ void Database::reopen_account(Account* item) {
 
   item->set_closed(false);
   BMessage msg;
-  (void)msg.AddPointer("item", (void*)item);
+  std::ignore = msg.AddPointer("item", (void*)item);
   notify(watch_change | watch_account, &msg);
 }
 
@@ -242,7 +243,7 @@ Status Database::open_file(const char* path) {
     list_.emplace_back(account);
 
     BMessage msg;
-    (void)msg.AddPointer("item", (void*)account);
+    std::ignore = msg.AddPointer("item", (void*)account);
     notify(watch_create | watch_account, &msg);
 
     query.next_row();
@@ -298,7 +299,7 @@ Account* Database::set_current_account(const int32& index) {
     }
   }
   BMessage msg;
-  (void)msg.AddPointer("item", (void*)current_);
+  std::ignore = msg.AddPointer("item", (void*)current_);
   notify(watch_select | watch_account, &msg);
 
   return current_;
@@ -320,7 +321,7 @@ int32 Database::set_current_account(Account* account) {
   current_locale = account->get_locale();
 
   BMessage msg;
-  (void)msg.AddPointer("item", (void*)account);
+  std::ignore = msg.AddPointer("item", (void*)account);
   notify(watch_select | watch_account, &msg);
 
   const int32 value = index_of(account);
@@ -367,7 +368,7 @@ Account* Database::add_account(const char* name, const AccountType& type,
   }
 
   BMessage msg;
-  (void)msg.AddPointer("item", (void*)account);
+  std::ignore = msg.AddPointer("item", (void*)account);
   notify(watch_create | watch_account | watch_locale, &msg);
 
   return account;
@@ -386,7 +387,7 @@ bool Database::remove_account(const int& accountid) {
     Account* item = account_by_id(static_cast<uint32>(accountid));
     if (item != nullptr) {
       BMessage msg;
-      (void)msg.AddPointer("item", (void*)item);
+      std::ignore = msg.AddPointer("item", (void*)item);
       notify(watch_delete | watch_account, &msg);
     }
 
@@ -700,8 +701,8 @@ bool Database::add_transaction(const uint32& accountid, const uint32& id,
     // pointer to a TransactionData on this stack ("item"); they read it
     // with get_transaction(id, accountid, data).
     BMessage msg;
-    (void)msg.AddInt32("accountid", static_cast<int32>(accountid));
-    (void)msg.AddInt32("id", static_cast<int32>(id));
+    std::ignore = msg.AddInt32("accountid", static_cast<int32>(accountid));
+    std::ignore = msg.AddInt32("id", static_cast<int32>(id));
     notify(watch_create | watch_transaction, &msg);
   }
 
@@ -781,8 +782,8 @@ bool Database::remove_transaction(const uint32& transid) {
 
   for (const unsigned int accountid : idlist) {
     BMessage msg;
-    (void)msg.AddInt32("accountid", static_cast<int32>(accountid));
-    (void)msg.AddInt32("id", static_cast<int32>(transid));
+    std::ignore = msg.AddInt32("accountid", static_cast<int32>(accountid));
+    std::ignore = msg.AddInt32("id", static_cast<int32>(transid));
     notify(watch_transaction | watch_delete, &msg);
 
     command = "DELETE FROM account_";
@@ -925,8 +926,8 @@ void Database::set_transaction_status(const uint32& transid,
   // NewGUI port: the ID instead of a pointer to a TransactionData on this
   // stack, as in add_transaction()
   BMessage msg;
-  (void)msg.AddInt32("accountid", static_cast<int32>(accountid));
-  (void)msg.AddInt32("id", static_cast<int32>(transid));
+  std::ignore = msg.AddInt32("accountid", static_cast<int32>(accountid));
+  std::ignore = msg.AddInt32("id", static_cast<int32>(transid));
   notify(watch_change | watch_transaction, &msg);
 }
 

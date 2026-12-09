@@ -15,6 +15,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <format>
+#include <tuple>
 
 using namespace ngui;
 
@@ -35,7 +36,7 @@ bool Account::set_current_transaction(const uint32& id) {
   if (database.has_transaction(id)) {
     if (id != current_transaction_) {
       BMessage msg;
-      (void)msg.AddInt32("id", static_cast<int32>(id));
+      std::ignore = msg.AddInt32("id", static_cast<int32>(id));
       notify(watch_transaction | watch_select, &msg);
     }
     current_transaction_ = id;
@@ -170,7 +171,7 @@ void Account::set_locale(const Locale& locale) {
     database.set_account_locale(id_, locale_);
 
     BMessage msg;
-    (void)msg.AddPointer("item", this);
+    std::ignore = msg.AddPointer("item", this);
     notify(watch_account | watch_locale | watch_change, &msg);
   }
 }
@@ -292,7 +293,7 @@ void Account::use_default_locale(const bool& usedefault) {
   }
 
   BMessage msg;
-  (void)msg.AddPointer("item", this);
+  std::ignore = msg.AddPointer("item", this);
   notify(watch_account | watch_locale | watch_change, &msg);
 }
 

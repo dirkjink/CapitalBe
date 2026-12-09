@@ -18,6 +18,7 @@
 
 #include <memory>
 #include <string_view>
+#include <tuple>
 
 #include <capitalbe/auto_text_control.hpp>
 
@@ -94,7 +95,7 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
           return BFilterResult::Dispatch;
         }
 
-        (void)PostMessage(command);
+        std::ignore = PostMessage(command);
         return BFilterResult::Skip;
       }));
 }

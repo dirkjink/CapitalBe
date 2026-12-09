@@ -19,6 +19,7 @@
 #include <ngui/TextView.h>
 
 #include <string>
+#include <tuple>
 
 using namespace ngui;
 
@@ -71,8 +72,9 @@ BFilterResult PayeeBoxFilter::key_filter(const int32& key, const int32& mod) {
     }
 
     BMessage automsg(m_payee_autocomplete);
-    (void)automsg.AddInt32("start", text_control()->TextLength() + char_length);
-    (void)automsg.AddString("string", autocomplete);
+    std::ignore =
+        automsg.AddInt32("start", text_control()->TextLength() + char_length);
+    std::ignore = automsg.AddString("string", autocomplete);
     send_message(automsg);
   }
 

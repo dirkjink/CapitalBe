@@ -10,6 +10,7 @@
 
 #include <algorithm>
 #include <capitalbe/icon_menu_item.hpp>
+#include <tuple>
 
 #include <ngui/ControlLook.h>
 #include <ngui/Font.h>
@@ -177,9 +178,9 @@ void IconMenuItem::set_icon(const BBitmap* icon) {
     device_icon_ = std::make_unique<BBitmap>(
         gfx::Rect{.x0 = 0, .y0 = 0, .x1 = size, .y1 = size},
         icon->ColorSpace());
-    (void)device_icon_->ImportBits(*icon, gfx::Point{.x = 0, .y = 0},
-                                   gfx::Point{.x = 0, .y = 0},
-                                   icon->Bounds().Size());
+    std::ignore = device_icon_->ImportBits(*icon, gfx::Point{.x = 0, .y = 0},
+                                           gfx::Point{.x = 0, .y = 0},
+                                           icon->Bounds().Size());
   } else {
     device_icon_.reset();
   }
