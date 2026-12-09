@@ -56,17 +56,17 @@ BFilterResult PayeeBoxFilter::key_filter(const int32& key, const int32& mod) {
   }
 
   Account* acc = database.current_account();
-  if (!acc) {
+  if (acc == nullptr) {
     return BFilterResult::Dispatch;
   }
 
-  int32 start;
-  int32 end;
+  int32 start = 0;
+  int32 end = 0;
   text_control()->TextView()->GetSelection(&start, &end);
   if (end == text_control()->TextLength()) {
     text_control()->TextView()->Delete(start, end);
     std::string string(get_current_message()->GetString("bytes", ""));
-    int32 char_length = (int32)string.size();
+    const auto char_length = (int32)string.size();
 
     string.insert(0, text_control()->Text());
 

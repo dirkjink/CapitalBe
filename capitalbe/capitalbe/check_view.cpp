@@ -48,7 +48,8 @@ CheckView::CheckView(const char* name, BViewFlags flags)
     : BView(name, flags | BViewFlag::FrameEvents) {
   auto date_label = std::make_unique<BStringView>(
       "datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
-  date_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  date_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
   auto date = std::make_unique<DateBox>(
       "dateentry", "", nullptr, std::make_unique<BMessage>(m_date_changed));
   date_ = date.get();
@@ -57,7 +58,8 @@ CheckView::CheckView(const char* name, BViewFlags flags)
 
   auto payee_label = std::make_unique<BStringView>(
       "payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-  payee_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  payee_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
   auto payee = std::make_unique<PayeeBox>(
       "payeeentry", "", nullptr, std::make_unique<BMessage>(m_payee_changed));
   payee_ = payee.get();
@@ -66,7 +68,7 @@ CheckView::CheckView(const char* name, BViewFlags flags)
   auto amount_label = std::make_unique<BStringView>(
       "amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
   amount_label->SetExplicitSize(
-      gfx::Size{StringWidth("$10,000,000,000.00"), kSizeUnset});
+      gfx::Size{.w = StringWidth("$10,000,000,000.00"), .h = kSizeUnset});
   auto amount = std::make_unique<CurrencyBox>(
       "amountentry", "", "", std::make_unique<BMessage>(m_amount_changed));
   amount_ = amount.get();
@@ -74,7 +76,7 @@ CheckView::CheckView(const char* name, BViewFlags flags)
   auto category_label = std::make_unique<BStringView>(
       "categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
   category_label->SetExplicitSize(
-      gfx::Size{StringWidth("aVeryLongCategoryName"), kSizeUnset});
+      gfx::Size{.w = StringWidth("aVeryLongCategoryName"), .h = kSizeUnset});
   auto category = std::make_unique<CategoryBox>(
       "categoryentry", "", nullptr,
       std::make_unique<BMessage>(m_category_changed));
@@ -84,7 +86,8 @@ CheckView::CheckView(const char* name, BViewFlags flags)
 
   auto memo_label = std::make_unique<BStringView>(
       "memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  memo_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  memo_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
   auto memo = std::make_unique<NavTextBox>(
       "memoentry", "", nullptr, std::make_unique<BMessage>(m_memo_changed));
   memo_ = memo.get();
@@ -95,7 +98,7 @@ CheckView::CheckView(const char* name, BViewFlags flags)
       "enterbutton", B_TRANSLATE("Enter"),
       std::make_unique<BMessage>(m_enter_transaction));
   enter_ = enter.get();
-  enter_->SetExplicitMaxSize(gfx::Size{kSizeUnset, kSizeUnlimited});
+  enter_->SetExplicitMaxSize(gfx::Size{.w = kSizeUnset, .h = kSizeUnlimited});
 
 #ifndef ENTER_NAVIGATION
   enter_->MakeDefault(true);
@@ -170,7 +173,7 @@ void CheckView::MessageReceived(BMessage* msg) {
     return;
   }
 
-  int32 start;
+  int32 start = 0;
   std::string string;
   switch (msg->what) {
     case m_payee_autocomplete: {
@@ -215,7 +218,7 @@ void CheckView::MessageReceived(BMessage* msg) {
       }
 
       Account* acc = database.current_account();
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
@@ -247,8 +250,9 @@ void CheckView::MessageReceived(BMessage* msg) {
     case m_previous_field: {
       if (date_->TextView()->IsFocus()) {
         if (date_->validate(false)) {
-          if (database.current_account() && !date_->Text().empty()) {
-            time_t date;
+          if ((database.current_account() != nullptr) &&
+              !date_->Text().empty()) {
+            time_t date = 0;
             default_locale.string_to_date(std::string(date_->Text()).c_str(),
                                           date);
             date_->set_date(date);
@@ -306,19 +310,19 @@ void CheckView::set_fields(const char* date, const char* /*type*/,
 }
 
 void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
-  if (value & WATCH_SELECT) {
-    if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_SELECT) != 0U) {
+    if ((value & WATCH_ACCOUNT) != 0U) {
       make_empty();
 
       Account* account = msg != nullptr
                              ? static_cast<Account*>(const_cast<void*>(
                                    msg->GetPointer("item", nullptr)))
                              : nullptr;
-      if (account && !account->has_observer(this)) {
+      if ((account != nullptr) && !account->has_observer(this)) {
         account->add_observer(this);
       }
 
-      if (!account) {
+      if (account == nullptr) {
         // This happens when the last account is deleted -- there
         // is no longer a current account
         date_->MakeFocus(true);
@@ -340,9 +344,9 @@ void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
       }
 
       date_->MakeFocus(true);
-    } else if (value & WATCH_TRANSACTION) {
+    } else if ((value & WATCH_TRANSACTION) != 0U) {
       if (auto id = msg->FindInt32("id"); id.has_value()) {
-        if (database.current_account()) {
+        if (database.current_account() != nullptr) {
           clear_all_fields();
 
           TransactionData data;
@@ -373,8 +377,8 @@ void CheckView::FrameResized(float /*width*/, float /*height*/) {}
 void CheckView::do_next_field() {
   if (date_->TextView()->IsFocus()) {
     if (date_->validate(false)) {
-      if (database.current_account() && !date_->Text().empty()) {
-        time_t date;
+      if ((database.current_account() != nullptr) && !date_->Text().empty()) {
+        time_t date = 0;
         default_locale.string_to_date(std::string(date_->Text()).c_str(), date);
         date_->set_date(date);
       }

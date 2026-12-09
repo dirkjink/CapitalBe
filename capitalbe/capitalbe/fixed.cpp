@@ -46,15 +46,14 @@ int64 cents(int64 units) {
 
 }  // namespace
 
-Fixed::Fixed() { value_ = 0; }
+Fixed::Fixed() : value_(0) {}
 
-Fixed::Fixed(double val) { value_ = clamp_double(val * 100.0); }
+Fixed::Fixed(double val) : value_(clamp_double(val * 100.0)) {}
 
-Fixed::Fixed(int64 val, bool premult) {
-  value_ = premult ? clamp(val) : cents(val);
-}
+Fixed::Fixed(int64 val, bool premult)
+    : value_(premult ? clamp(val) : cents(val)) {}
 
-Fixed::Fixed(int val) { value_ = cents(val); }
+Fixed::Fixed(int val) : value_(cents(val)) {}
 
 float Fixed::as_float() const {
   return static_cast<float>(static_cast<double>(value_) / 100.0);
@@ -82,8 +81,8 @@ Fixed Fixed::absolute_value() const {
 }
 
 void Fixed::round() {
-  int64 integerpart = (value_ / 100) * 100;
-  int64 decimalpart;
+  const int64 integerpart = (value_ / 100) * 100;
+  int64 decimalpart = 0;
 
   decimalpart = value_ - integerpart;
   value_ -= decimalpart;
@@ -131,19 +130,19 @@ bool Fixed::operator==(const Fixed& from) const {
   return (value_ == from.value_);
 }
 
-Fixed Fixed::operator+(const Fixed& from) {
+Fixed Fixed::operator+(const Fixed& from) const {
   return {clamp(value_ + from.value_), true};
 }
 
-Fixed Fixed::operator-(const Fixed& from) {
+Fixed Fixed::operator-(const Fixed& from) const {
   return {clamp(value_ - from.value_), true};
 }
 
-Fixed Fixed::operator+(const double& from) {
+Fixed Fixed::operator+(const double& from) const {
   return {(double(value_) / 100.0) + from};
 }
 
-Fixed Fixed::operator-(const double& from) {
+Fixed Fixed::operator-(const double& from) const {
   return {(double(value_) / 100.0) - from};
 }
 

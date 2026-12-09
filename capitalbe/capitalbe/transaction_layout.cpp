@@ -16,9 +16,9 @@ static uint8 date_width = 0;
 static uint8 amount_width = 0;
 
 void init_transaction_item_layout(BView* owner) {
-  FontHeight fh;
+  FontHeight fh{};
   owner->GetFontHeight(&fh);
-  float fontheight = fh.ascent + fh.descent + fh.leading;
+  const float fontheight = fh.ascent + fh.descent + fh.leading;
   row_height = (uint8)fontheight + 2;
 
   num_width = (uint8)owner->StringWidth("000000");

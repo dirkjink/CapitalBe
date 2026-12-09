@@ -19,7 +19,6 @@
 #include <ngui/MimeType.h>
 #include <ngui/gfx/Canvas.h>
 
-#include <algorithm>
 #include <cmath>
 
 using namespace ngui;
@@ -88,7 +87,7 @@ void IconMenuItem::GetContentSize(float* width, float* height) {
 void IconMenuItem::DrawContent(DrawContext& context) {
   // NewGUI port: the label is moved by translating the canvas (Haiku moved
   // the menu's pen)
-  gfx::Point draw_point{0, 0};
+  gfx::Point draw_point{.x = 0, .y = 0};
   if (device_icon_ != nullptr) {
     draw_point.x += device_icon_->Bounds().Width() + 4.0F;
   }
@@ -103,7 +102,7 @@ void IconMenuItem::DrawContent(DrawContext& context) {
   context.canvas.Restore();
 
   gfx::Point where(ContentLocation());
-  float delta_height = height_delta_ < 0 ? -height_delta_ : 0;
+  const float delta_height = height_delta_ < 0 ? -height_delta_ : 0;
   where.y += ceilf(delta_height / 2);
 
   if (device_icon_ != nullptr) {
@@ -158,8 +157,7 @@ void IconMenuItem::SetMarked(bool mark) {
 
   // our topmost menu has a menu item
 
-  IconMenuItem* top_level_icon_menu_item =
-      dynamic_cast<IconMenuItem*>(top_level_item);
+  auto* top_level_icon_menu_item = dynamic_cast<IconMenuItem*>(top_level_item);
   if (top_level_icon_menu_item == nullptr) {
     return;
   }
@@ -174,9 +172,11 @@ void IconMenuItem::SetMarked(bool mark) {
 void IconMenuItem::set_icon(const BBitmap* icon) {
   if (icon != nullptr) {
     const float size = compose_icon_size(which_);
-    device_icon_ = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
-                                             icon->ColorSpace());
-    (void)device_icon_->ImportBits(*icon, gfx::Point{0, 0}, gfx::Point{0, 0},
+    device_icon_ = std::make_unique<BBitmap>(
+        gfx::Rect{.x0 = 0, .y0 = 0, .x1 = size, .y1 = size},
+        icon->ColorSpace());
+    (void)device_icon_->ImportBits(*icon, gfx::Point{.x = 0, .y = 0},
+                                   gfx::Point{.x = 0, .y = 0},
                                    icon->Bounds().Size());
   } else {
     device_icon_.reset();
@@ -186,8 +186,8 @@ void IconMenuItem::set_icon(const BBitmap* icon) {
 void IconMenuItem::set_icon_from_type(const char* icon_type) {
   // Haiku: BMimeType::GetIcon() of the type, else of its supertype
   const float size = compose_icon_size(which_);
-  device_icon_ = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
-                                           BColorSpace::RGBA32);
+  device_icon_ = std::make_unique<BBitmap>(
+      gfx::Rect{.x0 = 0, .y0 = 0, .x1 = size, .y1 = size}, BColorSpace::RGBA32);
   if (icon_type == nullptr ||
       !BIconUtils::GetTypeIcon(BMimeType(icon_type), device_icon_.get())
            .has_value()) {

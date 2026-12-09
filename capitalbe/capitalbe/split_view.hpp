@@ -70,7 +70,9 @@ class SplitView : public ngui::BView, public Observer {
   void MakeFocus(bool value = true) override;
   void FrameResized(float width, float height) override;
 
-  bool is_split_hidden() const { return split_container_->IsHidden(); }
+  [[nodiscard]] bool is_split_hidden() const {
+    return split_container_->IsHidden();
+  }
   void toggle_split();
 
  private:
@@ -91,7 +93,7 @@ class SplitView : public ngui::BView, public Observer {
   CategoryButton* category_button_;
   NavTextBox* memo_;
   // NewGUI port: the window owns the filter while the view is attached
-  SplitViewFilter* key_filter_;
+  SplitViewFilter* key_filter_{nullptr};
   ngui::BMessenger messenger_;
   ngui::BButton* enter_;
 
@@ -104,9 +106,9 @@ class SplitView : public ngui::BView, public Observer {
   ngui::BScrollView* split_scroller_;
   ngui::BButton *add_split_, *remove_split_;
   SplitTotalView* split_total_;
-  ngui::BCheckBox* reconciled_;
+  ngui::BCheckBox* reconciled_{};
 
   time_t current_date_;
-  bool start_expanded_;
+  bool start_expanded_{false};
   TransactionData transaction_;
 };

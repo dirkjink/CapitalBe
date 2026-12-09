@@ -39,7 +39,7 @@ class QTNetWorthItem : public QuickTrackerItem {
 
  protected:
   void calculate();
-  bool ignore_;
+  bool ignore_{false};
 };
 
 class QTBudgetCategoryItem : public QuickTrackerItem {
@@ -54,6 +54,6 @@ class QTBudgetCategoryItem : public QuickTrackerItem {
 
  protected:
   void calculate();
-  bool ignore_;
+  bool ignore_{false};
   BudgetEntry entry_;
 };

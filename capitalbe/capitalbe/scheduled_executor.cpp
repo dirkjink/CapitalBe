@@ -27,7 +27,7 @@ void handle_scheduled_transactions() {
     return;
   }
 
-  int transcount = query.get_int_field(0);
+  const int transcount = query.get_int_field(0);
   query.finalize();
 
   if (transcount < 1) {
@@ -51,7 +51,7 @@ void handle_scheduled_transactions() {
   query.next_row();
 
   while (!query.eof()) {
-    uint32 value = static_cast<uint32>(query.get_int64_field(0));
+    const auto value = static_cast<uint32>(query.get_int64_field(0));
     if (value != idlist[count] && count + 1 < idlist.size()) {
       count++;
       idlist[count] = value;
@@ -63,7 +63,7 @@ void handle_scheduled_transactions() {
   // Now that we have obtained the transaction IDs of all the scheduled
   // transactions, we need to actually get them from the database and add them
   // to the list.
-  time_t current = get_current_date();
+  const time_t current = get_current_date();
   for (uint32 i = 0; i <= count; i++) {
     ScheduledTransData sdata;
 
@@ -84,7 +84,7 @@ void handle_scheduled_transactions() {
       continue;
     }
 
-    time_t saved_date = sdata.date();
+    const time_t saved_date = sdata.date();
     bool updated = false;
     while (sdata.get_next_due_date() < current) {
       updated = true;

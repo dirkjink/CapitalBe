@@ -67,7 +67,7 @@ void truncate_at_decimal(std::string& string, const std::string& decimal) {
   if (decimal.empty()) {
     return;
   }
-  if (size_t pos = string.find(decimal); pos != std::string::npos) {
+  if (const size_t pos = string.find(decimal); pos != std::string::npos) {
     string.resize(pos);
   }
 }
@@ -77,12 +77,13 @@ void truncate_at_decimal(std::string& string, const std::string& decimal) {
 BudgetWindow::BudgetWindow(const gfx::Rect& frame)
     : BWindow(gfx::Rect{}, B_TRANSLATE("Budget"), BWindowLook::Document,
               BWindowFeel::Normal, BWindowFlag::AutoUpdateSizeLimits),
+      bar_(bar_owner_.get()),
       income_grid_(13, 0),
       expenses_grid_(13, 0) {
-  BNumberFormat number_formatter;
+  const BNumberFormat number_formatter;
   decimal_symbol_ = number_formatter.DecimalSeparator();
   bar_owner_ = std::make_unique<BMenuBar>("menubar");
-  bar_ = bar_owner_.get();
+
   bar_->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Recalculate all"),
       std::make_unique<BMessage>(m_budget_recalculate)));
@@ -146,11 +147,12 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
       .Add(std::move(budget_summary_owner_), 0.0F)
       .End();
 
-  FontHeight fh;
+  FontHeight fh{};
   BFont::Plain().GetHeight(&fh);
   float rowheight = fh.ascent + fh.descent + fh.leading;
   rowheight = std::max(14.0F, rowheight);
-  budget_summary_->SetExplicitMinSize(gfx::Size{kSizeUnset, rowheight * 6});
+  budget_summary_->SetExplicitMinSize(
+      gfx::Size{.w = kSizeUnset, .h = rowheight * 6});
 
   ResizeToPreferred();
   ResizeBy(0, rowheight * 3);
@@ -187,7 +189,7 @@ void BudgetWindow::MessageReceived(BMessage* msg) {
       remove_first(str, default_locale.currency_symbol());
 
       BRow* row = category_list_->CurrentSelection();
-      if (!row) {
+      if (row == nullptr) {
         break;
       }
 
@@ -270,14 +272,14 @@ void BudgetWindow::handle_category_selection() {
   }
 
   BudgetEntry entry;
-  BStringField* strfield = static_cast<BStringField*>(row->GetField(0));
+  auto* strfield = static_cast<BStringField*>(row->GetField(0));
   if (strfield == nullptr ||
       !database.get_budget_entry(strfield->String().c_str(), entry)) {
     return;
   }
 
   std::string label(B_TRANSLATE("Budget category: %category%"));
-  if (size_t pos = label.find("%category%"); pos != std::string::npos) {
+  if (const size_t pos = label.find("%category%"); pos != std::string::npos) {
     label.replace(pos, strlen("%category%"), strfield->String());
   }
   cat_box_->SetLabel(label);
@@ -348,14 +350,14 @@ void BudgetWindow::refresh_categories() {
       "BudgetWindow::RefreshCategories");
   float maxwidth = category_list_->StringWidth("Category");
   while (!query.eof()) {
-    std::string cat = query.get_string_field(0);
+    const std::string cat = query.get_string_field(0);
     if (cat == B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms")) {
       query.next_row();
       continue;
     }
     Fixed amount;
     amount.set_premultiplied(query.get_int64_field(1));
-    BudgetPeriod period = (BudgetPeriod)query.get_int_field(2);
+    const auto period = (BudgetPeriod)query.get_int_field(2);
 
     auto new_row = std::make_unique<BRow>();
     BRow* row = new_row.get();
@@ -375,7 +377,7 @@ void BudgetWindow::refresh_categories() {
 
     row->SetField(std::make_unique<BStringField>(amountstr), 1);
 
-    float tempwidth = category_list_->StringWidth(cat);
+    const float tempwidth = category_list_->StringWidth(cat);
     maxwidth = std::max(tempwidth, maxwidth);
 
     row->SetField(
@@ -475,14 +477,14 @@ void BudgetWindow::refresh_budget_grid() {
       "SELECT category,amount,period FROM budgetlist ORDER BY category",
       "BudgetWindow::RefreshCategories");
   while (!query.eof()) {
-    std::string cat = query.get_string_field(0);
+    const std::string cat = query.get_string_field(0);
     Fixed amount;
     amount.set_premultiplied(query.get_int64_field(1));
-    BudgetPeriod period = (BudgetPeriod)query.get_int_field(2);
+    const auto period = (BudgetPeriod)query.get_int_field(2);
 
     ReportGrid* grid = (amount.is_positive()) ? &income_grid_ : &expenses_grid_;
 
-    int32 index = grid->count_items();
+    const int32 index = grid->count_items();
     grid->add_item();
     grid->set_row_title(index, cat.c_str());
 
@@ -535,14 +537,14 @@ void BudgetWindow::generate_budget(const bool& zero) {
   float maxwidth = category_list_->StringWidth(
       B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
   while (!query.eof()) {
-    std::string catname = query.get_string_field(0);
+    const std::string catname = query.get_string_field(0);
 
     if (i_compare(catname, B_TRANSLATE("Transfer")) == 0) {
       query.next_row();
       continue;
     }
 
-    bool isexpense = !query.get_int_field(1);
+    const bool isexpense = query.get_int_field(1) == 0;
 
     if (isexpense) {
       expenses.add_item();
@@ -551,7 +553,7 @@ void BudgetWindow::generate_budget(const bool& zero) {
       income.add_item();
       income.set_row_title(income.count_items() - 1, catname.c_str());
     }
-    float tempwidth = category_list_->StringWidth(catname);
+    const float tempwidth = category_list_->StringWidth(catname);
     maxwidth = std::max(maxwidth, tempwidth);
     query.next_row();
   }
@@ -615,7 +617,7 @@ void BudgetWindow::generate_budget(const bool& zero) {
 
 void BudgetWindow::calc_stats(const char* cat, Fixed& high, Fixed& low,
                               Fixed& avg) {
-  if (!cat) {
+  if (cat == nullptr) {
     return;
   }
 
@@ -673,12 +675,12 @@ void BudgetWindow::calc_stats(const char* cat, Fixed& high, Fixed& low,
 
 void BudgetWindow::set_period(const BudgetPeriod& period) {
   BRow* row = category_list_->CurrentSelection();
-  if (!row) {
+  if (row == nullptr) {
     return;
   }
 
   BudgetEntry entry;
-  BStringField* strfield = static_cast<BStringField*>(row->GetField(0));
+  auto* strfield = static_cast<BStringField*>(row->GetField(0));
   if (strfield == nullptr ||
       !database.get_budget_entry(strfield->String().c_str(), entry)) {
     return;
@@ -746,21 +748,21 @@ void BudgetWindow::build_stats_and_editor() {
   // Add the category statistics
   std::string temp;
   const BFont plain_font = BFont::Plain();
-  float statwidth =
+  const float statwidth =
       plain_font.StringWidth(B_TRANSLATE("12 month statistics")) + 20;
-  float amountwidth = plain_font.StringWidth("000,000.00") + 20;
+  const float amountwidth = plain_font.StringWidth("000,000.00") + 20;
 
   cat_stat_owner_ = std::make_unique<BColumnListView>(
       "categorystats", BViewFlag::WillDraw | BViewFlag::Navigable,
       BBorderStyle::Fancy, false);
   cat_stat_ = cat_stat_owner_.get();
 
-  FontHeight fh;
+  FontHeight fh{};
   cat_stat_->GetFontHeight(&fh);
   float rowheight = fh.ascent + fh.descent + fh.leading;
   rowheight = std::max(14.0F, rowheight);
   cat_stat_->SetExplicitMinSize(
-      gfx::Size{statwidth + amountwidth + 50, rowheight * 5});
+      gfx::Size{.w = statwidth + amountwidth + 50, .h = rowheight * 5});
 
   cat_stat_->AddColumn(
       std::make_unique<BStringColumn>(B_TRANSLATE("12 month statistics"),
@@ -868,7 +870,7 @@ void BudgetWindow::build_budget_summary() {
       std::make_unique<BStringField>(B_TRANSLATE("Total")), 0);
 
   // Add all the calendar stuff
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
 

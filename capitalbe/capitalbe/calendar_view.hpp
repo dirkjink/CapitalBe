@@ -66,12 +66,12 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   virtual void draw_week_number(ngui::DrawContext& context,
                                 ngui::gfx::Rect frame, const char* text);
 
-  uint32 selection_command() const;
-  ngui::BMessage* selection_message() const;
+  [[nodiscard]] uint32 selection_command() const;
+  [[nodiscard]] ngui::BMessage* selection_message() const;
   virtual void set_selection_message(std::unique_ptr<ngui::BMessage> message);
 
-  uint32 invocation_command() const;
-  ngui::BMessage* invocation_message() const;
+  [[nodiscard]] uint32 invocation_command() const;
+  [[nodiscard]] ngui::BMessage* invocation_message() const;
   virtual void set_invocation_message(std::unique_ptr<ngui::BMessage> message);
 
   void MakeFocus(bool state = true) override;
@@ -91,29 +91,29 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   ngui::gfx::Size MinSize() override;
   ngui::gfx::Size PreferredSize() override;
 
-  int32 day() const;
-  int32 month() const;
-  int32 year() const;
+  [[nodiscard]] int32 day() const;
+  [[nodiscard]] int32 month() const;
+  [[nodiscard]] int32 year() const;
 
   bool set_day(int32 day);
   bool set_month(int32 month);
   bool set_year(int32 year);
 
   // Local midnight of the date.
-  time_t date() const;
+  [[nodiscard]] time_t date() const;
   // The local date of \a date.
   bool set_date(time_t date);
   bool set_date(int32 year, int32 month, int32 day);
 
   // 1 Monday ... 7 Sunday (Haiku's BWeekday)
-  int32 start_of_week() const;
+  [[nodiscard]] int32 start_of_week() const;
   void set_start_of_week(int32 start_of_week);
 
-  bool is_day_name_header_visible() const;
+  [[nodiscard]] bool is_day_name_header_visible() const;
   void set_day_name_header_visible(bool visible);
   void update_day_name_header();
 
-  bool is_week_number_header_visible() const;
+  [[nodiscard]] bool is_week_number_header_visible() const;
   void set_week_number_header_visible(bool visible);
 
   // NewGUI port: Haiku's BDateFormat::GetMonthName() and GetDayName(), which
@@ -128,15 +128,15 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
 
  private:
   struct Selection {
-    Selection() : row(0), column(0) {}
+    Selection() = default;
 
     void set_to(int32 new_row, int32 new_column) {
       row = new_row;
       column = new_column;
     }
 
-    int32 row;
-    int32 column;
+    int32 row{0};
+    int32 column{0};
 
     bool operator==(const Selection& s) const = default;
   };
@@ -171,11 +171,11 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
 
   void update_current_date();
 
-  ngui::gfx::Size cell_size() const;
-  ngui::gfx::Rect first_calendar_item_frame() const;
+  [[nodiscard]] ngui::gfx::Size cell_size() const;
+  [[nodiscard]] ngui::gfx::Rect first_calendar_item_frame() const;
   ngui::gfx::Rect set_new_selected_day(const ngui::gfx::Point& where);
 
-  ngui::gfx::Rect rect_of_day(const Selection& selection) const;
+  [[nodiscard]] ngui::gfx::Rect rect_of_day(const Selection& selection) const;
 
   std::unique_ptr<ngui::BMessage> selection_message_;
 

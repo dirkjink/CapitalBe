@@ -23,42 +23,46 @@ class Account : public Notifier {
   ~Account() override;
 
   void set_name(const char* name);
-  const char* name() const { return name_.c_str(); }
+  [[nodiscard]] const char* name() const { return name_.c_str(); }
 
   void set_id(const uint32 id) { id_ = id; }
-  uint32 get_id() const { return id_; }
+  [[nodiscard]] uint32 get_id() const { return id_; }
 
   void set_closed(const bool& value) { closed_ = value; }
-  bool is_closed() const { return closed_; }
+  [[nodiscard]] bool is_closed() const { return closed_; }
 
-  uint32 current_transaction() const { return current_transaction_; }
+  [[nodiscard]] uint32 current_transaction() const {
+    return current_transaction_;
+  }
   bool set_current_transaction(const uint32& id);
 
   std::string autocomplete_category(const char* input);
-  std::string autocomplete_payee(const char* input);
+  std::string autocomplete_payee(const char* input) const;
   // std::string AutocompleteType(const char* input);
 
-  Fixed balance();
-  Fixed balance_at(const time_t& time);
-  Fixed balance_at_transaction(const time_t& time, const char* payee);
+  [[nodiscard]] Fixed balance() const;
+  [[nodiscard]] Fixed balance_at(const time_t& time) const;
+  Fixed balance_at_transaction(const time_t& time, const char* payee) const;
 
-  Locale get_locale() const;
+  [[nodiscard]] Locale get_locale() const;
   void set_locale(const Locale& locale);
 
-  uint32 count_transactions();
+  [[nodiscard]] uint32 count_transactions() const;
 
   void do_for_each_transaction(
       void (*transaction_iterator_func)(const TransactionData&, void*),
       void* ptr);
 
   void use_default_locale(const bool& usedefault);
-  bool is_using_default_locale() const { return use_default_locale_; }
+  [[nodiscard]] bool is_using_default_locale() const {
+    return use_default_locale_;
+  }
 
  private:
   std::string name_;
-  uint32 id_;
+  uint32 id_{0};
   bool closed_;
-  uint32 current_transaction_;
+  uint32 current_transaction_{0};
   Locale locale_;
-  bool use_default_locale_;
+  bool use_default_locale_{true};
 };

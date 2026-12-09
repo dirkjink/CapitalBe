@@ -54,9 +54,7 @@ AutoTextControl::AutoTextControl(const char* name, const char* label,
                                  BViewFlags flags)
     : BTextControl(name != nullptr ? name : "", label != nullptr ? label : "",
                    text != nullptr ? text : "", std::move(msg), flags),
-      filter_(nullptr),
-      window_filter_(nullptr),
-      char_limit_(0) {
+      filter_(nullptr) {
   set_filter(std::make_unique<AutoTextControlFilter>(this));
 }
 
@@ -86,7 +84,7 @@ void AutoTextControl::set_character_limit(const uint32& limit) {
   char_limit_ = limit;
 }
 
-uint32 AutoTextControl::get_character_limit(const uint32& /*limit*/) {
+uint32 AutoTextControl::get_character_limit(const uint32& /*limit*/) const {
   return char_limit_;
 }
 
@@ -125,7 +123,7 @@ AutoTextControlFilter::AutoTextControlFilter(AutoTextControl* box)
     : BMessageFilter(BMessageDelivery::Programmed, BMessageSource::Any,
                      kKeyDown),
       box_(box),
-      current_message_(nullptr),
+
       messenger_(nullptr) {}
 
 AutoTextControlFilter::~AutoTextControlFilter() = default;
@@ -134,8 +132,9 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
                                             BHandler** /*target*/) {
   // Haiku's "raw_char": the first byte of what the key types
   const std::string_view bytes = msg->GetString("bytes", "");
-  int32 rawchar = bytes.empty() ? 0 : static_cast<unsigned char>(bytes[0]);
-  int32 mod = msg->GetInt32("modifiers", 0);
+  const int32 rawchar =
+      bytes.empty() ? 0 : static_cast<unsigned char>(bytes[0]);
+  const int32 mod = msg->GetInt32("modifiers", 0);
 
   // NewGUI: key-down messages go to the window, which gives them to its
   // focus view (Haiku: the target was the focus view, "_input_")
@@ -148,10 +147,10 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
   AutoTextControl* text = box_;
 
   current_message_ = msg;
-  BFilterResult result = key_filter(rawchar, mod);
+  const BFilterResult result = key_filter(rawchar, mod);
   current_message_ = nullptr;
 
-  if (box_->char_limit_ && result == BFilterResult::Dispatch) {
+  if ((box_->char_limit_ != 0U) && result == BFilterResult::Dispatch) {
     // See to it that we still allow shortcut keys
     if (has_modifier(mod, BModifier::Command)) {
       return BFilterResult::Dispatch;
@@ -162,7 +161,7 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
     // NewGUI port: printable is any byte from the space on but Delete,
     // so that UTF-8 characters count as well (isprint() of the first
     // byte rejected them)
-    bool printable = rawchar >= 0x20 && rawchar != keys::kDelete;
+    const bool printable = rawchar >= 0x20 && rawchar != keys::kDelete;
     if (printable && (uint32)count_chars(text->Text()) == text->char_limit_) {
       return BFilterResult::Skip;
     }
@@ -173,7 +172,7 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
 
 BFilterResult AutoTextControlFilter::key_filter(const int32& /*rawchar*/,
                                                 const int32& /*mod*/) {
-  if (box_) {
+  if (box_ != nullptr) {
     (void)box_->Invoke();
   }
 

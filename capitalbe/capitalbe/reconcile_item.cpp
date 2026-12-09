@@ -29,20 +29,18 @@
 using namespace ngui;
 
 ReconcileItem::ReconcileItem(const TransactionData& trans)
-    : BStringItem(""), transaction_(trans) {
-  value_ = transaction_.status();
-}
+    : BStringItem(""), transaction_(trans), value_(transaction_.status()) {}
 
 ReconcileItem::~ReconcileItem() = default;
 
 void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
                              gfx::Rect frame, const gfx::Color& /*textColor*/,
                              bool /*complete*/) {
-  BListView* list = (BListView*)owner;
-  int32 index = list->IndexOf(this);
+  auto* list = (BListView*)owner;
+  const int32 index = list->IndexOf(this);
   gfx::Canvas& canvas = context.canvas;
 
-  gfx::Color background;
+  gfx::Color background{};
   if (IsSelected()) {
     background = context.palette.Get(BColorWhich::ListSelectedBackground);
     canvas.FillRect(frame, gfx::Paint{.color = background});
@@ -59,17 +57,22 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
   }
 
   // NewGUI port: no drawing state; the font goes with a DrawContext of its own
-  BFont font = is_reconciled() ? BFont::Bold() : BFont::Plain();
-  DrawContext text_context{context.canvas, context.caps,  context.palette,
-                           context.text,   context.scale, &font};
+  const BFont font = is_reconciled() ? BFont::Bold() : BFont::Plain();
+  DrawContext text_context{.canvas = context.canvas,
+                           .caps = context.caps,
+                           .palette = context.palette,
+                           .text = context.text,
+                           .scale = context.scale,
+                           .font = &font};
   const gfx::Color text_color =
       context.palette.Get(IsSelected() ? BColorWhich::ListSelectedItemText
                                        : BColorWhich::ListItemText);
 
   // Compute vertical alignment factor
-  FontHeight fh;
+  FontHeight fh{};
   font.GetHeight(&fh);
-  float font_factor = (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
+  const float font_factor =
+      (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
   // Haiku's frame.bottom and frame.right are inside the frame
   const float bottom = frame.y1 - 1;
   const float right = frame.x1 - 1;
@@ -84,19 +87,20 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
     current_locale.currency_to_string(transaction_.amount(), string);
   }
 
-  float width = font.StringWidth(string);
-  owner->Look().DrawLabel(text_context, string, background, {},
-                          gfx::Point{right - width - 5, bottom - font_factor},
-                          &text_color);
+  const float width = font.StringWidth(string);
+  owner->Look().DrawLabel(
+      text_context, string, background, {},
+      gfx::Point{.x = right - width - 5, .y = bottom - font_factor},
+      &text_color);
 
   // Draw Payee next
   gfx::Rect r(frame);
   r.x1 -= width + 5;
   canvas.Save();
   canvas.ClipRect(r);
-  owner->Look().DrawLabel(text_context, transaction_.payee(), background, {},
-                          gfx::Point{frame.x0 + 5, bottom - font_factor},
-                          &text_color);
+  owner->Look().DrawLabel(
+      text_context, transaction_.payee(), background, {},
+      gfx::Point{.x = frame.x0 + 5, .y = bottom - font_factor}, &text_color);
   canvas.Restore();
 }
 

@@ -80,9 +80,10 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
   // Payee
   auto payee_label = std::make_unique<BStringView>(
       "payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-  payee_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
-  payee_label->SetExplicitMinSize(
-      gfx::Size{plain_font.StringWidth("anAveragelyLongPayee"), kSizeUnset});
+  payee_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
+  payee_label->SetExplicitMinSize(gfx::Size{
+      .w = plain_font.StringWidth("anAveragelyLongPayee"), .h = kSizeUnset});
   auto payee =
       std::make_unique<BTextControl>("payee", "", data.payee(), nullptr);
   payee->SetEnabled(false);
@@ -90,8 +91,8 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
   // Amount
   auto amount_label = std::make_unique<BStringView>(
       "amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
-  amount_label->SetExplicitSize(
-      gfx::Size{plain_font.StringWidth("$10,000,000,000.00"), kSizeUnset});
+  amount_label->SetExplicitSize(gfx::Size{
+      .w = plain_font.StringWidth("$10,000,000,000.00"), .h = kSizeUnset});
   std::string temp;
   current_locale.currency_to_string(data.amount().absolute_value(), temp);
   auto amount = std::make_unique<BTextControl>("amount", "", temp, nullptr);
@@ -100,8 +101,8 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
   // Category
   auto category_label = std::make_unique<BStringView>(
       "categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
-  category_label->SetExplicitSize(
-      gfx::Size{plain_font.StringWidth("aLongCategoryName"), kSizeUnset});
+  category_label->SetExplicitSize(gfx::Size{
+      .w = plain_font.StringWidth("aLongCategoryName"), .h = kSizeUnset});
   std::string label;
   if (data.count_categories() > 1) {
     label += B_TRANSLATE_ALL("Split", "CommonTerms",
@@ -117,9 +118,10 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
   // Memo
   auto memo_label = std::make_unique<BStringView>(
       "memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  memo_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
-  memo_label->SetExplicitMinSize(
-      gfx::Size{plain_font.StringWidth("$10,000,000,000.00"), kSizeUnset});
+  memo_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
+  memo_label->SetExplicitMinSize(gfx::Size{
+      .w = plain_font.StringWidth("$10,000,000,000.00"), .h = kSizeUnset});
   auto memo = std::make_unique<BTextControl>("memo", "", data.memo(), nullptr);
   memo->SetEnabled(false);
 
@@ -143,8 +145,9 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
 
   auto start_label = std::make_unique<BStringView>(
       "startlabel", B_TRANSLATE("Starting date:"));
-  start_label->SetExplicitMinSize(gfx::Size{
-      plain_font.StringWidth(B_TRANSLATE("Starting date:")) + 10, kSizeUnset});
+  start_label->SetExplicitMinSize(
+      gfx::Size{.w = plain_font.StringWidth(B_TRANSLATE("Starting date:")) + 10,
+                .h = kSizeUnset});
   auto start_date = std::make_unique<DateBox>(
       "startdate", nullptr, "", std::make_unique<BMessage>(m_date_changed));
   start_date_ = start_date.get();
@@ -174,13 +177,15 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
   temp = " ";
   temp += B_TRANSLATE("times");
   auto times_label = std::make_unique<BStringView>("timeslabel", temp);
-  times_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  times_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
   auto repeat_label =
       std::make_unique<BStringView>("repeatlabel", B_TRANSLATE("Repeat:"));
-  repeat_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  repeat_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
   auto dummy = std::make_unique<BStringView>(
       "dummy", "");  // used to align "Repeat" label
-  dummy->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  dummy->SetExplicitMaxSize(gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto ok_button = std::make_unique<BButton>(
       "okbutton", B_TRANSLATE("OK"),
@@ -273,7 +278,7 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
       ScheduledTransData stdata(trans_data_);
 
       BMenuItem* intervalitem = interval_menu_->FindMarked();
-      if (!intervalitem) {
+      if (intervalitem == nullptr) {
         show_bug("NULL menu item in ScheduleAddWindow");
         break;
       }
@@ -305,8 +310,8 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
         stdata.set_count(atoi(std::string(repeat_count_->Text()).c_str()));
       }
 
-      time_t tempdate;
-      std::string datestr(start_date_->Text());
+      time_t tempdate = 0;
+      const std::string datestr(start_date_->Text());
       if (count_chars(datestr) < 3 ||
           default_locale.string_to_date(datestr.c_str(), tempdate) !=
               Status::ok) {

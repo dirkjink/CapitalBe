@@ -45,7 +45,7 @@ class ScheduleListView : public ngui::BView {
   void show_pop_up_menu(ngui::gfx::Point screen);
 
   ngui::BColumnListView* list_view_;
-  bool showing_pop_up_menu_;
+  bool showing_pop_up_menu_{false};
 
   ngui::BButton* remove_button_;
   std::vector<std::unique_ptr<ScheduledTransData>> trans_list_;

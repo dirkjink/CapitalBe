@@ -19,10 +19,8 @@ using namespace ngui;
 
 Account::Account(const char* name, const bool& isclosed)
     : name_(name != nullptr ? name : ""),
-      id_(0),
-      closed_(isclosed),
-      current_transaction_(0),
-      use_default_locale_(true) {}
+
+      closed_(isclosed) {}
 
 Account::~Account() = default;
 
@@ -43,7 +41,7 @@ bool Account::set_current_transaction(const uint32& id) {
   return false;
 }
 
-Fixed Account::balance() {
+Fixed Account::balance() const {
   std::string command;
   command = format("SELECT SUM(amount) FROM account_%u;", id_);
   CppSQLite3Query query =
@@ -59,7 +57,7 @@ Fixed Account::balance() {
   return f;
 }
 
-Fixed Account::balance_at(const time_t& date) {
+Fixed Account::balance_at(const time_t& date) const {
   std::string command;
   command = format(
       "SELECT SUM(amount) FROM account_%u WHERE date <= %lld ORDER BY payee;",
@@ -79,8 +77,9 @@ Fixed Account::balance_at(const time_t& date) {
   return f;
 }
 
-Fixed Account::balance_at_transaction(const time_t& time, const char* payee) {
-  if (!payee) {
+Fixed Account::balance_at_transaction(const time_t& time,
+                                      const char* payee) const {
+  if (payee == nullptr) {
     return {};
   }
 
@@ -114,7 +113,7 @@ Fixed Account::balance_at_transaction(const time_t& time, const char* payee) {
 }
 
 std::string Account::autocomplete_category(const char* input) {
-  if (!input) {
+  if (input == nullptr) {
     return {};
   }
 
@@ -133,8 +132,8 @@ std::string Account::autocomplete_category(const char* input) {
   return query.get_string_field(0);
 }
 
-std::string Account::autocomplete_payee(const char* input) {
-  if (!input) {
+std::string Account::autocomplete_payee(const char* input) const {
+  if (input == nullptr) {
     return {};
   }
 
@@ -173,7 +172,7 @@ void Account::set_locale(const Locale& locale) {
   }
 }
 
-uint32 Account::count_transactions() {
+uint32 Account::count_transactions() const {
   std::string command;
   command += "SELECT COUNT(*) FROM account_" + std::to_string(get_id());
   CppSQLite3Query query =

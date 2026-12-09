@@ -47,10 +47,12 @@ enum {
 };
 
 AccountSettingsWindow::AccountSettingsWindow(Account* account)
-    : BWindow(gfx::Rect{0, 0, 2, 2}, B_TRANSLATE("Account settings"),
-              BWindowLook::Floating, BWindowFeel::ModalApp,
+    : BWindow(gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 2, .y1 = 2},
+              B_TRANSLATE("Account settings"), BWindowLook::Floating,
+              BWindowFeel::ModalApp,
               BWindowFlag::NotResizable | BWindowFlag::NotZoomable |
                   BWindowFlag::AutoUpdateSizeLimits),
+
       account_(account) {
   // NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
   AddShortcut(keys::kEscape, BModifier::NoCommand,
@@ -60,8 +62,6 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
   AddShortcut('Q', BModifier::Command,
               std::make_unique<BMessage>(kQuitRequested));
 
-  opening_transaction_exists_ = false;
-
   if (account_ == nullptr) {
     SetTitle(B_TRANSLATE("New account"));
   } else {
@@ -69,12 +69,14 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
   }
 
   auto account_name = std::make_unique<AutoTextControl>(
-      "accname", B_TRANSLATE("Name:"), (account_ ? account_->name() : ""),
+      "accname", B_TRANSLATE("Name:"),
+      ((account_ != nullptr) ? account_->name() : ""),
       std::make_unique<BMessage>(m_data_changed));
   account_name_ = account_name.get();
   account_name_->set_character_limit(32);
-  account_name_->TextView()->SetExplicitMinSize(gfx::Size{
-      BFont::Plain().StringWidth("QuiteALongAccountName"), kSizeUnset});
+  account_name_->TextView()->SetExplicitMinSize(
+      gfx::Size{.w = BFont::Plain().StringWidth("QuiteALongAccountName"),
+                .h = kSizeUnset});
 
   auto opening_date = std::make_unique<DateBox>(
       "opendate", nullptr, "", std::make_unique<BMessage>(m_data_changed));
@@ -90,17 +92,17 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
   negative_button_ = negative_button.get();
   negative_button_->SetBehavior(BButton::BBehavior::Toggle);
   negative_button_->SetToolTip(B_TRANSLATE("Use a negative opening balance."));
-  float width;
-  float height;
+  float width = 0.0F;
+  float height = 0.0F;
   opening_amount_->GetPreferredSize(&width, &height);
-  gfx::Size size{height - 2, height};
+  const gfx::Size size{.w = height - 2, .h = height};
   negative_button_->SetExplicitSize(size);
 
   if (opening_transaction_exists_) {
     opening_date_->set_date(opening_transaction_.date());
     opening_date_->validate();
     std::string tempstr;
-    bool negative = opening_transaction_.amount() < 0;
+    const bool negative = opening_transaction_.amount() < 0;
     current_locale.currency_to_string(
         negative ? opening_transaction_.amount().invert_as_copy()
                  : opening_transaction_.amount(),
@@ -116,12 +118,12 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
       "usedefault", B_TRANSLATE("Use system currency format"),
       std::make_unique<BMessage>(m_toggle_use_default));
   use_default_ = use_default.get();
-  if (!account_ || account_->is_using_default_locale()) {
+  if ((account_ == nullptr) || account_->is_using_default_locale()) {
     use_default_->SetValue(kControlOn);
   }
 
   Locale templocale;
-  if (account_) {
+  if (account_ != nullptr) {
     templocale = account_->get_locale();
   }
   auto pref_view = std::make_unique<CurrencyPrefView>("prefview", &templocale);
@@ -144,7 +146,7 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 
   ok_->MakeDefault(true);
 
-  if (!account_ || account_->is_using_default_locale()) {
+  if ((account_ == nullptr) || account_->is_using_default_locale()) {
     pref_view_->Hide();
   }
 
@@ -220,7 +222,7 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
       pref_view_->get_settings(custom_locale);
 
       const std::string name(account_name_->Text());
-      if (!account_) {
+      if (account_ == nullptr) {
         database.add_account(
             name.c_str(), account_bank, "Open",
             use_default_->Value() == kControlOn ? nullptr : &custom_locale);
@@ -267,7 +269,7 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_toggle_use_default: {
-      bool use_default = use_default_->Value() == kControlOn;
+      const bool use_default = use_default_->Value() == kControlOn;
 
       if (use_default) {
         pref_view_->Hide();
@@ -282,9 +284,9 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_negative_amount: {
-      gfx::Color color = negative_button_->Value() == kControlOff
-                             ? ui_color(BColorWhich::ControlText)
-                             : negative_color;
+      const gfx::Color color = negative_button_->Value() == kControlOff
+                                   ? ui_color(BColorWhich::ControlText)
+                                   : negative_color;
       const BFont plain = BFont::Plain();
       opening_amount_->TextView()->SetFontAndColor(&plain, kFontAll, &color);
       break;
@@ -333,7 +335,7 @@ bool AccountSettingsWindow::get_opening_transaction() {
           query.get_string_field(7));
     }
 
-    std::string status = query.get_string_field(8);
+    const std::string status = query.get_string_field(8);
     if (i_compare(status, "Reconciled") == 0) {
       opening_transaction_.set_status(TRANS_RECONCILED);
     } else if (i_compare(status, "Cleared") == 0) {
@@ -346,9 +348,9 @@ bool AccountSettingsWindow::get_opening_transaction() {
 }
 
 void AccountSettingsWindow::update_states() {
-  bool name_empty = account_name_->Text().empty();
-  bool date_empty = opening_date_->Text().empty();
-  bool amount_empty = opening_amount_->Text().empty();
+  const bool name_empty = account_name_->Text().empty();
+  const bool date_empty = opening_date_->Text().empty();
+  const bool amount_empty = opening_amount_->Text().empty();
 
   account_name_->MarkAsInvalid(name_empty);
 
@@ -368,5 +370,6 @@ void AccountSettingsWindow::update_states() {
     opening_amount_->MarkAsInvalid(amount_empty);
   }
 
-  ok_->SetEnabled(!name_empty & !(date_empty ^ amount_empty));
+  ok_->SetEnabled((static_cast<int>(!name_empty) &
+                   static_cast<int>((date_empty ^ amount_empty) == 0)) != 0);
 }

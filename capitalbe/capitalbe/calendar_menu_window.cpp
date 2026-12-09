@@ -34,14 +34,14 @@ class FlatButton : public BButton {
 };
 
 void FlatButton::Draw(DrawContext& context) {
-  gfx::Rect update_rect = Bounds();
+  const gfx::Rect update_rect = Bounds();
   const gfx::Color background =
       context.palette.Get(BColorWhich::PanelBackground);
   const gfx::Color high_color = context.palette.Get(BColorWhich::ControlText);
 
   context.canvas.FillRect(update_rect, gfx::Paint{.color = background});
 
-  FontHeight fh;
+  FontHeight fh{};
   GetFontHeight(&fh);
 
   const std::string& label = Label();
@@ -51,8 +51,8 @@ void FlatButton::Draw(DrawContext& context) {
       update_rect.y0 +
       ((update_rect.Height() - fh.ascent - fh.descent) / 2.0F) + fh.ascent;
 
-  Look().DrawLabel(context, label, background, {}, gfx::Point{x, label_y},
-                   &high_color);
+  Look().DrawLabel(context, label, background, {},
+                   gfx::Point{.x = x, .y = label_y}, &high_color);
 
   if (IsFocus()) {
     context.canvas.StrokeRect(update_rect,
@@ -64,15 +64,12 @@ void FlatButton::Draw(DrawContext& context) {
 //  #pragma mark - CalendarMenuWindow
 
 CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
-    : BWindow(gfx::Rect{0.0, 0.0, 101.0, 131.0}, "", BWindowLook::Bordered,
-              BWindowFeel::FloatingAll,
+    : BWindow(gfx::Rect{.x0 = 0.0, .y0 = 0.0, .x1 = 101.0, .y1 = 131.0}, "",
+              BWindowLook::Bordered, BWindowFeel::FloatingAll,
               BWindowFlag::AutoUpdateSizeLimits | BWindowFlag::NotZoomable),
-      year_label_(nullptr),
-      month_label_(nullptr),
-      calendar_view_(nullptr),
+
       handler_(handler),
-      invocation_message_(nullptr),
-      suppress_first_close_(true) {
+      invocation_message_(nullptr) {
   // NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
   AddShortcut(keys::kEscape, BModifier::NoCommand,
               std::make_unique<BMessage>(kQuitRequested));
@@ -89,11 +86,11 @@ CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
   calendar_view_->set_invocation_message(
       std::make_unique<BMessage>(invokation_message));
 
-  float width;
-  float height;
+  float width = 0.0F;
+  float height = 0.0F;
   month_label_->GetPreferredSize(&width, &height);
 
-  BGridLayout* grid_layout;
+  BGridLayout* grid_layout = nullptr;
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 5.0)
       .SetInsets(5.0, 5.0, 5.0, 5.0)
       .AddGrid(5.0, 5.0)
@@ -111,7 +108,7 @@ CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
   grid_layout->SetMinColumnWidth(1, BFont::Plain().StringWidth("September"));
 
   // Moves the bottom left corner of the window to "where"
-  gfx::Size size = GetLayout()->PreferredSize();
+  const gfx::Size size = GetLayout()->PreferredSize();
   where.y -= size.h;
   MoveTo(where);
 }
@@ -139,9 +136,9 @@ void CalendarMenuWindow::WindowActivated(bool active) {
 void CalendarMenuWindow::MessageReceived(BMessage* message) {
   switch (message->what) {
     case invokation_message: {
-      int32 day = message->GetInt32("day", 1);
-      int32 month = message->GetInt32("month", 1);
-      int32 year = message->GetInt32("year", 1970);
+      const int32 day = message->GetInt32("day", 1);
+      const int32 month = message->GetInt32("month", 1);
+      const int32 year = message->GetInt32("year", 1970);
       update_date(year, month, day);
 
       if (invocation_message_ != nullptr) {
@@ -217,7 +214,7 @@ std::unique_ptr<BButton> CalendarMenuWindow::setup_button(const char* label,
                                                           uint32 what,
                                                           float height) {
   auto button = std::make_unique<FlatButton>(label, what);
-  button->SetExplicitMinSize(gfx::Size{height, height});
+  button->SetExplicitMinSize(gfx::Size{.w = height, .h = height});
 
   return button;
 }

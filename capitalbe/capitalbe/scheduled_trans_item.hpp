@@ -27,9 +27,9 @@ class ScheduledTransItem : public ngui::BListItem {
   void Update(ngui::BView* owner, const ngui::TextSystem& text,
               const ngui::BFont* finfo) override;
 
-  uint32 get_id() const { return id_; }
-  const char* get_date() const { return date_.c_str(); }
-  const char* get_payee() const { return payee_.c_str(); }
+  [[nodiscard]] uint32 get_id() const { return id_; }
+  [[nodiscard]] const char* get_date() const { return date_.c_str(); }
+  [[nodiscard]] const char* get_payee() const { return payee_.c_str(); }
   void set_data(const TransactionData& trans);
 
  private:

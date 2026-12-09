@@ -28,9 +28,9 @@ class NavTextBox : public AutoTextControl {
   virtual bool validate(const bool& alert = true);
 
   void use_tab_filtering(const bool& value) { filter_tab_ = value; }
-  bool is_tab_filtering() const { return filter_tab_; }
+  [[nodiscard]] bool is_tab_filtering() const { return filter_tab_; }
 
  private:
   friend NavTextBoxFilter;
-  bool filter_tab_;
+  bool filter_tab_{true};
 };

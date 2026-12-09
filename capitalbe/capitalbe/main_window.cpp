@@ -134,9 +134,7 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
     : BWindow(frame, std::string_view(), BWindowLook::Document,
               BWindowFlag::AutoUpdateSizeLimits),
       last_file_(last_file),
-      frame_before_zoom_(frame),
-      is_zoomed_(false),
-      ledger_closed_(false) {
+      frame_before_zoom_(frame) {
   std::string title = B_TRANSLATE("CapitalBe");
   title += ": ";
   title += path_string(last_file.filename());
@@ -357,7 +355,7 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
   }
 
   handle_scheduled_transactions();
-  BMessage message(m_run_scheduled_transactions);
+  const BMessage message(m_run_scheduled_transactions);
   runner_ = std::make_unique<BMessageRunner>(
       BMessenger(this), message, std::chrono::seconds(30));  // Every 30 seconds
 }
@@ -406,11 +404,11 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_delete_account_confirmed: {
-      if (msg->GetInt32("which", 1) != 0 || !acc) {
+      if (msg->GetInt32("which", 1) != 0 || (acc == nullptr)) {
         break;
       }
 
-      int32 index = database.index_of(acc);
+      const int32 index = database.index_of(acc);
 
       if (database.count_accounts() < 2) {  // deleting the last account
         database.set_current_account(-1);
@@ -447,7 +445,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_account_settings: {
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
@@ -465,12 +463,13 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_delete_account: {
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
-      uint32 scheduled_transactions = database.count_scheduled_transactions(
-          static_cast<int>(acc->get_id()));
+      const uint32 scheduled_transactions =
+          database.count_scheduled_transactions(
+              static_cast<int>(acc->get_id()));
       std::string text;
       if (scheduled_transactions > 0) {
         // Haiku: BStringFormat with an ICU plural pattern
@@ -503,7 +502,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      int32 index = database.index_of(acc);
+      const int32 index = database.index_of(acc);
       if (index < 1 || index > database.count_accounts() - 1) {
         break;
       }
@@ -521,7 +520,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      int32 index = database.index_of(acc);
+      const int32 index = database.index_of(acc);
       if (index < 0 || index >= database.count_accounts() - 1) {
         break;
       }
@@ -604,7 +603,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_close_account: {
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
@@ -632,16 +631,16 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_delete_transaction: {
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
-      uint32 count = acc->count_transactions();
-      if (!count) {
+      const uint32 count = acc->count_transactions();
+      if (count == 0U) {
         break;
       }
 
-      uint32 item = acc->current_transaction();
+      const uint32 item = acc->current_transaction();
 
       if (!register_view_->select_previous_transaction()) {
         register_view_->select_next_transaction();
@@ -663,12 +662,12 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_edit_transaction: {
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
-      if (!acc->current_transaction()) {
-        if (!acc->count_transactions()) {
+      if (acc->current_transaction() == 0U) {
+        if (acc->count_transactions() == 0U) {
           break;
         }
       }
@@ -689,7 +688,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
 
       // If category is empty it's the initial balance transaction.
       // Edit in account settings.
-      std::string category = data.name_at(0);
+      const std::string category = data.name_at(0);
       if (category == B_TRANSLATE("Opening balance")) {
         show_centered(std::make_unique<AccountSettingsWindow>(acc), Frame());
         break;
@@ -699,12 +698,12 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_use_transaction: {
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
-      if (!acc->current_transaction()) {
-        if (!acc->count_transactions()) {
+      if (acc->current_transaction() == 0U) {
+        if (acc->count_transactions() == 0U) {
           break;
         }
       }
@@ -723,12 +722,12 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_schedule_transaction: {
-      if (!acc) {
+      if (acc == nullptr) {
         break;
       }
 
-      if (!acc->current_transaction()) {
-        if (!acc->count_transactions()) {
+      if (acc->current_transaction() == 0U) {
+        if (acc->count_transactions() == 0U) {
           break;
         }
       }
@@ -790,7 +789,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_reconcile_window: {
-      if (!acc) {
+      if (acc == nullptr) {
         if (database.count_accounts() < 1) {
           show_alert(B_TRANSLATE("Oops!"),
                      B_TRANSLATE("You need to have an account created in order "
@@ -804,15 +803,15 @@ void MainWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      show_centered(
-          std::make_unique<ReconcileWindow>(gfx::Rect{0, 0, 701, 551}, acc),
-          Frame());
+      show_centered(std::make_unique<ReconcileWindow>(
+                        gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 701, .y1 = 551}, acc),
+                    Frame());
       break;
     }
     case m_show_scheduled_window: {
-      show_centered(
-          std::make_unique<ScheduleListWindow>(gfx::Rect{100, 100, 601, 426}),
-          Frame());
+      show_centered(std::make_unique<ScheduleListWindow>(
+                        gfx::Rect{.x0 = 100, .y0 = 100, .x1 = 601, .y1 = 426}),
+                    Frame());
       break;
     }
     case m_show_budget_window: {
@@ -820,9 +819,9 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_category_window: {
-      show_centered(
-          std::make_unique<CategoryWindow>(gfx::Rect{100, 100, 601, 426}),
-          Frame());
+      show_centered(std::make_unique<CategoryWindow>(
+                        gfx::Rect{.x0 = 100, .y0 = 100, .x1 = 601, .y1 = 426}),
+                    Frame());
       break;
     }
     case m_neg_color_changed: {
@@ -846,18 +845,18 @@ void MainWindow::MessageReceived(BMessage* msg) {
 
 void MainWindow::Zoom(gfx::Point /*origin*/, float /*width*/,
                       float /*height*/) {
-  gfx::Rect frame = Frame();
+  const gfx::Rect frame = Frame();
   if (!is_zoomed_) {
     is_zoomed_ = true;
     frame_before_zoom_ = frame;
     // Haiku: the height of BScreen's frame; NewGUI's windows have no
     // BScreen, MoveOnScreen() fits a large height into the usable area
-    MoveTo(gfx::Point{frame_before_zoom_.x0, 0});
+    MoveTo(gfx::Point{.x = frame_before_zoom_.x0, .y = 0});
     ResizeTo(frame_before_zoom_.Width(), 30000);
     MoveOnScreen(BMoveOnScreenFlag::MoveIfPartiallyOffscreen);
   } else {
     is_zoomed_ = false;
-    MoveTo(gfx::Point{frame.x0, frame_before_zoom_.y0});
+    MoveTo(gfx::Point{.x = frame.x0, .y = frame_before_zoom_.y0});
     ResizeTo(frame.Width(), frame_before_zoom_.Height());
   }
 }
@@ -919,13 +918,13 @@ void MainWindow::get_file_settings(gfx::Rect* win_frame, int32* select_acc) {
 
 void MainWindow::set_file_settings() {
   int32 select = 0;
-  BListView* acc_list =
+  auto* acc_list =
       dynamic_cast<BListView*>(register_view_->FindView("AccountList"));
   if (acc_list != nullptr) {
     select = acc_list->CurrentSelection();
   }
 
-  gfx::Rect frame;
+  gfx::Rect frame{};
   if (is_zoomed_) {
     frame = frame_before_zoom_;
   } else {
@@ -963,7 +962,7 @@ void MainWindow::set_file_lock(bool state) {
 
 void MainWindow::create_transfer(BMessage* msg) {
   Fixed fixed;
-  time_t date;
+  time_t date = 0;
 
   auto from_pointer = msg->FindPointer("from");
   auto to_pointer = msg->FindPointer("to");
@@ -978,8 +977,8 @@ void MainWindow::create_transfer(BMessage* msg) {
     return;
   }
 
-  Account* from = static_cast<Account*>(const_cast<void*>(*from_pointer));
-  Account* to = static_cast<Account*>(const_cast<void*>(*to_pointer));
+  auto* from = static_cast<Account*>(const_cast<void*>(*from_pointer));
+  auto* to = static_cast<Account*>(const_cast<void*>(*to_pointer));
   const std::string memo(msg->GetString("memo", std::string_view()));
 
   // Now that we've gathered all the data from the message sent to us by
@@ -987,8 +986,8 @@ void MainWindow::create_transfer(BMessage* msg) {
   std::string payee = B_TRANSLATE("Transfer to '%%PAYEE%%'");
   replace_all(payee, "%%PAYEE%%", to->name());
 
-  uint32 transid = database.next_transaction_id();
-  TransactionType type("XFER");
+  const uint32 transid = database.next_transaction_id();
+  const TransactionType type("XFER");
   database.add_transaction(from->get_id(), transid, date, type, payee.c_str(),
                            fixed.invert_as_copy(),
                            B_TRANSLATE_CONTEXT("Transfer", "CommonTerms"),
@@ -1005,15 +1004,15 @@ void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
   // NewGUI port: runs on this window's thread (dispatch_notification()), so
   // the window is not locked from outside any more
 
-  if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_ACCOUNT) != 0U) {
     const void* pointer =
         msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
-    Account* acc = static_cast<Account*>(const_cast<void*>(pointer));
-    if (!acc) {
+    auto* acc = static_cast<Account*>(const_cast<void*>(pointer));
+    if (acc == nullptr) {
       return;
     }
 
-    if (value & WATCH_SELECT || value & WATCH_CHANGE) {
+    if (((value & WATCH_SELECT) != 0U) || ((value & WATCH_CHANGE) != 0U)) {
       BMessage message(m_start_filter);
       BView* target = register_view_->FindView("filterview");
       if (target != nullptr) {

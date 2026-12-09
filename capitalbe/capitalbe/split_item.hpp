@@ -20,13 +20,13 @@ class SplitItem : public ngui::BStringItem {
   //  void DrawItem(BView *owner, BRect frame, bool complete = false);
 
   void set_category(const char* value);
-  const char* get_category() const;
+  [[nodiscard]] const char* get_category() const;
 
   void set_amount(const Fixed& fixed);
-  Fixed get_amount() const;
+  [[nodiscard]] Fixed get_amount() const;
 
   void set_memo(const char* value);
-  const char* get_memo() const;
+  [[nodiscard]] const char* get_memo() const;
 
  private:
   void update_label();

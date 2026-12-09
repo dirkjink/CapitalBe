@@ -33,18 +33,18 @@ class TransactionData {
   uint8 month();
   uint8 year();
 
-  time_t date() const { return date_; }
+  [[nodiscard]] time_t date() const { return date_; }
   void set_date(const time_t& t) { date_ = t; }
 
-  TransactionType type() const { return type_; }
+  [[nodiscard]] TransactionType type() const { return type_; }
 
   void set_type(const TransactionType& type);
   void set_type(const char* type);
 
-  const char* payee() const { return payee_.c_str(); }
+  [[nodiscard]] const char* payee() const { return payee_.c_str(); }
   void set_payee(const char* payee) { payee_ = payee != nullptr ? payee : ""; }
 
-  Fixed amount() const { return amount_; }
+  [[nodiscard]] Fixed amount() const { return amount_; }
   void set_amount(const Fixed& fixed) { amount_ = fixed; }
 
   void print_to_stream();
@@ -58,7 +58,7 @@ class TransactionData {
   void set_name_at(const int32& index, const char* name) {
     category_.set_name_at(index, name);
   }
-  const char* name_at(const int32& index) const {
+  [[nodiscard]] const char* name_at(const int32& index) const {
     return category_.name_at(index);
   }
 
@@ -66,51 +66,53 @@ class TransactionData {
     category_.set_amount_at(index, amount);
   }
 
-  Fixed amount_at(const int32& index) const {
+  [[nodiscard]] Fixed amount_at(const int32& index) const {
     return category_.amount_at(index);
   }
 
   void set_memo_at(const int32& index, const char* memo) {
     category_.set_memo_at(index, memo);
   }
-  const char* memo_at(const int32& index) const {
+  [[nodiscard]] const char* memo_at(const int32& index) const {
     return category_.memo_at(index);
   }
 
-  int32 count_categories() const { return category_.count_items(); }
+  [[nodiscard]] int32 count_categories() const {
+    return category_.count_items();
+  }
   Category get_category() { return category_; }
 
-  const char* memo() const { return memo_.c_str(); }
+  [[nodiscard]] const char* memo() const { return memo_.c_str(); }
   void set_memo(const char* memo) { memo_ = memo != nullptr ? memo : ""; }
 
-  Account* get_account() const { return account_; }
+  [[nodiscard]] Account* get_account() const { return account_; }
   void set_account(Account* acc) { account_ = acc; }
 
-  uint32 get_id() const { return id_; }
+  [[nodiscard]] uint32 get_id() const { return id_; }
   void set_id(const uint32 value) { id_ = value; }
 
   // Cleared, Reconciled, etc.
-  uint8 status() const { return status_; }
+  [[nodiscard]] uint8 status() const { return status_; }
   void set_status(uint8 value) { status_ = value; }
 
   void set_time_stamp(const std::int64_t& time) { time_stamp_ = time; }
-  std::int64_t get_time_stamp() const { return time_stamp_; }
+  [[nodiscard]] std::int64_t get_time_stamp() const { return time_stamp_; }
 
   virtual void make_empty();
   // If everything which needs to be in a transaction is there and valid, it
   // returns true
-  virtual bool is_valid() const;
+  [[nodiscard]] virtual bool is_valid() const;
 
  private:
   time_t date_;
   TransactionType type_;
 
-  Account* account_;
+  Account* account_{};
   std::string payee_;
   Fixed amount_;
   Category category_;
   std::string memo_;
   uint8 status_;
-  uint32 id_;
+  uint32 id_{};
   std::int64_t time_stamp_;
 };

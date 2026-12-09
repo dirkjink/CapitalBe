@@ -24,9 +24,9 @@ class Category {
   void set_amount_at(const int32& index, const Fixed& fixed);
   void set_memo_at(const int32& index, const char* string);
 
-  const char* name_at(const int32& index) const;
-  const char* memo_at(const int32& index) const;
-  Fixed amount_at(const int32& index) const;
+  [[nodiscard]] const char* name_at(const int32& index) const;
+  [[nodiscard]] const char* memo_at(const int32& index) const;
+  [[nodiscard]] Fixed amount_at(const int32& index) const;
 
   bool add_item(const char* name, const Fixed& amount,
                 const char* memo = nullptr);
@@ -34,7 +34,9 @@ class Category {
   bool remove_item(const char* name);
   bool remove_item(const int32& index);
 
-  int32 count_items() const { return static_cast<int32>(list_.size()); }
+  [[nodiscard]] int32 count_items() const {
+    return static_cast<int32>(list_.size());
+  }
 
   // Appends the XML of the category to \a out (the original wrote it to a
   // BFile).
@@ -49,17 +51,12 @@ class Category {
   class CatItem {
    public:
     CatItem(const char* str = nullptr, const Fixed& fixed = 0,
-            const char* str2 = nullptr) {
-      string = str != nullptr ? str : "";
-      amount = fixed;
-      memo = str2 != nullptr ? str2 : "";
-    }
+            const char* str2 = nullptr)
+        : string(str != nullptr ? str : ""),
+          amount(fixed),
+          memo(str2 != nullptr ? str2 : "") {}
 
-    CatItem(const CatItem& from) {
-      string = from.string;
-      amount = from.amount;
-      memo = from.memo;
-    }
+    CatItem(const CatItem& from) = default;
 
     std::string string;
     Fixed amount;
@@ -67,6 +64,6 @@ class Category {
   };
 
   static int compare_cat_item(const CatItem* item1, const CatItem* item2);
-  CatItem* item_at(const int32& index) const;
+  [[nodiscard]] CatItem* item_at(const int32& index) const;
   std::vector<std::unique_ptr<Category::CatItem>> list_;
 };

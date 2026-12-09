@@ -77,7 +77,7 @@ std::filesystem::path executable_directory() {
   }
   return std::filesystem::canonical(buffer.data(), error).parent_path();
 #else
-  std::filesystem::path path =
+  std::filesystem::path const path =
       std::filesystem::read_symlink("/proc/self/exe", error);
   if (error) {
     return {};
@@ -100,8 +100,8 @@ std::string file_url(const std::filesystem::path& path) {
   if (generic.empty() || generic[0] != u8'/') {
     url += '/';
   }
-  for (char8_t c : generic) {
-    const unsigned char byte = static_cast<unsigned char>(c);
+  for (const char8_t c : generic) {
+    const auto byte = static_cast<unsigned char>(c);
     if ((byte >= 'a' && byte <= 'z') || (byte >= 'A' && byte <= 'Z') ||
         (byte >= '0' && byte <= '9') || byte == '-' || byte == '.' ||
         byte == '_' || byte == '~' || byte == '/' || byte == ':') {
@@ -124,7 +124,7 @@ static bool get_local_help_file(std::filesystem::path& ref,
   std::error_code error;
   const std::filesystem::path exe_directory = executable_directory();
   if (!exe_directory.empty()) {
-    std::filesystem::path path =
+    const std::filesystem::path path =
         exe_directory / "documentation" / language / helpfilename;
     if (std::filesystem::exists(path, error)) {
       ref = path;
@@ -133,7 +133,7 @@ static bool get_local_help_file(std::filesystem::path& ref,
   }
 
   // nothing beside the executable, try a local file
-  std::filesystem::path help_file =
+  const std::filesystem::path help_file =
       std::filesystem::path("documentation") / language / helpfilename;
   ref = help_file;
 
@@ -160,7 +160,7 @@ std::filesystem::path get_help_file(const char* helpfilename) {
 
 void open_documentation(const char* helpfilename,
                         const char* anchor = nullptr) {
-  std::filesystem::path path = get_help_file(helpfilename);
+  const std::filesystem::path path = get_help_file(helpfilename);
   std::string url = file_url(path);
   if (anchor != nullptr) {
     url += anchor;
@@ -171,8 +171,8 @@ void open_documentation(const char* helpfilename,
 
 std::unique_ptr<BBitmap> get_help_icon() {
   const float size = compose_icon_size(mini_icon_size);
-  auto icon = std::make_unique<BBitmap>(gfx::Rect{0, 0, size, size},
-                                        BColorSpace::RGBA32);
+  auto icon = std::make_unique<BBitmap>(
+      gfx::Rect{.x0 = 0, .y0 = 0, .x1 = size, .y1 = size}, BColorSpace::RGBA32);
   const std::span<const std::uint8_t> data(
       reinterpret_cast<const std::uint8_t*>(help_icon.data()),
       help_icon.size());
@@ -195,8 +195,8 @@ HelpButton::HelpButton(const char* helpfilename, const char* anchor = nullptr)
     // NewGUI port: without a vector icon renderer, a "?"
     SetLabel("?");
   }
-  float width = icon_width + BLayoutUtils::ComposeSpacing(8);
-  SetExplicitSize(gfx::Size{width, width});
+  const float width = icon_width + BLayoutUtils::ComposeSpacing(8);
+  SetExplicitSize(gfx::Size{.w = width, .h = width});
 }
 
 HelpButton::~HelpButton() = default;

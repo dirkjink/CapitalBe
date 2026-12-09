@@ -62,7 +62,7 @@ CurrencyBox::CurrencyBox(const char* name, const char* label, const char* text,
       " `~!@#%^&*()_-+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
       "ZXCVBNM<>?/qwertyuiopasdfghjklzxcvbnm";
   int32 i = 0;
-  while (amount_disallowed[i]) {
+  while (amount_disallowed[i] != 0) {
     TextView()->DisallowChar(static_cast<unsigned char>(amount_disallowed[i]));
     i++;
   }

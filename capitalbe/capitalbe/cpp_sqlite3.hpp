@@ -57,7 +57,7 @@ class CppSQLite3Exception {
 
   virtual ~CppSQLite3Exception();
 
-  int error_code() { return err_code_; }
+  [[nodiscard]] int error_code() const { return err_code_; }
 
   const char* error_message() { return err_mess_; }
 
@@ -65,7 +65,7 @@ class CppSQLite3Exception {
 
  private:
   int err_code_;
-  char* err_mess_;
+  char* err_mess_{nullptr};
 };
 
 class CppSQLite3Buffer {
@@ -81,7 +81,7 @@ class CppSQLite3Buffer {
   void clear();
 
  private:
-  char* buf_;
+  char* buf_{nullptr};
 };
 
 class CppSQLite3Binary {
@@ -103,11 +103,11 @@ class CppSQLite3Binary {
   void clear();
 
  private:
-  unsigned char* buf_;
-  int binary_len_;
-  int buffer_len_;
-  int encoded_len_;
-  bool encoded_;
+  unsigned char* buf_{nullptr};
+  int binary_len_{0};
+  int buffer_len_{0};
+  int encoded_len_{0};
+  bool encoded_{false};
 };
 
 class CppSQLite3Query {
@@ -160,7 +160,7 @@ class CppSQLite3Query {
  private:
   void check_vm();
 
-  sqlite3* db_;
+  sqlite3* db_{};
   sqlite3_stmt* vm_;
   bool eof_;
   int cols_;
@@ -302,6 +302,6 @@ class CppSQLite3DB {
 
   void check_db();
 
-  sqlite3* db_;
-  int busy_timeout_ms_;
+  sqlite3* db_{nullptr};
+  int busy_timeout_ms_{60000};
 };

@@ -66,10 +66,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
     // are)
     : BWindow(frame, B_TRANSLATE("Reports"), BWindowLook::Document,
               BWindowFlag::AutoUpdateSizeLimits),
-      graph_view_(nullptr),
-      graph_button_(nullptr),
-      subtotal_mode_(subtotal_none),
-      report_mode_(report_cash_flow),
+
       start_date_(get_current_year()),
       end_date_(get_current_date()),
       title_font_(BFont::Bold()),
@@ -141,12 +138,10 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   reportmenu->SetRadioMode(true);
   reportmenu->ItemAt(0L)->SetMarked(true);
 
-  report_mode_ = report_cash_flow;
-
   reports_layout->AddView(
       std::make_unique<BStringView>("reportsv", B_TRANSLATE("Reports:")));
   reports_layout->SetExplicitSize(
-      {BFont::Plain().StringWidth(temp) + 64, kSizeUnset});
+      {.w = BFont::Plain().StringWidth(temp) + 64, .h = kSizeUnset});
 
   auto report_field =
       std::make_unique<BMenuField>("reportfield", "", std::move(reportmenu));
@@ -163,7 +158,8 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   auto scrollview = std::make_unique<BScrollView>(
       "accountscroller", std::move(account_list), BViewFlags{}, false, true);
   scrollview->SetExplicitSize(
-      {BFont::Plain().StringWidth("aQuiteLongishAccountName"), kSizeUnset});
+      {.w = BFont::Plain().StringWidth("aQuiteLongishAccountName"),
+       .h = kSizeUnset});
   accounts_layout->AddView(std::move(scrollview));
 
   //  This is disabled because otherwise the report is rendered once for each
@@ -300,7 +296,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   database.add_observer(this);
   for (int32 i = 0; i < database.count_accounts(); i++) {
     Account* acc = database.account_at(i);
-    if (!acc) {
+    if (acc == nullptr) {
       continue;
     }
 
@@ -311,13 +307,13 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   category_list_->SortItems(compare_stringitem);
 
   for (int32 i = 0; i < account_list_->CountItems(); i++) {
-    BStringItem* item = (BStringItem*)account_list_->ItemAt(i);
-    if (!item) {
+    auto* item = (BStringItem*)account_list_->ItemAt(i);
+    if (item == nullptr) {
       continue;
     }
 
     Account* itemaccount = database.account_by_name(item->Text().c_str());
-    if (itemaccount && (!itemaccount->is_closed())) {
+    if ((itemaccount != nullptr) && (!itemaccount->is_closed())) {
       account_list_->Select(i, true);
     }
   }
@@ -336,20 +332,20 @@ void ReportWindow::handle_notify(const uint64& value, const BMessage* msg) {
   // NewGUI port: runs on this window's thread (dispatch_notification()), so
   // the window is not locked any more
 
-  if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_ACCOUNT) != 0U) {
     const void* pointer =
         msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
-    Account* acc = static_cast<Account*>(const_cast<void*>(pointer));
+    auto* acc = static_cast<Account*>(const_cast<void*>(pointer));
     if (acc == nullptr) {
       return;
     }
 
     // a deleted, renamed or changed account changes nothing here, as in
     // Haiku's code
-    if (value & WATCH_CREATE) {
+    if ((value & WATCH_CREATE) != 0U) {
       add_account(acc);
     }
-  } else if (value & WATCH_TRANSACTION) {
+  } else if ((value & WATCH_TRANSACTION) != 0U) {
   }
   render_report();
 }
@@ -419,7 +415,7 @@ void ReportWindow::MessageReceived(BMessage* msg) {
     }
 
     case m_start_date_changed: {
-      time_t temp;
+      time_t temp = 0;
       if (default_locale.string_to_date(
               std::string(start_date_box_->Text()).c_str(), temp) ==
           Status::ok) {
@@ -448,7 +444,7 @@ void ReportWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_end_date_changed: {
-      time_t temp;
+      time_t temp = 0;
       if (default_locale.string_to_date(
               std::string(end_date_box_->Text()).c_str(), temp) == Status::ok) {
         end_date_ = temp;
@@ -504,7 +500,7 @@ void ReportWindow::MessageReceived(BMessage* msg) {
 }
 
 void ReportWindow::add_account(Account* acc) {
-  if (!acc) {
+  if (acc == nullptr) {
     return;
   }
 
@@ -512,13 +508,13 @@ void ReportWindow::add_account(Account* acc) {
 
   account_list_->AddItem(std::make_unique<AccountItem>(acc));
 
-  std::string command =
+  const std::string command =
       "SELECT category FROM account_" + std::to_string(acc->get_id()) + ";";
   CppSQLite3Query query =
       database.db_query(command.c_str(), "ReportWindow::AddAccount");
 
   while (!query.eof()) {
-    std::string catstr = query.get_string_field(0);
+    const std::string catstr = query.get_string_field(0);
     if (count_chars(catstr) < 1 ||
         catstr == B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms")) {
       query.next_row();
@@ -528,8 +524,8 @@ void ReportWindow::add_account(Account* acc) {
     // Make sure that the category is not already in the list.
     BStringItem* existing = nullptr;
     for (int32 k = 0; k < category_list_->CountItems(); k++) {
-      BStringItem* item = (BStringItem*)category_list_->ItemAt(k);
-      if (!item) {
+      auto* item = (BStringItem*)category_list_->ItemAt(k);
+      if (item == nullptr) {
         continue;
       }
 
@@ -539,7 +535,7 @@ void ReportWindow::add_account(Account* acc) {
       }
     }
 
-    if (existing) {
+    if (existing != nullptr) {
       query.next_row();
       continue;
     }
@@ -581,8 +577,8 @@ void ReportWindow::calc_category_string() {
   category_string_ = "";
   CppSQLite3Buffer buf_sql;
   for (int32 i = 0; i < category_list_->CountItems(); i++) {
-    BStringItem* catitem = (BStringItem*)category_list_->ItemAt(i);
-    if (catitem && catitem->IsSelected()) {
+    auto* catitem = (BStringItem*)category_list_->ItemAt(i);
+    if ((catitem != nullptr) && catitem->IsSelected()) {
       if (count_chars(category_string_) > 0) {
         category_string_ += buf_sql.format(",%Q", catitem->Text().c_str());
       } else {
@@ -596,7 +592,7 @@ void ReportWindow::render_report() {
   grid_view_->Clear();
   // NewGUI port: RemoveColumn() gives the column back, dropping it deletes it
   BColumn* column = grid_view_->ColumnAt(0);
-  while (column) {
+  while (column != nullptr) {
     grid_view_->RemoveColumn(column);
     column = grid_view_->ColumnAt(0);
   }
@@ -635,7 +631,7 @@ bool ReportWindow::QuitRequested() {
 
   for (int32 i = 0; i < database.count_accounts(); i++) {
     Account* acc = database.account_at(i);
-    if (!acc) {
+    if (acc == nullptr) {
       continue;
     }
 
@@ -646,11 +642,13 @@ bool ReportWindow::QuitRequested() {
 }
 
 int compare_stringitem(const BListItem* listitem1, const BListItem* listitem2) {
-  const BStringItem* stritem1 = (const BStringItem*)listitem1;
-  const BStringItem* stritem2 = (const BStringItem*)listitem2;
+  const auto* stritem1 = (const BStringItem*)listitem1;
+  const auto* stritem2 = (const BStringItem*)listitem2;
 
-  int len1 = stritem1 ? static_cast<int>(stritem1->Text().size()) : 0;
-  int len2 = stritem2 ? static_cast<int>(stritem2->Text().size()) : 0;
+  const int len1 =
+      (stritem1 != nullptr) ? static_cast<int>(stritem1->Text().size()) : 0;
+  const int len2 =
+      (stritem2 != nullptr) ? static_cast<int>(stritem2->Text().size()) : 0;
 
   if (len1 < 1) {
     return (len2 < 1) ? 0 : 1;

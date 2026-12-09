@@ -26,27 +26,27 @@ class ScheduledTransData : public TransactionData {
 
   ScheduledTransData& operator=(const ScheduledTransData& from);
 
-  TransactionInterval get_interval() const { return interval_; }
+  [[nodiscard]] TransactionInterval get_interval() const { return interval_; }
   void set_interval(const TransactionInterval& interval) {
     interval_ = interval;
   }
 
-  int32 get_count() const { return count_; }
+  [[nodiscard]] int32 get_count() const { return count_; }
   // count < 0 means repeat indefinitely
   void set_count(const int32 count) { count_ = count; }
 
   void set_next_due_date(const time_t& date) { next_date_ = date; }
   void calculate_next_due_date();
-  time_t get_next_due_date() const { return next_date_; }
+  [[nodiscard]] time_t get_next_due_date() const { return next_date_; }
 
   void set_destination(const int32 destination_account) {
     destination_ = destination_account;
   }
-  int32 get_destination() const { return destination_; }
+  [[nodiscard]] int32 get_destination() const { return destination_; }
 
   // If everything which needs to be in a transaction is there and valid, it
   // returns true
-  bool is_valid() const override;
+  [[nodiscard]] bool is_valid() const override;
   void make_empty() override;
 
  private:

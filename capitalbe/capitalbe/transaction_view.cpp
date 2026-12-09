@@ -67,8 +67,8 @@ void TransactionView::AttachedToWindow() {
   // So the scrollbar initially starts with the proper steps
   BScrollBar* bar = scroll_view_->ScrollBar(BOrientation::Vertical);
 
-  float big;
-  float small;
+  float big = 0.0F;
+  float small = 0.0F;
   bar->GetSteps(&small, &big);
   big = static_cast<float>(
       static_cast<int32>(scroll_view_->Frame().Height() * .9));
@@ -93,7 +93,7 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
   // NewGUI port: BListView::MakeEmpty() destroys the items
   list_view_->MakeEmpty();
 
-  if (!acc) {
+  if (acc == nullptr) {
     return;
   }
 
@@ -104,7 +104,7 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
   CppSQLite3Query query =
       database.db_query(command.c_str(), "TransactionView::SetAccount");
 
-  Locale locale = acc->get_locale();
+  const Locale locale = acc->get_locale();
 
   uint32 currentid = 0;
   uint32 newid = 0;
@@ -228,7 +228,7 @@ void TransactionView::Draw(DrawContext& context) {
 }
 
 void TransactionView::edit_transaction() {
-  int32 cs = list_view_->CurrentSelection();
+  const int32 cs = list_view_->CurrentSelection();
   list_view_->InvalidateItem(cs);
 }
 
@@ -240,10 +240,10 @@ void TransactionView::MessageReceived(BMessage* message) {
   switch (message->what) {
     case M_TRANSACTION_SELECTED: {
       Account* acc = database.current_account();
-      if (acc) {
-        TransactionItem* titem = (TransactionItem*)list_view_->ItemAt(
+      if (acc != nullptr) {
+        auto* titem = (TransactionItem*)list_view_->ItemAt(
             list_view_->CurrentSelection());
-        if (titem) {
+        if (titem != nullptr) {
           acc->set_current_transaction(titem->get_id());
         }
       }
@@ -273,7 +273,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     return;
   }
 
-  if (value & WATCH_MASS_EDIT) {
+  if ((value & WATCH_MASS_EDIT) != 0U) {
     if (is_watching(WATCH_TRANSACTION)) {
       remove_watch(WATCH_ALL);
       add_watch(WATCH_MASS_EDIT);
@@ -285,7 +285,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     }
   }
 
-  if (value & WATCH_TRANSACTION) {
+  if ((value & WATCH_TRANSACTION) != 0U) {
     uint32 accountid = 0;
     if (auto id = msg->FindInt32("accountid"); id.has_value()) {
       accountid = static_cast<uint32>(*id);
@@ -304,14 +304,14 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
         return;
       }
 
-      if (value & WATCH_CREATE) {
+      if ((value & WATCH_CREATE) != 0U) {
         TransactionData trans;
         if (!database.get_transaction(id, accountid, trans)) {
           return;
         }
 
         // set_account() may have read it already since it was created
-        int32 index = find_item_for_id(id);
+        const int32 index = find_item_for_id(id);
         if (index >= 0) {
           ((TransactionItem*)list_view_->ItemAt(index))->set_data(trans);
           list_view_->InvalidateItem(index);
@@ -321,19 +321,19 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
         TransactionItem* item = add_transaction(trans);
         list_view_->Select(list_view_->IndexOf(item));
         list_view_->ScrollToSelection();
-      } else if (value & WATCH_DELETE) {
-        int32 index = find_item_for_id(id);
+      } else if ((value & WATCH_DELETE) != 0U) {
+        const int32 index = find_item_for_id(id);
         if (index < 0) {
           return;
         }
 
         delete_transaction(index);
-      } else if (value & WATCH_CHANGE) {
+      } else if ((value & WATCH_CHANGE) != 0U) {
         TransactionData data;
         if (database.get_transaction(id, accountid, data)) {
-          int32 index = find_item_for_id(data.get_id());
-          TransactionItem* item = (TransactionItem*)list_view_->ItemAt(index);
-          if (item) {
+          const int32 index = find_item_for_id(data.get_id());
+          auto* item = (TransactionItem*)list_view_->ItemAt(index);
+          if (item != nullptr) {
             item->set_data(data);
             list_view_->InvalidateItem(index);
           }
@@ -346,27 +346,27 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
                         fListView->ScrollToSelection();
                     }
         */      }
-  } else if (value & WATCH_ACCOUNT) {
-    if (value & WATCH_REDRAW) {
+  } else if ((value & WATCH_ACCOUNT) != 0U) {
+    if ((value & WATCH_REDRAW) != 0U) {
       list_view_->Invalidate();
     }
 
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc = static_cast<Account*>(
+    auto* acc = static_cast<Account*>(
         const_cast<void*>(msg->GetPointer("item", nullptr)));
 
-    if (value & WATCH_SELECT) {
+    if ((value & WATCH_SELECT) != 0U) {
       set_account(database.current_account());
-    } else if (value & WATCH_CREATE) {
+    } else if ((value & WATCH_CREATE) != 0U) {
       acc->add_observer(this);
-    } else if (value & (WATCH_CHANGE | WATCH_LOCALE)) {
+    } else if ((value & (WATCH_CHANGE | WATCH_LOCALE)) != 0U) {
       if (acc == database.current_account()) {
         list_view_->Invalidate();
       }
     }
-  } else if (value & (WATCH_CHANGE | WATCH_LOCALE)) {
+  } else if ((value & (WATCH_CHANGE | WATCH_LOCALE)) != 0U) {
     // this case handles updates to the default locale
     // when the default locale is updated
     if (msg != nullptr) {
@@ -381,8 +381,8 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
 void TransactionView::FrameResized(float /*width*/, float /*height*/) {
   BScrollBar* bar = scroll_view_->ScrollBar(BOrientation::Vertical);
 
-  float big;
-  float small;
+  float big = 0.0F;
+  float small = 0.0F;
   bar->GetSteps(&small, &big);
   big = static_cast<float>(
       static_cast<int32>(scroll_view_->Frame().Height() * .9));
@@ -390,7 +390,7 @@ void TransactionView::FrameResized(float /*width*/, float /*height*/) {
 }
 
 bool TransactionView::select_next() {
-  int32 index = list_view_->CurrentSelection();
+  const int32 index = list_view_->CurrentSelection();
   if (index < 0 || index >= list_view_->CountItems() - 1) {
     return false;
   }
@@ -400,7 +400,7 @@ bool TransactionView::select_next() {
 }
 
 bool TransactionView::select_previous() {
-  int32 index = list_view_->CurrentSelection();
+  const int32 index = list_view_->CurrentSelection();
   if (index <= 0) {
     return false;
   }
@@ -429,7 +429,7 @@ bool TransactionView::select_last() {
 
 int32 TransactionView::find_item_for_id(const uint32& id) {
   for (int32 i = 0; i < list_view_->CountItems(); i++) {
-    TransactionItem* item = (TransactionItem*)list_view_->ItemAt(i);
+    auto* item = (TransactionItem*)list_view_->ItemAt(i);
     if (item->get_id() == id) {
       return i;
     }
@@ -441,7 +441,7 @@ int32 TransactionView::find_index_for_date(const time_t& time,
                                            const char* payee) {
   // We need to find the appropriate index based on the date of
   // the transaction and insert it there
-  int32 count = list_view_->CountItems();
+  const int32 count = list_view_->CountItems();
 
   if (count < 0) {
     return 0;
@@ -449,7 +449,7 @@ int32 TransactionView::find_index_for_date(const time_t& time,
 
   int32 i = 0;
   while (i < count) {
-    TransactionItem* item = (TransactionItem*)list_view_->ItemAt(i);
+    auto* item = (TransactionItem*)list_view_->ItemAt(i);
 
     if (time < item->get_date() ||
         (time == item->get_date() && strcmp(payee, item->get_payee()) <= 0)) {
@@ -464,8 +464,7 @@ int32 TransactionView::find_index_for_date(const time_t& time,
 TransactionList::TransactionList()
     : BListView("TransactionList", BListViewType::SingleSelection,
                 BViewFlag::WillDraw | BViewFlag::Navigable |
-                    BViewFlag::FullUpdateOnResize),
-      showing_pop_up_menu_(false) {}
+                    BViewFlag::FullUpdateOnResize) {}
 
 TransactionList::~TransactionList() = default;
 
@@ -543,11 +542,11 @@ TransactionContext::~TransactionContext() {
 
 void TransactionView::calculate_period(int32 period, time_t& start,
                                        time_t& end) {
-  time_t now = time(nullptr);
-  struct tm tm_now = *localtime(&now);
+  const time_t now = time(nullptr);
+  struct tm const tm_now = *localtime(&now);
 
-  int year = tm_now.tm_year + 1900;  // tm_year is years since 1900
-  int month = tm_now.tm_mon + 1;     // tm_mon is months since January [0-11]
+  const int year = tm_now.tm_year + 1900;  // tm_year is years since 1900
+  const int month = tm_now.tm_mon + 1;  // tm_mon is months since January [0-11]
 
   // Initialize start and end times
   struct tm tm_start = {};
@@ -683,7 +682,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
       current_locale.string_to_currency(amount.c_str(), converted_amount);
       command += (!has_conditions ? " WHERE " : " AND ");
       std::string comp_symbol = "<=";
-      int32 moreless = message->GetInt32("moreless", 0);
+      const int32 moreless = message->GetInt32("moreless", 0);
       if (moreless != 0) {
         comp_symbol = moreless == 1 ? "=" : ">=";
       }
@@ -693,10 +692,10 @@ std::string TransactionView::generate_query_command(int32 account_id,
       has_conditions = true;
     }
 
-    int32 period = message->GetInt32("period", 0);
+    const int32 period = message->GetInt32("period", 0);
     if (period != 0) {
-      time_t period_start;
-      time_t period_end;
+      time_t period_start = 0;
+      time_t period_end = 0;
       // Calculate start and end timestamp for period
       calculate_period(period, period_start, period_end);
 

@@ -36,7 +36,7 @@ class StickyDrawButton : public ngui::BButton {
 
   //  void    MessageReceived(BMessage *msg);
 
-  int32 get_state() { return button_state_ ? 1 : 0; }
+  [[nodiscard]] int32 get_state() const { return (button_state_ != 0) ? 1 : 0; }
   void set_state(int32 value);
 
  private:

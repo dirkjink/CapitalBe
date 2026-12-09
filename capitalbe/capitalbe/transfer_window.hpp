@@ -46,14 +46,14 @@ class TransferWindow : public ngui::BWindow {
   void init_object(Account* src, Account* dest, const Fixed& amount);
   void handle_ok_button();
 
-  ngui::BTextControl* memo_;
-  DateBox* date_;
-  CurrencyBox* amount_;
+  ngui::BTextControl* memo_{};
+  DateBox* date_{};
+  CurrencyBox* amount_{};
 
-  ngui::BButton *cancel_, *ok_;
+  ngui::BButton *cancel_{}, *ok_{};
 
-  ngui::BStringView *from_label_, *to_label_;
-  ngui::BListView *source_list_, *dest_list_;
+  ngui::BStringView *from_label_{}, *to_label_{};
+  ngui::BListView *source_list_{}, *dest_list_{};
 
   ngui::BMessenger messenger_;
   ngui::BMessage message_;

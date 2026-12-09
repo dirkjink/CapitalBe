@@ -40,8 +40,7 @@ BFilterResult NavTextBoxFilter::key_filter(const int32& key, const int32& mod) {
 
 NavTextBox::NavTextBox(const char* name, const char* label, const char* text,
                        std::unique_ptr<BMessage> msg, BViewFlags flags)
-    : AutoTextControl(name, label, text, std::move(msg), flags),
-      filter_tab_(true) {
+    : AutoTextControl(name, label, text, std::move(msg), flags) {
   set_filter(std::make_unique<NavTextBoxFilter>(this));
 }
 

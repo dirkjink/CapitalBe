@@ -27,7 +27,7 @@ class CategoryButton : public ngui::BButton {
   void show_pop_up_menu();
 
   CategoryBox* category_box_;
-  bool showing_pop_up_menu_;
+  bool showing_pop_up_menu_{false};
 };
 
 class CategoryPopUp : public ngui::BPopUpMenu {

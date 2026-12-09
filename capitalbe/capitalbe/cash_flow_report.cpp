@@ -55,15 +55,16 @@ void ReportWindow::compute_cash_flow() {
     }
   }
   timelist.push_back(end_date_);
-  const int32 timecount = static_cast<int32>(timelist.size());
+  const auto timecount = static_cast<int32>(timelist.size());
 
   ReportGrid incomegrid(static_cast<uint32>(timecount - 1), 0);
   ReportGrid expensegrid(static_cast<uint32>(timecount - 1), 0);
   std::string longestname;
 
   for (int32 i = 0; i < category_list_->CountItems(); i++) {
-    BStringItem* catitem = (BStringItem*)category_list_->ItemAt(i);
-    if (!catitem || !catitem->IsSelected() || catitem->Text().empty()) {
+    auto* catitem = (BStringItem*)category_list_->ItemAt(i);
+    if ((catitem == nullptr) || !catitem->IsSelected() ||
+        catitem->Text().empty()) {
       continue;
     }
 
@@ -71,7 +72,7 @@ void ReportWindow::compute_cash_flow() {
       longestname = catitem->Text();
     }
 
-    std::string escaped = catitem->Text();
+    const std::string escaped = catitem->Text();
 
     CppSQLite3Query query;
 
@@ -79,7 +80,7 @@ void ReportWindow::compute_cash_flow() {
     std::string expcommand;
     int32 accountcount = 0;
 
-    int32 count = timecount - 1;
+    const int32 count = timecount - 1;
 
     // Add one row per category, prefill with "<emptyrow> so it
     // can be filtered out later
@@ -89,8 +90,10 @@ void ReportWindow::compute_cash_flow() {
     expensegrid.set_row_title(incomegrid.count_items() - 1, "<emptyrow>");
 
     for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-      time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
-      time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index) + 1];
+      const time_t subtotal_start =
+          timelist[static_cast<size_t>(subtotal_index)];
+      const time_t subtotal_end =
+          timelist[static_cast<size_t>(subtotal_index) + 1];
 
       accountcount = 0;
       command = expcommand = "";
@@ -98,8 +101,8 @@ void ReportWindow::compute_cash_flow() {
       CppSQLite3Buffer expcommand_buffer;
 
       for (int32 i = 0; i < account_list_->CountItems(); i++) {
-        AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
-        if (!item || !item->IsSelected()) {
+        auto* item = (AccountItem*)account_list_->ItemAt(i);
+        if ((item == nullptr) || !item->IsSelected()) {
           continue;
         }
 
@@ -108,7 +111,7 @@ void ReportWindow::compute_cash_flow() {
           expcommand += " UNION ALL ";
         }
 
-        std::string account =
+        const std::string account =
             "account_" + std::to_string(item->account->get_id());
         command_buffer.format(
             "SELECT SUM(amount) from %s WHERE category = %Q AND amount > "
@@ -198,7 +201,7 @@ void ReportWindow::compute_cash_flow() {
                             TruncationMode::End),
                         0);
 
-  int32 i;
+  int32 i = 0;
   for (i = 0; i < timecount - 1; i++) {
     char columntitle[128];
     struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
@@ -210,7 +213,7 @@ void ReportWindow::compute_cash_flow() {
       }
       case subtotal_quarter: {
         char year[10];
-        int quarternumber = (timestruct->tm_mon / 3) + 1;
+        const int quarternumber = (timestruct->tm_mon / 3) + 1;
         strftime(year, 10, "%Y", timestruct);
         snprintf(columntitle, sizeof(columntitle), "Q%d %s", quarternumber,
                  year);

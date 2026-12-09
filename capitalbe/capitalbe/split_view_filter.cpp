@@ -39,7 +39,7 @@ SplitViewFilter::SplitViewFilter(SplitView* checkview)
 SplitViewFilter::~SplitViewFilter() = default;
 
 BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
-  int32 mod = msg->GetInt32("modifiers", 0);
+  const int32 mod = msg->GetInt32("modifiers", 0);
   if (has_modifier(mod, BModifier::Command) ||
       has_modifier(mod, BModifier::Option)) {
     return BFilterResult::Dispatch;
@@ -48,19 +48,20 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   // NewGUI port: the focus view of the window (Haiku: *target)
   BView* v =
       view_->Window() != nullptr ? view_->Window()->CurrentFocus() : nullptr;
-  if (!v) {
+  if (v == nullptr) {
     return BFilterResult::Dispatch;
   }
 
-  BTextControl* text = dynamic_cast<BTextControl*>(v->Parent());
-  BButton* button = dynamic_cast<BButton*>(v);
-  if (!text && !button) {
+  auto* text = dynamic_cast<BTextControl*>(v->Parent());
+  auto* button = dynamic_cast<BButton*>(v);
+  if ((text == nullptr) && (button == nullptr)) {
     return BFilterResult::Dispatch;
   }
 
   // Haiku's "raw_char": the first byte of what the key types
   const std::string_view bytes = msg->GetString("bytes", "");
-  int32 rawchar = bytes.empty() ? 0 : static_cast<unsigned char>(bytes[0]);
+  const int32 rawchar =
+      bytes.empty() ? 0 : static_cast<unsigned char>(bytes[0]);
 
   if (rawchar == keys::kTab) {
     if (has_modifier(mod, BModifier::Shift)) {
@@ -82,7 +83,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   //      list is shown. When Enter is pressed from the split memo field, it is
   //      also as if the Enter button was pushed
   if (rawchar == keys::kEnter) {
-    if (button) {
+    if (button != nullptr) {
       if (button == view_->enter_) {
         (void)view_->messenger_.SendMessage(m_enter_transaction);
         return BFilterResult::Dispatch;
@@ -143,7 +144,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       return BFilterResult::Dispatch;
     }
     case keys::kSpace: {
-      if (button) {
+      if (button != nullptr) {
         return BFilterResult::Dispatch;
       }
       [[fallthrough]];
@@ -154,12 +155,12 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
 
   // NewGUI port: a focused button that is no text control's goes on (Haiku
   // dereferenced the NULL text control here)
-  if (!text) {
+  if (text == nullptr) {
     return BFilterResult::Dispatch;
   }
 
-  int32 start;
-  int32 end;
+  int32 start = 0;
+  int32 end = 0;
   text->TextView()->GetSelection(&start, &end);
 
   Account* acc = database.current_account();
@@ -192,7 +193,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       }
       default: {
         if (text == view_->split_amount_) {
-          std::string amount_disallowed(
+          const std::string amount_disallowed(
               "`~!@#$%^&*()_-+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
               "ZXCVBNM<>?qwertyuiopasdfghjklzxcvbnm");
           if (amount_disallowed.find(static_cast<char>(rawchar)) !=
@@ -220,7 +221,8 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
       std::string string(bytes);
       string.insert(0, text->Text());
 
-      std::string autocomplete = acc->autocomplete_category(string.c_str());
+      const std::string autocomplete =
+          acc->autocomplete_category(string.c_str());
 
       if (count_chars(autocomplete) > 0 &&
           autocomplete !=

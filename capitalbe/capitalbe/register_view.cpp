@@ -46,7 +46,8 @@ RegisterView::RegisterView(const char* name, int32 select)
   auto account_label =
       std::make_unique<BStringView>("accountlabel", B_TRANSLATE("Accounts"));
   account_label->SetFont(BFont::Bold());
-  account_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  account_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   //  fAccountView = new DragListView(r,"accountview");
   auto account_view = std::make_unique<AccountList>();
@@ -78,7 +79,8 @@ RegisterView::RegisterView(const char* name, int32 select)
       "transactionlabel", B_TRANSLATE("Transactions"));
   transactionlabel_ = transaction_label.get();
   transactionlabel_->SetFont(BFont::Bold());
-  transactionlabel_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  transactionlabel_->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto transaction_view = std::make_unique<TransactionView>();
   transaction_view_ = transaction_view.get();
@@ -176,7 +178,7 @@ void RegisterView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_account_settings: {
-      if (Window()) {
+      if (Window() != nullptr) {
         (void)Window()->PostMessage(m_show_account_settings);
       }
       break;
@@ -189,52 +191,53 @@ void RegisterView::MessageReceived(BMessage* msg) {
 }
 
 void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
-  if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_ACCOUNT) != 0U) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc = static_cast<Account*>(
+    auto* acc = static_cast<Account*>(
         const_cast<void*>(msg->GetPointer("item", nullptr)));
     if (acc == nullptr) {
       return;
     }
 
-    if (value & WATCH_CREATE) {
+    if ((value & WATCH_CREATE) != 0U) {
       account_view_->AddItem(std::make_unique<AccountListItem>(acc));
       if (account_view_->CountItems() == 1) {
         account_view_->Select(0);
       }
       acc->add_observer(this);
-    } else if (value & WATCH_DELETE) {
+    } else if ((value & WATCH_DELETE) != 0U) {
       // NewGUI port: the account has left the database when the
       // notification arrives, so its item is found by the account
       // (Haiku: gDatabase.IndexOf(acc))
       for (int32 i = 0; i < account_view_->CountItems(); i++) {
-        AccountListItem* listitem = (AccountListItem*)account_view_->ItemAt(i);
-        if (listitem && listitem->get_account() == acc) {
+        auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
+        if ((listitem != nullptr) && listitem->get_account() == acc) {
           account_view_->RemoveItem(i);
           break;
         }
       }
       account_view_->Select(0);
-    } else if (value & WATCH_CHANGE) {
+    } else if ((value & WATCH_CHANGE) != 0U) {
       for (int32 i = 0; i < account_view_->CountItems(); i++) {
-        AccountListItem* listitem = (AccountListItem*)account_view_->ItemAt(i);
-        if (listitem && listitem->get_account() == acc) {
+        auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
+        if ((listitem != nullptr) && listitem->get_account() == acc) {
           account_view_->InvalidateItem(i);
           break;
         }
       }
       check_view_->set_fields_enabled(!acc->is_closed());
     }
-  } else if (value & WATCH_TRANSACTION) {
-    if (value & WATCH_CREATE || value & WATCH_DELETE || value & WATCH_CHANGE) {
+  } else if ((value & WATCH_TRANSACTION) != 0U) {
+    if (((value & WATCH_CREATE) != 0U) || ((value & WATCH_DELETE) != 0U) ||
+        ((value & WATCH_CHANGE) != 0U)) {
       account_view_->Invalidate();
     }
-  } else if (value & WATCH_LOCALE) {
+  } else if ((value & WATCH_LOCALE) != 0U) {
     for (int32 i = 0; i < account_view_->CountItems(); i++) {
-      AccountListItem* listitem = (AccountListItem*)account_view_->ItemAt(i);
-      if (listitem) {
+      auto* listitem = (AccountListItem*)account_view_->ItemAt(i);
+      if (listitem != nullptr) {
         account_view_->InvalidateItem(i);
       }
     }
@@ -259,6 +262,6 @@ void RegisterView::set_check_fields(const TransactionData& data) {
   check_view_->set_fields(date.c_str(), data.type().type(), data.payee(),
                           amount.c_str(), data.name_at(0), data.memo_at(0));
 
-  BTextControl* date_box = (BTextControl*)check_view_->FindView("dateentry");
+  auto* date_box = (BTextControl*)check_view_->FindView("dateentry");
   date_box->TextView()->MakeFocus(true);
 }

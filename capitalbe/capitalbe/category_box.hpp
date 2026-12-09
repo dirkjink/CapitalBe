@@ -58,5 +58,5 @@ class CategoryBox : public AutoTextControl {
   std::string answered_category_;
   // sent when the user answered, see validate()
   std::unique_ptr<ngui::BMessage> retry_message_;
-  bool asking_;
+  bool asking_{false};
 };

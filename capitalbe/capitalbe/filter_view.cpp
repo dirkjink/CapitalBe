@@ -66,7 +66,7 @@ FilterView::FilterView(const char* name, BViewFlags flags)
   float maxwidth = 0;
   for (int32 i = 0; i < period_menu_->CountItems(); i++) {
     BMenuItem* item = period_menu_->ItemAt(i);
-    float labelwidth = StringWidth(item->Label());
+    const float labelwidth = StringWidth(item->Label());
     maxwidth = std::max(labelwidth, maxwidth);
   }
   maxwidth += StringWidth("XXXXXXX");
@@ -104,7 +104,8 @@ FilterView::FilterView(const char* name, BViewFlags flags)
 
   auto compare_field =
       std::make_unique<BMenuField>("compareField", "", std::move(compare_menu));
-  compare_field->SetExplicitSize(gfx::Size{StringWidth("≦") * 2, kSizeUnset});
+  compare_field->SetExplicitSize(
+      gfx::Size{.w = StringWidth("≦") * 2, .h = kSizeUnset});
 
   label = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
   label += ":";

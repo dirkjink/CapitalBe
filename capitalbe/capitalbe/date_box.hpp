@@ -27,13 +27,13 @@ class DateBox : public AutoTextControl {
                                    ngui::BViewFlag::Navigable);
 
   void set_date(const time_t& date) { current_date_ = date; }
-  time_t get_date() const { return current_date_; }
+  [[nodiscard]] time_t get_date() const { return current_date_; }
   bool validate(const bool& alert = true);
   void use_tab_filtering(const bool& value) { filter_tab_ = value; }
-  bool is_tab_filtering() const { return filter_tab_; }
+  [[nodiscard]] bool is_tab_filtering() const { return filter_tab_; }
 
  private:
   friend DateBoxFilter;
   time_t current_date_;
-  bool filter_tab_;
+  bool filter_tab_{true};
 };

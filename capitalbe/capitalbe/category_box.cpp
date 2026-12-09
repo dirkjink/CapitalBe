@@ -63,17 +63,17 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
   }
 
   Account* acc = database.current_account();
-  if (!acc) {
+  if (acc == nullptr) {
     return BFilterResult::Dispatch;
   }
 
-  int32 start;
-  int32 end;
+  int32 start = 0;
+  int32 end = 0;
   text_control()->TextView()->GetSelection(&start, &end);
   if (end == text_control()->TextLength()) {
     text_control()->TextView()->Delete(start, end);
     std::string string(get_current_message()->GetString("bytes", ""));
-    int32 char_length = (int32)string.size();
+    const auto char_length = (int32)string.size();
 
     string.insert(0, text_control()->Text());
 
@@ -94,14 +94,13 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
 
 CategoryBox::CategoryBox(const char* name, const char* label, const char* text,
                          std::unique_ptr<BMessage> msg, BViewFlags flags)
-    : AutoTextControl(name, label, text, std::move(msg), flags),
-      asking_(false) {
+    : AutoTextControl(name, label, text, std::move(msg), flags) {
   set_filter(std::make_unique<CategoryBoxFilter>(this));
   set_character_limit(32);
 }
 
 bool CategoryBox::validate(std::unique_ptr<BMessage> retry) {
-  std::string category(Text());
+  const std::string category(Text());
 
   // NewGUI port: the user chose the type of this text in the alert
   if (!answered_category_.empty() && category == answered_category_) {
@@ -137,7 +136,7 @@ bool CategoryBox::validate(std::unique_ptr<BMessage> retry) {
   }
 
   SetText(category);
-  bool success = set_type_from_category(category);
+  const bool success = set_type_from_category(category);
 
   return success;
 }
@@ -155,8 +154,8 @@ void CategoryBox::MessageReceived(BMessage* message) {
 
   // the answer to ask_for_type(): Income, Expenses or Cancel
   asking_ = false;
-  int32 value = message->GetInt32("which", 2);
-  std::unique_ptr<BMessage> retry = std::move(retry_message_);
+  const int32 value = message->GetInt32("which", 2);
+  const std::unique_ptr<BMessage> retry = std::move(retry_message_);
   if (value != 0 && value != 1) {
     return;
   }
@@ -181,8 +180,9 @@ bool CategoryBox::set_type_from_category(const std::string& category) {
 
   bool category_exists = false;
   while (!query.eof()) {
-    CategoryType type = (CategoryType)query.get_int_field(1);
-    std::string name = deescape_illegal_characters(query.get_string_field(0));
+    const auto type = (CategoryType)query.get_int_field(1);
+    const std::string name =
+        deescape_illegal_characters(query.get_string_field(0));
 
     if (i_compare(name, category) == 0) {
       type == expenses ? type_ = "ATM" : type_ = "DEP";

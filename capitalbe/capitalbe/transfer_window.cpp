@@ -49,8 +49,9 @@ using namespace ngui;
 // NewGUI port: no B_NOT_MINIMIZABLE; B_CLOSE_ON_ESCAPE is a shortcut
 // (init_object())
 TransferWindow::TransferWindow(BMessenger target)
-    : BWindow(gfx::Rect{0, 0, 401, 351}, B_TRANSLATE("Add account transfer"),
-              BWindowLook::Titled, BWindowFeel::ModalApp,
+    : BWindow(gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 401, .y1 = 351},
+              B_TRANSLATE("Add account transfer"), BWindowLook::Titled,
+              BWindowFeel::ModalApp,
               BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
       messenger_(std::move(target)),
       message_(M_CREATE_TRANSFER) {
@@ -59,8 +60,9 @@ TransferWindow::TransferWindow(BMessenger target)
 
 TransferWindow::TransferWindow(BMessenger target, Account* src, Account* dest,
                                const Fixed& amount)
-    : BWindow(gfx::Rect{0, 0, 401, 351}, B_TRANSLATE("Edit transfer"),
-              BWindowLook::Titled, BWindowFeel::ModalApp,
+    : BWindow(gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 401, .y1 = 351},
+              B_TRANSLATE("Edit transfer"), BWindowLook::Titled,
+              BWindowFeel::ModalApp,
               BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
       messenger_(std::move(target)) {
   init_object(src, dest, amount);
@@ -79,12 +81,14 @@ void TransferWindow::init_object(Account* src, Account* dest,
   auto from_label =
       std::make_unique<BStringView>("fromlabel", B_TRANSLATE("From account:"));
   from_label_ = from_label.get();
-  from_label_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  from_label_->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto to_label =
       std::make_unique<BStringView>("tolabel", B_TRANSLATE("To account:"));
   to_label_ = to_label.get();
-  to_label_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  to_label_->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto help_button = std::make_unique<HelpButton>("start.html", "#transfer");
 
@@ -116,15 +120,16 @@ void TransferWindow::init_object(Account* src, Account* dest,
 
   auto date_label =
       std::make_unique<BStringView>("datelabel", B_TRANSLATE("Date:"));
-  date_label->SetExplicitMinSize(gfx::Size{
-      BFont::Plain().StringWidth(B_TRANSLATE("Date:")) + 10, kSizeUnset});
+  date_label->SetExplicitMinSize(
+      gfx::Size{.w = BFont::Plain().StringWidth(B_TRANSLATE("Date:")) + 10,
+                .h = kSizeUnset});
   auto date_box = std::make_unique<DateBox>("datebox", nullptr, "", nullptr);
   date_ = date_box.get();
   //  fDate->SetEscapeCancel(true);
 
   auto calendar_button = std::make_unique<CalendarButton>(date_);
 
-  if (src && dest) {
+  if ((src != nullptr) && (dest != nullptr)) {
     std::string datestr;
     default_locale.date_to_string(date_->get_date(), datestr);
     date_->SetText(datestr);
@@ -150,7 +155,7 @@ void TransferWindow::init_object(Account* src, Account* dest,
   int32 current = -1;
   for (int32 i = 0; i < database.count_accounts(); i++) {
     Account* acc = database.account_at(i);
-    if (acc && !acc->is_closed()) {
+    if ((acc != nullptr) && !acc->is_closed()) {
       source_list_->AddItem(std::make_unique<AccountListItem>(acc));
       dest_list_->AddItem(std::make_unique<AccountListItem>(acc));
       if (acc == database.current_account()) {
@@ -230,8 +235,8 @@ void TransferWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case M_SOURCE_SELECTED: {
       for (int32 i = 0; i < dest_list_->CountItems(); i++) {
-        AccountListItem* item = (AccountListItem*)dest_list_->ItemAt(i);
-        if (item && !item->IsEnabled()) {
+        auto* item = (AccountListItem*)dest_list_->ItemAt(i);
+        if ((item != nullptr) && !item->IsEnabled()) {
           item->SetEnabled(true);
           dest_list_->InvalidateItem(i);
         }
@@ -283,15 +288,15 @@ void TransferWindow::MessageReceived(BMessage* msg) {
         break;
       }
 
-      AccountListItem* sitem = (AccountListItem*)source_list_->ItemAt(
+      auto* sitem = (AccountListItem*)source_list_->ItemAt(
           source_list_->CurrentSelection());
-      if (!sitem) {
+      if (sitem == nullptr) {
         break;
       }
 
-      AccountListItem* ditem =
+      auto* ditem =
           (AccountListItem*)dest_list_->ItemAt(dest_list_->CurrentSelection());
-      if (!ditem) {
+      if (ditem == nullptr) {
         break;
       }
 
@@ -326,9 +331,9 @@ void TransferWindow::MessageReceived(BMessage* msg) {
 
 void TransferWindow::handle_ok_button() {
   if (source_list_->CurrentSelection() >= 0) {
-    AccountListItem* item =
+    auto* item =
         (AccountListItem*)dest_list_->ItemAt(dest_list_->CurrentSelection());
-    if (item && item->IsEnabled()) {
+    if ((item != nullptr) && item->IsEnabled()) {
       ok_->SetEnabled(true);
       return;
     }

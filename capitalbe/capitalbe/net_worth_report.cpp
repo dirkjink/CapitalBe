@@ -56,14 +56,14 @@ void ReportWindow::compute_net_worth() {
     }
   }
   timelist.push_back(end_date_);
-  const int32 timecount = static_cast<int32>(timelist.size());
+  const auto timecount = static_cast<int32>(timelist.size());
 
   ReportGrid accountgrid(1, static_cast<uint32>(timecount));
   std::string longestname(B_TRANSLATE("Total worth"));
   int longestnamelength = count_chars(longestname);
 
   for (int32 subtotal_index = 0; subtotal_index < timecount; subtotal_index++) {
-    time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
+    const time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
 
     std::string datestring;
     default_locale.date_to_string(subtotal_start, datestring);
@@ -71,7 +71,7 @@ void ReportWindow::compute_net_worth() {
 
     // NewGUI port: measures the row title (the original measured an
     // uninitialized buffer)
-    int length = count_chars(datestring);
+    const int length = count_chars(datestring);
     if (length > longestnamelength) {
       longestname = datestring;
       longestnamelength = length;
@@ -80,8 +80,8 @@ void ReportWindow::compute_net_worth() {
     Fixed accounttotal;
 
     for (int32 i = 0; i < account_list_->CountItems(); i++) {
-      AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
-      if (!item) {
+      auto* item = (AccountItem*)account_list_->ItemAt(i);
+      if (item == nullptr) {
         continue;
       }
 

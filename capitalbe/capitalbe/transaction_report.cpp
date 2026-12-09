@@ -120,10 +120,11 @@ void ReportWindow::compute_transactions() {
   float maxcategory =
       grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
 
-  int32 count = static_cast<int32>(timelist.size()) - 1;
+  const int32 count = static_cast<int32>(timelist.size()) - 1;
   for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-    time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
-    time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index) + 1];
+    const time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
+    const time_t subtotal_end =
+        timelist[static_cast<size_t>(subtotal_index) + 1];
 
     BRow* row = add_row();
 
@@ -142,8 +143,8 @@ void ReportWindow::compute_transactions() {
 
     int32 accountcount = 0;
     for (int32 i = 0; i < account_list_->CountItems(); i++) {
-      AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
-      if (!item || !item->IsSelected()) {
+      auto* item = (AccountItem*)account_list_->ItemAt(i);
+      if ((item == nullptr) || !item->IsSelected()) {
         continue;
       }
 
@@ -199,7 +200,7 @@ void ReportWindow::compute_transactions() {
         row->SetField(std::make_unique<BStringField>(tempstr), 3);
 
         // amount
-        Fixed f(query.get_int64_field(3), true);
+        const Fixed f(query.get_int64_field(3), true);
         current_locale.currency_to_string(f.absolute_value(), tempstr);
         row->SetField(std::make_unique<BStringField>(tempstr), 4);
 

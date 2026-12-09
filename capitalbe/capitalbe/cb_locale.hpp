@@ -35,13 +35,19 @@ class Locale {
   void number_to_currency(const Fixed& number, std::string& string);
 
   void set_currency_symbol(const char* symbol);
-  const char* currency_symbol() const { return currency_symbol_.c_str(); }
+  [[nodiscard]] const char* currency_symbol() const {
+    return currency_symbol_.c_str();
+  }
 
   void set_currency_symbol_prefix(const bool& value);
-  bool is_currency_symbol_prefix() const { return prefix_symbol_; }
+  [[nodiscard]] bool is_currency_symbol_prefix() const {
+    return prefix_symbol_;
+  }
 
   void set_currency_decimal_place(uint8 place);
-  uint8 currency_decimal_place() const { return currency_decimal_place_; }
+  [[nodiscard]] uint8 currency_decimal_place() const {
+    return currency_decimal_place_;
+  }
 
  private:
   friend class CapitalBeParser;
@@ -49,8 +55,8 @@ class Locale {
   void set_defaults();
 
   std::string currency_symbol_;
-  bool prefix_symbol_;
-  uint8 currency_decimal_place_;
+  bool prefix_symbol_{};
+  uint8 currency_decimal_place_{};
 };
 
 // NewGUI port: Haiku's BNumberFormat::FormatMonetary(), which NewGUI lacks.

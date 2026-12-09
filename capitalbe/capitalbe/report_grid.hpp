@@ -28,15 +28,17 @@ class ReportGrid {
 
   void add_item(const int32& index = -1);
   void remove_item(const int32& index);
-  int32 count_items() const { return static_cast<int32>(list_.size()); }
+  [[nodiscard]] int32 count_items() const {
+    return static_cast<int32>(list_.size());
+  }
 
   void make_empty();
   void sort();
 
   void print_to_stream();
 
-  uint32 width() const { return width_; }
-  uint32 height() const { return (uint32)list_.size(); }
+  [[nodiscard]] uint32 width() const { return width_; }
+  [[nodiscard]] uint32 height() const { return (uint32)list_.size(); }
 
  private:
   class GridRecord {
@@ -44,7 +46,7 @@ class ReportGrid {
     GridRecord(const uint32& size, const char* title = nullptr);
     ~GridRecord();
 
-    const char* title() const { return title_.c_str(); }
+    [[nodiscard]] const char* title() const { return title_.c_str(); }
 
     void set_title(const char* title) {
       title_ = title != nullptr ? title : "";
@@ -61,7 +63,7 @@ class ReportGrid {
   static bool compare_gridrecord(const std::unique_ptr<GridRecord>& item1,
                                  const std::unique_ptr<GridRecord>& item2);
 
-  GridRecord* record_at(const int32& index) const;
+  [[nodiscard]] GridRecord* record_at(const int32& index) const;
 
   std::vector<std::unique_ptr<GridRecord>> list_;
   uint32 width_;

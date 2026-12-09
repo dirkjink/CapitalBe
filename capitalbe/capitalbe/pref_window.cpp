@@ -96,7 +96,7 @@ void PrefWindow::MessageReceived(BMessage* msg) {
 CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale,
                                    BViewFlags flags)
     : BView(name, flags), sample_amount_((long)12345678, true) {
-  if (locale) {
+  if (locale != nullptr) {
     locale_ = *locale;
   } else {
     locale_ = default_locale;
@@ -211,13 +211,13 @@ NegativeNumberView::NegativeNumberView(const char* name, gfx::Color neg_color)
 
   // Color picker
   auto color_picker = std::make_unique<BColorControl>(
-      gfx::Point{0, 0}, BColorControlLayout::Cells32x8, 8.0, "colorpicker",
-      std::make_unique<BMessage>(m_update_color));
+      gfx::Point{.x = 0, .y = 0}, BColorControlLayout::Cells32x8, 8.0,
+      "colorpicker", std::make_unique<BMessage>(m_update_color));
   color_picker_ = color_picker.get();
   color_picker_->SetValue(neg_color);
 
   // Preview of the colored text on different background colors
-  Fixed sample((long)-12345678, true);
+  const Fixed sample((long)-12345678, true);
   std::string negative_amount;
   default_locale.currency_to_string(sample, negative_amount);
 
@@ -295,8 +295,8 @@ void NegativeNumberView::update_color(gfx::Color color) {
   unselected_preview_->SetFontAndColor(&plain, kFontAll, &color);
   selected_preview_->SetFontAndColor(&plain, kFontAll, &color);
 
-  float tint =
+  const float tint =
       get_muted_tint(ui_color(BColorWhich::ListBackground), cb_muted_text);
-  gfx::Color closed = TintColor(color, tint);
+  const gfx::Color closed = TintColor(color, tint);
   closed_preview_->SetFontAndColor(&plain, kFontAll, &closed);
 }

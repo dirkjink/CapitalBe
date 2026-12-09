@@ -51,7 +51,7 @@ class AutoTextControl : public ngui::BTextControl {
   AutoTextControlFilter* get_filter() { return filter_.get(); }
 
   void set_character_limit(const uint32& limit);
-  uint32 get_character_limit(const uint32& limit);
+  [[nodiscard]] uint32 get_character_limit(const uint32& limit) const;
 
  private:
   friend class AutoTextControlFilter;
@@ -61,8 +61,8 @@ class AutoTextControl : public ngui::BTextControl {
 
   std::unique_ptr<AutoTextControlFilter> filter_;
   // the window's common filter that hands key-down messages to filter_
-  ngui::BMessageFilter* window_filter_;
-  uint32 char_limit_;
+  ngui::BMessageFilter* window_filter_{nullptr};
+  uint32 char_limit_{0};
 };
 
 /*
@@ -86,7 +86,7 @@ class AutoTextControlFilter : public ngui::BMessageFilter {
                              ngui::BHandler** target) override;
   virtual ngui::BFilterResult key_filter(const int32& key, const int32& mod);
 
-  AutoTextControl* text_control() const { return box_; }
+  [[nodiscard]] AutoTextControl* text_control() const { return box_; }
 
   ngui::BMessage* get_current_message() { return current_message_; }
 
@@ -96,6 +96,6 @@ class AutoTextControlFilter : public ngui::BMessageFilter {
 
  private:
   AutoTextControl* box_;
-  ngui::BMessage* current_message_;
+  ngui::BMessage* current_message_{nullptr};
   std::unique_ptr<ngui::BMessenger> messenger_;
 };

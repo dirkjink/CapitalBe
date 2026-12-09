@@ -34,11 +34,11 @@ class TransactionType {
   TransactionType(const char* data) { set_type(data); }
 
   void set_type(const char* data);
-  const char* type() const { return type_data_.c_str(); }
-  uint8 type_code() const { return type_code_; }
+  [[nodiscard]] const char* type() const { return type_data_.c_str(); }
+  [[nodiscard]] uint8 type_code() const { return type_code_; }
 
  private:
-  uint8 type_code_;
+  uint8 type_code_{};
   std::string type_data_;
 };
 
@@ -47,8 +47,8 @@ class Transaction {
   Transaction();
 
   void set_id(const time_t& id) { id_ = id; }
-  time_t get_id() const { return id_; }
+  [[nodiscard]] time_t get_id() const { return id_; }
 
  private:
-  std::int64_t id_;
+  std::int64_t id_{0};
 };

@@ -112,7 +112,7 @@ const std::filesystem::path& template_ledger() {
     database.add_budget_entry(
         BudgetEntry("Food", Fixed(300), budget_monthly, true));
 
-    TransactionData rent =
+    const TransactionData rent =
         make_transaction(checking, "Landlord", -80000, "Rent", 1700400000);
     ScheduledTransData scheduled(rent, scheduled_monthly, 0);
     scheduled.set_next_due_date(
@@ -150,7 +150,7 @@ int authorize(void* /*unused*/, int action, const char* argument1,
 }
 
 int stop_long_statements(void* steps) {
-  return ++*static_cast<int*>(steps) > 1000;
+  return static_cast<int>(++*static_cast<int*>(steps) > 1000);
 }
 
 // Applies each line of \a text as SQL to the ledger at \a path; errors are

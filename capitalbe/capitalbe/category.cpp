@@ -6,17 +6,16 @@
  *  darkwyrm (Jon Yoder)
  *  dospuntos (Johan Wagenheim)
  */
+#include <algorithm>
 #include <capitalbe/category.hpp>
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
-
-#include <algorithm>
 
 #include <cstdio>
 #include <cstdlib>
 
 Category::Category(const char* string, const Fixed& fixed, const char* memo) {
-  if (string) {
+  if (string != nullptr) {
     list_.push_back(std::make_unique<CatItem>(string, fixed, memo));
   }
 }
@@ -24,7 +23,7 @@ Category::Category(const char* string, const Fixed& fixed, const char* memo) {
 Category::Category(const Category& from) {
   for (int32 i = 0; i < from.count_items(); i++) {
     CatItem* item = from.item_at(i);
-    if (item) {
+    if (item != nullptr) {
       list_.push_back(std::make_unique<CatItem>(*item));
     }
   }
@@ -43,7 +42,7 @@ Category::CatItem* Category::item_at(const int32& index) const {
 void Category::set_name_at(const int32& index, const char* string) {
   CatItem* item = item_at(index);
 
-  if (item) {
+  if (item != nullptr) {
     item->string = string != nullptr ? string : "";
   }
 }
@@ -51,7 +50,7 @@ void Category::set_name_at(const int32& index, const char* string) {
 void Category::set_amount_at(const int32& index, const Fixed& fixed) {
   CatItem* item = item_at(index);
 
-  if (item) {
+  if (item != nullptr) {
     item->amount = fixed;
   }
 }
@@ -59,7 +58,7 @@ void Category::set_amount_at(const int32& index, const Fixed& fixed) {
 void Category::set_memo_at(const int32& index, const char* string) {
   CatItem* item = item_at(index);
 
-  if (item) {
+  if (item != nullptr) {
     item->memo = string != nullptr ? string : "";
   }
 }
@@ -67,29 +66,29 @@ void Category::set_memo_at(const int32& index, const char* string) {
 const char* Category::name_at(const int32& index) const {
   CatItem* item = item_at(index);
 
-  return item ? item->string.c_str() : nullptr;
+  return (item != nullptr) ? item->string.c_str() : nullptr;
 }
 
 Fixed Category::amount_at(const int32& index) const {
   CatItem* item = item_at(index);
 
-  return item ? item->amount : Fixed(0);
+  return (item != nullptr) ? item->amount : Fixed(0);
 }
 
 const char* Category::memo_at(const int32& index) const {
   CatItem* item = item_at(index);
 
-  return item ? item->memo.c_str() : nullptr;
+  return (item != nullptr) ? item->memo.c_str() : nullptr;
 }
 
 bool Category::add_item(const char* name, const Fixed& amount,
                         const char* memo) {
-  if (!name) {
+  if (name == nullptr) {
     return false;
   }
 
   CatItem* item = item_at(0);
-  if (item) {
+  if (item != nullptr) {
     if (count_chars(item->string) == 0) {
       list_.erase(list_.begin());
     }
@@ -101,7 +100,7 @@ bool Category::add_item(const char* name, const Fixed& amount,
 
 bool Category::has_item(const char* name) {
   // Prevent duplicates
-  if (!name) {
+  if (name == nullptr) {
     return false;
   }
 
@@ -115,7 +114,7 @@ bool Category::has_item(const char* name) {
 }
 
 bool Category::remove_item(const char* name) {
-  if (!name) {
+  if (name == nullptr) {
     return false;
   }
 
@@ -189,22 +188,21 @@ Category& Category::operator=(const Category& from) {
 void Category::make_empty() { list_.clear(); }
 
 void Category::sort() {
-  std::stable_sort(list_.begin(), list_.end(),
-                   [](const std::unique_ptr<CatItem>& item1,
-                      const std::unique_ptr<CatItem>& item2) {
-                     return compare_cat_item(item1.get(), item2.get()) < 0;
-                   });
+  std::ranges::stable_sort(list_, [](const std::unique_ptr<CatItem>& item1,
+                                     const std::unique_ptr<CatItem>& item2) {
+    return compare_cat_item(item1.get(), item2.get()) < 0;
+  });
 }
 
 int Category::compare_cat_item(const CatItem* item1, const CatItem* item2) {
-  if (!item1) {
-    if (item2) {
+  if (item1 == nullptr) {
+    if (item2 != nullptr) {
       return 1;
     }
     return 0;
   }
-  if (!item2) {
-    if (item1) {
+  if (item2 == nullptr) {
+    if (item1 != nullptr) {
       return -1;
     }
     return 0;

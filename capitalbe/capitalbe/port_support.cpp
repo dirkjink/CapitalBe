@@ -2,6 +2,7 @@
  * Copyright 2026. All rights reserved.
  * Distributed under the terms of the MIT license.
  */
+#include <algorithm>
 #include <capitalbe/port_support.hpp>
 
 #include <chrono>
@@ -78,17 +79,17 @@ void remove_first(std::string& string, std::string_view what) {
 
 std::string to_lower(std::string_view string) {
   std::string result(string);
-  std::transform(
-      result.begin(), result.end(), result.begin(),
-      [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  std::ranges::transform(result, result.begin(), [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+  });
   return result;
 }
 
 std::string to_upper(std::string_view string) {
   std::string result(string);
-  std::transform(
-      result.begin(), result.end(), result.begin(),
-      [](unsigned char c) { return static_cast<char>(std::toupper(c)); });
+  std::ranges::transform(result, result.begin(), [](unsigned char c) {
+    return static_cast<char>(std::toupper(c));
+  });
   return result;
 }
 

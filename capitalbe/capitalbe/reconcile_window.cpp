@@ -56,14 +56,14 @@ enum {
 
 ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
     : BWindow(frame, "", BWindowLook::Titled, BWindowFeel::Normal,
-              BWindowFlag::NotZoomable) {
+              BWindowFlag::NotZoomable),
+      current_date_(get_current_date()) {
   std::string temp;
-  current_date_ = get_current_date();
 
   // NewGUI port: notifications arrive as messages on this window's thread
   set_notify_target(this);
 
-  if (account) {
+  if (account != nullptr) {
     temp = B_TRANSLATE("Reconcile:");
     temp += " ";
     temp += account->name();
@@ -157,9 +157,10 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
   auto dep_label = std::make_unique<BStringView>("deplabel", temp);
   dep_label_ = dep_label.get();
   dep_label_->SetAlignment(BHorizontalAlignment::Center);
-  dep_label_->SetExplicitSize(gfx::Size{
-      plain_font.StringWidth(temp) + plain_font.StringWidth("100.00.000,00"),
-      kSizeUnset});
+  dep_label_->SetExplicitSize(
+      gfx::Size{.w = plain_font.StringWidth(temp) +
+                     plain_font.StringWidth("100.00.000,00"),
+                .h = kSizeUnset});
 
   current_locale.currency_to_string(charge_total_, total);
   temp = B_TRANSLATE("Total charges:");
@@ -167,9 +168,10 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
   auto charge_label = std::make_unique<BStringView>("chargelabel", temp);
   charge_label_ = charge_label.get();
   charge_label_->SetAlignment(BHorizontalAlignment::Center);
-  charge_label_->SetExplicitSize(gfx::Size{
-      plain_font.StringWidth(temp) + plain_font.StringWidth("100.000.000,00"),
-      kSizeUnset});
+  charge_label_->SetExplicitSize(
+      gfx::Size{.w = plain_font.StringWidth(temp) +
+                     plain_font.StringWidth("100.000.000,00"),
+                .h = kSizeUnset});
 
   auto reconcile =
       std::make_unique<BButton>("reconcile", B_TRANSLATE("Reconcile"),
@@ -272,8 +274,8 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     return;
   }
 
-  int32 index;
-  ReconcileItem* selection;
+  int32 index = 0;
+  ReconcileItem* selection = nullptr;
   std::string label;
   std::string temp;
 
@@ -310,8 +312,8 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     case m_reconcile: {
       apply_charges_and_interest();
 
-      int32 i;
-      ReconcileItem* item;
+      int32 i = 0;
+      ReconcileItem* item = nullptr;
       for (i = 0; i < deposit_list_->CountItems(); i++) {
         item = (ReconcileItem*)deposit_list_->ItemAt(i);
         if (item->is_reconciled()) {
@@ -326,14 +328,14 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
         }
       }
 
-      BMessage notify;
+      const BMessage notify;
       account_->notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
       (void)PostMessage(kQuitRequested);
       break;
     }
     case m_reset: {
-      int32 i;
-      ReconcileItem* item;
+      int32 i = 0;
+      ReconcileItem* item = nullptr;
       for (i = 0; i < deposit_list_->CountItems(); i++) {
         item = (ReconcileItem*)deposit_list_->ItemAt(i);
         if (item->is_reconciled()) {
@@ -354,7 +356,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     case m_toggle_deposit: {
       index = deposit_list_->CurrentSelection();
       selection = (ReconcileItem*)deposit_list_->ItemAt(index);
-      if (selection) {
+      if (selection != nullptr) {
         if (selection->is_reconciled()) {
           selection->set_reconciled(false);
           deposit_total_ -= selection->get_transaction()->amount();
@@ -385,7 +387,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     case m_toggle_charge: {
       index = charge_list_->CurrentSelection();
       selection = (ReconcileItem*)charge_list_->ItemAt(index);
-      if (selection) {
+      if (selection != nullptr) {
         if (selection->is_reconciled()) {
           selection->set_reconciled(false);
           charge_total_ += selection->get_transaction()->amount();
@@ -447,7 +449,7 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     }
     case m_autoreconcile: {
       auto_reconcile();
-      BMessage notify;
+      const BMessage notify;
       account_->notify(WATCH_REDRAW | WATCH_ACCOUNT, &notify);
 
       break;
@@ -464,7 +466,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
   // This should prevent a rather spectacular slowdown if the user decides to
   // import some accounts while reconciling. Bizarre and unthinkable, but people
   // is people. :P
-  if (value & WATCH_MASS_EDIT) {
+  if ((value & WATCH_MASS_EDIT) != 0U) {
     if (is_watching(WATCH_TRANSACTION)) {
       remove_watch(WATCH_ALL);
       add_watch(WATCH_MASS_EDIT);
@@ -476,26 +478,26 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
   }
 
   Account* acc = nullptr;
-  if ((value & WATCH_ACCOUNT) && (value & WATCH_DELETE)) {
+  if (((value & WATCH_ACCOUNT) != 0U) && ((value & WATCH_DELETE) != 0U)) {
     if (auto item = msg->FindPointer("item"); item.has_value()) {
       acc = static_cast<Account*>(const_cast<void*>(*item));
       if (acc == account_) {
         (void)PostMessage(kQuitRequested);
       }
     }
-  } else if (value & WATCH_TRANSACTION) {
-    if (value & WATCH_DELETE) {
+  } else if ((value & WATCH_TRANSACTION) != 0U) {
+    if ((value & WATCH_DELETE) != 0U) {
       if (auto found_id = msg->FindInt32("id"); found_id.has_value()) {
-        uint32 id = static_cast<uint32>(*found_id);
-        ReconcileItem* deleteditem;
-        BListView* itemlist;
+        const auto id = static_cast<uint32>(*found_id);
+        ReconcileItem* deleteditem = nullptr;
+        BListView* itemlist = nullptr;
 
         deleteditem = find_item_for_id(deposit_list_, id);
-        if (deleteditem) {
+        if (deleteditem != nullptr) {
           itemlist = deposit_list_;
         } else {
           deleteditem = find_item_for_id(charge_list_, id);
-          if (deleteditem) {
+          if (deleteditem != nullptr) {
             itemlist = charge_list_;
           } else {
             show_bug("No list for ID in ReconcileWindow::HandleNotify");
@@ -506,7 +508,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
         // the list gives the item back; dropping it deletes it
         (void)itemlist->RemoveItem(deleteditem);
       }
-    } else if (value & WATCH_CREATE) {
+    } else if ((value & WATCH_CREATE) != 0U) {
       auto accountid = msg->FindInt32("accountid");
       if (!accountid.has_value() ||
           static_cast<uint32>(*accountid) != account_->get_id()) {
@@ -570,8 +572,8 @@ bool ReconcileWindow::auto_reconcile() {
   // If not, we can tell the user that it failed and the conditions under which
   // it works.
   time_t statdate = 0;
-  int32 i;
-  ReconcileItem* item;
+  int32 i = 0;
+  ReconcileItem* item = nullptr;
   const std::string date(date_->Text());
   const std::string charges(charges_->Text());
   const std::string interests(interest_->Text());
@@ -588,7 +590,7 @@ bool ReconcileWindow::auto_reconcile() {
 
   Fixed dep;
   Fixed chrg;
-  Fixed chk;
+  const Fixed chk;
   Fixed bankchrg;
   Fixed interest;
   std::vector<ReconcileItem*> list;
@@ -669,7 +671,7 @@ bool ReconcileWindow::auto_reconcile() {
 ReconcileItem* ReconcileWindow::find_item_for_id(BListView* target,
                                                  const uint32& id) {
   for (int32 i = 0; i < target->CountItems(); i++) {
-    ReconcileItem* temp = (ReconcileItem*)target->ItemAt(i);
+    auto* temp = (ReconcileItem*)target->ItemAt(i);
     if (temp->get_transaction()->get_id() == id) {
       return temp;
     }
@@ -682,7 +684,7 @@ void ReconcileWindow::insert_transaction_item(
   TransactionData* itemdata = item->get_transaction();
 
   for (int32 i = 0; i < target->CountItems(); i++) {
-    ReconcileItem* temp = (ReconcileItem*)target->ItemAt(i);
+    auto* temp = (ReconcileItem*)target->ItemAt(i);
     TransactionData* tempdata = temp->get_transaction();
 
     if (itemdata->date() < tempdata->date() ||
@@ -701,7 +703,7 @@ void add_reconcile_items(const TransactionData& data, void* ptr) {
     return;
   }
 
-  ReconcileWindow* win = (ReconcileWindow*)ptr;
+  auto* win = (ReconcileWindow*)ptr;
 
   switch (data.type().type_code()) {
     case trans_dep: {

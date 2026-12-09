@@ -89,7 +89,7 @@ void ReportWindow::compute_budget() {
   // budget period. A category budgeted in quarterly periods should not be
   // arbitrarily divided up by 3 for a monthly display -- it should be displayed
   // only at the beginning of each quarter. Yuck.
-  int32 count = static_cast<int32>(timelist.size()) - 1;
+  const int32 count = static_cast<int32>(timelist.size()) - 1;
 
   // Just in case I missed it somewhere else. Otherwise, this will crash rather
   // spectacularly.
@@ -108,7 +108,7 @@ void ReportWindow::compute_budget() {
                             maxwidths[0], 10, 300, TruncationMode::End),
                         0);
 
-  int32 i;
+  int32 i = 0;
   for (i = 0; i < count; i++) {
     char columntitle[128];
     struct tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
@@ -120,7 +120,7 @@ void ReportWindow::compute_budget() {
       }
       case subtotal_quarter: {
         char year[10];
-        int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
+        const int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
         strftime(year, 10, "%Y", timestruct);
         snprintf(columntitle, sizeof(columntitle), "Q%d %s", quarternumber,
                  year);
@@ -146,7 +146,7 @@ void ReportWindow::compute_budget() {
   }
 
   // Later this will iterate over all items in the category list
-  BStringItem* stringitem = (BStringItem*)category_list_->ItemAt(0);
+  auto* stringitem = (BStringItem*)category_list_->ItemAt(0);
   if (stringitem == nullptr) {
     return;
   }
@@ -172,8 +172,8 @@ void ReportWindow::compute_budget() {
   CppSQLite3Buffer buf_sql;
   int32 accountcount = 0;
   for (i = 0; i < account_list_->CountItems(); i++) {
-    AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
-    if (!item || !item->IsSelected()) {
+    auto* item = (AccountItem*)account_list_->ItemAt(i);
+    if ((item == nullptr) || !item->IsSelected()) {
       continue;
     }
 
@@ -208,7 +208,7 @@ void ReportWindow::compute_budget() {
   BRow* diffrow = add_row();
   diffrow->SetField(std::make_unique<BStringField>(""), 0);
 
-  float stringwidth = BFont::Plain().StringWidth(stringitem->Text()) + 20;
+  const float stringwidth = BFont::Plain().StringWidth(stringitem->Text()) + 20;
   maxwidths[0] = std::max(maxwidths[0], stringwidth);
 
   // This flag is for getting the next value from the row only when we don't
@@ -220,11 +220,12 @@ void ReportWindow::compute_budget() {
 
   // This loop places values for a row into corresponding places in each grid
   for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-    time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
-    time_t subtotal_end = timelist[static_cast<size_t>(subtotal_index) + 1];
+    const time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
+    const time_t subtotal_end =
+        timelist[static_cast<size_t>(subtotal_index) + 1];
 
     Fixed budamount = budgetentry.amount;
-    MapStatus mapstatus =
+    const MapStatus mapstatus =
         map_budget_to_subtotal(budamount, budgetentry.period, subtotal_mode_,
                                subtotal_start, subtotal_end);
 
@@ -300,7 +301,7 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, const int& budgetperiod,
     return map_bad_value;
   }
 
-  struct tm timestruct = *localtime(&start);
+  struct tm const timestruct = *localtime(&start);
 
   switch (budgetperiod) {
     case budget_weekly: {

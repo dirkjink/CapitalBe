@@ -77,7 +77,7 @@ class CategoryView : public BView {
 
   BButton *add_button_, *remove_button_, *edit_button_;
 
-  CategoryItem *income_item_, *expenses_item_;
+  CategoryItem *income_item_{nullptr}, *expenses_item_{nullptr};
 };
 
 // NewGUI port: the windows below run on their own threads and report to
@@ -138,7 +138,7 @@ void show_centered(std::unique_ptr<BWindow> window, const gfx::Rect& frame) {
 }  // namespace
 
 CategoryView::CategoryView(const char* name, BViewFlags flags)
-    : BView(name, flags), income_item_(nullptr), expenses_item_(nullptr) {
+    : BView(name, flags) {
   // the buttons
   auto help_button = std::make_unique<HelpButton>("menus.html", "#categories");
 
@@ -199,14 +199,14 @@ void CategoryView::AttachedToWindow() {
 void CategoryView::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_select_item: {
-      int32 index = list_view_->CurrentSelection();
+      const int32 index = list_view_->CurrentSelection();
       if (list_view_->CurrentSelection() < 0) {
         break;
       }
 
-      CategoryItem* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = (CategoryItem*)list_view_->ItemAt(index);
 
-      if (!item || item == income_item_ || item == expenses_item_) {
+      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         edit_button_->SetEnabled(false);
         remove_button_->SetEnabled(false);
       } else {
@@ -221,10 +221,10 @@ void CategoryView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_remove_window: {
-      int32 index = list_view_->CurrentSelection();
-      CategoryItem* item = (CategoryItem*)list_view_->ItemAt(index);
+      const int32 index = list_view_->CurrentSelection();
+      auto* item = (CategoryItem*)list_view_->ItemAt(index);
 
-      if (!item || item == income_item_ || item == expenses_item_) {
+      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
       }
 
@@ -234,10 +234,10 @@ void CategoryView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_edit_window: {
-      int32 index = list_view_->CurrentSelection();
-      CategoryItem* item = (CategoryItem*)list_view_->ItemAt(index);
+      const int32 index = list_view_->CurrentSelection();
+      auto* item = (CategoryItem*)list_view_->ItemAt(index);
 
-      if (!item || item == income_item_ || item == expenses_item_) {
+      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
       }
 
@@ -279,10 +279,10 @@ void CategoryView::MessageReceived(BMessage* msg) {
       }
       const std::string newcat(*found_newcat);
 
-      int32 index = list_view_->CurrentSelection();
-      CategoryItem* item = (CategoryItem*)list_view_->ItemAt(index);
+      const int32 index = list_view_->CurrentSelection();
+      auto* item = (CategoryItem*)list_view_->ItemAt(index);
 
-      if (!item || item == income_item_ || item == expenses_item_) {
+      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
       }
 
@@ -299,10 +299,10 @@ void CategoryView::MessageReceived(BMessage* msg) {
       }
       const std::string newname(*found_newname);
 
-      int32 index = list_view_->CurrentSelection();
-      CategoryItem* item = (CategoryItem*)list_view_->ItemAt(index);
+      const int32 index = list_view_->CurrentSelection();
+      auto* item = (CategoryItem*)list_view_->ItemAt(index);
 
-      if (!item || item == income_item_ || item == expenses_item_) {
+      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
       }
 
@@ -331,8 +331,8 @@ float CategoryView::refresh_category_list() {
   list_view_->AddItem(std::move(income_item));
   list_view_->AddItem(std::move(expenses_item));
 
-  int32 maxchars;
-  float maxlength;
+  int32 maxchars = 0;
+  float maxlength = 0.0F;
   if (strlen(B_TRANSLATE_CONTEXT("Income", "CommonTerms")) >
       strlen(B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"))) {
     maxchars = static_cast<int32>(
@@ -348,13 +348,13 @@ float CategoryView::refresh_category_list() {
       database.db_query("SELECT * FROM categorylist ORDER BY name DESC",
                         "CategoryView::CategoryView");
   while (!query.eof()) {
-    std::string name = query.get_string_field(0);
+    const std::string name = query.get_string_field(0);
     if (is_internal_category(name.c_str())) {
       query.next_row();
       continue;
     }
 
-    int expense = query.get_int_field(1);
+    const int expense = query.get_int_field(1);
     if (expense == expenses) {
       list_view_->AddUnder(std::make_unique<CategoryItem>(name),
                            expenses_item_);
@@ -413,16 +413,18 @@ void CategoryItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
                                        : BColorWhich::ListItemText);
 
   // Compute vertical alignment factor
-  FontHeight fh;
+  FontHeight fh{};
   owner->GetFontHeight(&fh);
-  float font_factor = (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
+  const float font_factor =
+      (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
 
   // Haiku's frame.bottom is inside the frame
   canvas.Save();
   canvas.ClipRect(frame);
-  owner->Look().DrawLabel(context, Text(), background, {},
-                          gfx::Point{frame.x0 + 3, frame.y1 - 1 - font_factor},
-                          &text_color);
+  owner->Look().DrawLabel(
+      context, Text(), background, {},
+      gfx::Point{.x = frame.x0 + 3, .y = frame.y1 - 1 - font_factor},
+      &text_color);
   canvas.Restore();
 }
 
@@ -515,8 +517,9 @@ void CategoryInputWindow::MessageReceived(BMessage* msg) {
 }
 
 CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
-    : BWindow(gfx::Rect{0, 0, 441, 381}, B_TRANSLATE("Remove category"),
-              BWindowLook::Floating, BWindowFeel::ModalApp,
+    : BWindow(gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 441, .y1 = 381},
+              B_TRANSLATE("Remove category"), BWindowLook::Floating,
+              BWindowFeel::ModalApp,
               BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
       target_(std::move(target)) {
   // NewGUI port: Haiku's B_CLOSE_ON_ESCAPE; there is no B_NOT_MINIMIZABLE
@@ -529,14 +532,16 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
   std::string text(B_TRANSLATE(
       "Please choose a new category for all transactions currently in the "
       "'%%CATEGORY_NAME%%' category."));
-  if (size_t pos = text.find("%%CATEGORY_NAME%%"); pos != std::string::npos) {
+  if (const size_t pos = text.find("%%CATEGORY_NAME%%");
+      pos != std::string::npos) {
     text.replace(pos, strlen("%%CATEGORY_NAME%%"), from);
   }
   directions->SetText(text);
   directions->SetViewUIColor(BColorWhich::PanelBackground);
   directions->SetWordWrap(true);
   directions->MakeEditable(false);
-  directions->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  directions->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto ok_button =
       std::make_unique<BButton>("okbutton", B_TRANSLATE("OK"),
@@ -571,8 +576,8 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
                         "CategoryView::CategoryView");
 
   while (!query.eof()) {
-    int expense = query.get_int_field(1);
-    std::string name = query.get_string_field(0);
+    const int expense = query.get_int_field(1);
+    const std::string name = query.get_string_field(0);
 
     if (name == from) {
       query.next_row();
@@ -604,14 +609,14 @@ CategoryRemoveWindow::CategoryRemoveWindow(const char* from, BMessenger target)
 void CategoryRemoveWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_select_item: {
-      int32 index = list_view_->CurrentSelection();
+      const int32 index = list_view_->CurrentSelection();
       if (list_view_->CurrentSelection() < 0) {
         break;
       }
 
-      CategoryItem* item = (CategoryItem*)list_view_->ItemAt(index);
+      auto* item = (CategoryItem*)list_view_->ItemAt(index);
 
-      if (!item || item == income_item_ || item == expenses_item_) {
+      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         ok_button_->SetEnabled(false);
       } else {
         ok_button_->SetEnabled(true);
@@ -619,10 +624,10 @@ void CategoryRemoveWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_remove_category: {
-      int32 index = list_view_->CurrentSelection();
-      CategoryItem* item = (CategoryItem*)list_view_->ItemAt(index);
+      const int32 index = list_view_->CurrentSelection();
+      auto* item = (CategoryItem*)list_view_->ItemAt(index);
 
-      if (!item || item == income_item_ || item == expenses_item_) {
+      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
         break;
       }
 
@@ -657,8 +662,9 @@ CategoryEditWindow::CategoryEditWindow(const char* oldname, BMessenger target)
   auto old_label =
       std::make_unique<BStringView>("oldlabel", B_TRANSLATE("Name:"));
   auto old_name = std::make_unique<BStringView>("oldname", old_name_);
-  old_name->SetExplicitMinSize(gfx::Size{
-      BFont::Plain().StringWidth("aQuiteLongCategoryName"), kSizeUnset});
+  old_name->SetExplicitMinSize(
+      gfx::Size{.w = BFont::Plain().StringWidth("aQuiteLongCategoryName"),
+                .h = kSizeUnset});
 
   auto name_box = std::make_unique<AutoTextControl>(
       "namebox", B_TRANSLATE("New name:"), "",

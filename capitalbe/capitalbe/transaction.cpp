@@ -21,10 +21,10 @@
 #define STRACE(x) /* nothing */
 #endif
 
-Transaction::Transaction() : id_(0) {}
+Transaction::Transaction() = default;
 
 void TransactionType::set_type(const char* data) {
-  if (!data) {
+  if (data == nullptr) {
     type_code_ = trans_init;
     type_data_ = "";
     return;

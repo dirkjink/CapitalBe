@@ -90,7 +90,7 @@ enum {
 // SQLite 3 database (and the panels filter by the extension).
 class LedgerFileFilter {
  public:
-  bool is_valid(const std::filesystem::path& path) const;
+  [[nodiscard]] bool is_valid(const std::filesystem::path& path) const;
 };
 
 // NewGUI port: the lock that Haiku kept in the attribute "filelock" of the
@@ -133,6 +133,6 @@ class MainWindow : public ngui::BWindow, public Observer {
   std::unique_ptr<ngui::BMessageRunner> runner_;
 
   ngui::gfx::Rect frame_before_zoom_;
-  bool is_zoomed_;
-  bool ledger_closed_;
+  bool is_zoomed_{false};
+  bool ledger_closed_{false};
 };

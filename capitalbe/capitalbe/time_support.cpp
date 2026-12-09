@@ -73,7 +73,7 @@ time_t decrement_date_by_year(const time_t& t) {
 }
 
 time_t get_current_date() {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_sec = 0;
@@ -84,7 +84,7 @@ time_t get_current_date() {
 
 // Returns the value for the first day of the month.
 time_t get_current_month() {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_sec = 0;
@@ -96,7 +96,7 @@ time_t get_current_month() {
 
 // Returns the value for the first day of the quarter
 time_t get_current_quarter() {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_sec = 0;
@@ -118,7 +118,7 @@ time_t get_current_quarter() {
 
 // Returns the value for the first day of the year
 time_t get_current_year() {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_sec = 0;
@@ -131,7 +131,7 @@ time_t get_current_year() {
 }
 
 time_t get_last_month() {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_sec = 0;
@@ -144,7 +144,7 @@ time_t get_last_month() {
 }
 
 time_t get_last_quarter() {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_sec = 0;
@@ -172,7 +172,7 @@ time_t get_last_quarter() {
 }
 
 time_t get_last_year() {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_sec = 0;
@@ -186,7 +186,7 @@ time_t get_last_year() {
 }
 
 std::string get_short_month_name(const uint8& number) {
-  time_t rawtime;
+  time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);
   timestruct.tm_mon = number;
@@ -205,7 +205,7 @@ int day_of_week(int day, int month, int year) {
   }
 
   // split by century
-  int cent = year / 100;
+  const int cent = year / 100;
   year %= 100;
   return ((26 * month - 2) / 10 + day + year + year / 4 + cent / 4 - 2 * cent) %
          7;
@@ -252,7 +252,8 @@ bool is_leap_year(int year) {
     year += 1900;
   }
 
-  return (year % 4 == 0 && (year % 100 != 0 || year % 400 == 0)) == 1;
+  return static_cast<int>(year % 4 == 0 &&
+                          (year % 100 != 0 || year % 400 == 0)) == 1;
 }
 
 int day_of_year(int day, int month, int year) {
@@ -265,7 +266,7 @@ int day_of_year(int day, int month, int year) {
     year += 1900;
   }
 
-  int daysinmonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+  const int daysinmonth[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
 
   int days = 0;
   for (int i = 0; i < month; i++) {

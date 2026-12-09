@@ -78,13 +78,13 @@ class ReportWindow : public ngui::BWindow, public Observer {
   ngui::BListView* account_list_;
   ngui::BListView* category_list_;
   ngui::BColumnListView* grid_view_;
-  ngui::BView* graph_view_;
+  ngui::BView* graph_view_{nullptr};
   ngui::BScrollView* category_scroller_;
   DateBox *start_date_box_, *end_date_box_;
-  StickyDrawButton* graph_button_;
+  StickyDrawButton* graph_button_{nullptr};
 
-  uint8 subtotal_mode_;
-  uint8 report_mode_;
+  uint8 subtotal_mode_{subtotal_none};
+  uint8 report_mode_{report_cash_flow};
   time_t start_date_, end_date_;
 
   ngui::BFont title_font_, header_font_;
@@ -94,7 +94,7 @@ class ReportWindow : public ngui::BWindow, public Observer {
 class AccountItem : public ngui::BStringItem {
  public:
   AccountItem(Account* acc) : ngui::BStringItem("") {
-    if (acc) {
+    if (acc != nullptr) {
       SetText(acc->name());
     }
     account = acc;

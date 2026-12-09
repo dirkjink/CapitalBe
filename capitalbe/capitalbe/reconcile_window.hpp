@@ -61,12 +61,12 @@ class ReconcileWindow : public ngui::BWindow, public Observer {
   // total_ is the sum of all of the deposits, checks, and charges
   // The way to tell if we are done is if fDifference + fTotal == 0
   Fixed deposit_total_, charge_total_, difference_, total_;
-  ngui::BStringView *dep_label_, *charge_label_, *total_label_, *date_label_,
-      *charges_label_;
+  ngui::BStringView *dep_label_, *charge_label_, *total_label_, *date_label_{},
+      *charges_label_{};
   ngui::BScrollView *dep_scroll_, *charge_scroll_;
 
   HelpButton* help_button_;
 
-  float date_multiplier_, opening_multiplier_, closing_multiplier_;
+  float date_multiplier_{}, opening_multiplier_{}, closing_multiplier_{};
   time_t current_date_;
 };

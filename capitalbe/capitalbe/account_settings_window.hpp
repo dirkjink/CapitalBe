@@ -33,7 +33,7 @@ class AccountSettingsWindow : public ngui::BWindow {
   bool get_opening_transaction();
   void update_states();
 
-  bool opening_transaction_exists_;
+  bool opening_transaction_exists_{false};
   AutoTextControl* account_name_;
   DateBox* opening_date_;
   CurrencyBox* opening_amount_;

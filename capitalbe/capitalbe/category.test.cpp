@@ -17,7 +17,7 @@ TEST(CategoryTest, HoldsNamesAmountsAndMemos) {
   //   name_at(1) and memo_at(-1) give nullptr and amount_at(5) gives 0.
   // Why it matters: a Category holds the category lines of a transaction; a
   //   read outside the list must give nothing instead of reading past it.
-  Category category("Food", Fixed(12.5), "Lunch");
+  const Category category("Food", Fixed(12.5), "Lunch");
   ASSERT_EQ(category.count_items(), 1);
   EXPECT_STREQ(category.name_at(0), "Food");
   EXPECT_EQ(category.amount_at(0), Fixed(12.5));

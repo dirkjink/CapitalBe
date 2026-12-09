@@ -42,7 +42,7 @@ using namespace ngui;
 static constexpr uint32 secondary_mouse_button = 2;
 
 ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
-    : BView(name, flags), showing_pop_up_menu_(false) {
+    : BView(name, flags) {
   // the buttons
   auto remove_button =
       std::make_unique<BButton>("removebutton", B_TRANSLATE("Remove"),
@@ -63,8 +63,8 @@ ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
                             25, 300, truncate, BHorizontalAlignment::Left),
                         0);
 
-  float amountwidth = StringWidth("$000,000.00");
-  float amountlabelwidth =
+  const float amountwidth = StringWidth("$000,000.00");
+  const float amountlabelwidth =
       StringWidth(B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
   list_view_->AddColumn(std::make_unique<BStringColumn>(
                             B_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
@@ -91,7 +91,7 @@ ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
                             StringWidth("This is a relatively long memo text"),
                             25, 300, truncate, BHorizontalAlignment::Left),
                         5);
-  float maxwidth = refresh_schedule_list();
+  const float maxwidth = refresh_schedule_list();
   best_width_ = (remove_button_->Frame().Width() * 2) + 45;
   best_width_ = std::max(best_width_, maxwidth + 35);
   best_width_ = std::max(best_width_, 400.0F);
@@ -123,7 +123,8 @@ void ScheduleListView::AttachedToWindow() {
 void ScheduleListView::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_remove_item: {
-      int32 selection = list_view_->IndexOf(list_view_->CurrentSelection());
+      const int32 selection =
+          list_view_->IndexOf(list_view_->CurrentSelection());
       if (selection < 0 ||
           selection >= static_cast<int32>(trans_list_.size())) {
         break;
@@ -140,11 +141,11 @@ void ScheduleListView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_selection: {
-      gfx::Point where;
-      uint32 buttons;
+      gfx::Point where{};
+      uint32 buttons = 0;
       list_view_->GetMouse(&where, &buttons);
       where.x += 2;  // to prevent occasional select
-      if (buttons & secondary_mouse_button) {
+      if ((buttons & secondary_mouse_button) != 0U) {
         show_pop_up_menu(where);
       }
 
@@ -175,7 +176,7 @@ float ScheduleListView::refresh_schedule_list() {
     return 0;
   }
 
-  int transcount = query.get_int_field(0);
+  const int transcount = query.get_int_field(0);
   query.finalize();
 
   if (transcount < 1) {
@@ -194,7 +195,7 @@ float ScheduleListView::refresh_schedule_list() {
   query.next_row();
 
   while (!query.eof()) {
-    uint32 value = static_cast<uint32>(query.get_int64_field(0));
+    const auto value = static_cast<uint32>(query.get_int64_field(0));
     if (value != idlist[count]) {
       count++;
       idlist[count] = value;
@@ -214,7 +215,7 @@ float ScheduleListView::refresh_schedule_list() {
       continue;
     }
 
-    float width = StringWidth(sdata->payee());
+    const float width = StringWidth(sdata->payee());
     maxwidth = std::max(maxwidth, width);
 
     trans_list_.push_back(std::move(sdata));

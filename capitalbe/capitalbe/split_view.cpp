@@ -58,10 +58,11 @@ class SplitTotalView : public BStringView {
   }
 
   void Draw(DrawContext& context) override {
-    Look().DrawLabel(
-        context, Text(), Bounds(), ui_color(BColorWhich::PanelBackground), {},
-        BAlignment{BHorizontalAlignment::Left, BVerticalAlignment::Middle},
-        &color_);
+    Look().DrawLabel(context, Text(), Bounds(),
+                     ui_color(BColorWhich::PanelBackground), {},
+                     BAlignment{.horizontal = BHorizontalAlignment::Left,
+                                .vertical = BVerticalAlignment::Middle},
+                     &color_);
   }
 
  private:
@@ -72,15 +73,13 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
                      const BViewFlags& flags)
     : BView(name, flags | BViewFlag::FrameEvents),
       Observer(WATCH_SELECT | WATCH_TRANSACTION | WATCH_ACCOUNT),
-      key_filter_(nullptr) {
-  transaction_ = trans;
 
-  start_expanded_ = false;
-
+      transaction_(trans) {
   // Date
   auto date_label = std::make_unique<BStringView>(
       "datelabel", B_TRANSLATE_CONTEXT("Date", "CommonTerms"));
-  date_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  date_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto date = std::make_unique<DateBox>(
       "dateentry", "", "text", std::make_unique<BMessage>(m_date_changed));
@@ -95,20 +94,21 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   // Payee
   auto payee_label = std::make_unique<BStringView>(
       "payeelabel", B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-  payee_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  payee_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto payee =
       std::make_unique<PayeeBox>("payeeentry", "", transaction_.payee(),
                                  std::make_unique<BMessage>(m_payee_changed));
   payee_ = payee.get();
   payee_->SetExplicitMinSize(
-      gfx::Size{StringWidth("QuiteLongPayeesName"), kSizeUnset});
+      gfx::Size{.w = StringWidth("QuiteLongPayeesName"), .h = kSizeUnset});
 
   // Amount
   auto amount_label = std::make_unique<BStringView>(
       "amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
   amount_label->SetExplicitSize(
-      gfx::Size{StringWidth("$10,000,000,000.00"), kSizeUnset});
+      gfx::Size{.w = StringWidth("$10,000,000,000.00"), .h = kSizeUnset});
 
   auto amount = std::make_unique<CurrencyBox>(
       "amountentry", "", nullptr, std::make_unique<BMessage>(m_amount_changed));
@@ -123,7 +123,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   auto category_label = std::make_unique<BStringView>(
       "categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
   category_label->SetExplicitSize(
-      gfx::Size{StringWidth("aVeryLongCategoryName"), kSizeUnset});
+      gfx::Size{.w = StringWidth("aVeryLongCategoryName"), .h = kSizeUnset});
 
   auto category = std::make_unique<CategoryBox>(
       "categoryentry", "", transaction_.name_at(0),
@@ -136,7 +136,8 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   // Memo
   auto memo_label = std::make_unique<BStringView>(
       "memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  memo_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  memo_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto memo =
       std::make_unique<NavTextBox>("memoentry", "", transaction_.memo(),
@@ -148,7 +149,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
       "expander", B_TRANSLATE("Show split"),
       std::make_unique<BMessage>(m_expander_changed), BViewFlag::WillDraw);
   split_ = split.get();
-  split_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  split_->SetExplicitMaxSize(gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto help_button = std::make_unique<HelpButton>("start.html", "#transaction");
 
@@ -156,7 +157,8 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   auto split_container =
       std::make_unique<BView>("splitcontainer", BViewFlag::WillDraw);
   split_container_ = split_container.get();
-  split_container_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  split_container_->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
   split_container_->Hide();
 
   auto add_split =
@@ -177,7 +179,8 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   auto split_total =
       std::make_unique<SplitTotalView>("splittotal", total_label.c_str());
   split_total_ = split_total.get();
-  split_total_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  split_total_->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   auto enter = std::make_unique<BButton>(
       "enterbutton", B_TRANSLATE("Enter"),
@@ -192,7 +195,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   auto split_category_label = std::make_unique<BStringView>(
       "categorylabel", B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
   split_category_label->SetExplicitSize(
-      gfx::Size{StringWidth("aVeryLongCategoryName"), kSizeUnset});
+      gfx::Size{.w = StringWidth("aVeryLongCategoryName"), .h = kSizeUnset});
   auto split_category = std::make_unique<CategoryBox>(
       "splitcategory", "", transaction_.name_at(0), nullptr);
   split_category_ = split_category.get();
@@ -205,7 +208,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   auto split_amount_label = std::make_unique<BStringView>(
       "amountlabel", B_TRANSLATE_CONTEXT("Amount", "CommonTerms"));
   split_amount_label->SetExplicitSize(
-      gfx::Size{StringWidth("$10,000,000,000.00"), kSizeUnset});
+      gfx::Size{.w = StringWidth("$10,000,000,000.00"), .h = kSizeUnset});
   auto split_amount =
       std::make_unique<BTextControl>("splitamount", "", "", nullptr);
   split_amount_ = split_amount.get();
@@ -213,7 +216,8 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   // Split memo
   auto split_memo_label = std::make_unique<BStringView>(
       "memolabel", B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  split_memo_label->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  split_memo_label->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
   auto split_memo =
       std::make_unique<BTextControl>("splitmemo", "", "", nullptr);
   split_memo_ = split_memo.get();
@@ -225,16 +229,17 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
   auto split_scroller = std::make_unique<BScrollView>(
       "split scroller", std::move(split_items), BViewFlags(), false, true);
   split_scroller_ = split_scroller.get();
-  split_scroller_->SetExplicitMaxSize(gfx::Size{kSizeUnlimited, kSizeUnset});
+  split_scroller_->SetExplicitMaxSize(
+      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
 
   // NewGUI port: the key filter is made when the view comes into a window
   // (AttachedToWindow()), which then owns it
 
   current_date_ = transaction_.date();
 
-  Locale locale = transaction_.get_account()->get_locale();
+  const Locale locale = transaction_.get_account()->get_locale();
 
-  int32 count = transaction_.count_categories();
+  const int32 count = transaction_.count_categories();
   for (int32 i = 0; i < count; i++) {
     auto item = std::make_unique<SplitItem>();
     item->set_category(transaction_.name_at(i));
@@ -377,7 +382,7 @@ void SplitView::MessageReceived(BMessage* msg) {
     return;
   }
 
-  int32 start;
+  int32 start = 0;
   std::string string;
   switch (msg->what) {
     case m_expander_changed: {
@@ -434,11 +439,11 @@ void SplitView::MessageReceived(BMessage* msg) {
         }
       }
       Account* account = transaction_.get_account();
-      if (!account) {
+      if (account == nullptr) {
         show_bug("NULL transaction account in SplitView::M_ENTER_TRANSACTION");
       }
 
-      std::unique_ptr<Category> cat = make_category();
+      const std::unique_ptr<Category> cat = make_category();
       transaction_.set(
           account, std::string(date_->Text()).c_str(),
           category_->get_type().c_str(), std::string(payee_->Text()).c_str(),
@@ -586,12 +591,12 @@ void SplitView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      int32 selection = split_items_->CurrentSelection();
+      const int32 selection = split_items_->CurrentSelection();
       if (selection < 0) {
         break;
       }
 
-      int32 newselection;
+      int32 newselection = 0;
       if (split_items_->CountItems() == 1) {
         newselection = -1;
       } else {
@@ -607,12 +612,12 @@ void SplitView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_select_split: {
-      int32 selection = split_items_->CurrentSelection();
+      const int32 selection = split_items_->CurrentSelection();
       if (selection < 0) {
         break;
       }
 
-      SplitItem* item = (SplitItem*)split_items_->ItemAt(selection);
+      auto* item = (SplitItem*)split_items_->ItemAt(selection);
       split_category_->SetText(item->get_category());
 
       std::string amount;
@@ -638,9 +643,9 @@ void SplitView::MessageReceived(BMessage* msg) {
     // reasons, BTextControls don't send update messages with every keystroke,
     // which, unfortunately, is what we want.
     case m_split_category_changed: {
-      int32 selection = split_items_->CurrentSelection();
-      SplitItem* splititem = (SplitItem*)split_items_->ItemAt(selection);
-      if (!splititem) {
+      const int32 selection = split_items_->CurrentSelection();
+      auto* splititem = (SplitItem*)split_items_->ItemAt(selection);
+      if (splititem == nullptr) {
         break;
       }
 
@@ -657,9 +662,9 @@ void SplitView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_split_amount_changed: {
-      int32 selection = split_items_->CurrentSelection();
-      SplitItem* splititem = (SplitItem*)split_items_->ItemAt(selection);
-      if (!splititem) {
+      const int32 selection = split_items_->CurrentSelection();
+      auto* splititem = (SplitItem*)split_items_->ItemAt(selection);
+      if (splititem == nullptr) {
         // Reset split_total_ if last split item is removed
         std::string total_label(B_TRANSLATE("Total:"));
         std::string temp_total;
@@ -688,13 +693,13 @@ void SplitView::MessageReceived(BMessage* msg) {
 
       std::string total_label(B_TRANSLATE("Total:"));
       std::string temp_total;
-      Fixed total_fixed(calculate_total().absolute_value());
+      const Fixed total_fixed(calculate_total().absolute_value());
       current_locale.currency_to_string(total_fixed, temp_total);
       total_label += " " + temp_total;
       split_total_->SetText(total_label);
 
       // Color total if the splits don't add up to the transaction amount
-      gfx::Color total_color =
+      const gfx::Color total_color =
           (total_fixed == transaction_.amount().absolute_value())
               ? ui_color(BColorWhich::PanelText)
               : failure_color();
@@ -702,9 +707,9 @@ void SplitView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_split_memo_changed: {
-      int32 selection = split_items_->CurrentSelection();
-      SplitItem* splititem = (SplitItem*)split_items_->ItemAt(selection);
-      if (!splititem) {
+      const int32 selection = split_items_->CurrentSelection();
+      auto* splititem = (SplitItem*)split_items_->ItemAt(selection);
+      if (splititem == nullptr) {
         break;
       }
 
@@ -720,7 +725,7 @@ void SplitView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      int32 selection = split_items_->CurrentSelection();
+      const int32 selection = split_items_->CurrentSelection();
       if (selection == split_items_->CountItems() - 1 || selection < 0) {
         break;
       }
@@ -733,7 +738,7 @@ void SplitView::MessageReceived(BMessage* msg) {
         break;
       }
 
-      int32 selection = split_items_->CurrentSelection();
+      const int32 selection = split_items_->CurrentSelection();
       if (selection < 1) {
         break;
       }
@@ -758,10 +763,10 @@ void SplitView::set_fields(const char* date, const char* /*type*/,
 }
 
 void SplitView::handle_notify(const uint64& value, const BMessage* msg) {
-  if (value & WATCH_SELECT) {
-    if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_SELECT) != 0U) {
+    if ((value & WATCH_ACCOUNT) != 0U) {
       make_empty();
-    } else if (value & WATCH_TRANSACTION) {
+    } else if ((value & WATCH_TRANSACTION) != 0U) {
       // NewGUI port: the notification carries the transaction's ID
       // instead of a pointer to its data
       TransactionData trans;
@@ -818,7 +823,7 @@ bool SplitView::validate_split_items() {
 
   Fixed total;
   for (int32 i = 0; i < split_items_->CountItems(); i++) {
-    SplitItem* item = (SplitItem*)split_items_->ItemAt(i);
+    auto* item = (SplitItem*)split_items_->ItemAt(i);
     total += item->get_amount().absolute_value();
   }
 
@@ -924,7 +929,7 @@ std::unique_ptr<Category> SplitView::make_category() {
       Fixed amt;
       if (locale.string_to_currency(std::string(amount_->Text()).c_str(),
                                     amt) == Status::ok) {
-        std::string typestr(category_->get_type());
+        const std::string typestr(category_->get_type());
         if (count_chars(typestr) < 1 ||
             (i_compare(typestr, "dep") != 0 && amt.is_positive())) {
           amt.invert();
@@ -937,15 +942,15 @@ std::unique_ptr<Category> SplitView::make_category() {
   }
 
   for (int32 i = 0; i < split_items_->CountItems(); i++) {
-    SplitItem* item = (SplitItem*)split_items_->ItemAt(i);
-    if (!item || strlen(item->get_category()) < 1 ||
+    auto* item = (SplitItem*)split_items_->ItemAt(i);
+    if ((item == nullptr) || strlen(item->get_category()) < 1 ||
         item->get_amount().is_zero()) {
       continue;
     }
 
     Fixed fixed = item->get_amount();
 
-    std::string typestr(category_->get_type());
+    const std::string typestr(category_->get_type());
     if (count_chars(typestr) < 1 ||
         (i_compare(typestr, "dep") != 0 && fixed.is_positive())) {
       fixed.invert();
@@ -961,7 +966,7 @@ Fixed SplitView::calculate_total() {
   Fixed total;
 
   for (int32 i = 0; i < split_items_->CountItems(); i++) {
-    SplitItem* item = (SplitItem*)split_items_->ItemAt(i);
+    auto* item = (SplitItem*)split_items_->ItemAt(i);
     total += item->get_amount().absolute_value();
   }
 

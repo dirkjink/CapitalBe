@@ -35,7 +35,7 @@ class BudgetEntry {
   std::string name;
   Fixed amount;
   BudgetPeriod period;
-  bool isexpense;
+  bool isexpense{};
 };
 
 std::string budget_period_to_string(const BudgetPeriod& period);

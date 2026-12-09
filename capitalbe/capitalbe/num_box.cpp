@@ -47,16 +47,14 @@ BFilterResult NumBoxFilter::key_filter(const int32& key, const int32& mod) {
 
 NumBox::NumBox(const char* name, const char* label, const char* text,
                std::unique_ptr<BMessage> msg, BViewFlags flags)
-    : AutoTextControl(name, label, text, std::move(msg), flags),
-      filter_tab_(true),
-      allow_negatives_(true) {
+    : AutoTextControl(name, label, text, std::move(msg), flags) {
   set_filter(std::make_unique<NumBoxFilter>(this));
 
   const char num_disallowed[] =
       " `~!@#%^&*()_+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
       "ZXCVBNM<>?/qwertyuiopasdfghjklzxcvbnm$¥£";
   int32 i = 0;
-  while (num_disallowed[i]) {
+  while (num_disallowed[i] != 0) {
     TextView()->DisallowChar(static_cast<unsigned char>(num_disallowed[i]));
     i++;
   }

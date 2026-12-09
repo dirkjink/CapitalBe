@@ -24,7 +24,7 @@ class ReconcileItem : public ngui::BStringItem {
   TransactionData* get_transaction() { return &transaction_; }
 
   void set_reconciled(bool value);
-  bool is_reconciled() const;
+  [[nodiscard]] bool is_reconciled() const;
 
   void sync_to_transaction();
   void revert_transaction() { transaction_.set_status(TRANS_OPEN); }

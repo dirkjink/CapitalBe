@@ -91,14 +91,14 @@ bool import_qif(const std::filesystem::path& path) {
 bool import_qif(std::istream& file) {
   STRACE(("Importing QIF file\n"));
   std::vector<std::unique_ptr<Category>> catlist;
-  std::vector<Account*> accountlist;
+  const std::vector<Account*> accountlist;
   int32 accountindex = 0;
   bool import_success = false;
 
   std::string string = read_line(file);
 
   while (!is_eof(file)) {
-    Account* currentaccount;
+    Account* currentaccount = nullptr;
     std::string accountname;
 
     if (count_chars(string) < 1) {
@@ -154,7 +154,7 @@ std::string read_categories(
   std::string catdata = read_line(file);
   remove_all(catdata, "\r");
 
-  Category* cat = new Category();
+  auto* cat = new Category();
   while (catdata[0] != '!' && !is_eof(file)) {
     /*      switch(catdata.ByteAt(0))
                 {
@@ -422,11 +422,11 @@ bool export_qif(const std::filesystem::path& path) {
                               "ExportQIF:get transactions from accounts");
 
     while (!query.eof()) {
-      time_t date = query.get_int64_field(2);
+      const time_t date = query.get_int64_field(2);
       text += "D" + date_to_qif_date(date) + "\n";
 
-      int64 amount = query.get_int64_field(5);
-      Fixed fixed(amount, true);
+      const int64 amount = query.get_int64_field(5);
+      const Fixed fixed(amount, true);
       std::string temp;
       default_locale.currency_to_string(fixed, temp);
       remove_first(temp, default_locale.currency_symbol());
@@ -454,12 +454,12 @@ bool export_qif(const std::filesystem::path& path) {
 }
 
 std::string date_to_qif_date(const time_t& date) {
-  struct tm* timestruct;
+  struct tm* timestruct = nullptr;
 
   timestruct = localtime(&date);
 
   std::string qifdate;
-  if (timestruct) {
+  if (timestruct != nullptr) {
     if (timestruct->tm_year < 100) {
       qifdate += std::to_string(timestruct->tm_mon + 1) + "/" +
                  std::to_string(timestruct->tm_mday) + "/" +
@@ -496,7 +496,7 @@ time_t qif_date_to_date(const std::string& date) {
   }
   list.resize(std::max<std::size_t>(list.size(), 3));
 
-  time_t time = ::time(nullptr);
+  const time_t time = ::time(nullptr);
   struct tm* timestruct = localtime(&time);
   timestruct->tm_mon = atoi(list[0].c_str()) - 1;
   timestruct->tm_mday = atoi(list[1].c_str());
@@ -508,11 +508,11 @@ time_t qif_date_to_date(const std::string& date) {
 std::string make_category_string(const std::vector<std::string>& list,
                                  const bool& isexpense) {
   std::string text;
-  CppSQLite3Query query;
+  const CppSQLite3Query query;
 
-  for (size_t i = 0; i < list.size(); i++) {
-    const std::string* category = &list[i];
-    std::string unescaped(*category);
+  for (const auto& i : list) {
+    const std::string* category = &i;
+    const std::string unescaped(*category);
     text.append("N").append(unescaped).append("\nD").append(unescaped).append(
         "\n");
     text.append(isexpense ? "E" : "I").append("\n");

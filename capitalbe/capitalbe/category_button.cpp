@@ -36,12 +36,11 @@ enum {
 
 CategoryButton::CategoryButton(CategoryBox* categorybox)
     : BButton("calenderbutton", "", std::make_unique<BMessage>(m_show_popup)),
-      category_box_(categorybox),
-      showing_pop_up_menu_(false) {
-  float width;
-  float height;
+      category_box_(categorybox) {
+  float width = 0.0F;
+  float height = 0.0F;
   category_box_->GetPreferredSize(&width, &height);
-  gfx::Size size{height - 2, height};
+  const gfx::Size size{.w = height - 2, .h = height};
   SetExplicitSize(size);
 }
 
@@ -61,16 +60,16 @@ void CategoryButton::MessageReceived(BMessage* msg) {
       break;
     }
     case m_category_chosen: {
-      std::string category(msg->GetString("category", ""));
+      const std::string category(msg->GetString("category", ""));
       category_box_->SetText(category);
       // NewGUI port: if the box has to ask for the type, it sends the
       // notice itself once the user answered
-      bool success = category_box_->validate(
+      const bool success = category_box_->validate(
           std::make_unique<BMessage>(m_split_category_changed));
 
       if (success) {
         BMessenger* msgr(category_box_->get_filter()->get_messenger());
-        BMessage notice(m_split_category_changed);
+        const BMessage notice(m_split_category_changed);
         if (msgr != nullptr) {
           (void)msgr->SendMessage(notice);
         }
@@ -78,8 +77,8 @@ void CategoryButton::MessageReceived(BMessage* msg) {
       break;
     }
     case m_open_category_window: {
-      auto catwin =
-          std::make_unique<CategoryWindow>(gfx::Rect{100, 100, 601, 426});
+      auto catwin = std::make_unique<CategoryWindow>(
+          gfx::Rect{.x0 = 100, .y0 = 100, .x1 = 601, .y1 = 426});
       // NewGUI port: centered on this button's window (Haiku: on the
       // button's frame, in its parent's coordinates)
       catwin->CenterIn(Window()->Frame());
@@ -96,15 +95,15 @@ void CategoryButton::MessageReceived(BMessage* msg) {
 void CategoryButton::Draw(DrawContext& context) {
   BButton::Draw(context);
 
-  FontHeight fh;
+  FontHeight fh{};
   GetFontHeight(&fh);
-  float font_height = floorf(fh.ascent + fh.descent + fh.leading);
+  const float font_height = floorf(fh.ascent + fh.descent + fh.leading);
   // Haiku's BRect(0, 0, fontHeight - 2, fontHeight), centered on the button
-  gfx::Rect bounds = Bounds();
-  gfx::Size size{font_height - 1, font_height + 1};
-  gfx::Rect rect = gfx::Rect::FromSize(
-      gfx::Point{floorf(bounds.x0 + ((bounds.Width() - size.w) / 2)),
-                 floorf(bounds.y0 + ((bounds.Height() - size.h) / 2))},
+  const gfx::Rect bounds = Bounds();
+  const gfx::Size size{.w = font_height - 1, .h = font_height + 1};
+  const gfx::Rect rect = gfx::Rect::FromSize(
+      gfx::Point{.x = floorf(bounds.x0 + ((bounds.Width() - size.w) / 2)),
+                 .y = floorf(bounds.y0 + ((bounds.Height() - size.h) / 2))},
       size);
   draw_icon(context, rect);
 }
@@ -120,28 +119,35 @@ void CategoryButton::draw_icon(DrawContext& context, gfx::Rect rect) {
 
   canvas.FillRect(rect, gfx::Paint{.color = background});
   canvas.StrokeRect(rect, gfx::Paint{.color = high, .strokeWidth = 1.0});
-  const gfx::Point triangle[] = {
-      {rect.x0, rect.y1}, {rect.x1, rect.y0}, {rect.x0, rect.y0}};
+  const gfx::Point triangle[] = {{.x = rect.x0, .y = rect.y1},
+                                 {.x = rect.x1, .y = rect.y0},
+                                 {.x = rect.x0, .y = rect.y0}};
   canvas.FillConvexPolygon(triangle, gfx::Paint{.color = high});
 
   const float bar = std::max(1.0F, roundf(rect.Width() / 10));
   const float arm = roundf(rect.Width() / 6);
 
   // the minus in the lower right half
-  const gfx::Point minus{roundf(rect.x0 + (rect.Width() * 0.72F)),
-                         roundf(rect.y0 + (rect.Height() * 0.72F))};
-  canvas.FillRect(gfx::Rect{minus.x - arm, minus.y - (bar / 2), minus.x + arm,
-                            minus.y + (bar / 2)},
+  const gfx::Point minus{.x = roundf(rect.x0 + (rect.Width() * 0.72F)),
+                         .y = roundf(rect.y0 + (rect.Height() * 0.72F))};
+  canvas.FillRect(gfx::Rect{.x0 = minus.x - arm,
+                            .y0 = minus.y - (bar / 2),
+                            .x1 = minus.x + arm,
+                            .y1 = minus.y + (bar / 2)},
                   gfx::Paint{.color = high});
 
   // the plus in the upper left half
-  const gfx::Point plus{roundf(rect.x0 + (rect.Width() * 0.3F)),
-                        roundf(rect.y0 + (rect.Height() * 0.3F))};
-  canvas.FillRect(gfx::Rect{plus.x - arm, plus.y - (bar / 2), plus.x + arm,
-                            plus.y + (bar / 2)},
+  const gfx::Point plus{.x = roundf(rect.x0 + (rect.Width() * 0.3F)),
+                        .y = roundf(rect.y0 + (rect.Height() * 0.3F))};
+  canvas.FillRect(gfx::Rect{.x0 = plus.x - arm,
+                            .y0 = plus.y - (bar / 2),
+                            .x1 = plus.x + arm,
+                            .y1 = plus.y + (bar / 2)},
                   gfx::Paint{.color = background});
-  canvas.FillRect(gfx::Rect{plus.x - (bar / 2), plus.y - arm,
-                            plus.x + (bar / 2), plus.y + arm},
+  canvas.FillRect(gfx::Rect{.x0 = plus.x - (bar / 2),
+                            .y0 = plus.y - arm,
+                            .x1 = plus.x + (bar / 2),
+                            .y1 = plus.y + arm},
                   gfx::Paint{.color = background});
 }
 
@@ -163,8 +169,9 @@ void CategoryButton::show_pop_up_menu() {
       database.db_query("SELECT * FROM categorylist ORDER BY name ASC",
                         "CategoryView::CategoryView");
   while (!query.eof()) {
-    int expense = query.get_int_field(1);
-    std::string name = deescape_illegal_characters(query.get_string_field(0));
+    const int expense = query.get_int_field(1);
+    const std::string name =
+        deescape_illegal_characters(query.get_string_field(0));
     if (is_internal_category(name.c_str())) {
       query.next_row();
       continue;

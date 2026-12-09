@@ -16,6 +16,7 @@
  */
 #pragma once
 
+#include <algorithm>
 #include <capitalbe/port_support.hpp>
 
 #include <ngui/Handler.h>
@@ -50,27 +51,29 @@ void print_notification(const uint64& value, const ngui::BMessage* msg);
 
 class Observer {
  public:
-  Observer(const uint64& flags = WATCH_ALL) : flags_(0), enabled_(true) {
-    add_watch(flags);
-  }
+  Observer(const uint64& flags = WATCH_ALL) { add_watch(flags); }
 
   virtual ~Observer() = default;
 
   void add_watch(const uint64& flags) { flags_ |= flags; }
   void remove_watch(const uint64& flags) { flags_ &= ~flags; }
-  bool is_watching(const uint64& flags) { return flags_ & flags; }
+  [[nodiscard]] bool is_watching(const uint64& flags) const {
+    return (flags_ & flags) != 0U;
+  }
 
   // Implement this to do whatever you want it to.
   virtual void handle_notify(const uint64& /*value*/,
                              const ngui::BMessage* /*msg*/) {}
   virtual void set_observing(const bool& value) { enabled_ = value; }
-  bool is_observing() const { return enabled_; }
+  [[nodiscard]] bool is_observing() const { return enabled_; }
 
   // Notifications go to \a handler's looper (on its thread or before it runs).
   void set_notify_target(const ngui::BHandler* handler) {
     target_ = ngui::BMessenger(handler);
   }
-  const ngui::BMessenger& notify_target() const { return target_; }
+  [[nodiscard]] const ngui::BMessenger& notify_target() const {
+    return target_;
+  }
 
   // In the target's MessageReceived(): calls handle_notify() if \a message
   // is a notification for this observer, and says whether it was one.
@@ -80,31 +83,30 @@ class Observer {
   void deliver(const uint64& value, const ngui::BMessage* msg);
 
  private:
-  uint64 flags_;
-  bool enabled_;
+  uint64 flags_{0};
+  bool enabled_{true};
   ngui::BMessenger target_;
 };
 
 class Notifier {
  public:
-  Notifier() { enabled_ = true; }
+  Notifier() = default;
 
   virtual ~Notifier() = default;
 
   // If these methods are subclassed, please make sure that these versions
   // are also called.
   virtual void add_observer(Observer* obs) {
-    std::lock_guard lock(observer_lock_);
+    const std::lock_guard lock(observer_lock_);
     observer_list_.push_back(obs);
   }
   virtual void remove_observer(Observer* obs) {
-    std::lock_guard lock(observer_lock_);
+    const std::lock_guard lock(observer_lock_);
     std::erase(observer_list_, obs);
   }
   bool has_observer(Observer* obs) {
-    std::lock_guard lock(observer_lock_);
-    return std::find(observer_list_.begin(), observer_list_.end(), obs) !=
-           observer_list_.end();
+    const std::lock_guard lock(observer_lock_);
+    return std::ranges::find(observer_list_, obs) != observer_list_.end();
   }
 
   virtual void notify(const uint64& value,
@@ -115,12 +117,12 @@ class Notifier {
 
     std::vector<Observer*> observers;
     {
-      std::lock_guard lock(observer_lock_);
+      const std::lock_guard lock(observer_lock_);
       observers = observer_list_;
     }
 
     for (Observer* obs : observers) {
-      if (!obs) {
+      if (obs == nullptr) {
         continue;
       }
 
@@ -131,10 +133,10 @@ class Notifier {
   }
 
   void set_notify(const bool& value) { enabled_ = value; }
-  bool is_notifying() const { return enabled_; }
+  [[nodiscard]] bool is_notifying() const { return enabled_; }
 
  private:
   std::mutex observer_lock_;
   std::vector<Observer*> observer_list_;
-  bool enabled_;
+  bool enabled_{true};
 };

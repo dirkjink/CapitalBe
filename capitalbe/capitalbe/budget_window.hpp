@@ -56,19 +56,20 @@ class BudgetWindow : public ngui::BWindow {
 
   ngui::BMenuBar* bar_;
 
-  ngui::BColumnListView* category_list_;
-  ngui::BRow *income_row_, *expenses_row_;
+  ngui::BColumnListView* category_list_{};
+  ngui::BRow *income_row_{}, *expenses_row_{};
 
-  ngui::BColumnListView* budget_summary_;
-  ngui::BRow *summary_income_row_, *summary_expenses_row_, *summary_total_row_;
+  ngui::BColumnListView* budget_summary_{};
+  ngui::BRow *summary_income_row_{}, *summary_expenses_row_{},
+      *summary_total_row_{};
 
-  ngui::BBox* cat_box_;
-  CurrencyBox* amount_box_;
-  ngui::BStringView* amount_label_;
-  ngui::BRadioButton *monthly_, *weekly_, *quarterly_, *annually_;
+  ngui::BBox* cat_box_{};
+  CurrencyBox* amount_box_{};
+  ngui::BStringView* amount_label_{};
+  ngui::BRadioButton *monthly_{}, *weekly_{}, *quarterly_{}, *annually_{};
 
-  ngui::BColumnListView* cat_stat_;
-  ngui::BRow *stat_average_row_, *stat_highest_row_, *stat_lowest_row_;
+  ngui::BColumnListView* cat_stat_{};
+  ngui::BRow *stat_average_row_{}, *stat_highest_row_{}, *stat_lowest_row_{};
 
   ReportGrid income_grid_, expenses_grid_;
   std::string decimal_symbol_;

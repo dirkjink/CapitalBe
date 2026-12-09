@@ -14,33 +14,33 @@ using namespace ngui;
 
 void print_notification(const uint64& value, const BMessage* msg) {
   std::string action;
-  if (value & WATCH_CREATE) {
+  if ((value & WATCH_CREATE) != 0U) {
     action += "WATCH_CREATE ";
   }
 
-  if (value & WATCH_DELETE) {
+  if ((value & WATCH_DELETE) != 0U) {
     action += "WATCH_DELETE ";
   }
 
-  if (value & WATCH_CHANGE) {
+  if ((value & WATCH_CHANGE) != 0U) {
     action += "WATCH_CHANGE ";
   }
 
-  if (value & WATCH_RENAME) {
+  if ((value & WATCH_RENAME) != 0U) {
     action += "WATCH_RENAME ";
   }
 
-  if (value & WATCH_SELECT) {
+  if ((value & WATCH_SELECT) != 0U) {
     action += "WATCH_SELECT ";
   }
 
   std::string target;
 
-  if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_ACCOUNT) != 0U) {
     target += "WATCH_ACCOUNT ";
   }
 
-  if (value & WATCH_TRANSACTION) {
+  if ((value & WATCH_TRANSACTION) != 0U) {
     target += "WATCH_TRANSACTION ";
   }
 

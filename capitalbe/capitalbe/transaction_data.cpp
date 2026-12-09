@@ -23,9 +23,9 @@
 TransactionData::TransactionData()
     : date_(0),
       type_(""),
-      account_(nullptr),
+
       status_(TRANS_OPEN),
-      id_(0),
+
       time_stamp_(0) {}
 
 TransactionData::TransactionData(Account* account, const char* date,
@@ -34,9 +34,9 @@ TransactionData::TransactionData(Account* account, const char* date,
                                  const char* memo, uint8 status)
     : date_(0),
       type_(type),
-      account_(nullptr),
+
       status_(TRANS_OPEN),
-      id_(0),
+
       time_stamp_(0) {
   category_.make_empty();
   set(account, date, type, payee, amount, category, memo, status);
@@ -147,7 +147,7 @@ void TransactionData::set_type(const TransactionType& type) { type_ = type; }
 void TransactionData::set_type(const char* type) { type_.set_type(type); }
 
 void TransactionData::set_category(const char* cat) {
-  if (!cat) {
+  if (cat == nullptr) {
     category_.make_empty();
     return;
   }
@@ -163,7 +163,7 @@ void TransactionData::set_category(const Category& cat) { category_ = cat; }
 
 void TransactionData::add_category(const char* name, const Fixed& amount,
                                    const bool& recalculate) {
-  if (!name) {
+  if (name == nullptr) {
     return;
   }
 
@@ -193,7 +193,7 @@ bool TransactionData::is_valid() const {
     return false;
   }
 
-  if (!payee()) {
+  if (payee() == nullptr) {
     return false;
   }
 

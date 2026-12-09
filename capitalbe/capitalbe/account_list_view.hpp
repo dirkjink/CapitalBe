@@ -26,7 +26,7 @@ class AccountList : public ngui::BListView {
 
  private:
   void show_pop_up_menu(ngui::gfx::Point screen);
-  bool showing_pop_up_menu_;
+  bool showing_pop_up_menu_{false};
 };
 
 class AccountContext : public ngui::BPopUpMenu {
@@ -43,7 +43,7 @@ class AccountListItem : public ngui::BListItem {
   AccountListItem(Account* acc);
   void SetEnabled(bool enabled) override;
 
-  bool IsEnabled() const { return enabled_; }
+  [[nodiscard]] bool IsEnabled() const { return enabled_; }
 
   void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
                 ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
@@ -51,9 +51,9 @@ class AccountListItem : public ngui::BListItem {
   void Update(ngui::BView* owner, const ngui::TextSystem& text,
               const ngui::BFont* font) override;
 
-  Account* get_account() const { return account_; }
+  [[nodiscard]] Account* get_account() const { return account_; }
 
  private:
   Account* account_;
-  bool enabled_;
+  bool enabled_{true};
 };

@@ -59,9 +59,9 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
     return BFilterResult::Dispatch;
   }
 
-  int32 start;
-  int32 end;
-  DateBox* box = (DateBox*)text_control();
+  int32 start = 0;
+  int32 end = 0;
+  auto* box = (DateBox*)text_control();
   box->TextView()->GetSelection(&start, &end);
 
   std::string string;
@@ -103,15 +103,14 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
 DateBox::DateBox(const char* name, const char* label, const char* text,
                  std::unique_ptr<BMessage> msg, BViewFlags flags)
     : AutoTextControl(name, label, text, std::move(msg), flags),
-      filter_tab_(true) {
+      current_date_(get_current_date()) {
   set_filter(std::make_unique<DateBoxFilter>(this));
-  current_date_ = get_current_date();
 
   const char date_disallowed[] =
       "`~!@#$%^&*()_=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
       "ZXCVBNM,<>?qwertyuiopasdfghjklzxcvbnm";
   int32 i = 0;
-  while (date_disallowed[i]) {
+  while (date_disallowed[i] != 0) {
     TextView()->DisallowChar(static_cast<unsigned char>(date_disallowed[i]));
     i++;
   }
@@ -123,7 +122,7 @@ DateBox::DateBox(const char* name, const char* label, const char* text,
 
 bool DateBox::validate(const bool& alert) {
   std::string date;
-  time_t tdate;
+  time_t tdate = 0;
   if (Text().empty()) {
     std::string date;
     default_locale.date_to_string(current_date_, date);
@@ -147,7 +146,7 @@ bool DateBox::validate(const bool& alert) {
     SetText(date);
   }
 
-  bool valid = current_date_ > get_current_date();
+  const bool valid = current_date_ > get_current_date();
   MarkAsInvalid(valid);
 
   return true;

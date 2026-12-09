@@ -54,7 +54,7 @@ TEST(FixedTest, KeepsLargeAmountsAndSaturates) {
   // Why it matters: Fixed is CapitalBe's money type; with int32 cents, sums
   //   beyond 21,474,836.47 overflowed (undefined behavior, wrong balances), and
   //   amounts from ledgers and imports reached it unchecked.
-  Fixed big(static_cast<int64>(20000000));
+  const Fixed big(static_cast<int64>(20000000));
   EXPECT_EQ((big + big).as_fixed(), 4000000000LL);
   Fixed sum = big;
   sum += big;

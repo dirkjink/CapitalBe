@@ -88,7 +88,7 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   //   notifications back to the main window.
   //
   // Given
-  TestEnvironment environment;
+  const TestEnvironment environment;
   const std::string ledger = (directory_ / "test-ledger").string();
   std::string program = "CapitalBe";
   char* argv[] = {program.data(), const_cast<char*>(ledger.c_str()), nullptr};
@@ -97,9 +97,9 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   ASSERT_TRUE(driver.InitCheck().has_value());
   ASSERT_TRUE(driver.WaitForIdle().has_value());
 
-  WindowRef main = driver.Window("CapitalBe: test-ledger");
+  const WindowRef main = driver.Window("CapitalBe: test-ledger");
   ASSERT_TRUE(main.IsValid());
-  WindowRef account = driver.Window("New account");
+  const WindowRef account = driver.Window("New account");
   ASSERT_TRUE(account.IsValid());
 
   save_snapshot(account, "new-account");

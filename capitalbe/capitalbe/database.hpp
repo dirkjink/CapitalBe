@@ -147,7 +147,7 @@ class Database : public Notifier {
                                 const time_t& nextdate, const int32& count = -1,
                                 const int32& destination = -1);
 
-  Account* current_;
+  Account* current_{nullptr};
   std::vector<std::unique_ptr<Account>> list_;
   // NewGUI port: removed accounts stay alive until the database is
   // destroyed, as notifications carry their pointer to other threads.

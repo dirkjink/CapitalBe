@@ -33,7 +33,6 @@
 #include <ctime>
 
 #ifndef _WIN32
-#include <clocale>
 #endif
 
 using namespace ngui;
@@ -74,7 +73,7 @@ void Locale::flatten(std::string& out) {
 }
 
 Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
-  BNumberFormat number_formatter;
+  const BNumberFormat number_formatter;
   const std::string& separator = number_formatter.DecimalSeparator();
 
   // Determine the formatted number as a string
@@ -88,7 +87,7 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
             : number_formatter.Format(amount.integer_part());
 
   // Check if the number already has a decimal separator
-  std::string::size_type separator_index = num.find(separator);
+  const std::string::size_type separator_index = num.find(separator);
   if (separator_index == std::string::npos) {
     // No decimal separator found, append one if needed
     if (currency_decimal_place_ > 0) {
@@ -99,7 +98,7 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
     }
   } else {
     // Ensure the number has exactly currency_decimal_place_ decimals
-    int32 current_decimals =
+    const auto current_decimals =
         static_cast<int32>(num.size() - (separator_index + separator.size()));
     if (current_decimals < currency_decimal_place_) {
       for (int i = 0; i < currency_decimal_place_ - current_decimals; ++i) {
@@ -137,7 +136,7 @@ static constexpr long max_currency_cents = Fixed::max_cents;
 static std::optional<long> leading_integer(const std::string& text) {
   const char* begin = text.c_str();
   const char* end = begin + text.size();
-  while (begin < end && isspace(static_cast<unsigned char>(*begin))) {
+  while (begin < end && (isspace(static_cast<unsigned char>(*begin)) != 0)) {
     begin++;
   }
   if (begin < end && *begin == '+') {
@@ -156,11 +155,11 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
   // This is going to be a royal pain. We have to deal with separators (or lack
   // thereof) and the mere possibility of a cents separator. Yuck.
 
-  if (!string) {
+  if (string == nullptr) {
     return Status::error;
   }
 
-  BNumberFormat number_formatter;
+  const BNumberFormat number_formatter;
   const std::string& decimal_symbol = number_formatter.DecimalSeparator();
   const std::string& grouping_separator = number_formatter.GroupingSeparator();
   std::string dollars(string);
@@ -196,7 +195,7 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
         at += decimal_symbol.size();
         continue;
       }
-      if (isdigit(static_cast<unsigned char>(dollars[at])) ||
+      if ((isdigit(static_cast<unsigned char>(dollars[at])) != 0) ||
           dollars[at] == '-') {
         kept += dollars[at];
       }
@@ -210,7 +209,7 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
     remove_all(dollars, currency_symbol_);
   }
 
-  std::string::size_type index = dollars.find(decimal_symbol);
+  const std::string::size_type index = dollars.find(decimal_symbol);
   if (index == std::string::npos) {
     // We're working with whole dollars here. :)
     cents = "00";
@@ -249,7 +248,7 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
 }
 
 Status Locale::date_to_string(time_t date, std::string& string) {
-  BDateFormat date_formatter;
+  const BDateFormat date_formatter;
   string = date_formatter.Format(date, BDateFormatStyle::Short);
   return Status::ok;
 }
@@ -301,16 +300,21 @@ static MonetaryFormat read_monetary_format() {
 #endif
   if (const struct lconv* conventions = std::localeconv();
       conventions != nullptr) {
-    format.symbol =
-        conventions->currency_symbol ? conventions->currency_symbol : "";
-    format.decimal_point =
-        conventions->mon_decimal_point ? conventions->mon_decimal_point : "";
-    format.thousands_separator =
-        conventions->mon_thousands_sep ? conventions->mon_thousands_sep : "";
-    format.positive_sign =
-        conventions->positive_sign ? conventions->positive_sign : "";
-    format.negative_sign =
-        conventions->negative_sign ? conventions->negative_sign : "";
+    format.symbol = (conventions->currency_symbol != nullptr)
+                        ? conventions->currency_symbol
+                        : "";
+    format.decimal_point = (conventions->mon_decimal_point != nullptr)
+                               ? conventions->mon_decimal_point
+                               : "";
+    format.thousands_separator = (conventions->mon_thousands_sep != nullptr)
+                                     ? conventions->mon_thousands_sep
+                                     : "";
+    format.positive_sign = (conventions->positive_sign != nullptr)
+                               ? conventions->positive_sign
+                               : "";
+    format.negative_sign = (conventions->negative_sign != nullptr)
+                               ? conventions->negative_sign
+                               : "";
     format.fraction_digits = lconv_value(conventions->frac_digits, 2);
     format.positive_precedes = lconv_value(conventions->p_cs_precedes, 1) != 0;
     format.negative_precedes = lconv_value(conventions->n_cs_precedes, 1) != 0;
@@ -411,7 +415,7 @@ static std::vector<std::string> digit_groups(const char* text) {
   std::vector<std::string> groups;
   std::string group;
   for (const char* c = text; *c != '\0'; c++) {
-    if (isdigit(static_cast<unsigned char>(*c))) {
+    if (isdigit(static_cast<unsigned char>(*c)) != 0) {
       group += *c;
     } else if (!group.empty()) {
       groups.push_back(group);
@@ -438,7 +442,7 @@ static ShortDateOrder learn_short_date_order() {
   const std::vector<std::string> groups = digit_groups(text.c_str());
 
   ShortDateOrder order;
-  ShortDateOrder learned{-1, -1, -1};
+  ShortDateOrder learned{.day = -1, .month = -1, .year = -1};
   for (size_t i = 0; i < groups.size(); i++) {
     const int value = atoi(groups[i].c_str());
     if (value == 22) {
@@ -592,15 +596,15 @@ void capitalize_each_word(std::string& string) {
   char* index = string.data();
 
   int32 count = 0;
-  int32 length = static_cast<int32>(string.size());
+  const auto length = static_cast<int32>(string.size());
 
   do {
     // Find the first alphabetical character...
     for (; count < length; count++) {
       // <cctype> takes an unsigned char's value: a byte of a UTF-8
       // sequence as a negative char is undefined behavior.
-      const unsigned char c = static_cast<unsigned char>(index[count]);
-      if (isalpha(c)) {
+      const auto c = static_cast<unsigned char>(index[count]);
+      if (isalpha(c) != 0) {
         // ...found! Convert it to uppercase.
         index[count] = static_cast<char>(toupper(c));
         count++;
@@ -610,8 +614,8 @@ void capitalize_each_word(std::string& string) {
     // Now find the first non-alphabetical character,
     // and meanwhile, turn to lowercase all the alphabetical ones
     for (; count < length; count++) {
-      const unsigned char c = static_cast<unsigned char>(index[count]);
-      if (isalpha(c)) {
+      const auto c = static_cast<unsigned char>(index[count]);
+      if (isalpha(c) != 0) {
         index[count] = static_cast<char>(tolower(c));
       } else {
         break;
@@ -621,7 +625,7 @@ void capitalize_each_word(std::string& string) {
 }
 
 void Locale::set_currency_symbol(const char* symbol) {
-  if (symbol) {
+  if (symbol != nullptr) {
     currency_symbol_ = symbol;
   }
 }
@@ -641,7 +645,7 @@ const char* get_currency_only_mask() {
 }
 
 void illegal_chars_to_entities(std::string* string) {
-  if (!string) {
+  if (string == nullptr) {
     return;
   }
 

@@ -28,13 +28,13 @@ class NumBox : public AutoTextControl {
   bool validate(bool alert = true);
 
   void use_tab_filtering(const bool& value) { filter_tab_ = value; }
-  bool is_tab_filtering() const { return filter_tab_; }
+  [[nodiscard]] bool is_tab_filtering() const { return filter_tab_; }
 
   void allow_negatives(const bool& value);
-  bool allows_negatives() const { return allow_negatives_; }
+  [[nodiscard]] bool allows_negatives() const { return allow_negatives_; }
 
  private:
   friend NumBoxFilter;
-  bool filter_tab_;
-  bool allow_negatives_;
+  bool filter_tab_{true};
+  bool allow_negatives_{true};
 };

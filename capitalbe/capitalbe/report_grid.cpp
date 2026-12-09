@@ -5,9 +5,9 @@
  * Authors:
  *  darkwyrm (Jon Yoder)
  */
+#include <algorithm>
 #include <capitalbe/report_grid.hpp>
 
-#include <algorithm>
 #include <cinttypes>
 #include <cstring>
 
@@ -34,19 +34,19 @@ ReportGrid::GridRecord* ReportGrid::record_at(const int32& index) const {
 const char* ReportGrid::row_title(const int32& index) {
   ReportGrid::GridRecord* record = record_at(index);
 
-  return (record) ? record->title() : nullptr;
+  return ((record) != nullptr) ? record->title() : nullptr;
 }
 
 void ReportGrid::set_row_title(const int32& index, const char* title) {
   ReportGrid::GridRecord* record = record_at(index);
 
-  if (record) {
+  if (record != nullptr) {
     record->set_title(title);
   }
 }
 
 int32 ReportGrid::find_title(const char* title) {
-  if (!title || list_.empty()) {
+  if ((title == nullptr) || list_.empty()) {
     return -1;
   }
 
@@ -66,7 +66,7 @@ Status ReportGrid::value_at(const uint32& x, const uint32& y, Fixed& fixed) {
 
   ReportGrid::GridRecord* record = list_[y].get();
 
-  if (!record) {
+  if (record == nullptr) {
     return Status::error;
   }
 
@@ -81,7 +81,7 @@ Status ReportGrid::set_value(const uint32& x, const uint32& y,
 
   ReportGrid::GridRecord* record = list_[y].get();
 
-  if (!record) {
+  if (record == nullptr) {
     return Status::error;
   }
 
@@ -111,9 +111,7 @@ void ReportGrid::remove_item(const int32& index) {
 
 void ReportGrid::make_empty() { list_.clear(); }
 
-void ReportGrid::sort() {
-  std::stable_sort(list_.begin(), list_.end(), compare_gridrecord);
-}
+void ReportGrid::sort() { std::ranges::stable_sort(list_, compare_gridrecord); }
 
 void ReportGrid::print_to_stream() {
   if (count_items() == 0) {

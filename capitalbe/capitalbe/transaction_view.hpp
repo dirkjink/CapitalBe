@@ -38,7 +38,7 @@ class TransactionList : public ngui::BListView {
 
  private:
   void show_pop_up_menu(ngui::gfx::Point screen);
-  bool showing_pop_up_menu_;
+  bool showing_pop_up_menu_{false};
 };
 
 class TransactionContext : public ngui::BPopUpMenu {

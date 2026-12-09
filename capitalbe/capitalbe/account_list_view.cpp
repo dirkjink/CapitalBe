@@ -37,10 +37,7 @@ using namespace ngui;
 // headers lack (its sources use the value of the "buttons" field, 2)
 static constexpr int32 secondary_mouse_button = 2;
 
-AccountListItem::AccountListItem(Account* acc) {
-  account_ = acc;
-  enabled_ = true;
-}
+AccountListItem::AccountListItem(Account* acc) : account_(acc) {}
 
 void AccountListItem::SetEnabled(bool enabled) { enabled_ = enabled; }
 
@@ -65,9 +62,13 @@ void AccountListItem::DrawItem(BView* owner, DrawContext& context,
   // NewGUI port: the title in the bold font, by a DrawContext with it
   // (Haiku: owner->SetFont(be_bold_font))
   const BFont bold_font = BFont::Bold();
-  DrawContext bold_context{context.canvas, context.caps,  context.palette,
-                           context.text,   context.scale, &bold_font};
-  gfx::Color high_color;
+  DrawContext bold_context{.canvas = context.canvas,
+                           .caps = context.caps,
+                           .palette = context.palette,
+                           .text = context.text,
+                           .scale = context.scale,
+                           .font = &bold_font};
+  gfx::Color high_color{};
   if (IsSelected()) {
     high_color = TintColor(
         ui_color(BColorWhich::ListSelectedItemText),
@@ -86,30 +87,32 @@ void AccountListItem::DrawItem(BView* owner, DrawContext& context,
 
   // Vertically center the two lines of text
   // NewGUI port: Haiku's frame.Height() of the inclusive frame is one less
-  FontHeight fh;
+  FontHeight fh{};
   owner->GetFontHeight(&fh);
-  float font_height = floorf(fh.ascent + fh.descent + fh.leading);
-  float top =
+  const float font_height = floorf(fh.ascent + fh.descent + fh.leading);
+  const float top =
       frame.y0 +
       ((frame.Height() - 1 - font_height * 2 + floorf(fh.descent - 1)) / 2);
 
   const gfx::Color base = ui_color(BColorWhich::ListBackground);
-  BFont font;
-  owner->Look().DrawLabel(bold_context, account_->name(), base, {},
-                          gfx::Point{frame.x0 + 5, top + (font.Size())},
-                          &high_color);
+  const BFont font;
+  owner->Look().DrawLabel(
+      bold_context, account_->name(), base, {},
+      gfx::Point{.x = frame.x0 + 5, .y = top + (font.Size())}, &high_color);
 
   // Draw Balance (or "Closed")
   if (account_->is_closed()) {
-    owner->Look().DrawLabel(context, B_TRANSLATE("Closed"), base, {},
-                            gfx::Point{frame.x0 + 5, top + (font.Size() * 2)},
-                            &high_color);
+    owner->Look().DrawLabel(
+        context, B_TRANSLATE("Closed"), base, {},
+        gfx::Point{.x = frame.x0 + 5, .y = top + (font.Size() * 2)},
+        &high_color);
   } else {
     std::string text;
     account_->get_locale().currency_to_string(account_->balance(), text);
-    owner->Look().DrawLabel(context, text, base, {},
-                            gfx::Point{frame.x0 + 5, top + (font.Size() * 2)},
-                            &high_color);
+    owner->Look().DrawLabel(
+        context, text, base, {},
+        gfx::Point{.x = frame.x0 + 5, .y = top + (font.Size() * 2)},
+        &high_color);
   }
 }
 
@@ -125,8 +128,7 @@ void AccountListItem::Update(BView* owner, const TextSystem& text,
 #undef B_TRANSLATION_CONTEXT
 #define B_TRANSLATION_CONTEXT "MainWindow"
 
-AccountList::AccountList()
-    : BListView("AccountList"), showing_pop_up_menu_(false) {}
+AccountList::AccountList() : BListView("AccountList") {}
 
 AccountList::~AccountList() = default;
 
@@ -182,10 +184,9 @@ void AccountList::show_pop_up_menu(gfx::Point position) {
       B_TRANSLATE("Delete" B_UTF8_ELLIPSIS),
       std::make_unique<BMessage>(m_delete_account)));
 
-  AccountListItem* item =
-      dynamic_cast<AccountListItem*>(ItemAt(IndexOf(position)));
+  auto* item = dynamic_cast<AccountListItem*>(ItemAt(IndexOf(position)));
   Account* acc = item->get_account();
-  std::string label =
+  const std::string label =
       acc->is_closed() ? B_TRANSLATE("Reopen") : B_TRANSLATE("Close");
   menu->AddItem(std::make_unique<BMenuItem>(
       label, std::make_unique<BMessage>(m_close_account)));

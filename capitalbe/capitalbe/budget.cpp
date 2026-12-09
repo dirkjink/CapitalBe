@@ -65,7 +65,7 @@ std::string budget_period_to_string(const BudgetPeriod& period) {
 
 BudgetPeriod string_to_budget_period(const char* string) {
   // TODO: Does this need translated?
-  std::string str(string != nullptr ? string : "");
+  const std::string str(string != nullptr ? string : "");
   if (count_chars(str) < 1) {
     return budget_unknown;
   }

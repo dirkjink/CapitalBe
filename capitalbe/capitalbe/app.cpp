@@ -120,7 +120,7 @@ void App::MessageReceived(BMessage* msg) {
       if (auto found = msg->FindString("paths"); found.has_value()) {
         const std::filesystem::path path(
             std::u8string(found->begin(), found->end()));
-        LedgerFileFilter filter;
+        const LedgerFileFilter filter;
         if (!filter.is_valid(path)) {
           std::string text(B_TRANSLATE(
               "The file '%filename%' appears not to be a CapitalBe ledger.\n"
@@ -165,7 +165,7 @@ void App::MessageReceived(BMessage* msg) {
 }
 
 void App::ReadyToRun() {
-  std::filesystem::path path = user_settings_directory() / "CapitalBe";
+  const std::filesystem::path path = user_settings_directory() / "CapitalBe";
   std::error_code error;
   std::filesystem::create_directories(path, error);
 
@@ -255,8 +255,8 @@ void App::show_main_window(const std::filesystem::path& path,
     main_window_ = BMessenger();
   }
 
-  gfx::Rect win_frame =
-      preferences.GetRect("mainframe", gfx::Rect{100, 100, 721, 661});
+  const gfx::Rect win_frame = preferences.GetRect(
+      "mainframe", gfx::Rect{.x0 = 100, .y0 = 100, .x1 = 721, .y1 = 661});
 
   auto window = std::make_unique<MainWindow>(win_frame, path);
   window->MoveOnScreen();

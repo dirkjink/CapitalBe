@@ -25,9 +25,9 @@ class TransactionItem : public ngui::BListItem {
   void Update(ngui::BView* owner, const ngui::TextSystem& text,
               const ngui::BFont* font) override;
 
-  uint32 get_id() const { return id_; }
-  time_t get_date() const { return date_; }
-  const char* get_payee() const { return payee_.c_str(); }
+  [[nodiscard]] uint32 get_id() const { return id_; }
+  [[nodiscard]] time_t get_date() const { return date_; }
+  [[nodiscard]] const char* get_payee() const { return payee_.c_str(); }
 
   void set_data(const TransactionData& trans);
 

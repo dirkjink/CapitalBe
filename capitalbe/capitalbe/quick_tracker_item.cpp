@@ -27,7 +27,7 @@ using namespace ngui;
 
 // Calculates the user's net worth by adding up the balances of all accounts
 QTNetWorthItem::QTNetWorthItem(const char* name, BViewFlags flags)
-    : QuickTrackerItem(name, flags), ignore_(false) {
+    : QuickTrackerItem(name, flags) {
   for (int32 i = 0; i < database.count_accounts(); i++) {
     Account* account = database.account_at(i);
     account->add_observer(this);
@@ -69,27 +69,27 @@ void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
         if(fIgnore)
             return;
     */
-  if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_ACCOUNT) != 0U) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc = static_cast<Account*>(
+    auto* acc = static_cast<Account*>(
         const_cast<void*>(msg->GetPointer("item", nullptr)));
 
-    if (value & WATCH_CREATE) {
+    if ((value & WATCH_CREATE) != 0U) {
       acc->add_observer(this);
       calculate();
-    } else if (value & WATCH_DELETE) {
+    } else if ((value & WATCH_DELETE) != 0U) {
       acc->remove_observer(this);
       if (database.count_accounts() >= 1) {
         calculate();
         return;
       }
-    } else if (value & WATCH_LOCALE) {
+    } else if ((value & WATCH_LOCALE) != 0U) {
       calculate();
     }
   }
-  if (value & WATCH_SELECT) {
+  if ((value & WATCH_SELECT) != 0U) {
     calculate();
   }
 }
@@ -145,12 +145,12 @@ void QTNetWorthItem::calculate() {
   }
 
   // Get sum of other currency accounts:
-  for (size_t i = 0; i < currencies.size(); i++) {
+  for (const auto& currencie : currencies) {
     command =
         "SELECT a1.accountid FROM accountlist AS a1 JOIN accountlocale AS a2 "
         "ON "
         "a1.accountid=a2.accountid WHERE a2.currencysymbol = \"";
-    command += currencies.at(i) + R"(" AND a1.status = "Open";)";
+    command += currencie + R"(" AND a1.status = "Open";)";
     query = database.db_query(command.c_str(), "Database::Calculate");
 
     balance = 0;
@@ -170,7 +170,7 @@ void QTNetWorthItem::calculate() {
     }
   }
 
-  if (Window()) {
+  if (Window() != nullptr) {
     SetText(balance_label);
     Invalidate();
   }
@@ -179,7 +179,7 @@ void QTNetWorthItem::calculate() {
 // Calculates the budget variance for one category
 QTBudgetCategoryItem::QTBudgetCategoryItem(const char* category,
                                            const char* name, BViewFlags flags)
-    : QuickTrackerItem(name, flags), ignore_(false) {
+    : QuickTrackerItem(name, flags) {
   for (int32 i = 0; i < database.count_accounts(); i++) {
     Account* account = database.account_at(i);
     account->add_observer(this);
@@ -224,16 +224,16 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
         if(fIgnore)
             return;
     */
-  if (value & WATCH_ACCOUNT) {
+  if ((value & WATCH_ACCOUNT) != 0U) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc = static_cast<Account*>(
+    auto* acc = static_cast<Account*>(
         const_cast<void*>(msg->GetPointer("item", nullptr)));
 
-    if (value & WATCH_CREATE) {
+    if ((value & WATCH_CREATE) != 0U) {
       acc->add_observer(this);
-    } else if (value & WATCH_DELETE) {
+    } else if ((value & WATCH_DELETE) != 0U) {
       acc->remove_observer(this);
       if (database.count_accounts() == 1) {
         std::string label;
@@ -247,7 +247,7 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
       }
     }
   }
-  if (!(value & WATCH_SELECT)) {
+  if ((value & WATCH_SELECT) == 0U) {
     calculate();
   }
 }
@@ -255,14 +255,14 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
 void QTBudgetCategoryItem::calculate() {
   std::string label;
   std::string temp;
-  Fixed variance;
+  const Fixed variance;
 
   temp += std::string(B_TRANSLATE("Budget")) + ": " + entry_.name;
 
   if (default_locale.currency_to_string(variance, label) == Status::ok) {
     temp += " \n" + label;
 
-    if (Window()) {
+    if (Window() != nullptr) {
       SetText(label);
       Invalidate();
     }

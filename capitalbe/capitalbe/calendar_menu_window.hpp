@@ -50,10 +50,10 @@ class CalendarMenuWindow : public ngui::BWindow {
   static const int year_down_message = 1003;
   static const int year_up_message = 1004;
 
-  ngui::BStringView* year_label_;
-  ngui::BStringView* month_label_;
-  CalendarView* calendar_view_;
+  ngui::BStringView* year_label_{nullptr};
+  ngui::BStringView* month_label_{nullptr};
+  CalendarView* calendar_view_{nullptr};
   ngui::BMessenger handler_;
   std::unique_ptr<ngui::BMessage> invocation_message_;
-  bool suppress_first_close_;
+  bool suppress_first_close_{true};
 };
