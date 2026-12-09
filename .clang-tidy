@@ -27,6 +27,9 @@ WarningsAsErrors: '*'
 # third-party headers: they are included as SYSTEM (docs/THIRD_PARTY.md).
 HeaderFilterRegex: '.*/([a-z0-9_]+)/\1/.*'
 CheckOptions:
+  # GoogleTest's EXPECT_* and ASSERT_* expand to if and else: counted, they
+  # make every longer test too complex (CONVENTION.md, section 10).
+  readability-function-cognitive-complexity.IgnoreMacros: true
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
   readability-identifier-naming.StructCase: CamelCase
