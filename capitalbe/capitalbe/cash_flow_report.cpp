@@ -309,7 +309,7 @@ void ReportWindow::compute_cash_flow() {
     }
   } else {
     // Graph view is showing. Render the graph
-    // TODO: Implement as line graph
+    // TODO(after-port): draw the graph as a line graph
 
     // The main point behind the graphs is to give the user a different way of
     // looking at the data in order to calculate a trend and also be able to

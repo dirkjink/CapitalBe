@@ -161,8 +161,8 @@ void ReportWindow::compute_budget() {
   // Remove this line when moving to code which loops over all categories
   database().get_budget_entry(stringitem->Text().c_str(), budgetentry);
 
-  // TODO: Operate only on selected categories which are in the budget. For now,
-  // only fight with the first entry
+  // TODO(after-port): operate on the selected categories which are in the
+  // budget instead of the first entry only
   //  if( !stringitem->IsSelected() ||
   //          !gDatabase.GetBudgetEntry(stringitem->Text(),budgetentry) )
   //      continue;

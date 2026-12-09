@@ -41,6 +41,5 @@ class BudgetEntry {
 };
 
 std::string budget_period_to_string(const BudgetPeriod& period);
-BudgetPeriod string_to_budget_period(const char* string);
 
 }  // namespace capitalbe_app

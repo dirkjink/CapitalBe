@@ -57,7 +57,7 @@ void QTNetWorthItem::set_observing(const bool& value) {
 
 void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
   /*
-        TODO: Make QTNetWorthItem ignore mass edits
+        TODO(after-port): make QTNetWorthItem ignore mass edits
         if(value & WATCH_MASS_EDIT)
         {
             // Something which will massively change the database will happen.
@@ -211,7 +211,7 @@ void QTBudgetCategoryItem::set_observing(const bool& value) {
 void QTBudgetCategoryItem::handle_notify(const uint64& value,
                                          const BMessage* msg) {
   /*
-        TODO: Make QTBudgetCategoryItem ignore mass edits
+        TODO(after-port): make QTBudgetCategoryItem ignore mass edits
         if(value & WATCH_MASS_EDIT)
         {
             // Something which will massively change the database will happen.

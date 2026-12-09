@@ -26,6 +26,7 @@
 #include <algorithm>
 #include <string>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include <capitalbe/database.hpp>
@@ -127,7 +128,7 @@ void ScheduleListView::MessageReceived(BMessage* msg) {
       const int32 selection =
           list_view_->IndexOf(list_view_->CurrentSelection());
       if (selection < 0 ||
-          selection >= static_cast<int32>(trans_list_.size())) {
+          std::cmp_greater_equal(selection, trans_list_.size())) {
         break;
       }
 

@@ -52,7 +52,7 @@ class IconMenuItem : public ngui::BMenuItem {
   float height_delta_;
   int32 which_;
 
-  typedef BMenuItem Inherited;
+  using Inherited = BMenuItem;
 };
 
 }  // namespace capitalbe_app

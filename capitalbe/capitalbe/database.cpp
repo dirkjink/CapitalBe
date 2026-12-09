@@ -33,6 +33,7 @@
 #include <cstring>
 #include <ctime>
 #include <fstream>
+#include <utility>
 #include <vector>
 
 using namespace ngui;
@@ -631,8 +632,7 @@ Locale Database::locale_for_account(const uint32& id) {
   locale.set_currency_symbol(query.get_string_field(1));
   locale.set_currency_decimal_place(static_cast<uint8>(query.get_int_field(2)));
   const std::string is_currency_prefix = query.get_string_field(3);
-  locale.set_currency_symbol_prefix(is_currency_prefix == "true" ? true
-                                                                 : false);
+  locale.set_currency_symbol_prefix(is_currency_prefix == "true");
   return locale;
 }
 
@@ -1054,7 +1054,8 @@ void Database::remove_scheduled_transaction(const uint32& id) {
   command += std::to_string(id) + ";";
   db_command(command.c_str(), "Database::RemoveScheduledTransactionStatus");
 
-  // TODO: add notification?
+  // TODO(after-port): notify the observers, as adding a scheduled
+  // transaction does
 }
 
 bool Database::get_scheduled_transaction(const uint32& transid,
@@ -1094,11 +1095,12 @@ bool Database::get_scheduled_transaction(const uint32& transid,
   // TransactionInterval::unknown (is_valid() is false), not a value outside the
   // enum
   const int interval = query.get_int_field(9);
-  data.set_interval(interval >= 0 &&
-                            interval <
-                                std::to_underlying(TransactionInterval::unknown)
-                        ? static_cast<TransactionInterval>(interval)
-                        : TransactionInterval::unknown);
+  data.set_interval(
+      interval >= 0 &&
+              std::cmp_less(interval,
+                            std::to_underlying(TransactionInterval::unknown))
+          ? static_cast<TransactionInterval>(interval)
+          : TransactionInterval::unknown);
   data.set_destination(static_cast<int32>(query.get_int64_field(10)));
   while (!query.eof()) {
     Fixed f;
@@ -1170,7 +1172,8 @@ bool Database::insert_sched_transaction(
                  static_cast<int64>(nextdate), destination);
   const CppSQLite3Query query =
       db_query(buf_sql, "Database::InsertSchedTransaction:insert into table");
-  // TODO: Implement destination for transfers between accounts (WIP)
+  // TODO(after-port): enter the destination of a scheduled transfer into the
+  // other account
 
   return true;
 }
@@ -1556,8 +1559,9 @@ Status Database::apply_migrations() {
         "ALTER TABLE scheduledlist ADD COLUMN destination;",
         "Database::ApplyMigrations: scheduledlist:add destination column");
 
-    // TODO: Drop table for default date settings - we're always using system
-    // settings Fails with error "SQLITE_LOCKED[6]: database table is locked"
+    // TODO(after-port): drop the unused table of default date settings (the
+    // system's settings are always used) once DROP TABLE no longer fails with
+    // "SQLITE_LOCKED[6]: database table is locked"
     // db_command("DROP TABLE defaultlocale;",
     //      "Database::ApplyMigrations: defaultlocale:remove dateformat");
 

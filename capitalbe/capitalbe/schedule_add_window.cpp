@@ -330,7 +330,8 @@ void ScheduleAddWindow::MessageReceived(BMessage* msg) {
 
       stdata.set_date(tempdate);
 
-      // TODO: Show error message if transfer counterpart can't be found
+      // TODO(after-port): show an error when the counterpart of a transfer
+      // cannot be found
       if (trans_data_.type().type_code() == TransactionTypeCode::xfer) {
         stdata.set_destination(database().get_transfer_destination(
             stdata.get_id(), stdata.get_account()->get_id()));

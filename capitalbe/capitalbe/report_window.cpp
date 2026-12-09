@@ -124,7 +124,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   auto reportmenu = std::make_unique<BMenu>("Reports");
   reportmenu->SetLabelFromMarked(true);
 
-  //  TODO: Re-enable the Budget report
+  // TODO(after-port): re-enable the budget report
   //  reportmenu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Budget"),
   //      std::make_unique<BMessage>(M_REPORT_BUDGET)));
   temp = std::string(B_TRANSLATE_CONTEXT("Income", "CommonTerms")) + " / " +
@@ -267,7 +267,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   end_date_box_->get_filter()->set_messenger(
       std::make_unique<BMessenger>(this));
 
-  // TODO: Implement graph support
+  // TODO(after-port): add the graph buttons
   // BBitmap *up, *down;
   // BRect brect(0, 0, 16, 16);
   // up = BTranslationUtils::GetBitmap('PNG ', "BarGraphUp.png");

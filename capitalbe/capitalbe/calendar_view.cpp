@@ -33,6 +33,7 @@
 #if defined(__GLIBC__)
 #include <langinfo.h>
 #include <clocale>
+#include <utility>
 #endif
 
 using namespace ngui;
@@ -685,8 +686,7 @@ void CalendarView::set_to_current_day() {
   int32 day = 1 - first_day_offset;
   for (int32 row = 0; row < 6; ++row) {
     for (int32 column = 0; column < 7; ++column) {
-      if (day ==
-          static_cast<int32>(static_cast<unsigned>(current_date_.day()))) {
+      if (std::cmp_equal(day, static_cast<unsigned>(current_date_.day()))) {
         current_day_.set_to(row, column);
         return;
       }

@@ -28,6 +28,7 @@
 #include <memory>
 #include <optional>
 #include <tuple>
+#include <utility>
 #include <vector>
 
 #include <cctype>
@@ -60,12 +61,9 @@ Locale::Locale() { set_defaults(); }
 bool Locale::operator!=(const Locale& other) const { return !(*this == other); }
 
 bool Locale::operator==(const Locale& other) const {
-  if (currency_symbol_ != other.currency_symbol_ ||
-      prefix_symbol_ != other.prefix_symbol_ ||
-      currency_decimal_place_ != other.currency_decimal_place_) {
-    return false;
-  }
-  return true;
+  return currency_symbol_ == other.currency_symbol_ &&
+         prefix_symbol_ == other.prefix_symbol_ &&
+         currency_decimal_place_ == other.currency_decimal_place_;
 }
 
 void Locale::flatten(std::string& out) {
@@ -99,7 +97,7 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
     // No decimal separator found, append one if needed
     if (currency_decimal_place_ > 0) {
       num += separator;
-      for (int i = 0; i < currency_decimal_place_; ++i) {
+      for (int i = 0; std::cmp_less(i, currency_decimal_place_); ++i) {
         num += '0';
       }
     }
@@ -107,11 +105,11 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
     // Ensure the number has exactly currency_decimal_place_ decimals
     const auto current_decimals =
         static_cast<int32>(num.size() - (separator_index + separator.size()));
-    if (current_decimals < currency_decimal_place_) {
+    if (std::cmp_less(current_decimals, currency_decimal_place_)) {
       for (int i = 0; i < currency_decimal_place_ - current_decimals; ++i) {
         num += '0';
       }
-    } else if (current_decimals > currency_decimal_place_) {
+    } else if (std::cmp_greater(current_decimals, currency_decimal_place_)) {
       num.resize(separator_index + separator.size() + currency_decimal_place_);
     }
   }

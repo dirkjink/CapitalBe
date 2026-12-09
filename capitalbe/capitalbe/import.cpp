@@ -201,7 +201,7 @@ std::string read_transactions(Account* account, std::istream& file) {
         break;
       }
       case 'S': {
-        if (splitmode == false) {
+        if (!splitmode) {
           data.set_category("");
           splitmode = true;
         }
@@ -373,7 +373,7 @@ bool export_qif(const std::filesystem::path& path) {
   }
   query.finalize();
 
-  // TODO: Export memorized transactions
+  // TODO(after-port): export the memorized transactions
 
   return true;
 }

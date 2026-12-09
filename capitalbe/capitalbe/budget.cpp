@@ -49,27 +49,4 @@ std::string budget_period_to_string(const BudgetPeriod& period) {
   }
 }
 
-BudgetPeriod string_to_budget_period(const char* string) {
-  // TODO: Does this need translated?
-  const std::string str(string != nullptr ? string : "");
-  if (count_chars(str) < 1) {
-    return BudgetPeriod::unknown;
-  }
-
-  if (i_compare(str, "monthly") == 0) {
-    return BudgetPeriod::monthly;
-  }
-  if (i_compare(str, "weekly") == 0) {
-    return BudgetPeriod::weekly;
-  }
-  if (i_compare(str, "quarterly") == 0) {
-    return BudgetPeriod::quarterly;
-  }
-  if (i_compare(str, "annually") == 0 || i_compare(str, "yearly") == 0) {
-    return BudgetPeriod::annually;
-  }
-
-  return BudgetPeriod::unknown;
-}
-
 }  // namespace capitalbe_app

@@ -17,6 +17,8 @@
 #include <ngui/Window.h>
 
 #include <tuple>
+#include <utility>
+#include <vector>
 
 using namespace ngui;
 
@@ -27,20 +29,19 @@ namespace {
 // Whether menus of \a window are open: in NewGUI they are popups of the window
 // and their keys pass its filters (Haiku: menus had windows of their own).
 bool menus_open(const BWindow* window) {
-  const auto contains_menu = [](const auto& self, const BView* view) -> bool {
+  // Depth-first over the popups and their children, without recursion.
+  std::vector<const BView*> pending;
+  for (int32 i = 0; i < window->CountPopups(); i++) {
+    pending.push_back(window->PopupAt(i));
+  }
+  while (!pending.empty()) {
+    const BView* view = pending.back();
+    pending.pop_back();
     if (dynamic_cast<const BMenu*>(view) != nullptr) {
       return true;
     }
     for (int32 i = 0; i < view->CountChildren(); i++) {
-      if (self(self, view->ChildAt(i))) {
-        return true;
-      }
-    }
-    return false;
-  };
-  for (int32 i = 0; i < window->CountPopups(); i++) {
-    if (contains_menu(contains_menu, window->PopupAt(i))) {
-      return true;
+      pending.push_back(view->ChildAt(i));
     }
   }
   return false;
@@ -164,7 +165,8 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
     // so that UTF-8 characters count as well (isprint() of the first
     // byte rejected them)
     const bool printable = rawchar >= 0x20 && rawchar != keys::kDelete;
-    if (printable && (uint32)count_chars(text->Text()) == text->char_limit_) {
+    if (printable &&
+        std::cmp_equal(count_chars(text->Text()), text->char_limit_)) {
       return BFilterResult::Skip;
     }
   }
