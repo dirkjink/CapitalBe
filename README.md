@@ -81,11 +81,11 @@ The layout of the template [cmake-canonical](https://github.com/dirkjink/cmake-c
 CapitalBe/
 ├── CMakeLists.txt            # the workspace: adds external/NewGUI and the package
 ├── CMakePresets.json         # build policy: warnings, -Werror, tidy, asan, docs, fuzz
-├── CONVENTION.md             # coding conventions, and where CapitalBe deviates (Haiku's style)
+├── CONVENTION.md             # coding conventions, and where NewGUI forces CapitalBe to deviate
 ├── SECURITY.md               # how to report a vulnerability; security measures in place
 ├── capitalbe/                # the program package
 │   ├── CMakeLists.txt
-│   ├── capitalbe/            # sources and headers side by side: #include <capitalbe/Fixed.hpp>,
+│   ├── capitalbe/            # sources and headers side by side: #include <capitalbe/fixed.hpp>,
 │   │                         #   unit tests *.test.cpp and fuzz targets *.fuzz.cpp next to the code
 │   ├── data/                 # translations and help, copied next to the program
 │   └── fuzz/                 # the fuzz harness and the corpora

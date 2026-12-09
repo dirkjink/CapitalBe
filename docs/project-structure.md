@@ -19,10 +19,10 @@ CapitalBe/
 │   ├── CMakeLists.txt      # lists every source and header
 │   ├── capitalbe/          # sources and headers side by side = include prefix
 │   │   ├── capitalbe.cpp   # main()
-│   │   ├── Fixed.hpp       # #include <capitalbe/Fixed.hpp>
-│   │   ├── Fixed.cpp
-│   │   ├── Fixed.test.cpp  # unit test next to the code
-│   │   └── Import.fuzz.cpp # fuzz target next to the code
+│   │   ├── fixed.hpp       # #include <capitalbe/fixed.hpp>
+│   │   ├── fixed.cpp
+│   │   ├── fixed.test.cpp  # unit test next to the code
+│   │   └── import.fuzz.cpp # fuzz target next to the code
 │   ├── data/               # copied next to the program: translations, help
 │   └── fuzz/               # the fuzz harness and corpus/<target>/
 ├── external/NewGUI/        # git submodule: the toolkit, at a fixed commit
@@ -38,7 +38,7 @@ program, the unit tests and the fuzz targets link; the executable is named
 ## Rules in brief
 
 - **Includes always with the package prefix**, also inside the package:
-  `#include <capitalbe/Fixed.hpp>`.
+  `#include <capitalbe/fixed.hpp>`.
 - **Build policy lives in presets, never in a package `CMakeLists.txt`:** no
   warning flags, no `-Werror`, no `CMAKE_CXX_STANDARD`
   (`target_compile_features` instead).

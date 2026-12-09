@@ -45,8 +45,8 @@ Under Linux, Skia needs the development files of EGL and OpenGL
 
 | Tool | Supported | Tested | Lower bound because |
 | --- | --- | --- | --- |
-| clang-format | 19 or newer | 19.1.1, 20.1.2 (local); 21.1.8 (CI and local, from apt.llvm.org); identical output | `MainIncludeChar` in `.clang-format` (18 refuses the file) |
-| clang-tidy | 20 or newer | 20.1.2 (CI and local, Ubuntu archive); no findings | The version the CI uses; `.clang-tidy` comes from NewGUI, whose CI uses the same |
+| clang-format | 15 or newer | 20.1.2 (CI and local, Ubuntu archive) | `.clang-format` is the template's, whose output is identical from 15 on; 14 does not know `InsertBraces` |
+| clang-tidy | 20 or newer | 20.1.2 (CI and local, Ubuntu archive); no findings | The version the CI uses; `.clang-tidy` is the template's, unchanged |
 | codespell | 2.3 or newer | 2.4.3 (CI and local, pinned in `.github/requirements.txt`) | 2.2.6 does not know the inline `codespell:ignore` comment |
 | Sanitizers (preset `asan`) | GCC 13 | 13.3.0 | AddressSanitizer and UndefinedBehaviorSanitizer as the CI runs them; NewGUI is built with `-fno-sanitize=vptr` ([newgui-port.md](newgui-port.md)) |
 | libFuzzer (preset `fuzz`) | Clang 20 | 20.1.2 (CI, Ubuntu: `libclang-rt-20-dev`), 20.1.8 (local) | The version the Fuzz workflow uses; GCC has no libFuzzer, its test runs replay the corpus instead |

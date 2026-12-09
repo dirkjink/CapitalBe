@@ -34,21 +34,16 @@ CapitalBe deviates.
 ## 0. CapitalBe: what applies here
 
 CapitalBe is a port of a Haiku application to NewGUI
-([docs/newgui-port.md](docs/newgui-port.md)). The ported code keeps the
-original's names, structure and formatting, so that `git diff master` shows
-what the port changed and merges from master conflict only where ported code
-changed. The rules for the build, the tests, the fuzz targets and the tools
-apply as written; for the code itself these deviate, as they do in NewGUI
-(its CONVENTIONS.md, sections 4 and 5):
+([docs/newgui-port.md](docs/newgui-port.md)). Its code follows these
+conventions as written, with `.clang-format` and `.clang-tidy` taken from the
+template unchanged. It deviates only where NewGUI's API leaves no choice:
 
 | Section | In CapitalBe | Why |
 | --- | --- | --- |
-| 2, standards and warnings | C++23 (`cxx_std_23`); GCC 13 or newer, Clang 19 or newer ([docs/TOOLSET.md](docs/TOOLSET.md#compilers)). The warning flags add `-Wno-multichar` | NewGUI's public headers need C++23. Haiku's four-character message constants (`'abcd'`) are everywhere |
-| 3, files | File names are the class names (`TransactionView.hpp`); headers keep their include guards | Haiku's names, kept for small diffs to master |
-| 4 and Appendix A, formatting | Haiku's style: the repository's `.clang-format` (tabs of width 4, 100 columns), checked with clang-format 21 | The original's style; the template's Google preset would rewrite every line |
-| 5, naming | Haiku's: types and functions `UpperCamelCase`, private methods `_UpperCamelCase`, locals and parameters `lowerCamelCase`, members `fName`, statics `sName`, globals `gName`, constants `kName`. The code lives in the global namespace, as the original's does | Haiku's names; `.clang-tidy` describes them, but `readability-identifier-naming` is not enabled yet, as in NewGUI's port phase |
-| 8, API reference | None: CapitalBe is a program package, it has no public API | – |
-| 10 and Appendix B, clang-tidy | The checks of NewGUI's port phase: `bugprone-*` and `performance-*`, without style checks | The other groups would rewrite the ported code wholesale; `.clang-tidy` is taken from NewGUI |
+| 2, standards | C++23 (`cxx_std_23`); GCC 13 or newer, Clang 19 or newer ([docs/TOOLSET.md](docs/TOOLSET.md#compilers)) | NewGUI's public headers need C++23 |
+| 5, naming | Overrides of NewGUI's virtual functions keep NewGUI's names (`MessageReceived()`, `Draw()`), and NewGUI's types keep theirs (`BMessage`, `int32`) | An override has the name of the function it overrides. `readability-identifier-naming` checks the declaration in NewGUI, which is outside the header filter |
+| 10, clang-tidy | Each file that translates text defines the macro `B_TRANSLATION_CONTEXT`, under `NOLINTNEXTLINE(cppcoreguidelines-macro-usage)` | NewGUI's `B_TRANSLATE()` reads the catalog context from this macro, as Haiku's does |
+| 10, clang-tidy | `account_from_pointer()` takes the `const` off the account pointer of a `BMessage`, under `NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)`; it is the only `const_cast` | `BMessage` hands stored pointers back as `const void*`, while the receivers of an account notification change the account |
 
 ---
 
@@ -500,18 +495,98 @@ yet; normal runs ignore them.
 
 ## Appendix A: `.clang-format`
 
-CapitalBe keeps Haiku's style (section 0): see `.clang-format` in the
-repository root. The template's file is the Google preset with
-`DerivePointerAlignment: false`, `PointerAlignment: Left`,
-`IncludeBlocks: Preserve` and `InsertBraces: true`.
+Workspace root:
+
+```yaml
+---
+BasedOnStyle: Google
+DerivePointerAlignment: false
+PointerAlignment: Left
+IncludeBlocks: Preserve
+InsertBraces: true
+...
+```
+
+C package root (inherits everything else):
+
+```yaml
+---
+BasedOnStyle: InheritParentConfig
+PointerAlignment: Right
+...
+```
 
 ## Appendix B: `.clang-tidy`
 
-CapitalBe uses the checks of NewGUI's port phase (section 0): see
-`.clang-tidy` in the repository root, which gives the reason for every
-check it leaves out. The template enables `bugprone-*`, `clang-analyzer-*`,
-`cppcoreguidelines-*`, `misc-*`, `modernize-*`, `performance-*`,
-`portability-*` and `readability-*`, with the exceptions of section 10.
+Workspace root:
+
+```yaml
+---
+# Checks from clang-tidy versions newer than the minimum in docs/TOOLSET.md that
+# contradict this convention are excluded by name: IDEs bundle newer
+# clang-tidy versions than CI.
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  cppcoreguidelines-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -readability-magic-numbers,
+  -modernize-use-trailing-return-type,
+  -readability-identifier-length,
+  -misc-non-private-member-variables-in-classes,
+  -cppcoreguidelines-non-private-member-variables-in-classes,
+  -portability-avoid-pragma-once,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access
+WarningsAsErrors: '*'
+# P1204R0 layout: sources live in <pkg>/<pkg>/, generated headers in
+# <build>/<pkg>/<pkg>/. Headers in other layouts are not analyzed, nor are
+# third-party headers: they are included as SYSTEM (docs/THIRD_PARTY.md).
+HeaderFilterRegex: '.*/([a-z0-9_]+)/\1/.*'
+CheckOptions:
+  readability-identifier-naming.NamespaceCase: lower_case
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.UnionCase: CamelCase
+  readability-identifier-naming.EnumCase: CamelCase
+  readability-identifier-naming.TypeAliasCase: CamelCase
+  readability-identifier-naming.TypedefCase: CamelCase
+  readability-identifier-naming.TypeTemplateParameterCase: CamelCase
+  readability-identifier-naming.ConceptCase: lower_case
+  readability-identifier-naming.FunctionCase: lower_case
+  readability-identifier-naming.MethodCase: lower_case
+  readability-identifier-naming.VariableCase: lower_case
+  readability-identifier-naming.ParameterCase: lower_case
+  readability-identifier-naming.PublicMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberCase: lower_case
+  readability-identifier-naming.PrivateMemberSuffix: _
+  readability-identifier-naming.ProtectedMemberCase: lower_case
+  readability-identifier-naming.ProtectedMemberSuffix: _
+  readability-identifier-naming.EnumConstantCase: lower_case
+  readability-identifier-naming.ConstexprVariableCase: lower_case
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+...
+```
+
+C package root (same checks, C naming) *(tested)*:
+
+```yaml
+---
+InheritParentConfig: true
+CheckOptions:
+  readability-identifier-naming.StructCase: lower_case
+  readability-identifier-naming.UnionCase: lower_case
+  readability-identifier-naming.EnumCase: lower_case
+  readability-identifier-naming.TypedefCase: lower_case
+  readability-identifier-naming.EnumConstantCase: UPPER_CASE
+...
+```
 
 ## Appendix C: presets
 
