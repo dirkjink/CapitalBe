@@ -68,4 +68,8 @@ class Account : public Notifier {
   bool use_default_locale_{true};
 };
 
+// The account behind a pointer from a BMessage, which keeps pointers as
+// const void* (NewGUI); the accounts themselves are not const.
+Account* account_from_pointer(const void* pointer);
+
 }  // namespace capitalbe_app

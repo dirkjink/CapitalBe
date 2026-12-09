@@ -333,7 +333,7 @@ void ReportWindow::handle_notify(const uint64& value, const BMessage* msg) {
   if ((value & watch_account) != 0U) {
     const void* pointer =
         msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
-    auto* acc = static_cast<Account*>(const_cast<void*>(pointer));
+    auto* acc = account_from_pointer(pointer);
     if (acc == nullptr) {
       return;
     }

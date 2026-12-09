@@ -483,7 +483,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
   Account* acc = nullptr;
   if (((value & watch_account) != 0U) && ((value & watch_delete) != 0U)) {
     if (auto item = msg->FindPointer("item"); item.has_value()) {
-      acc = static_cast<Account*>(const_cast<void*>(*item));
+      acc = account_from_pointer(*item);
       if (acc == account_) {
         std::ignore = PostMessage(kQuitRequested);
       }

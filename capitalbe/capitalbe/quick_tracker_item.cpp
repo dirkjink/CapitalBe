@@ -75,8 +75,7 @@ void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    auto* acc = static_cast<Account*>(
-        const_cast<void*>(msg->GetPointer("item", nullptr)));
+    auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
 
     if ((value & watch_create) != 0U) {
       acc->add_observer(this);
@@ -230,8 +229,7 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    auto* acc = static_cast<Account*>(
-        const_cast<void*>(msg->GetPointer("item", nullptr)));
+    auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
 
     if ((value & watch_create) != 0U) {
       acc->add_observer(this);

@@ -976,8 +976,8 @@ void MainWindow::create_transfer(BMessage* msg) {
     return;
   }
 
-  auto* from = static_cast<Account*>(const_cast<void*>(*from_pointer));
-  auto* to = static_cast<Account*>(const_cast<void*>(*to_pointer));
+  auto* from = account_from_pointer(*from_pointer);
+  auto* to = account_from_pointer(*to_pointer);
   const std::string memo(msg->GetString("memo", std::string_view()));
 
   // Now that we've gathered all the data from the message sent to us by
@@ -1006,7 +1006,7 @@ void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
   if ((value & watch_account) != 0U) {
     const void* pointer =
         msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
-    auto* acc = static_cast<Account*>(const_cast<void*>(pointer));
+    auto* acc = account_from_pointer(pointer);
     if (acc == nullptr) {
       return;
     }

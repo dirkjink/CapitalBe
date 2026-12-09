@@ -16,6 +16,7 @@
 
 #include <gtest/gtest.h>
 
+#include <array>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -93,8 +94,9 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   const TestEnvironment environment;
   const std::string ledger = (directory_ / "test-ledger").string();
   std::string program = "CapitalBe";
-  char* argv[] = {program.data(), const_cast<char*>(ledger.c_str()), nullptr};
-  App app(2, argv);
+  std::string ledger_argument = ledger;
+  std::array<char*, 3> argv{program.data(), ledger_argument.data(), nullptr};
+  App app(2, argv.data());
   Driver driver(app);
   ASSERT_TRUE(driver.InitCheck().has_value());
   ASSERT_TRUE(driver.WaitForIdle().has_value());

@@ -55,9 +55,7 @@ concept sql_format_argument =
 
 class CppSQLite3Exception {
  public:
-  // Frees err_mess with sqlite3_free() if delete_msg: SQLite's own messages.
-  CppSQLite3Exception(int err_code, const char* err_mess,
-                      bool delete_msg = true);
+  CppSQLite3Exception(int err_code, const char* err_mess);
 
   [[nodiscard]] int error_code() const { return err_code_; }
 

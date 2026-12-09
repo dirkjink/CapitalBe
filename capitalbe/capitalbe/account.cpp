@@ -295,4 +295,10 @@ void Account::use_default_locale(const bool& usedefault) {
   notify(watch_account | watch_locale | watch_change, &msg);
 }
 
+Account* account_from_pointer(const void* pointer) {
+  // The one place that undoes BMessage's const; see the declaration.
+  // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
+  return static_cast<Account*>(const_cast<void*>(pointer));
+}
+
 }  // namespace capitalbe_app

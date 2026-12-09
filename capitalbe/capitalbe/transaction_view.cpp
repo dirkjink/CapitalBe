@@ -357,8 +357,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    auto* acc = static_cast<Account*>(
-        const_cast<void*>(msg->GetPointer("item", nullptr)));
+    auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
 
     if ((value & watch_select) != 0U) {
       set_account(database.current_account());
