@@ -369,7 +369,7 @@ void BudgetWindow::refresh_categories() {
     }
     Fixed amount;
     amount.set_premultiplied(query.get_int64_field(1));
-    const auto period = (BudgetPeriod)query.get_int_field(2);
+    const auto period = static_cast<BudgetPeriod>(query.get_int_field(2));
 
     auto new_row = std::make_unique<BRow>();
     BRow* row = new_row.get();
@@ -492,7 +492,7 @@ void BudgetWindow::refresh_budget_grid() {
     const std::string cat = query.get_string_field(0);
     Fixed amount;
     amount.set_premultiplied(query.get_int64_field(1));
-    const auto period = (BudgetPeriod)query.get_int_field(2);
+    const auto period = static_cast<BudgetPeriod>(query.get_int_field(2));
 
     ReportGrid* grid = (amount.is_positive()) ? &income_grid_ : &expenses_grid_;
 

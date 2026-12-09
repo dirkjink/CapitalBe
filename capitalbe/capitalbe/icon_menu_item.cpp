@@ -157,7 +157,7 @@ void IconMenuItem::SetMarked(bool mark) {
 
   // our topmost menu's parent is a BMenuField
 
-  BMenuItem* top_level_item = menu->ItemAt((int32)0);
+  BMenuItem* top_level_item = menu->ItemAt(0);
 
   if (top_level_item == nullptr) {
     return;

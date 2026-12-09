@@ -143,11 +143,11 @@ Fixed Fixed::operator-(const Fixed& from) const {
 }
 
 Fixed Fixed::operator+(const double& from) const {
-  return {(double(value_) / 100.0) + from};
+  return {(static_cast<double>(value_) / 100.0) + from};
 }
 
 Fixed Fixed::operator-(const double& from) const {
-  return {(double(value_) / 100.0) - from};
+  return {(static_cast<double>(value_) / 100.0) - from};
 }
 
 // NewGUI port: these four returned a copy built from the cents as whole

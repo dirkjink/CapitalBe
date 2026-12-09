@@ -39,7 +39,9 @@ class ReportGrid {
   void print_to_stream();
 
   [[nodiscard]] uint32 width() const { return width_; }
-  [[nodiscard]] uint32 height() const { return (uint32)list_.size(); }
+  [[nodiscard]] uint32 height() const {
+    return static_cast<uint32>(list_.size());
+  }
 
  private:
   class GridRecord {

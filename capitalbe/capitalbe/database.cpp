@@ -101,7 +101,7 @@ void Database::close_account(Account* item) {
   item->set_closed(true);
 
   BMessage msg;
-  std::ignore = msg.AddPointer("item", (void*)item);
+  std::ignore = msg.AddPointer("item", item);
   notify(watch_change | watch_account, &msg);
 }
 
@@ -115,7 +115,7 @@ void Database::rename_account(Account* item, const char* name) {
     item->set_name(name);
 
     BMessage msg;
-    std::ignore = msg.AddPointer("item", (void*)item);
+    std::ignore = msg.AddPointer("item", item);
     notify(watch_change | watch_account, &msg);
   }
 }
@@ -132,7 +132,7 @@ void Database::reopen_account(Account* item) {
 
   item->set_closed(false);
   BMessage msg;
-  std::ignore = msg.AddPointer("item", (void*)item);
+  std::ignore = msg.AddPointer("item", item);
   notify(watch_change | watch_account, &msg);
 }
 
@@ -249,17 +249,19 @@ Status Database::open_file(const char* path) {
     const std::string name = query.get_string_field(1);
     const std::string status = query.get_string_field(3);
 
-    auto* account = new Account(name.c_str(), i_compare(status, "Open") != 0);
+    auto owned =
+        std::make_unique<Account>(name.c_str(), i_compare(status, "Open") != 0);
+    Account* account = owned.get();
     account->set_id(id);
     if (!uses_default_locale(id)) {
       const Locale account_locale = locale_for_account(id);
       account->use_default_locale(false);
       account->set_locale(account_locale);
     }
-    list_.emplace_back(account);
+    list_.push_back(std::move(owned));
 
     BMessage msg;
-    std::ignore = msg.AddPointer("item", (void*)account);
+    std::ignore = msg.AddPointer("item", account);
     notify(watch_create | watch_account, &msg);
 
     query.next_row();
@@ -315,7 +317,7 @@ Account* Database::set_current_account(const int32& index) {
     }
   }
   BMessage msg;
-  std::ignore = msg.AddPointer("item", (void*)current_);
+  std::ignore = msg.AddPointer("item", current_);
   notify(watch_select | watch_account, &msg);
 
   return current_;
@@ -337,7 +339,7 @@ int32 Database::set_current_account(Account* account) {
   current_locale() = account->get_locale();
 
   BMessage msg;
-  std::ignore = msg.AddPointer("item", (void*)account);
+  std::ignore = msg.AddPointer("item", account);
   notify(watch_select | watch_account, &msg);
 
   const int32 value = index_of(account);
@@ -371,20 +373,21 @@ Account* Database::add_account(const char* name, const AccountType& type,
 
   db_command(command.c_str(), "Database::AddAccount:create account");
 
-  auto* account = new Account(name);
+  auto owned = std::make_unique<Account>(name);
+  Account* account = owned.get();
   account->set_id(static_cast<uint32>(id));
   account->use_default_locale(locale == nullptr);
   if (strcmp(status, "closed") == 0) {
     account->set_closed(true);
   }
-  list_.emplace_back(account);
+  list_.push_back(std::move(owned));
 
   if (count_accounts() == 1) {
     current_ = account;
   }
 
   BMessage msg;
-  std::ignore = msg.AddPointer("item", (void*)account);
+  std::ignore = msg.AddPointer("item", account);
   notify(watch_create | watch_account | watch_locale, &msg);
 
   return account;
@@ -403,7 +406,7 @@ bool Database::remove_account(const int& accountid) {
     Account* item = account_by_id(static_cast<uint32>(accountid));
     if (item != nullptr) {
       BMessage msg;
-      std::ignore = msg.AddPointer("item", (void*)item);
+      std::ignore = msg.AddPointer("item", item);
       notify(watch_delete | watch_account, &msg);
     }
 
@@ -513,7 +516,7 @@ void Database::add_budget_entry(const BudgetEntry& entry) {
     db_command(buf_sql, "Database::AddBudgetEntry:update budgetlist amount");
 
     buf_sql.format("UPDATE budgetlist SET period = %i WHERE entryid = %i;",
-                   (int)entry.period, value);
+                   static_cast<int>(entry.period), value);
     db_command(buf_sql, "Database::AddBudgetEntry:update budgetlist period");
     return;
   }
@@ -523,7 +526,7 @@ void Database::add_budget_entry(const BudgetEntry& entry) {
   value++;
   buf_sql.format("INSERT INTO budgetlist VALUES(%i, %Q, %" PRId64 ", %i, %i);",
                  value, category.c_str(), entry.amount.as_fixed(),
-                 (int)entry.period, (entry.isexpense ? 1 : 0));
+                 static_cast<int>(entry.period), (entry.isexpense ? 1 : 0));
   db_command(buf_sql, "Database::AddBudgetEntry:insert into budgetlist");
 }
 
@@ -568,7 +571,7 @@ bool Database::get_budget_entry(const char* name, BudgetEntry& entry) {
   if (!query.eof()) {
     entry.name = name;
     entry.amount.set_premultiplied(query.get_int64_field(0));
-    entry.period = (BudgetPeriod)query.get_int_field(1);
+    entry.period = static_cast<BudgetPeriod>(query.get_int_field(1));
     entry.isexpense = (query.get_int_field(2) == 1);
     return true;
   }

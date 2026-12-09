@@ -72,7 +72,7 @@ BFilterResult PayeeBoxFilter::key_filter(const int32& key, const int32& mod) {
   if (end == text_control()->TextLength()) {
     text_control()->TextView()->Delete(start, end);
     std::string string(get_current_message()->GetString("bytes", ""));
-    const auto char_length = (int32)string.size();
+    const auto char_length = static_cast<int32>(string.size());
 
     string.insert(0, text_control()->Text());
 

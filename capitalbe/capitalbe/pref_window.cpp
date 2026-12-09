@@ -119,7 +119,7 @@ void PrefWindow::MessageReceived(BMessage* msg) {
 
 CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale,
                                    BViewFlags flags)
-    : BView(name, flags), sample_amount_((long)12345678, true) {
+    : BView(name, flags), sample_amount_(12345678L, true) {
   if (locale != nullptr) {
     locale_ = *locale;
   } else {
@@ -241,7 +241,7 @@ NegativeNumberView::NegativeNumberView(const char* name, gfx::Color neg_color)
   color_picker_->SetValue(neg_color);
 
   // Preview of the colored text on different background colors
-  const Fixed sample((long)-12345678, true);
+  const Fixed sample(-12345678L, true);
   std::string negative_amount;
   default_locale().currency_to_string(sample, negative_amount);
 

@@ -64,7 +64,7 @@ int32 ReportGrid::find_title(const char* title) {
 }
 
 Status ReportGrid::value_at(const uint32& x, const uint32& y, Fixed& fixed) {
-  if (y >= (uint32)list_.size() || x >= width_) {
+  if (y >= static_cast<uint32>(list_.size()) || x >= width_) {
     return Status::error;
   }
 
@@ -79,7 +79,7 @@ Status ReportGrid::value_at(const uint32& x, const uint32& y, Fixed& fixed) {
 
 Status ReportGrid::set_value(const uint32& x, const uint32& y,
                              const Fixed& fixed) {
-  if (y >= (uint32)list_.size() || x >= width_) {
+  if (y >= static_cast<uint32>(list_.size()) || x >= width_) {
     return Status::error;
   }
 

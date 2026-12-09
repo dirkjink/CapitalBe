@@ -81,7 +81,7 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
   if (end == text_control()->TextLength()) {
     text_control()->TextView()->Delete(start, end);
     std::string string(get_current_message()->GetString("bytes", ""));
-    const auto char_length = (int32)string.size();
+    const auto char_length = static_cast<int32>(string.size());
 
     string.insert(0, text_control()->Text());
 
@@ -189,7 +189,7 @@ bool CategoryBox::set_type_from_category(const std::string& category) {
 
   bool category_exists = false;
   while (!query.eof()) {
-    const auto type = (CategoryType)query.get_int_field(1);
+    const auto type = static_cast<CategoryType>(query.get_int_field(1));
     const std::string name =
         deescape_illegal_characters(query.get_string_field(0));
 
