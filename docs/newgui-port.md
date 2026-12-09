@@ -6,12 +6,13 @@ Haiku's Interface Kit (Skia for drawing, SDL3 for windows). The port is also a p
 NewGUI's API: whatever CapitalBe needs and NewGUI lacks is collected in
 [Gaps found in NewGUI](#gaps-found-in-newgui).
 
-The files keep their names, classes and structure, so
-`git diff master -- src/Foo.cpp capitalbe/capitalbe/Foo.cpp` shows exactly what the port changed,
-and merges from master conflict exactly where ported code changed upstream (git follows the
-files into the layout of the template cmake-canonical: `src/Foo.cpp` became
-`capitalbe/capitalbe/Foo.cpp`, `src/Foo.h` became `capitalbe/capitalbe/Foo.hpp`). The Haiku build
-(Makefile, rdef) is not kept on this branch. The layout, the presets and the checks are described
+The code follows the conventions of the template cmake-canonical: the files moved into its
+layout and took lower_case names (`src/TransactionView.cpp` became
+`capitalbe/capitalbe/transaction_view.cpp`, `src/TransactionView.h` became
+`capitalbe/capitalbe/transaction_view.hpp`), and the code lives in the namespace `capitalbe_app`
+with the template's names and style. The classes and their structure are the original's, so
+the original stays the reference for what a class does. The Haiku build (Makefile, rdef) is not
+kept on this branch. The layout, the presets and the checks are described
 in [project-structure.md](project-structure.md), the rules for the code in
 [CONVENTION.md](https://github.com/dirkjink/CapitalBe/blob/newgui/CONVENTION.md).
 
@@ -37,27 +38,26 @@ and the coverage report.
 A single file can be checked without the full build:
 
 ```sh
-g++ -std=c++23 -Wall -Wextra -Wno-multichar -fsyntax-only -Iexternal/NewGUI/include -Icapitalbe \
-    -Ibuild/dev/vcpkg_installed/x64-linux/include capitalbe/capitalbe/Foo.cpp
+g++ -std=c++23 -Wall -Wextra -fsyntax-only -Iexternal/NewGUI/include -Icapitalbe \
+    -Ibuild/dev/vcpkg_installed/x64-linux/include capitalbe/capitalbe/fixed.cpp
 ```
 
 ## Tests
 
 GoogleTest, one executable per unit test `capitalbe/capitalbe/<Name>.test.cpp` next to the code
 (`capitalbe_add_unit_test()` in `capitalbe/CMakeLists.txt`). UI tests drive the application
-headless with NewGUI's test kit (`App.test.cpp`).
+headless with NewGUI's test kit (`app.test.cpp`).
 
 Every test opens with a **rationale block**: three labels, in this order, each followed by its
 answer, then a bare `//` line before the first Given/When/Then line, if there is one:
 
 ```cpp
-TEST(FixedTest, KeepsTwoDecimalPlaces)
-{
-	// What is tested: ...
-	// Success criteria: ...
-	// Why it matters: ...
-	//
-	// Given
+TEST(FixedTest, KeepsTwoDecimalPlaces) {
+  // What is tested: ...
+  // Success criteria: ...
+  // Why it matters: ...
+  //
+  // Given
 ```
 
 The answers say what the test checks and why that matters for CapitalBe, not how the test is
@@ -68,26 +68,26 @@ shape without a test run, the Build workflow runs it on every pull request.
 ## Fuzzing
 
 Code that reads data from outside (QIF imports, ledger files) gets a libFuzzer target next to the
-code, `capitalbe/capitalbe/<File>.fuzz.cpp` (`capitalbe_add_fuzz_target()`), defined with
-`CAPITALBE_FUZZ_TARGET(Name)` (`capitalbe/fuzz/FuzzTarget.hpp`).
-Its body opens with a rationale block like a test and checks the code's invariants with
-`CAPITALBE_FUZZ_CHECK`; the sanitizers add memory errors and undefined behavior. The targets run
+code, `capitalbe/capitalbe/<file>.fuzz.cpp` (`capitalbe_add_fuzz_target()`), which defines
+libFuzzer's entry point `LLVMFuzzerTestOneInput()`. Its body opens with a rationale block like a
+test and checks the code's invariants with a `check()` of its own that aborts on a broken one;
+the sanitizers add memory errors and undefined behavior. The targets run
 in two ways:
 
-- **Regression mode**, in every test run: the test `capitalbe.<File>.fuzz` runs the empty input
-  and every file of `capitalbe/fuzz/corpus/capitalbe.<File>.fuzz/`.
+- **Regression mode**, in every test run: the test `capitalbe.<file>.fuzz` runs the empty input
+  and every file of `capitalbe/fuzz/corpus/capitalbe.<file>.fuzz/` (`capitalbe/fuzz/regression_main.cpp`).
 - **Fuzzing**, nightly in the Fuzz workflow and locally with Clang:
 
   ```sh
   CC=clang CXX=clang++ cmake --preset fuzz
-  cmake --build --preset fuzz --target capitalbe.Import.fuzz
-  build/fuzz/capitalbe/capitalbe.Import.fuzz -max_total_time=60 work/ \
-    capitalbe/fuzz/corpus/capitalbe.Import.fuzz
+  cmake --build --preset fuzz --target capitalbe.import.fuzz
+  build/fuzz/capitalbe/capitalbe.import.fuzz -max_total_time=60 work/ \
+    capitalbe/fuzz/corpus/capitalbe.import.fuzz
   ```
 
 A finding is fixed in the code, and its input is committed to the target's corpus, where it stays
-as a regression input. `SetBugHandler()` (`CBLocale.hpp`) lets a target run without an
-application: what `ShowBug()` would report reaches the target instead of a file and an alert.
+as a regression input. `set_bug_handler()` (`cb_locale.hpp`) lets a target run without an
+application: what `show_bug()` would report reaches the target instead of a file and an alert.
 
 ## Releases
 
@@ -100,9 +100,10 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
 - `#include <Foo.h>` of Haiku becomes `#include <ngui/Foo.h>`; NewGUI's classes keep their
   Haiku names in the namespace `ngui` (`ngui::BWindow`, `ngui::BMessage` …).
 - Headers spell `ngui::` out. `.cpp` files may say `using namespace ngui;` after the includes.
-- CapitalBe's own headers are included with the package prefix, `#include <capitalbe/Foo.hpp>`
-  (CONVENTION.md, section 3). `<capitalbe/PortSupport.hpp>` brings `int32`, `uint32`, `status_t`, `bigtime_t`, `B_OK`, `B_ERROR`,
-  `B_BAD_VALUE` and string helpers. Keep these types in the ported code (small diffs).
+- CapitalBe's own headers are included with the package prefix, `#include <capitalbe/fixed.hpp>`
+  (CONVENTION.md, section 3). `<capitalbe/port_support.hpp>` brings NewGUI's `int32`, `uint32` …
+  into `capitalbe_app`, the enum `Status` for Haiku's `status_t` codes (`B_OK` → `Status::ok`,
+  `B_ERROR` → `Status::error`, `B_BAD_VALUE` → `Status::bad_value`) and the string helpers.
 - **To find NewGUI's name for a Haiku constant, grep its Haiku name in
   `external/NewGUI/include/ngui`**: the headers document it, e.g.
   `kControlOn /*!< B_CONTROL_ON */`, `keys::kEnter /*!< B_ENTER */`,
@@ -114,17 +115,17 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
 |---|---|
 | `BString` | `std::string`. `const char*` parameters may stay; getters return `const char*` via `c_str()` or `std::string`. |
 | `BString::SetToFormat()`, `<<` | `Format("%d", …)` (PortSupport) or `std::to_string` / `+=` |
-| `ReplaceAll`, `RemoveAll`, `RemoveFirst`, `ToLower`, `ICompare`, `CountChars`, `Trim` | free functions in `PortSupport.hpp` |
+| `ReplaceAll`, `RemoveAll`, `RemoveFirst`, `ToLower`, `ICompare`, `CountChars`, `Trim` | free functions in `port_support.hpp` |
 | `BObjectList<T>` (owning; `ObjectList.h` is removed) | `std::vector<std::unique_ptr<T>>` |
 | `BObjectList<T>(n, false)`, `BList` (non-owning) | `std::vector<T*>` |
 | `DStringList` (removed) | `std::vector<std::string>` |
 | `BPath`, `entry_ref`, `BEntry` | `std::filesystem::path` |
 | `BFile`, `TextFile` (removed) | `std::ifstream`/`std::ofstream` (binary), or `FILE*` |
-| `find_directory(B_USER_SETTINGS_DIRECTORY)` | `UserSettingsDirectory()` (Preferences.hpp) |
+| `find_directory(B_USER_SETTINGS_DIRECTORY)` | `user_settings_directory()` (preferences.hpp) |
 | `BDate`, `BDateTime`, `BTime` | `time_t` and `struct tm` (`localtime`/`mktime`), as TimeSupport does |
 | `real_time_clock()` | `time(NULL)`; `real_time_clock_usecs()` is in PortSupport |
 | `BLocker` | `ngui::BLocker` (or `std::mutex`) |
-| `debugger()` / `ShowBug()` | `ShowBug()` stays (it shows an alert) |
+| `debugger()` / `ShowBug()` | `show_bug()` (it shows an alert) |
 
 ### Geometry and colors
 
@@ -133,9 +134,9 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
   `Height()`): `BRect(0, 0, 99, 19)` is `gfx::Rect{0, 0, 100, 20}`. Check every `+ 1`,
   `- 1`, `right--` … of the original.
 - `gfx::Color` has float components in [0, 1]; `gfx::Color::FromRgba8(r, g, b)`.
-- `ui_color(B_X_COLOR)` → `ui_color(BColorWhich::X)` (Preferences.hpp, from `Palette::Current()`);
+- `ui_color(B_X_COLOR)` → `ui_color(BColorWhich::X)` (preferences.hpp, from `Palette::Current()`);
   `tint_color()` → `TintColor()`, `B_DARKEN_1_TINT` → `kDarken1Tint` (`<ngui/Palette.h>`);
-  `B_FAILURE_COLOR` → `FailureColor()` (Preferences.hpp); `rgb_color::IsDark()` → `IsDark()`.
+  `B_FAILURE_COLOR` → `failure_color()` (preferences.hpp); `rgb_color::IsDark()` → `is_dark()`.
 - `SetViewColor(B_TRANSPARENT_COLOR)` and other view-color tricks: drop or use `SetViewUIColor()`.
 
 ### Ownership (NewGUI's biggest difference)
@@ -151,7 +152,7 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
 - Layout builders: `BLayoutBuilder::Group<>(this, BOrientation::Vertical).Add(std::move(view))…`;
   `B_USE_DEFAULT_SPACING` etc.: grep the Haiku name in `LayoutBuilder.h`/`InterfaceDefs.h`.
 - Messages: `BMessage` by value. Controls, menu items and invokers take
-  `std::unique_ptr<BMessage>` (`std::make_unique<BMessage>(M_FOO)`).
+  `std::unique_ptr<BMessage>` (`std::make_unique<BMessage>(m_foo)`).
 - Lists own their items: `BListView::AddItem(std::unique_ptr<BListItem>)`,
   `RemoveItem()` returns the `unique_ptr` (drop it to delete). `BColumnListView::AddRow(std::unique_ptr<BRow>)`,
   `BRow::SetField(std::unique_ptr<BField>, column)`.
@@ -161,14 +162,14 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
   ```cpp
   auto window = std::make_unique<FooWindow>(…);
   window->Show();
-  (void)BLooper::Run(std::move(window));   // returns a BMessenger
+  std::ignore = BLooper::Run(std::move(window));  // returns a BMessenger
   ```
   There is no `delete this`, no `Lock()`/`LockLooper()` from another thread; a window
   quits with `Quit()` on its own thread or `kQuitRequested` through its messenger.
   Talk to other windows only through `BMessenger::SendMessage()`. A window whose
   constructor took the window or handler to report to (`TransferWindow(BWindow* target)`,
   `PrefWindow(BRect, BWindow* parent)`) takes a `ngui::BMessenger` instead. MainWindow shows
-  the other windows with `ShowCentered(std::make_unique<FooWindow>(…), Frame())`.
+  the other windows with `show_centered(std::make_unique<FooWindow>(…), Frame())`.
 
 ### Messages
 
@@ -177,16 +178,17 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
   `if (auto v = msg->FindInt32("x"); v.has_value()) … *v`. `GetX(name, default)` exists for
   every type. `FindString()` returns `std::string_view` (copy it into a `std::string` if it
   must outlive the message).
-- `AddX()` returns `std::expected<void, Error>`: write `(void)msg.AddInt32(…)` (no nodiscard
-  warnings).
+- `AddX()` returns `std::expected<void, Error>`: write `std::ignore = msg.AddInt32(…);` where
+  the result does not matter (CONVENTION.md: discarded results with `std::ignore`).
 - `B_QUIT_REQUESTED` → `kQuitRequested`; other `B_…` message codes: grep in `AppDefs.h`.
-- Haiku's `'abcd'` message constants stay. GCC warns about them (`-Wmultichar`, on by
-  default); the build switches that warning off, so check single files with `-Wno-multichar`.
+- Haiku's `'abcd'` message constants become `inline constexpr std::uint32_t` constants made with
+  `ngui::FourCharCode("abcd")`, named like other constants (`m_select_account`); the same four
+  characters keep messages and stored values compatible.
 
 ### Alerts and pop-up menus are asynchronous
 
 `BAlert::Go()` and `BPopUpMenu::Go()` return at once (NewGUI decision "Go() is asynchronous").
-- An alert that only informs: `ShowAlert(title, text)` (CBLocale.hpp).
+- An alert that only informs: `ShowAlert(title, text)` (cb_locale.hpp).
 - An alert whose answer matters: give it a `BInvoker` with a message to the window
   (`std::make_unique<BInvoker>(std::make_unique<BMessage>(M_X), BMessenger(this))`);
   the index of the button arrives in the field `"which"`. Move the code after `Go()` into
@@ -194,27 +196,28 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
 - `BPopUpMenu::Go(std::move(menu), screenPoint, {.autoInvoke = true})`: the items send their
   own messages.
 
-### Observers (Notifier.hpp)
+### Observers (notifier.hpp)
 
 The original called `HandleNotify()` of views from the thread of whoever changed the data
 and locked their window from outside. NewGUI forbids that. An observer that lives in a
-window calls `SetNotifyTarget(this)` (in `AttachedToWindow()`, or in the window's
-constructor for a window); notifications then arrive as `M_OBSERVER_NOTIFY` messages, and
+window calls `set_notify_target(this)` (in `AttachedToWindow()`, or in the window's
+constructor for a window); notifications then arrive as `m_observer_notify` messages, and
 the handler's `MessageReceived()` starts with
 
 ```cpp
-if (DispatchNotification(message))
-    return;
+if (dispatch_notification(message)) {
+  return;
+}
 ```
 
-which calls `HandleNotify()` on the window's own thread.
+which calls `handle_notify()` on the window's own thread.
 
 Because the notification arrives later, it must not carry pointers to objects that may be
 gone by then. Accounts stay alive (see below). Transactions are not sent as `"item"` any
-more: `WATCH_TRANSACTION | WATCH_CREATE` and `| WATCH_CHANGE` carry `"accountid"` and `"id"`
+more: `watch_transaction | watch_create` and `| watch_change` carry `"accountid"` and `"id"`
 (int32), and the observer reads the transaction with
-`gDatabase.GetTransaction(id, accountid, data)`. `Window()->Lock()/Unlock()`
-around the body of `HandleNotify()` is removed. Pointers in a notification (accounts) stay
+`database().get_transaction(id, accountid, data)`. `Window()->Lock()/Unlock()`
+around the body of `handle_notify()` is removed. Pointers in a notification (accounts) stay
 valid: the Database keeps removed accounts alive until it is destroyed.
 
 ### Drawing
@@ -237,7 +240,7 @@ valid: the Database keeps removed accounts alive until it is destroyed.
   gettext files (`locales/po/*.po`, converted from the catkeys).
 - `BNumberFormat` (`Format()`, `Parse()`, `DecimalSeparator()`, `GroupingSeparator()`) and
   `BDateFormat::Format(time, style)` exist. Monetary formatting and date parsing do not:
-  see `FormatMonetary()` and `ParseShortDate()` in CBLocale.hpp.
+  see `format_monetary()` and `parse_short_date()` in cb_locale.hpp.
 
 ### Things without a NewGUI equivalent
 
@@ -245,7 +248,7 @@ valid: the Database keeps removed accounts alive until it is destroyed.
 |---|---|
 | `BAboutWindow` | a `BAlert` with the text (NewGUI's decision: no app parts) |
 | `BScreen` | `CenterOnScreen()` of the window, or leave the frame as it is |
-| `BRoster::Launch()`, `BUrl::OpenWithPreferredApplication()` | `OpenUrl()` (PortSupport.hpp, `xdg-open`/`open`/`ShellExecute`) |
+| `BRoster::Launch()`, `BUrl::OpenWithPreferredApplication()` | `open_url()` (port_support.hpp, `xdg-open`/`open`/`ShellExecute`) |
 | `BResources`, `BAppFileInfo`, `BTranslationUtils::GetBitmap()` from resources | SVG/PNG files from `data/` beside the executable, or `BIconUtils` |
 | `BCalendarView` (Haiku's private shared kit) | `CalendarView` in the app (port of Haiku's, MIT) |
 | `BRecentFilesList` | an own list in the settings |
@@ -277,7 +280,7 @@ Collected while porting; candidates for NewGUI pull requests.
 12. **`BDateFormat`** has no `GetMonthName()`, `GetDayName()`, `GetStartOfWeek()` (CalendarView
     reads them from `std::locale` and glibc).
 13. **`icon_size` / `B_MINI_ICON`** and `ComposeIconSize()` are missing (IconMenuItem defines its own).
-14. **`B_UTF8_ELLIPSIS`** is missing (PortSupport.hpp defines it).
+14. **`B_UTF8_ELLIPSIS`** is missing (port_support.hpp defines it).
 15. **The executable's path** is only available through a `BApplication`
     (`detail::ExecutablePath()` is internal).
 16. **`B_CLOSE_ON_ESCAPE`** and `mouse_mode()` are missing (CalendarMenuWindow closes when it

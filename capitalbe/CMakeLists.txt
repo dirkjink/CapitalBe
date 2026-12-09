@@ -37,129 +37,128 @@ endif()
 add_library(capitalbe_objects OBJECT)
 target_sources(capitalbe_objects
   PRIVATE
-    capitalbe/Account.cpp
-    capitalbe/AccountListView.cpp
-    capitalbe/AccountSettingsWindow.cpp
-    capitalbe/App.cpp
-    capitalbe/AutoTextControl.cpp
-    capitalbe/Budget.cpp
-    capitalbe/BudgetReport.cpp
-    capitalbe/BudgetWindow.cpp
-    capitalbe/CalendarButton.cpp
-    capitalbe/CalendarMenuWindow.cpp
-    capitalbe/CalendarView.cpp
-    capitalbe/CashFlowReport.cpp
-    capitalbe/CategoryBox.cpp
-    capitalbe/CategoryButton.cpp
-    capitalbe/Category.cpp
-    capitalbe/CategoryWindow.cpp
-    capitalbe/CheckView.cpp
-    capitalbe/CppSQLite3.cpp
-    capitalbe/CurrencyBox.cpp
-    capitalbe/Database.cpp
-    capitalbe/DateBox.cpp
-    capitalbe/FilterView.cpp
-    capitalbe/Fixed.cpp
-    capitalbe/Help.cpp
-    capitalbe/IconMenuItem.cpp
-    capitalbe/Import.cpp
-    capitalbe/Locale.cpp
-    capitalbe/MainWindow.cpp
-    capitalbe/NavTextBox.cpp
-    capitalbe/NetWorthReport.cpp
-    capitalbe/Notifier.cpp
-    capitalbe/NumBox.cpp
-    capitalbe/PayeeBox.cpp
-    capitalbe/PortSupport.cpp
-    capitalbe/Preferences.cpp
-    capitalbe/PrefWindow.cpp
-    capitalbe/QuickTrackerItem.cpp
-    capitalbe/ReconcileItem.cpp
-    capitalbe/ReconcileWindow.cpp
-    capitalbe/RegisterView.cpp
-    capitalbe/ReportGrid.cpp
-    capitalbe/ReportWindow.cpp
-    capitalbe/ScheduleAddWindow.cpp
-    capitalbe/ScheduledExecutor.cpp
-    capitalbe/ScheduledTransData.cpp
-    capitalbe/ScheduledTransItem.cpp
-    capitalbe/ScheduleListWindow.cpp
-    capitalbe/SplitItem.cpp
-    capitalbe/SplitView.cpp
-    capitalbe/SplitViewFilter.cpp
-    capitalbe/StickyDrawButton.cpp
-    capitalbe/TimeSupport.cpp
-    capitalbe/Transaction.cpp
-    capitalbe/TransactionData.cpp
-    capitalbe/TransactionEditWindow.cpp
-    capitalbe/TransactionItem.cpp
-    capitalbe/TransactionLayout.cpp
-    capitalbe/TransactionReport.cpp
-    capitalbe/TransactionView.cpp
-    capitalbe/TransferWindow.cpp
+    capitalbe/account.cpp
+    capitalbe/account_list_view.cpp
+    capitalbe/account_settings_window.cpp
+    capitalbe/app.cpp
+    capitalbe/auto_text_control.cpp
+    capitalbe/budget.cpp
+    capitalbe/budget_report.cpp
+    capitalbe/budget_window.cpp
+    capitalbe/calendar_button.cpp
+    capitalbe/calendar_menu_window.cpp
+    capitalbe/calendar_view.cpp
+    capitalbe/cash_flow_report.cpp
+    capitalbe/category_box.cpp
+    capitalbe/category_button.cpp
+    capitalbe/category.cpp
+    capitalbe/category_window.cpp
+    capitalbe/check_view.cpp
+    capitalbe/cpp_sqlite3.cpp
+    capitalbe/currency_box.cpp
+    capitalbe/database.cpp
+    capitalbe/date_box.cpp
+    capitalbe/filter_view.cpp
+    capitalbe/fixed.cpp
+    capitalbe/help.cpp
+    capitalbe/icon_menu_item.cpp
+    capitalbe/import.cpp
+    capitalbe/locale.cpp
+    capitalbe/main_window.cpp
+    capitalbe/nav_text_box.cpp
+    capitalbe/net_worth_report.cpp
+    capitalbe/notifier.cpp
+    capitalbe/num_box.cpp
+    capitalbe/payee_box.cpp
+    capitalbe/port_support.cpp
+    capitalbe/preferences.cpp
+    capitalbe/pref_window.cpp
+    capitalbe/quick_tracker_item.cpp
+    capitalbe/reconcile_item.cpp
+    capitalbe/reconcile_window.cpp
+    capitalbe/register_view.cpp
+    capitalbe/report_grid.cpp
+    capitalbe/report_window.cpp
+    capitalbe/schedule_add_window.cpp
+    capitalbe/scheduled_executor.cpp
+    capitalbe/scheduled_trans_data.cpp
+    capitalbe/scheduled_trans_item.cpp
+    capitalbe/schedule_list_window.cpp
+    capitalbe/split_item.cpp
+    capitalbe/split_view.cpp
+    capitalbe/split_view_filter.cpp
+    capitalbe/sticky_draw_button.cpp
+    capitalbe/time_support.cpp
+    capitalbe/transaction.cpp
+    capitalbe/transaction_data.cpp
+    capitalbe/transaction_edit_window.cpp
+    capitalbe/transaction_item.cpp
+    capitalbe/transaction_layout.cpp
+    capitalbe/transaction_report.cpp
+    capitalbe/transaction_view.cpp
+    capitalbe/transfer_window.cpp
   # Base dir is the package root, so the include path is <capitalbe/...>.
   # The program installs no headers.
   PUBLIC FILE_SET HEADERS
     BASE_DIRS ${PROJECT_SOURCE_DIR}
     FILES
-      capitalbe/Account.hpp
-      capitalbe/AccountListView.hpp
-      capitalbe/AccountSettingsWindow.hpp
-      capitalbe/App.hpp
-      capitalbe/AutoTextControl.hpp
-      capitalbe/Budget.hpp
-      capitalbe/BudgetWindow.hpp
-      capitalbe/BuildOptions.hpp
-      capitalbe/CalendarButton.hpp
-      capitalbe/CalendarMenuWindow.hpp
-      capitalbe/CalendarView.hpp
-      capitalbe/CategoryBox.hpp
-      capitalbe/CategoryButton.hpp
-      capitalbe/Category.hpp
-      capitalbe/CategoryWindow.hpp
-      capitalbe/CBLocale.hpp
-      capitalbe/CheckView.hpp
-      capitalbe/CppSQLite3.hpp
-      capitalbe/CurrencyBox.hpp
-      capitalbe/Database.hpp
-      capitalbe/DateBox.hpp
-      capitalbe/FilterView.hpp
-      capitalbe/Fixed.hpp
-      capitalbe/Help.hpp
-      capitalbe/IconMenuItem.hpp
-      capitalbe/Import.hpp
-      capitalbe/MainWindow.hpp
-      capitalbe/MsgDefs.hpp
-      capitalbe/NavTextBox.hpp
-      capitalbe/Notifier.hpp
-      capitalbe/NumBox.hpp
-      capitalbe/PayeeBox.hpp
-      capitalbe/PortSupport.hpp
-      capitalbe/Preferences.hpp
-      capitalbe/PrefWindow.hpp
-      capitalbe/QuickTrackerItem.hpp
-      capitalbe/ReconcileItem.hpp
-      capitalbe/ReconcileWindow.hpp
-      capitalbe/RegisterView.hpp
-      capitalbe/ReportGrid.hpp
-      capitalbe/ReportWindow.hpp
-      capitalbe/ScheduleAddWindow.hpp
-      capitalbe/ScheduledExecutor.hpp
-      capitalbe/ScheduledTransData.hpp
-      capitalbe/ScheduledTransItem.hpp
-      capitalbe/ScheduleListWindow.hpp
-      capitalbe/SplitItem.hpp
-      capitalbe/SplitViewFilter.hpp
-      capitalbe/SplitView.hpp
-      capitalbe/StickyDrawButton.hpp
-      capitalbe/TimeSupport.hpp
-      capitalbe/TransactionData.hpp
-      capitalbe/TransactionEditWindow.hpp
-      capitalbe/Transaction.hpp
-      capitalbe/TransactionItem.hpp
-      capitalbe/TransactionLayout.hpp
-      capitalbe/TransactionView.hpp
-      capitalbe/TransferWindow.hpp)
+      capitalbe/account.hpp
+      capitalbe/account_list_view.hpp
+      capitalbe/account_settings_window.hpp
+      capitalbe/app.hpp
+      capitalbe/auto_text_control.hpp
+      capitalbe/budget.hpp
+      capitalbe/budget_window.hpp
+      capitalbe/calendar_button.hpp
+      capitalbe/calendar_menu_window.hpp
+      capitalbe/calendar_view.hpp
+      capitalbe/category_box.hpp
+      capitalbe/category_button.hpp
+      capitalbe/category.hpp
+      capitalbe/category_window.hpp
+      capitalbe/cb_locale.hpp
+      capitalbe/check_view.hpp
+      capitalbe/cpp_sqlite3.hpp
+      capitalbe/currency_box.hpp
+      capitalbe/database.hpp
+      capitalbe/date_box.hpp
+      capitalbe/filter_view.hpp
+      capitalbe/fixed.hpp
+      capitalbe/help.hpp
+      capitalbe/icon_menu_item.hpp
+      capitalbe/import.hpp
+      capitalbe/main_window.hpp
+      capitalbe/msg_defs.hpp
+      capitalbe/nav_text_box.hpp
+      capitalbe/notifier.hpp
+      capitalbe/num_box.hpp
+      capitalbe/payee_box.hpp
+      capitalbe/port_support.hpp
+      capitalbe/preferences.hpp
+      capitalbe/pref_window.hpp
+      capitalbe/quick_tracker_item.hpp
+      capitalbe/reconcile_item.hpp
+      capitalbe/reconcile_window.hpp
+      capitalbe/register_view.hpp
+      capitalbe/report_grid.hpp
+      capitalbe/report_window.hpp
+      capitalbe/schedule_add_window.hpp
+      capitalbe/scheduled_executor.hpp
+      capitalbe/scheduled_trans_data.hpp
+      capitalbe/scheduled_trans_item.hpp
+      capitalbe/schedule_list_window.hpp
+      capitalbe/split_item.hpp
+      capitalbe/split_view_filter.hpp
+      capitalbe/split_view.hpp
+      capitalbe/sticky_draw_button.hpp
+      capitalbe/time_support.hpp
+      capitalbe/transaction_data.hpp
+      capitalbe/transaction_edit_window.hpp
+      capitalbe/transaction.hpp
+      capitalbe/transaction_item.hpp
+      capitalbe/transaction_layout.hpp
+      capitalbe/transaction_view.hpp
+      capitalbe/transfer_window.hpp)
 target_compile_features(capitalbe_objects PUBLIC cxx_std_23)
 target_link_libraries(capitalbe_objects
   PUBLIC
@@ -210,7 +209,7 @@ else()
 endif()
 
 # capitalbe_add_unit_test(<source>): <source> is relative to this directory.
-# capitalbe/Fixed.test.cpp -> target capitalbe.Fixed.test
+# capitalbe/fixed.test.cpp -> target capitalbe.fixed.test
 function(capitalbe_add_unit_test source)
   if(NOT capitalbe_tests)
     return()
@@ -224,40 +223,38 @@ function(capitalbe_add_unit_test source)
   gtest_discover_tests(${test_name} DISCOVERY_MODE PRE_TEST)
 endfunction()
 
-capitalbe_add_unit_test(capitalbe/App.test.cpp)
-capitalbe_add_unit_test(capitalbe/Category.test.cpp)
-capitalbe_add_unit_test(capitalbe/Database.test.cpp)
-capitalbe_add_unit_test(capitalbe/Fixed.test.cpp)
-capitalbe_add_unit_test(capitalbe/Locale.test.cpp)
-capitalbe_add_unit_test(capitalbe/TimeSupport.test.cpp)
+capitalbe_add_unit_test(capitalbe/app.test.cpp)
+capitalbe_add_unit_test(capitalbe/category.test.cpp)
+capitalbe_add_unit_test(capitalbe/database.test.cpp)
+capitalbe_add_unit_test(capitalbe/fixed.test.cpp)
+capitalbe_add_unit_test(capitalbe/locale.test.cpp)
+capitalbe_add_unit_test(capitalbe/time_support.test.cpp)
 
 # --- Fuzz targets -------------------------------------------------------------------
-# A fuzz target (*.fuzz.cpp next to the code, like a unit test) defines its
-# body with CAPITALBE_FUZZ_TARGET (fuzz/FuzzTarget.hpp) and checks the
-# invariants of the code under test with CAPITALBE_FUZZ_CHECK (CONVENTION.md,
-# section 9). fuzz/LibFuzzerMain.cpp turns it into libFuzzer's entry point
-# LLVMFuzzerTestOneInput. It is built one of two ways:
+# A fuzz target (*.fuzz.cpp next to the code, like a unit test) defines
+# libFuzzer's entry point LLVMFuzzerTestOneInput and checks the invariants
+# of the code under test (CONVENTION.md, section 9). It is built one of two
+# ways:
 # - regression, in every test run and with any compiler: linked with
 #   fuzz/regression_main.cpp, it replays the empty input and its corpus
 #   fuzz/corpus/<target>/;
 # - with CAPITALBE_FUZZING (Clang, preset "fuzz"): a libFuzzer executable,
 #   run by the nightly Fuzz workflow.
-# capitalbe/Import.fuzz.cpp -> target capitalbe.Import.fuzz
+# capitalbe/import.fuzz.cpp -> target capitalbe.import.fuzz
 function(capitalbe_add_fuzz_target source)
   string(REGEX REPLACE "\\.cpp$" "" name "${source}")
   string(REPLACE "/" "." name "${name}")
   if(CAPITALBE_FUZZING)
-    add_executable(${name} ${source} fuzz/LibFuzzerMain.cpp)
+    add_executable(${name} ${source})
     target_link_options(${name} PRIVATE -fsanitize=fuzzer)
   elseif(capitalbe_tests)
-    add_executable(${name} ${source} fuzz/LibFuzzerMain.cpp fuzz/regression_main.cpp)
+    add_executable(${name} ${source} fuzz/regression_main.cpp)
     add_test(NAME ${name} COMMAND ${name} ${PROJECT_SOURCE_DIR}/fuzz/corpus/${name})
   else()
     return()
   endif()
   target_link_libraries(${name} PRIVATE capitalbe_objects)
-  target_include_directories(${name} PRIVATE ${PROJECT_SOURCE_DIR}/fuzz)
 endfunction()
 
-capitalbe_add_fuzz_target(capitalbe/Database.fuzz.cpp)
-capitalbe_add_fuzz_target(capitalbe/Import.fuzz.cpp)
+capitalbe_add_fuzz_target(capitalbe/database.fuzz.cpp)
+capitalbe_add_fuzz_target(capitalbe/import.fuzz.cpp)

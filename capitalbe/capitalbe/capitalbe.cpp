@@ -8,6 +8,8 @@
  * vector icons and the platform (SDL3, or the one NGUI_PLATFORM names, such
  * as headless for tests). Haiku did all of this in the system.
  */
+#include <capitalbe/app.hpp>
+
 #include <ngui/IconUtils.h>
 #include <ngui/LocaleRoster.h>
 #include <ngui/TextSystem.h>
@@ -20,54 +22,57 @@
 #include <ngui/platform/SdlPlatform.h>
 #endif
 
+#include <cstddef>
 #include <cstdio>
 #include <filesystem>
+#include <iostream>
+#include <span>
 #include <string>
 #include <string_view>
-
-#include <capitalbe/App.hpp>
+#include <tuple>
 
 using namespace ngui;
 
+int main(int argc, char** argv) {
+  const std::span<char* const> args(argv, static_cast<std::size_t>(argc));
+  gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
 
-int
-main(int argc, char** argv)
-{
-	gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
+  auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
+  if (!fonts.has_value()) {
+    std::cerr << fonts.error().message << '\n';
+    return 1;
+  }
+  TextSystem::SetDefault(fonts->get());
 
-	auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
-	if (!fonts.has_value()) {
-		std::fprintf(stderr, "%s\n", fonts.error().message.c_str());
-		return 1;
-	}
-	TextSystem::SetDefault(fonts->get());
+  std::ignore = BLocaleRoster::Default()->LoadCatalog("capitalbe");
 
-	(void)BLocaleRoster::Default()->LoadCatalog("capitalbe");
-
-	const svg::LunaSvgRenderer icons;
-	VectorIconRenderer::SetDefault(&icons);
-	if (argc > 0) {
-		const std::string executable(argv[0]);
-		const std::filesystem::path directory
-			= std::filesystem::path(std::u8string(executable.begin(), executable.end()))
-				  .parent_path();
-		BIconUtils::SetSystemIconDirectory(directory / "icons" / "haiku");
-	}
+  const svg::LunaSvgRenderer icons;
+  VectorIconRenderer::SetDefault(&icons);
+  if (!args.empty()) {
+    const std::string executable(args.front());
+    const std::filesystem::path directory =
+        std::filesystem::path(
+            std::u8string(executable.begin(), executable.end()))
+            .parent_path();
+    BIconUtils::SetSystemIconDirectory(directory / "icons" / "haiku");
+  }
 
 #ifdef CAPITALBE_WITH_SDL3
-	(void)platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
+  std::ignore =
+      platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
 #endif
 
-	int result = 1;
-	{
-		App app(argc, argv);
-		if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
-			std::fprintf(stderr, "%s\n", used.error().message.c_str());
-		} else
-			result = app.Run();
-	}
+  int result = 1;
+  {
+    capitalbe_app::App app(argc, argv);
+    if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
+      std::cerr << used.error().message << '\n';
+    } else {
+      result = app.Run();
+    }
+  }
 
-	VectorIconRenderer::SetDefault(nullptr);
-	TextSystem::SetDefault(nullptr);
-	return result;
+  VectorIconRenderer::SetDefault(nullptr);
+  TextSystem::SetDefault(nullptr);
+  return result;
 }

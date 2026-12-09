@@ -286,28 +286,22 @@ jobs:
   style:
     name: Format, spelling and submodules
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      # clang-format 21 from LLVM's repository: CapitalBe's .clang-format
-      # (Haiku's style) needs options that Ubuntu 24.04's versions lack. Its
-      # key goes into a keyring of its own rather than to the deprecated
-      # apt-key.
+      # clang-format 20 from the Ubuntu archive; every version from 15 on
+      # gives the same output (docs/TOOLSET.md).
       - name: Install clang-format
-        run: |
-          wget -qO- https://apt.llvm.org/llvm-snapshot.gpg.key | gpg --dearmor | sudo tee /usr/share/keyrings/llvm.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/llvm.gpg] http://apt.llvm.org/noble/ llvm-toolchain-noble-21 main" \
-            | sudo tee /etc/apt/sources.list.d/llvm.list > /dev/null
-          .github/scripts/apt-install.sh clang-format-21
+        run: .github/scripts/apt-install.sh clang-format-20
 
       - name: Check the formatting
         run: |
-          clang-format-21 --version
-          git ls-files -z '*.hpp' '*.cpp' | xargs -0 clang-format-21 --dry-run --Werror
+          clang-format-20 --version
+          git ls-files -z '*.hpp' '*.cpp' | xargs -0 clang-format-20 --dry-run --Werror
 
       # In a virtual environment: the runner's Python is externally managed
       # (PEP 668). Hash-pinned, see .github/requirements.txt.
