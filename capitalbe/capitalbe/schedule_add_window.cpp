@@ -24,7 +24,7 @@
 #include <ngui/SeparatorView.h>
 #include <ngui/StringView.h>
 #include <ngui/TextControl.h>
-#include <stdlib.h>
+#include <cstdlib>
 
 #include <memory>
 #include <string>
@@ -202,13 +202,13 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
       .SetInsets(kUseWindowSpacing)
-      .AddGrid(1.0f, 0.0f)
+      .AddGrid(1.0F, 0.0F)
       .Add(std::move(payee_label), 0, 0)
       .Add(text_item(std::move(payee)), 0, 1)
       .Add(std::move(amount_label), 1, 0)
       .Add(text_item(std::move(amount)), 1, 1)
       .End()
-      .AddGrid(1.0f, 0.0f)
+      .AddGrid(1.0F, 0.0F)
       .Add(std::move(category_label), 0, 0)
       .Add(text_item(std::move(category)), 0, 1)
       .Add(std::move(memo_label), 1, 0)
@@ -218,14 +218,14 @@ ScheduleAddWindow::ScheduleAddWindow(const gfx::Rect& frame,
       .Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal,
                                             BBorderStyle::Plain))
       .AddStrut(kUseDefaultSpacing)
-      .AddGrid(1.0f, kUseDefaultSpacing)
-      .SetColumnWeight(1, 2.0f)
+      .AddGrid(1.0F, kUseDefaultSpacing)
+      .SetColumnWeight(1, 2.0F)
       .AddMenuField(std::move(intervalfield), 0, 0)
       .Add(std::move(start_label), 0, 1)
       .Add(std::move(calendar_start_widget), 1, 1)
       .Add(std::move(repeat_label), 0, 2)
       .Add(std::move(dummy), 0, 3)
-      .AddGroup(BOrientation::Vertical, 1.0f, 1, 2, 1, 2)
+      .AddGroup(BOrientation::Vertical, 1.0F, 1, 2, 1, 2)
       .Add(std::move(repeat_always))
       .AddGroup(BOrientation::Horizontal, 0)
       .Add(std::move(repeat_limited))

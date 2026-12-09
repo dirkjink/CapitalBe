@@ -190,12 +190,12 @@ void RegisterView::MessageReceived(BMessage* msg) {
 
 void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
   if (value & WATCH_ACCOUNT) {
-    if (msg == NULL || !msg->HasPointer("item")) {
+    if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc =
-        static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)));
-    if (acc == NULL) {
+    Account* acc = static_cast<Account*>(
+        const_cast<void*>(msg->GetPointer("item", nullptr)));
+    if (acc == nullptr) {
       return;
     }
 

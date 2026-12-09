@@ -70,7 +70,7 @@ int64 Fixed::integer_part() const { return value_ / 100; }
 
 double Fixed::decimal_part() const {
   const int64 whole = value_ / 100;
-  return static_cast<double>(value_) / 100.0 - static_cast<double>(whole);
+  return (static_cast<double>(value_) / 100.0) - static_cast<double>(whole);
 }
 
 Fixed Fixed::absolute_value() const {
@@ -132,19 +132,19 @@ bool Fixed::operator==(const Fixed& from) const {
 }
 
 Fixed Fixed::operator+(const Fixed& from) {
-  return Fixed(clamp(value_ + from.value_), true);
+  return {clamp(value_ + from.value_), true};
 }
 
 Fixed Fixed::operator-(const Fixed& from) {
-  return Fixed(clamp(value_ - from.value_), true);
+  return {clamp(value_ - from.value_), true};
 }
 
 Fixed Fixed::operator+(const double& from) {
-  return Fixed((double(value_) / 100.0) + from);
+  return {(double(value_) / 100.0) + from};
 }
 
 Fixed Fixed::operator-(const double& from) {
-  return Fixed((double(value_) / 100.0) - from);
+  return {(double(value_) / 100.0) - from};
 }
 
 // NewGUI port: these four returned a copy built from the cents as whole

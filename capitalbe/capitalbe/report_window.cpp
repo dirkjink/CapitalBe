@@ -10,6 +10,7 @@
  *  raefaldhia (Raefaldhi Amartya Junior)
  *  waddlesplash (Augustin Cavalier)
  */
+#include <algorithm>
 #include <capitalbe/report_window.hpp>
 
 #include <ngui/Catalog.h>
@@ -65,8 +66,8 @@ ReportWindow::ReportWindow(gfx::Rect frame)
     // are)
     : BWindow(frame, B_TRANSLATE("Reports"), BWindowLook::Document,
               BWindowFlag::AutoUpdateSizeLimits),
-      graph_view_(NULL),
-      graph_button_(NULL),
+      graph_view_(nullptr),
+      graph_button_(nullptr),
       subtotal_mode_(subtotal_none),
       report_mode_(report_cash_flow),
       start_date_(get_current_year()),
@@ -79,13 +80,13 @@ ReportWindow::ReportWindow(gfx::Rect frame)
 
   // NewGUI port: the nested layouts are made by the builder (a nested layout
   // must be in its layout before views are added to it)
-  BGroupLayout* accounts_layout = NULL;
-  BGroupLayout* subtotal_layout = NULL;
-  BGroupLayout* categories_layout = NULL;
-  BGroupLayout* reports_layout = NULL;
-  BGridLayout* dates_layout = NULL;
+  BGroupLayout* accounts_layout = nullptr;
+  BGroupLayout* subtotal_layout = nullptr;
+  BGroupLayout* categories_layout = nullptr;
+  BGroupLayout* reports_layout = nullptr;
+  BGridLayout* dates_layout = nullptr;
 
-  BGroupLayout* list_layout = NULL;
+  BGroupLayout* list_layout = nullptr;
 
   auto help = std::make_unique<HelpButton>("reports.html", nullptr);
 
@@ -109,13 +110,13 @@ ReportWindow::ReportWindow(gfx::Rect frame)
       .End()
       .Add(std::make_unique<BSeparatorView>(BOrientation::Vertical,
                                             BBorderStyle::Plain))
-      .AddGrid(kUseDefaultSpacing, 1.0f)
+      .AddGrid(kUseDefaultSpacing, 1.0F)
       .GetLayout(&dates_layout)
       .End()
       .AddGlue()
       .Add(std::move(help))
       .End()
-      .AddGroup(BOrientation::Vertical, 1.0f)
+      .AddGroup(BOrientation::Vertical, 1.0F)
       .GetLayout(&list_layout)
       .End()
       .End();
@@ -337,9 +338,9 @@ void ReportWindow::handle_notify(const uint64& value, const BMessage* msg) {
 
   if (value & WATCH_ACCOUNT) {
     const void* pointer =
-        msg != NULL ? msg->GetPointer("item", nullptr) : nullptr;
+        msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
     Account* acc = static_cast<Account*>(const_cast<void*>(pointer));
-    if (acc == NULL) {
+    if (acc == nullptr) {
       return;
     }
 
@@ -423,9 +424,7 @@ void ReportWindow::MessageReceived(BMessage* msg) {
               std::string(start_date_box_->Text()).c_str(), temp) ==
           Status::ok) {
         start_date_ = temp;
-        if (start_date_ > end_date_) {
-          start_date_ = end_date_;
-        }
+        start_date_ = std::min(start_date_, end_date_);
         render_report();
       } else {
         show_alert(
@@ -453,9 +452,7 @@ void ReportWindow::MessageReceived(BMessage* msg) {
       if (default_locale.string_to_date(
               std::string(end_date_box_->Text()).c_str(), temp) == Status::ok) {
         end_date_ = temp;
-        if (start_date_ > end_date_) {
-          start_date_ = end_date_;
-        }
+        start_date_ = std::min(start_date_, end_date_);
         render_report();
       } else {
         show_alert(
@@ -488,7 +485,7 @@ void ReportWindow::MessageReceived(BMessage* msg) {
     }
     case m_toggle_graph: {
       // NewGUI port: there is no graph view yet (the original crashed here)
-      if (graph_view_ == NULL) {
+      if (graph_view_ == nullptr) {
         break;
       }
 
@@ -529,7 +526,7 @@ void ReportWindow::add_account(Account* acc) {
     }
 
     // Make sure that the category is not already in the list.
-    BStringItem* existing = NULL;
+    BStringItem* existing = nullptr;
     for (int32 k = 0; k < category_list_->CountItems(); k++) {
       BStringItem* item = (BStringItem*)category_list_->ItemAt(k);
       if (!item) {
@@ -657,7 +654,8 @@ int compare_stringitem(const BListItem* listitem1, const BListItem* listitem2) {
 
   if (len1 < 1) {
     return (len2 < 1) ? 0 : 1;
-  } else if (len2 < 1) {
+  }
+  if (len2 < 1) {
     return (len1 < 1) ? 0 : -1;
   }
 

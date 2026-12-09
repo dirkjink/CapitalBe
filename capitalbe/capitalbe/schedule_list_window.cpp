@@ -94,7 +94,7 @@ ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
   float maxwidth = refresh_schedule_list();
   best_width_ = (remove_button_->Frame().Width() * 2) + 45;
   best_width_ = std::max(best_width_, maxwidth + 35);
-  best_width_ = std::max(best_width_, 400.0f);
+  best_width_ = std::max(best_width_, 400.0F);
 
   auto help_button =
       std::make_unique<HelpButton>("menus.html", "#scheduled-transactions");
@@ -109,7 +109,7 @@ ScheduleListView::ScheduleListView(const char* name, BViewFlags flags)
       .End();
 }
 
-ScheduleListView::~ScheduleListView() {}
+ScheduleListView::~ScheduleListView() = default;
 
 void ScheduleListView::AttachedToWindow() {
   BView::AttachedToWindow();

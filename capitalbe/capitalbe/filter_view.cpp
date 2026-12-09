@@ -21,7 +21,7 @@
 #include <memory>
 #include <string>
 
-#include <stdlib.h>
+#include <cstdlib>
 
 #include <capitalbe/filter_view.hpp>
 #include <capitalbe/main_window.hpp>
@@ -135,10 +135,10 @@ FilterView::FilterView(const char* name, BViewFlags flags)
       .Add(std::move(compare_field))
       .Add(std::move(amount_item));
 
-  BGridLayout* filter_grid = NULL;
+  BGridLayout* filter_grid = nullptr;
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
       .SetInsets(0)
-      .AddGrid(0.0f, kUseSmallSpacing)
+      .AddGrid(0.0F, kUseSmallSpacing)
       .GetLayout(&filter_grid)
       .AddMenuField(std::move(period_field), 0, 0)
       .AddTextControl(std::move(payee), 0, 1)
@@ -156,7 +156,7 @@ FilterView::FilterView(const char* name, BViewFlags flags)
   filter_grid->SetMinColumnWidth(1, maxwidth);
 }
 
-FilterView::~FilterView() {}
+FilterView::~FilterView() = default;
 
 void FilterView::AttachedToWindow() {
   period_menu_->SetTargetForItems(this);
@@ -173,7 +173,7 @@ void FilterView::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_set_filter: {
       Account* acc = database.current_account();
-      if (acc == NULL) {
+      if (acc == nullptr) {
         break;
       }
       TransactionData data;

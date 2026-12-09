@@ -42,7 +42,7 @@ typedef enum {
 class RegisterView : public ngui::BView, public Observer {
  public:
   RegisterView(const char* name, int32 select);
-  ~RegisterView();
+  ~RegisterView() override;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;

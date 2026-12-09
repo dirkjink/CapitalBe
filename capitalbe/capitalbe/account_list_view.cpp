@@ -37,7 +37,7 @@ using namespace ngui;
 // headers lack (its sources use the value of the "buttons" field, 2)
 static constexpr int32 secondary_mouse_button = 2;
 
-AccountListItem::AccountListItem(Account* acc) : BListItem() {
+AccountListItem::AccountListItem(Account* acc) {
   account_ = acc;
   enabled_ = true;
 }
@@ -91,7 +91,7 @@ void AccountListItem::DrawItem(BView* owner, DrawContext& context,
   float font_height = floorf(fh.ascent + fh.descent + fh.leading);
   float top =
       frame.y0 +
-      (frame.Height() - 1 - font_height * 2 + floorf(fh.descent - 1)) / 2;
+      ((frame.Height() - 1 - font_height * 2 + floorf(fh.descent - 1)) / 2);
 
   const gfx::Color base = ui_color(BColorWhich::ListBackground);
   BFont font;
@@ -128,7 +128,7 @@ void AccountListItem::Update(BView* owner, const TextSystem& text,
 AccountList::AccountList()
     : BListView("AccountList"), showing_pop_up_menu_(false) {}
 
-AccountList::~AccountList() {}
+AccountList::~AccountList() = default;
 
 void AccountList::MessageReceived(BMessage* message) {
   switch (message->what) {
@@ -145,7 +145,7 @@ void AccountList::MessageReceived(BMessage* message) {
 
 void AccountList::MouseDown(gfx::Point position) {
   uint32 buttons = 0;
-  if (Window() != NULL && Window()->CurrentMessage() != NULL) {
+  if (Window() != nullptr && Window()->CurrentMessage() != nullptr) {
     buttons =
         static_cast<uint32>(Window()->CurrentMessage()->GetInt32("buttons", 0));
   }

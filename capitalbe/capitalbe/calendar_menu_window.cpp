@@ -28,9 +28,9 @@ class FlatButton : public BButton {
  public:
   FlatButton(const std::string& label, uint32 what)
       : BButton(label, std::make_unique<BMessage>(what)) {}
-  virtual ~FlatButton() {}
+  ~FlatButton() override = default;
 
-  virtual void Draw(DrawContext& context) override;
+  void Draw(DrawContext& context) override;
 };
 
 void FlatButton::Draw(DrawContext& context) {
@@ -46,10 +46,10 @@ void FlatButton::Draw(DrawContext& context) {
 
   const std::string& label = Label();
   const float string_width = StringWidth(label);
-  const float x = (update_rect.x1 - string_width) / 2.0f;
+  const float x = (update_rect.x1 - string_width) / 2.0F;
   const float label_y =
       update_rect.y0 +
-      ((update_rect.Height() - fh.ascent - fh.descent) / 2.0f) + fh.ascent;
+      ((update_rect.Height() - fh.ascent - fh.descent) / 2.0F) + fh.ascent;
 
   Look().DrawLabel(context, label, background, {}, gfx::Point{x, label_y},
                    &high_color);
@@ -67,9 +67,9 @@ CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
     : BWindow(gfx::Rect{0.0, 0.0, 101.0, 131.0}, "", BWindowLook::Bordered,
               BWindowFeel::FloatingAll,
               BWindowFlag::AutoUpdateSizeLimits | BWindowFlag::NotZoomable),
-      year_label_(NULL),
-      month_label_(NULL),
-      calendar_view_(NULL),
+      year_label_(nullptr),
+      month_label_(nullptr),
+      calendar_view_(nullptr),
       handler_(handler),
       invocation_message_(nullptr),
       suppress_first_close_(true) {
@@ -89,7 +89,8 @@ CalendarMenuWindow::CalendarMenuWindow(BHandler* handler, gfx::Point where)
   calendar_view_->set_invocation_message(
       std::make_unique<BMessage>(invokation_message));
 
-  float width, height;
+  float width;
+  float height;
   month_label_->GetPreferredSize(&width, &height);
 
   BGridLayout* grid_layout;

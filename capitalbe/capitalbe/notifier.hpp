@@ -54,7 +54,7 @@ class Observer {
     add_watch(flags);
   }
 
-  virtual ~Observer() {}
+  virtual ~Observer() = default;
 
   void add_watch(const uint64& flags) { flags_ |= flags; }
   void remove_watch(const uint64& flags) { flags_ &= ~flags; }
@@ -89,7 +89,7 @@ class Notifier {
  public:
   Notifier() { enabled_ = true; }
 
-  virtual ~Notifier() {}
+  virtual ~Notifier() = default;
 
   // If these methods are subclassed, please make sure that these versions
   // are also called.
@@ -107,7 +107,8 @@ class Notifier {
            observer_list_.end();
   }
 
-  virtual void notify(const uint64& value, const ngui::BMessage* msg = NULL) {
+  virtual void notify(const uint64& value,
+                      const ngui::BMessage* msg = nullptr) {
     if (!enabled_) {
       return;
     }

@@ -19,9 +19,9 @@ class Account;
 class AccountList : public ngui::BListView {
  public:
   AccountList();
-  ~AccountList();
+  ~AccountList() override;
 
-  virtual void MessageReceived(ngui::BMessage* message) override;
+  void MessageReceived(ngui::BMessage* message) override;
   void MouseDown(ngui::gfx::Point position) override;
 
  private:
@@ -32,7 +32,7 @@ class AccountList : public ngui::BListView {
 class AccountContext : public ngui::BPopUpMenu {
  public:
   AccountContext(const char* name, ngui::BMessenger target);
-  virtual ~AccountContext();
+  ~AccountContext() override;
 
  private:
   ngui::BMessenger target_;

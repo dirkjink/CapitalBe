@@ -24,7 +24,7 @@
 class App : public ngui::BApplication {
  public:
   App(int argc = 0, char** argv = nullptr);
-  ~App();
+  ~App() override;
 
   void AboutRequested() override;
   void MessageReceived(ngui::BMessage* msg) override;

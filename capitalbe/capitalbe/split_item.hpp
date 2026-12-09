@@ -16,7 +16,7 @@
 class SplitItem : public ngui::BStringItem {
  public:
   SplitItem();
-  ~SplitItem();
+  ~SplitItem() override;
   //  void DrawItem(BView *owner, BRect frame, bool complete = false);
 
   void set_category(const char* value);

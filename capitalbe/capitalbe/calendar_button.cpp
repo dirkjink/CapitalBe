@@ -26,7 +26,8 @@ CalendarButton::CalendarButton(DateBox* datebox)
     : BButton("calenderbutton", "",
               std::make_unique<BMessage>(m_show_calender)),
       date_box_(datebox) {
-  float width, height;
+  float width;
+  float height;
   date_box_->GetPreferredSize(&width, &height);
   gfx::Size size{height - 2, height};
   SetExplicitSize(size);
@@ -81,8 +82,8 @@ void CalendarButton::Draw(DrawContext& context) {
   gfx::Rect bounds = Bounds();
   gfx::Size size{font_height - 1, font_height + 1};
   gfx::Rect rect = gfx::Rect::FromSize(
-      gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
-                 floorf(bounds.y0 + (bounds.Height() - size.h) / 2)},
+      gfx::Point{floorf(bounds.x0 + ((bounds.Width() - size.w) / 2)),
+                 floorf(bounds.y0 + ((bounds.Height() - size.h) / 2))},
       size);
   draw_icon(context, rect);
 }
@@ -102,20 +103,20 @@ void CalendarButton::draw_icon(DrawContext& context, gfx::Rect rect) {
   canvas.FillRect(top, gfx::Paint{.color = high});
 
   BFont font(BFont::Plain());
-  font.SetSize(font.Size() * 0.7f);
+  font.SetSize(font.Size() * 0.7F);
   DrawContext day_context{context.canvas, context.caps,  context.palette,
                           context.text,   context.scale, &font};
 
   float date_width = font.StringWidth(day_);
   Look().DrawLabel(
       day_context, day_, background, {},
-      gfx::Point{rect.x0 + ceilf((rect.Width() / 2) - date_width / 2),
-                 rect.y0 + ceilf(rect.Height() - 1 - rect.Height() / 8)},
+      gfx::Point{rect.x0 + ceilf((rect.Width() / 2) - (date_width / 2)),
+                 rect.y0 + ceilf(rect.Height() - 1 - (rect.Height() / 8))},
       &high);
 }
 
 void CalendarButton::update_icon() {
-  time_t now = time(NULL);
+  time_t now = time(nullptr);
   struct tm date = {};
 #if defined(_WIN32)
   localtime_s(&date, &now);

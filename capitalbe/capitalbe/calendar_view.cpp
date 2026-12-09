@@ -8,6 +8,7 @@
  * Ported from Haiku: src/kits/shared/CalendarView.cpp (commit b1d497bb69).
  */
 
+#include <algorithm>
 #include <capitalbe/calendar_view.hpp>
 
 #include <ngui/Clock.h>
@@ -31,7 +32,7 @@
 
 #if defined(__GLIBC__)
 #include <langinfo.h>
-#include <locale.h>
+#include <clocale>
 #endif
 
 using namespace ngui;
@@ -67,7 +68,7 @@ year_month_day local_date(time_t time) {
          day{static_cast<unsigned>(local.tm_mday)};
 }
 
-year_month_day current_date() { return local_date(time(NULL)); }
+year_month_day current_date() { return local_date(time(nullptr)); }
 
 int32 days_in_month(const year_month_day& date) {
   return static_cast<int32>(
@@ -84,7 +85,7 @@ int32 week_number(const year_month_day& date) {
   const sys_days day{date};
   const sys_days thursday = day + days{4 - day_of_week(date)};
   const sys_days first_of_year{year_month_day{thursday}.year() / January / 1};
-  return static_cast<int32>((thursday - first_of_year).count() / 7 + 1);
+  return static_cast<int32>(((thursday - first_of_year).count() / 7) + 1);
 }
 
 // As BDate::AddMonths(): the day stays within the new month.
@@ -142,8 +143,8 @@ std::string first_character(const std::string& string) {
 
 CalendarView::CalendarView(gfx::Rect frame, const char* name,
                            BResizingMode resize_mask, BViewFlags flags)
-    : BView(frame, name != NULL ? name : "", resize_mask, flags),
-      BInvoker(),
+    : BView(frame, name != nullptr ? name : "", resize_mask, flags),
+
       selection_message_(nullptr),
       date_(),
       current_date_(current_date()),
@@ -154,8 +155,8 @@ CalendarView::CalendarView(gfx::Rect frame, const char* name,
 }
 
 CalendarView::CalendarView(const char* name, BViewFlags flags)
-    : BView(name != NULL ? name : "", flags),
-      BInvoker(),
+    : BView(name != nullptr ? name : "", flags),
+
       selection_message_(nullptr),
       date_(),
       current_date_(current_date()),
@@ -171,7 +172,7 @@ void CalendarView::AttachedToWindow() {
   BView::AttachedToWindow();
 
   if (!Messenger().IsValid()) {
-    SetTarget(Window(), NULL);
+    SetTarget(Window(), nullptr);
   }
 
   SetViewUIColor(BColorWhich::ListBackground);
@@ -377,7 +378,7 @@ void CalendarView::KeyDown(std::string_view bytes) {
     case keys::kEnter:
     case keys::kSpace: {
       gfx::Point pt = rect_of_day(focused_day_).LeftTop();
-      set_new_selected_day(gfx::Point{pt.x + 4.0f, pt.y + 4.0f});
+      set_new_selected_day(gfx::Point{pt.x + 4.0F, pt.y + 4.0F});
       Invalidate();
 
       (void)Invoke();
@@ -415,7 +416,8 @@ gfx::Size CalendarView::MaxSize() {
 }
 
 gfx::Size CalendarView::MinSize() {
-  float width, height;
+  float width;
+  float height;
   get_preferred_size(&width, &height);
   return BLayoutUtils::ComposeSize(ExplicitMinSize(), gfx::Size{width, height});
 }
@@ -450,9 +452,7 @@ bool CalendarView::set_month(int32 month) {
 
   // We must make sure that the day in month fits inside the new month.
   year_month_day date = make_date(year(), month, 1);
-  if (old_day > days_in_month(date)) {
-    old_day = days_in_month(date);
-  }
+  old_day = std::min(old_day, days_in_month(date));
   set_date(year(), month, old_day);
   return true;
 }
@@ -602,8 +602,8 @@ int32 CalendarView::locale_start_of_week() {
 #if defined(__GLIBC__)
   // glibc: _NL_TIME_FIRST_WEEKDAY counts from the day _NL_TIME_WEEK_1STDAY
   // names (19971130, a Sunday, in most locales), 1 for that day
-  locale_t locale = newlocale(LC_TIME_MASK, "", (locale_t)0);
-  if (locale == (locale_t)0) {
+  locale_t locale = newlocale(LC_TIME_MASK, "", (locale_t) nullptr);
+  if (locale == (locale_t) nullptr) {
     return 1;
   }
   const int first_weekday = static_cast<unsigned char>(
@@ -620,7 +620,7 @@ int32 CalendarView::locale_start_of_week() {
   if (!base.ok() || first_weekday < 1 || first_weekday > 7) {
     return 1;
   }
-  return (day_of_week(base) - 1 + first_weekday - 1) % 7 + 1;
+  return ((day_of_week(base) - 1 + first_weekday - 1) % 7) + 1;
 #else
   return 1;
 #endif
@@ -695,22 +695,22 @@ void CalendarView::get_year_month_for_selection(const Selection& selection,
   const int32 month_days = days_in_month(start_of_month);
 
   year_month_day date = start_of_month;
-  const int32 day_offset = selection.row * 7 + selection.column;
+  const int32 day_offset = (selection.row * 7) + selection.column;
   if (day_offset < first_day_offset) {
     date = add_months(date, -1);
   } else if (day_offset >= first_day_offset + month_days) {
     date = add_months(date, 1);
   }
-  if (year != NULL) {
+  if (year != nullptr) {
     *year = static_cast<int32>(date.year());
   }
-  if (month != NULL) {
+  if (month != nullptr) {
     *month = static_cast<int32>(static_cast<unsigned>(date.month()));
   }
 }
 
 void CalendarView::get_preferred_size(float* width_out, float* height_out) {
-  const float height = view_font_height(this) + 4.0f;
+  const float height = view_font_height(this) + 4.0F;
 
   int32 rows = 7;
   if (!day_name_header_visible_) {
@@ -718,11 +718,11 @@ void CalendarView::get_preferred_size(float* width_out, float* height_out) {
   }
 
   // height = font height * rows + 8 px border
-  *height_out = height * static_cast<float>(rows) + 8.0f;
+  *height_out = height * static_cast<float>(rows) + 8.0F;
 
   float width = 0.0;
   for (int32 column = 0; column < 7; ++column) {
-    float tmp = StringWidth(day_names_[column]) + 2.0f;
+    float tmp = StringWidth(day_names_[column]) + 2.0F;
     width = tmp > width ? tmp : width;
   }
 
@@ -732,12 +732,13 @@ void CalendarView::get_preferred_size(float* width_out, float* height_out) {
   }
 
   // width = max width day name * 8 column + 8 px border
-  *width_out = width * static_cast<float>(columns) + 8.0f;
+  *width_out = width * static_cast<float>(columns) + 8.0F;
 }
 
 void CalendarView::setup_day_names() {
   int32 style = 0;
-  float width, height;
+  float width;
+  float height;
   while (style != day_name_style_count) {
     populate_day_names(style);
     GetPreferredSize(&width, &height);
@@ -750,7 +751,7 @@ void CalendarView::setup_day_names() {
 
 void CalendarView::populate_day_names(int32 style) {
   for (int32 i = 0; i <= 6; ++i) {
-    day_names_[i] = day_name(1 + (start_of_week_ - 1 + i) % 7, style);
+    day_names_[i] = day_name(1 + ((start_of_week_ - 1 + i) % 7), style);
   }
 }
 
@@ -922,11 +923,11 @@ void CalendarView::draw_item(DrawContext& context, gfx::Rect frame,
   float tint_disabled = kLighten2Tint;
   float tint_highlight = kLighten1Tint;
 
-  if (text_color.r + text_color.g + text_color.b > 125 * 3 / 255.0f) {
+  if (text_color.r + text_color.g + text_color.b > 125 * 3 / 255.0F) {
     tint_disabled = kDarken2Tint;
   }
 
-  if (bg_color.r + bg_color.g + bg_color.b > 125 * 3 / 255.0f) {
+  if (bg_color.r + bg_color.g + bg_color.b > 125 * 3 / 255.0F) {
     tint_highlight = kDarken1Tint;
   }
 
@@ -967,10 +968,10 @@ void CalendarView::draw_item(DrawContext& context, gfx::Rect frame,
 
   FontHeight font_height;
   font.GetHeight(&font_height);
-  const float x = frame.x0 + (frame.Width() - font.StringWidth(text)) / 2.0f;
+  const float x = frame.x0 + ((frame.Width() - font.StringWidth(text)) / 2.0F);
   const float baseline =
       frame.y0 +
-      (frame.Height() - font_height.ascent - font_height.descent) / 2.0f +
+      ((frame.Height() - font_height.ascent - font_height.descent) / 2.0F) +
       font_height.ascent;
   Look().DrawLabel(text_context, text, fill_color, {}, gfx::Point{x, baseline},
                    &text_color);
@@ -1009,8 +1010,8 @@ gfx::Size CalendarView::cell_size() const {
 
   const gfx::Rect bounds = Bounds();
   return gfx::Size{
-      std::max(0.0f, (bounds.Width() - 8.0f) / static_cast<float>(columns)),
-      std::max(0.0f, (bounds.Height() - 8.0f) / static_cast<float>(rows))};
+      std::max(0.0F, (bounds.Width() - 8.0F) / static_cast<float>(columns)),
+      std::max(0.0F, (bounds.Height() - 8.0F) / static_cast<float>(rows))};
 }
 
 gfx::Rect CalendarView::first_calendar_item_frame() const {

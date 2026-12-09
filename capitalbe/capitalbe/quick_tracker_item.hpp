@@ -17,13 +17,12 @@ class QuickTrackerItem : public ngui::BTextView, public Observer {
  public:
   QuickTrackerItem(const char* name,
                    ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
-  virtual ~QuickTrackerItem();
+  ~QuickTrackerItem() override;
 
-  virtual void AttachedToWindow() override;
-  virtual void MessageReceived(ngui::BMessage* message) override;
+  void AttachedToWindow() override;
+  void MessageReceived(ngui::BMessage* message) override;
 
-  virtual void handle_notify(const uint64& value,
-                             const ngui::BMessage* msg) override;
+  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
   virtual void configure();
 };
 
@@ -31,7 +30,7 @@ class QTNetWorthItem : public QuickTrackerItem {
  public:
   QTNetWorthItem(const char* name,
                  ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
-  ~QTNetWorthItem();
+  ~QTNetWorthItem() override;
 
   void AttachedToWindow() override;
 
@@ -47,7 +46,7 @@ class QTBudgetCategoryItem : public QuickTrackerItem {
  public:
   QTBudgetCategoryItem(const char* category, const char* name,
                        ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
-  ~QTBudgetCategoryItem();
+  ~QTBudgetCategoryItem() override;
 
   void AttachedToWindow() override;
   void handle_notify(const uint64& value, const ngui::BMessage* msg) override;

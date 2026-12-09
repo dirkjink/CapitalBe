@@ -50,7 +50,7 @@
 
 class CppSQLite3Exception {
  public:
-  CppSQLite3Exception(const int err_code, const char* err_mess,
+  CppSQLite3Exception(int err_code, const char* err_mess,
                       bool delete_msg = true);
 
   CppSQLite3Exception(const CppSQLite3Exception& e);
@@ -230,15 +230,15 @@ class CppSQLite3Statement {
   CppSQLite3Query exec_query();
 
   void bind(int param, const char* value);
-  void bind(int param, const int value);
-  void bind(int param, const double value);
+  void bind(int param, int value);
+  void bind(int param, double value);
   void bind(int param, const unsigned char* blob_value, int len);
   void bind_null(int param);
 
   int bind_parameter_index(const char* param);
   void bind(const char* param, const char* value);
-  void bind(const char* param, const int value);
-  void bind(const char* param, const double value);
+  void bind(const char* param, int value);
+  void bind(const char* param, double value);
   void bind(const char* param, const unsigned char* blob_value, int len);
   void bind_null(const char* param);
 

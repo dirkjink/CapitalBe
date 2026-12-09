@@ -72,7 +72,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
                      const BViewFlags& flags)
     : BView(name, flags | BViewFlag::FrameEvents),
       Observer(WATCH_SELECT | WATCH_TRANSACTION | WATCH_ACCOUNT),
-      key_filter_(NULL) {
+      key_filter_(nullptr) {
   transaction_ = trans;
 
   start_expanded_ = false;
@@ -278,7 +278,7 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
       .Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal,
                                             BBorderStyle::Plain))
       .AddStrut(kUseSmallSpacing)
-      .AddGrid(1.0f, 0.0f)
+      .AddGrid(1.0F, 0.0F)
       .Add(std::move(add_split), 0, 0)
       .Add(std::move(remove_split), 1, 0)
       .AddGlue(2, 0)
@@ -286,8 +286,8 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
       .AddGlue(4, 0)
       .End()
       .AddStrut(kUseSmallSpacing)
-      .AddGrid(1.0f, 0.0f)
-      .SetColumnWeight(2, 2.0f)
+      .AddGrid(1.0F, 0.0F)
+      .SetColumnWeight(2, 2.0F)
       .Add(std::move(split_category_label), 0, 0)
       .Add(std::move(split_category_widget), 0, 1)
       .Add(std::move(split_amount_label), 1, 0)
@@ -299,10 +299,10 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseDefaultSpacing)
       .SetInsets(kUseWindowSpacing)
-      .AddGrid(1.0f, 0.0f)
+      .AddGrid(1.0F, 0.0F)
       // .SetColumnWeight(1, 0.5f)
-      .SetColumnWeight(2, 2.0f)
-      .SetColumnWeight(3, 1.0f)
+      .SetColumnWeight(2, 2.0F)
+      .SetColumnWeight(3, 1.0F)
       .Add(std::move(date_label), 0, 0)
       .Add(std::move(calendar_widget), 0, 1)
       .Add(std::move(payee_label), 1, 0)
@@ -320,12 +320,12 @@ SplitView::SplitView(const char* name, const TransactionData& trans,
       .Add(std::move(help_button))
       .Add(std::move(enter))
       .End()
-      .AddGroup(BOrientation::Vertical, 0.0f)
+      .AddGroup(BOrientation::Vertical, 0.0F)
       .Add(std::move(split_container))
       .End();
 }
 
-SplitView::~SplitView() {}
+SplitView::~SplitView() = default;
 
 void SplitView::AttachedToWindow() {
   SetViewUIColor(BColorWhich::PanelBackground);
@@ -369,7 +369,7 @@ void SplitView::AllAttached() {
 void SplitView::DetachedFromWindow() {
   // the window gives the filter back, which destroys it
   (void)Window()->RemoveCommonFilter(key_filter_);
-  key_filter_ = NULL;
+  key_filter_ = nullptr;
 }
 
 void SplitView::MessageReceived(BMessage* msg) {
@@ -442,7 +442,7 @@ void SplitView::MessageReceived(BMessage* msg) {
       transaction_.set(
           account, std::string(date_->Text()).c_str(),
           category_->get_type().c_str(), std::string(payee_->Text()).c_str(),
-          std::string(amount_->Text()).c_str(), NULL,
+          std::string(amount_->Text()).c_str(), nullptr,
           std::string(memo_->Text()).c_str(), transaction_.status());
       transaction_.set_category(*cat);
 
@@ -837,7 +837,8 @@ bool SplitView::validate_split_items() {
   }
 
   if (total != amount.absolute_value()) {
-    std::string errormsg, totalstr;
+    std::string errormsg;
+    std::string totalstr;
     current_locale.currency_to_string(total, totalstr);
 
     errormsg = B_TRANSLATE(

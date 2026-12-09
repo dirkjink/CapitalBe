@@ -59,7 +59,8 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
     return BFilterResult::Dispatch;
   }
 
-  int32 start, end;
+  int32 start;
+  int32 end;
   DateBox* box = (DateBox*)text_control();
   box->TextView()->GetSelection(&start, &end);
 

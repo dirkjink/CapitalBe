@@ -22,9 +22,9 @@
 #include <memory>
 #include <vector>
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
 
 #include <capitalbe/database.hpp>
 #include <capitalbe/main_window.hpp>
@@ -67,7 +67,8 @@ void TransactionView::AttachedToWindow() {
   // So the scrollbar initially starts with the proper steps
   BScrollBar* bar = scroll_view_->ScrollBar(BOrientation::Vertical);
 
-  float big, small;
+  float big;
+  float small;
   bar->GetSteps(&small, &big);
   big = static_cast<float>(
       static_cast<int32>(scroll_view_->Frame().Height() * .9));
@@ -105,7 +106,8 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
 
   Locale locale = acc->get_locale();
 
-  uint32 currentid = 0, newid = 0;
+  uint32 currentid = 0;
+  uint32 newid = 0;
   if (!query.eof()) {
     TransactionData data;
 
@@ -203,7 +205,7 @@ TransactionItem* TransactionView::add_transaction(const TransactionData& trans,
   auto item = std::make_unique<TransactionItem>(trans);
   TransactionItem* transitem = item.get();
   list_view_->AddItem(std::move(item), itemindex);
-  return (TransactionItem*)transitem;
+  return transitem;
 }
 
 void TransactionView::delete_transaction(const int32& index) {
@@ -291,7 +293,7 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
       return;
     }
 
-    if (database.current_account() != NULL &&
+    if (database.current_account() != nullptr &&
         accountid == database.current_account()->get_id()) {
       // NewGUI port: the notifications carry the transaction's ID
       // instead of a pointer to its data, which is read here
@@ -349,11 +351,11 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
       list_view_->Invalidate();
     }
 
-    if (msg == NULL || !msg->HasPointer("item")) {
+    if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc =
-        static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)));
+    Account* acc = static_cast<Account*>(
+        const_cast<void*>(msg->GetPointer("item", nullptr)));
 
     if (value & WATCH_SELECT) {
       set_account(database.current_account());
@@ -367,8 +369,8 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
   } else if (value & (WATCH_CHANGE | WATCH_LOCALE)) {
     // this case handles updates to the default locale
     // when the default locale is updated
-    if (msg != NULL) {
-      const void* locale = msg->GetPointer("locale", NULL);
+    if (msg != nullptr) {
+      const void* locale = msg->GetPointer("locale", nullptr);
       if (locale == &default_locale) {
         list_view_->Invalidate();
       }
@@ -379,7 +381,8 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
 void TransactionView::FrameResized(float /*width*/, float /*height*/) {
   BScrollBar* bar = scroll_view_->ScrollBar(BOrientation::Vertical);
 
-  float big, small;
+  float big;
+  float small;
   bar->GetSteps(&small, &big);
   big = static_cast<float>(
       static_cast<int32>(scroll_view_->Frame().Height() * .9));
@@ -464,7 +467,7 @@ TransactionList::TransactionList()
                     BViewFlag::FullUpdateOnResize),
       showing_pop_up_menu_(false) {}
 
-TransactionList::~TransactionList() {}
+TransactionList::~TransactionList() = default;
 
 void TransactionList::MessageReceived(BMessage* message) {
   switch (message->what) {
@@ -481,7 +484,7 @@ void TransactionList::MessageReceived(BMessage* message) {
 
 void TransactionList::MouseDown(gfx::Point position) {
   uint32 buttons = 0;
-  if (Window() != NULL && Window()->CurrentMessage() != NULL) {
+  if (Window() != nullptr && Window()->CurrentMessage() != nullptr) {
     buttons =
         static_cast<uint32>(Window()->CurrentMessage()->GetInt32("buttons", 0));
   }
@@ -540,7 +543,7 @@ TransactionContext::~TransactionContext() {
 
 void TransactionView::calculate_period(int32 period, time_t& start,
                                        time_t& end) {
-  time_t now = time(NULL);
+  time_t now = time(nullptr);
   struct tm tm_now = *localtime(&now);
 
   int year = tm_now.tm_year + 1900;  // tm_year is years since 1900
@@ -630,19 +633,22 @@ void TransactionView::calculate_period(int32 period, time_t& start,
 std::string TransactionView::generate_query_command(int32 account_id,
                                                     BMessage* message) {
   std::string command;
-  if (message == NULL) {  // return default query
+  if (message == nullptr) {  // return default query
     command += "SELECT * FROM account_" + std::to_string(account_id) +
                " ORDER BY date,payee";
     return command;
   } else {  // generate filtering query based on message content
-    std::string payee, category, memo, amount;
+    std::string payee;
+    std::string category;
+    std::string memo;
+    std::string amount;
     CppSQLite3Buffer sql_buf;
     bool has_conditions = false;
 
     command += "SELECT * FROM account_" + std::to_string(account_id);
 
     payee = message->GetString("payee", "");
-    if (payee.length() > 0) {
+    if (!payee.empty()) {
       payee = "%" + payee + "%";
       sql_buf.format("%Q", payee.c_str());  // Make sure the string is escaped
       command += std::string(" WHERE LOWER(payee) LIKE LOWER(") +
@@ -651,7 +657,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     }
 
     category = message->GetString("category", "");
-    if (category.length() > 0) {
+    if (!category.empty()) {
       command += (!has_conditions ? " WHERE " : " AND ");
       category = "%" + category + "%";
       sql_buf.format("%Q",
@@ -662,7 +668,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     }
 
     memo = message->GetString("memo", "");
-    if (memo.length() > 0) {
+    if (!memo.empty()) {
       command += (!has_conditions ? " WHERE " : " AND ");
       memo = "%" + memo + "%";
       sql_buf.format("%Q", memo.c_str());  // Make sure the string is escaped
@@ -672,7 +678,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     }
 
     amount = message->GetString("amount", "");
-    if (amount.length() > 0) {
+    if (!amount.empty()) {
       Fixed converted_amount;  // To match how numbers are stored in DB
       current_locale.string_to_currency(amount.c_str(), converted_amount);
       command += (!has_conditions ? " WHERE " : " AND ");
@@ -689,7 +695,8 @@ std::string TransactionView::generate_query_command(int32 account_id,
 
     int32 period = message->GetInt32("period", 0);
     if (period != 0) {
-      time_t period_start, period_end;
+      time_t period_start;
+      time_t period_end;
       // Calculate start and end timestamp for period
       calculate_period(period, period_start, period_end);
 

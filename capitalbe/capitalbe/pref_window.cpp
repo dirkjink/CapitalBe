@@ -188,7 +188,8 @@ void CurrencyPrefView::MessageReceived(BMessage* msg) {
 }
 
 void CurrencyPrefView::update_currency_label() {
-  std::string temp, label;
+  std::string temp;
+  std::string label;
   label = B_TRANSLATE("Currency format");
   locale_.currency_to_string(sample_amount_, temp);
   label += ": " + temp;

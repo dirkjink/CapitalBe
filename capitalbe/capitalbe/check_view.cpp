@@ -21,7 +21,7 @@
 #include <memory>
 #include <string>
 
-#include <stdlib.h>
+#include <cstdlib>
 
 #include <capitalbe/account.hpp>
 #include <capitalbe/calendar_button.hpp>
@@ -121,9 +121,9 @@ CheckView::CheckView(const char* name, BViewFlags flags)
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
       .SetInsets(0)
-      .AddGrid(1.0f, 0.0f)
-      .SetColumnWeight(2, 2.0f)
-      .SetColumnWeight(3, 1.0f)
+      .AddGrid(1.0F, 0.0F)
+      .SetColumnWeight(2, 2.0F)
+      .SetColumnWeight(3, 1.0F)
       .Add(std::move(date_label), 0, 0)
       .Add(std::move(calendar_widget), 0, 1)
       .Add(std::move(payee_label), 1, 0)
@@ -256,7 +256,8 @@ void CheckView::MessageReceived(BMessage* msg) {
           memo_->MakeFocus(true);
         }
         break;
-      } else if (payee_->TextView()->IsFocus()) {
+      }
+      if (payee_->TextView()->IsFocus()) {
         if (payee_->validate(false)) {
           date_->MakeFocus(true);
         }
@@ -309,9 +310,10 @@ void CheckView::handle_notify(const uint64& value, const BMessage* msg) {
     if (value & WATCH_ACCOUNT) {
       make_empty();
 
-      Account* account = msg != NULL ? static_cast<Account*>(const_cast<void*>(
-                                           msg->GetPointer("item", NULL)))
-                                     : NULL;
+      Account* account = msg != nullptr
+                             ? static_cast<Account*>(const_cast<void*>(
+                                   msg->GetPointer("item", nullptr)))
+                             : nullptr;
       if (account && !account->has_observer(this)) {
         account->add_observer(this);
       }

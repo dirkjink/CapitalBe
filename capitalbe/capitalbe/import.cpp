@@ -24,10 +24,10 @@
 #include <string>
 #include <vector>
 
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
 
 #define DEBUG_IMPORT
 
@@ -201,7 +201,7 @@ std::string read_accounts(std::vector<Account*>& list, std::istream& file) {
   STRACE(("Importing accounts\n"));
   std::string accdata = read_line(file);
 
-  std::string accname = "";
+  std::string accname;
 
   while (accdata[0] != '!' && !is_eof(file)) {
     remove_all(accdata, "\r");
@@ -337,9 +337,8 @@ std::string read_transactions(Account* account, std::istream& file) {
           // and use [No Payee Entered] otherwise
           if (data.amount().as_long() == 0) {
             break;
-          } else {
-            data.set_payee(B_TRANSLATE("<No payee entered>"));
           }
+          data.set_payee(B_TRANSLATE("<No payee entered>"));
         }
 
         if (data.count_categories() < 1) {
@@ -375,20 +374,21 @@ bool export_qif(const std::filesystem::path& path) {
   std::string command;
 
   // Export categories and budget
-  std::vector<std::string> incomelist, expenselist;
+  std::vector<std::string> incomelist;
+  std::vector<std::string> expenselist;
   query = database.db_query("SELECT * FROM categorylist ORDER BY name",
                             "ExportQIF:get category list");
   while (!query.eof()) {
     if (query.get_int_field(1) == 1) {
-      incomelist.push_back(query.get_string_field(0));
+      incomelist.emplace_back(query.get_string_field(0));
     } else {
-      expenselist.push_back(query.get_string_field(0));
+      expenselist.emplace_back(query.get_string_field(0));
     }
     query.next_row();
   }
   query.finalize();
 
-  if (incomelist.size() > 0 || expenselist.size() > 0) {
+  if (!incomelist.empty() || !expenselist.empty()) {
     text += "!Type:Cat\n";
   }
 
@@ -496,7 +496,7 @@ time_t qif_date_to_date(const std::string& date) {
   }
   list.resize(std::max<std::size_t>(list.size(), 3));
 
-  time_t time = ::time(NULL);
+  time_t time = ::time(nullptr);
   struct tm* timestruct = localtime(&time);
   timestruct->tm_mon = atoi(list[0].c_str()) - 1;
   timestruct->tm_mday = atoi(list[1].c_str());

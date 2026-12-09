@@ -158,10 +158,11 @@ std::filesystem::path get_help_file(const char* helpfilename) {
   return ref;
 }
 
-void open_documentation(const char* helpfilename, const char* anchor = NULL) {
+void open_documentation(const char* helpfilename,
+                        const char* anchor = nullptr) {
   std::filesystem::path path = get_help_file(helpfilename);
   std::string url = file_url(path);
-  if (anchor != NULL) {
+  if (anchor != nullptr) {
     url += anchor;
   }
 
@@ -181,10 +182,10 @@ std::unique_ptr<BBitmap> get_help_icon() {
   return icon;
 }
 
-HelpButton::HelpButton(const char* helpfilename, const char* anchor = NULL)
+HelpButton::HelpButton(const char* helpfilename, const char* anchor = nullptr)
     : BButton(helpfilename, "", std::make_unique<BMessage>(M_HELP)),
       helpfile_(helpfilename),
-      anchor_(anchor != NULL ? anchor : "") {
+      anchor_(anchor != nullptr ? anchor : "") {
   std::unique_ptr<BBitmap> icon = get_help_icon();
   float icon_width = compose_icon_size(mini_icon_size);
   if (icon != nullptr) {
@@ -198,7 +199,7 @@ HelpButton::HelpButton(const char* helpfilename, const char* anchor = NULL)
   SetExplicitSize(gfx::Size{width, width});
 }
 
-HelpButton::~HelpButton() {}
+HelpButton::~HelpButton() = default;
 
 void HelpButton::AttachedToWindow() {
   SetTarget(this);
@@ -208,7 +209,7 @@ void HelpButton::AttachedToWindow() {
 void HelpButton::MessageReceived(BMessage* msg) {
   if (msg->what == M_HELP) {
     open_documentation(helpfile_.c_str(),
-                       anchor_.empty() ? NULL : anchor_.c_str());
+                       anchor_.empty() ? nullptr : anchor_.c_str());
   } else {
     BButton::MessageReceived(msg);
   }

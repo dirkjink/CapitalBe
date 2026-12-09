@@ -80,7 +80,7 @@ void handle_scheduled_transactions() {
     int32 dest_account = -1;
     dest_account = sdata.get_destination();
     if (dest_account >= 0 &&
-        database.account_by_id(static_cast<uint32>(dest_account)) == NULL) {
+        database.account_by_id(static_cast<uint32>(dest_account)) == nullptr) {
       continue;
     }
 

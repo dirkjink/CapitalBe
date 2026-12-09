@@ -20,10 +20,10 @@
 class SplitViewFilter : public ngui::BMessageFilter {
  public:
   SplitViewFilter(SplitView* checkview);
-  ~SplitViewFilter();
+  ~SplitViewFilter() override;
 
-  virtual ngui::BFilterResult Filter(ngui::BMessage* msg,
-                                     ngui::BHandler** target) override;
+  ngui::BFilterResult Filter(ngui::BMessage* msg,
+                             ngui::BHandler** target) override;
 
  private:
   SplitView* view_;

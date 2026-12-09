@@ -41,12 +41,14 @@ class ReportGrid {
  private:
   class GridRecord {
    public:
-    GridRecord(const uint32& size, const char* title = NULL);
+    GridRecord(const uint32& size, const char* title = nullptr);
     ~GridRecord();
 
     const char* title() const { return title_.c_str(); }
 
-    void set_title(const char* title) { title_ = title != NULL ? title : ""; }
+    void set_title(const char* title) {
+      title_ = title != nullptr ? title : "";
+    }
 
     Status value_at(const uint32& index, Fixed& fixed);
     Status set_value(const uint32& index, const Fixed& fixed);

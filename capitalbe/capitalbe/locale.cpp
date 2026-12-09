@@ -26,14 +26,14 @@
 #include <optional>
 #include <vector>
 
-#include <ctype.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <time.h>
+#include <cctype>
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <ctime>
 
 #ifndef _WIN32
-#include <locale.h>
+#include <clocale>
 #endif
 
 using namespace ngui;
@@ -49,7 +49,7 @@ static const char issues_url[] =
 
 Locale::Locale() { set_defaults(); }
 
-Locale::~Locale() {}
+Locale::~Locale() = default;
 
 bool Locale::operator!=(const Locale& other) const { return !(*this == other); }
 
@@ -82,12 +82,10 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
   if (currency_symbol_.empty()) {  // Using default locale
     string = format_monetary(amount.as_double());
     return Status::ok;
-  } else {  // Using custom locale
-    num = currency_decimal_place_ > 0
-              ? number_formatter.Format(amount.as_double())
-              : number_formatter.Format(
-                    static_cast<int64>(amount.integer_part()));
-  }
+  }  // Using custom locale
+  num = currency_decimal_place_ > 0
+            ? number_formatter.Format(amount.as_double())
+            : number_formatter.Format(amount.integer_part());
 
   // Check if the number already has a decimal separator
   std::string::size_type separator_index = num.find(separator);
@@ -165,7 +163,8 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
   BNumberFormat number_formatter;
   const std::string& decimal_symbol = number_formatter.DecimalSeparator();
   const std::string& grouping_separator = number_formatter.GroupingSeparator();
-  std::string dollars(string), cents;
+  std::string dollars(string);
+  std::string cents;
 
   remove_all(dollars, grouping_separator);
   // Remove currency symbol
@@ -240,7 +239,7 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
   if (*whole < 0) {
     temp = -temp;
   }
-  const long total = *whole * 100 + temp;
+  const long total = (*whole * 100) + temp;
   if (total > max_currency_cents || total < -max_currency_cents) {
     return Status::error;
   }
@@ -256,13 +255,13 @@ Status Locale::date_to_string(time_t date, std::string& string) {
 }
 
 Status Locale::string_to_date(const char* instring, time_t& date) {
-  if (instring == NULL) {
+  if (instring == nullptr) {
     return Status::bad_value;
   }
 
   // Use current date if parse failed
   if (parse_short_date(instring, date) != Status::ok) {
-    date = time(NULL);
+    date = time(nullptr);
   }
 
   return Status::ok;
@@ -458,7 +457,7 @@ static ShortDateOrder learn_short_date_order() {
 }
 
 Status parse_short_date(const char* text, time_t& date) {
-  if (text == NULL) {
+  if (text == nullptr) {
     return Status::bad_value;
   }
 
@@ -507,8 +506,8 @@ void Locale::set_defaults() {
 }
 
 void show_alert(const char* header, const char* message, BAlertType type) {
-  auto alert = std::make_unique<BAlert>(header != NULL ? header : "",
-                                        message != NULL ? message : "", "OK",
+  auto alert = std::make_unique<BAlert>(header != nullptr ? header : "",
+                                        message != nullptr ? message : "", "OK",
                                         "", "", BButtonWidth::AsUsual, type);
   (void)BAlert::Go(std::move(alert));
 }
@@ -539,7 +538,7 @@ void set_bug_handler(BugHandler handler) { bug_handler = handler; }
 
 void show_bug(const char* string) {
   if (bug_handler != nullptr) {
-    bug_handler(string != NULL ? string : "");
+    bug_handler(string != nullptr ? string : "");
     return;
   }
 
@@ -549,7 +548,7 @@ void show_bug(const char* string) {
   std::string version;
   get_version_string(version);
   report += "Version: " + version + "\n";
-  report += std::string("Error: ") + (string != NULL ? string : "") + "\n";
+  report += std::string("Error: ") + (string != nullptr ? string : "") + "\n";
 
   // Generate a text file of the bug in the settings
   std::error_code error;
@@ -558,7 +557,7 @@ void show_bug(const char* string) {
   std::filesystem::create_directories(directory, error);
   const std::filesystem::path path =
       directory / format("CapitalBe Bug Report %lld.txt",
-                         static_cast<long long>(time(NULL)));
+                         static_cast<long long>(time(nullptr)));
   {
     std::ofstream file(path, std::ios::binary | std::ios::trunc);
     file.write(report.data(), static_cast<std::streamsize>(report.size()));

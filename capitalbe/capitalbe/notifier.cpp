@@ -45,7 +45,7 @@ void print_notification(const uint64& value, const BMessage* msg) {
   }
 
   printf("Notify: %s : %s\n", action.c_str(), target.c_str());
-  if (msg != NULL) {
+  if (msg != nullptr) {
     msg->PrintToStream();
   }
 }
@@ -59,14 +59,14 @@ void Observer::deliver(const uint64& value, const BMessage* msg) {
   BMessage notification(m_observer_notify);
   (void)notification.AddPointer("observer", this);
   (void)notification.AddUInt64("value", value);
-  if (msg != NULL) {
+  if (msg != nullptr) {
     (void)notification.AddMessage("message", *msg);
   }
   (void)target_.SendMessage(notification);
 }
 
 bool Observer::dispatch_notification(const BMessage* message) {
-  if (message == NULL || message->what != m_observer_notify) {
+  if (message == nullptr || message->what != m_observer_notify) {
     return false;
   }
 
@@ -79,7 +79,7 @@ bool Observer::dispatch_notification(const BMessage* message) {
   if (auto inner = message->FindMessage("message"); inner.has_value()) {
     handle_notify(value, &*inner);
   } else {
-    handle_notify(value, NULL);
+    handle_notify(value, nullptr);
   }
   return true;
 }

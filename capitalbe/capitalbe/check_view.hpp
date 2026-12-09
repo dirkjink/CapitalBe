@@ -38,7 +38,7 @@ class PayeeBox;
 class CheckView : public ngui::BView, public Observer {
  public:
   CheckView(const char* name, ngui::BViewFlags flags);
-  ~CheckView();
+  ~CheckView() override;
   void AttachedToWindow() override;
   void AllAttached() override;
   void MessageReceived(ngui::BMessage* msg) override;

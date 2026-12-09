@@ -30,12 +30,12 @@ class CalendarView;
 class CalendarMenuWindow : public ngui::BWindow {
  public:
   CalendarMenuWindow(ngui::BHandler* handler, ngui::gfx::Point where);
-  virtual ~CalendarMenuWindow();
+  ~CalendarMenuWindow() override;
 
   // NewGUI port: hides BWindow::Show(), which is not virtual
   void Show();
-  virtual void WindowActivated(bool active) override;
-  virtual void MessageReceived(ngui::BMessage* message) override;
+  void WindowActivated(bool active) override;
+  void MessageReceived(ngui::BMessage* message) override;
   void set_date(time_t date);
   void set_invocation_message(std::unique_ptr<ngui::BMessage> message);
 
@@ -44,7 +44,6 @@ class CalendarMenuWindow : public ngui::BWindow {
   std::unique_ptr<ngui::BButton> setup_button(const char* label, uint32 what,
                                               float height);
 
- private:
   static constexpr int invokation_message = 1000;
   static const int month_down_message = 1001;
   static const int month_up_message = 1002;

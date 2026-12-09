@@ -11,8 +11,8 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/transaction.hpp>
 
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstdio>
+#include <cstdlib>
 
 // #define DEBUG_TRANS
 #ifdef DEBUG_TRANS

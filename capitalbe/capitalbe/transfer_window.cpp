@@ -54,7 +54,7 @@ TransferWindow::TransferWindow(BMessenger target)
               BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
       messenger_(std::move(target)),
       message_(M_CREATE_TRANSFER) {
-  init_object(NULL, NULL, Fixed(0));
+  init_object(nullptr, nullptr, Fixed(0));
 }
 
 TransferWindow::TransferWindow(BMessenger target, Account* src, Account* dest,
@@ -159,7 +159,7 @@ void TransferWindow::init_object(Account* src, Account* dest,
     }
   }
 
-  if (current >= 0 && dest_list_->ItemAt(current) != NULL) {
+  if (current >= 0 && dest_list_->ItemAt(current) != nullptr) {
     source_list_->Select(current);
     dest_list_->ItemAt(current)->SetEnabled(false);
   }

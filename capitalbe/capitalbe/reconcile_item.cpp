@@ -16,8 +16,8 @@
 #include <ngui/View.h>
 #include <ngui/gfx/Canvas.h>
 
-#include <stdio.h>
 #include <cmath>
+#include <cstdio>
 #include <ctime>
 #include <string>
 
@@ -33,7 +33,7 @@ ReconcileItem::ReconcileItem(const TransactionData& trans)
   value_ = transaction_.status();
 }
 
-ReconcileItem::~ReconcileItem() {}
+ReconcileItem::~ReconcileItem() = default;
 
 void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
                              gfx::Rect frame, const gfx::Color& /*textColor*/,
@@ -69,7 +69,7 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
   // Compute vertical alignment factor
   FontHeight fh;
   font.GetHeight(&fh);
-  float font_factor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
+  float font_factor = (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
   // Haiku's frame.bottom and frame.right are inside the frame
   const float bottom = frame.y1 - 1;
   const float right = frame.x1 - 1;

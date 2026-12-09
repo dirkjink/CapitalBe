@@ -15,8 +15,8 @@
 
 class Category {
  public:
-  Category(const char* string = NULL, const Fixed& fixed = 0,
-           const char* memo = NULL);
+  Category(const char* string = nullptr, const Fixed& fixed = 0,
+           const char* memo = nullptr);
   Category(const Category& from);
   ~Category();
 
@@ -28,7 +28,8 @@ class Category {
   const char* memo_at(const int32& index) const;
   Fixed amount_at(const int32& index) const;
 
-  bool add_item(const char* name, const Fixed& amount, const char* memo = NULL);
+  bool add_item(const char* name, const Fixed& amount,
+                const char* memo = nullptr);
   bool has_item(const char* name);
   bool remove_item(const char* name);
   bool remove_item(const int32& index);
@@ -47,11 +48,11 @@ class Category {
  private:
   class CatItem {
    public:
-    CatItem(const char* str = NULL, const Fixed& fixed = 0,
-            const char* str2 = NULL) {
-      string = str != NULL ? str : "";
+    CatItem(const char* str = nullptr, const Fixed& fixed = 0,
+            const char* str2 = nullptr) {
+      string = str != nullptr ? str : "";
       amount = fixed;
-      memo = str2 != NULL ? str2 : "";
+      memo = str2 != nullptr ? str2 : "";
     }
 
     CatItem(const CatItem& from) {

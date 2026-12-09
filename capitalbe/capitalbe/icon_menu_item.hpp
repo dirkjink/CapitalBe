@@ -31,21 +31,22 @@ class IconMenuItem : public ngui::BMenuItem {
                const ngui::BBitmap* icon, int32 which = mini_icon_size);
   IconMenuItem(const char* label, std::unique_ptr<ngui::BMessage> message,
                const char* icon_type, int32 which = mini_icon_size);
-  IconMenuItem(std::unique_ptr<ngui::BMenu>, std::unique_ptr<ngui::BMessage>,
+  IconMenuItem(std::unique_ptr<ngui::BMenu> /*submenu*/,
+               std::unique_ptr<ngui::BMessage> /*message*/,
                const char* icon_type, int32 which = mini_icon_size);
-  IconMenuItem(std::unique_ptr<ngui::BMenu>, std::unique_ptr<ngui::BMessage>,
+  IconMenuItem(std::unique_ptr<ngui::BMenu> /*menu*/,
+               std::unique_ptr<ngui::BMessage> /*message*/,
                const ngui::BBitmap* icon, int32 which = mini_icon_size);
-  virtual ~IconMenuItem();
+  ~IconMenuItem() override;
 
-  virtual void GetContentSize(float* width, float* height) override;
-  virtual void DrawContent(ngui::DrawContext& context) override;
-  virtual void SetMarked(bool mark) override;
+  void GetContentSize(float* width, float* height) override;
+  void DrawContent(ngui::DrawContext& context) override;
+  void SetMarked(bool mark) override;
 
  private:
   virtual void set_icon(const ngui::BBitmap* icon);
   void set_icon_from_type(const char* icon_type);
 
- private:
   std::unique_ptr<ngui::BBitmap> device_icon_;
   float height_delta_;
   int32 which_;

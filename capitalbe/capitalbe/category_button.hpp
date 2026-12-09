@@ -18,9 +18,9 @@ class CategoryButton : public ngui::BButton {
   CategoryButton(CategoryBox* box);
 
   void AttachedToWindow() override;
-  virtual void MessageReceived(ngui::BMessage* message) override;
+  void MessageReceived(ngui::BMessage* message) override;
   // NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
-  virtual void Draw(ngui::DrawContext& context) override;
+  void Draw(ngui::DrawContext& context) override;
 
  private:
   void draw_icon(ngui::DrawContext& context, ngui::gfx::Rect rect);
@@ -33,7 +33,7 @@ class CategoryButton : public ngui::BButton {
 class CategoryPopUp : public ngui::BPopUpMenu {
  public:
   CategoryPopUp(const char* name, ngui::BMessenger target);
-  virtual ~CategoryPopUp();
+  ~CategoryPopUp() override;
 
  private:
   ngui::BMessenger target_;

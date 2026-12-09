@@ -10,8 +10,8 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstdio>
+#include <cstdlib>
 
 // #define DEBUG_TRANS
 #ifdef DEBUG_TRANS
@@ -23,7 +23,7 @@
 TransactionData::TransactionData()
     : date_(0),
       type_(""),
-      account_(NULL),
+      account_(nullptr),
       status_(TRANS_OPEN),
       id_(0),
       time_stamp_(0) {}
@@ -34,7 +34,7 @@ TransactionData::TransactionData(Account* account, const char* date,
                                  const char* memo, uint8 status)
     : date_(0),
       type_(type),
-      account_(NULL),
+      account_(nullptr),
       status_(TRANS_OPEN),
       id_(0),
       time_stamp_(0) {
@@ -48,7 +48,7 @@ TransactionData::TransactionData(const TransactionData& trans)
   *this = trans;
 }
 
-TransactionData::~TransactionData() {}
+TransactionData::~TransactionData() = default;
 
 TransactionData& TransactionData::operator=(const TransactionData& from) {
   if (this == &from) {
@@ -82,7 +82,7 @@ Status TransactionData::set(Account* account, const char* date,
   type_.set_type(type);
   default_locale.string_to_date(date, date_);
 
-  payee_ = payee != NULL ? payee : "";
+  payee_ = payee != nullptr ? payee : "";
   if (current_locale.string_to_currency(amount, amount_) != Status::ok) {
     amount_ = 0;
   }
@@ -98,7 +98,7 @@ Status TransactionData::set(Account* account, const char* date,
   }
 
   set_category(category);
-  memo_ = memo != NULL ? memo : "";
+  memo_ = memo != nullptr ? memo : "";
   status_ = status;
 
   return Status::ok;
@@ -121,7 +121,7 @@ void TransactionData::print_to_stream() {
   str.insert(0, "<TRANS>");
 
   str += std::string("  ") + type_.type() + "  " + payee_ + "  " +
-         format("%g", (float)(amount_.as_float())) + "  ";
+         format("%g", amount_.as_float()) + "  ";
   printf("%s", str.c_str());
 
   category_.print_to_stream();
@@ -178,9 +178,9 @@ void TransactionData::add_category(const char* name, const Fixed& amount,
 }
 
 void TransactionData::make_empty() {
-  set_account(NULL);
+  set_account(nullptr);
   set_date(0);
-  set_type(TransactionType(NULL));
+  set_type(TransactionType(nullptr));
   set_payee("");
   set_amount(Fixed());
   set_category("");

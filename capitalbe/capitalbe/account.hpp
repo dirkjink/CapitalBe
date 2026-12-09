@@ -19,8 +19,8 @@ typedef enum { account_bank = 0, account_cash, account_credit } AccountType;
 
 class Account : public Notifier {
  public:
-  Account(const char* name = NULL, const bool& isclosed = false);
-  ~Account();
+  Account(const char* name = nullptr, const bool& isclosed = false);
+  ~Account() override;
 
   void set_name(const char* name);
   const char* name() const { return name_.c_str(); }

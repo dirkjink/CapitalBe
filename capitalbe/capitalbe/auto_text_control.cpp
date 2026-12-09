@@ -52,8 +52,8 @@ AutoTextControl::AutoTextControl(const char* name, const char* label,
                                  const char* text,
                                  std::unique_ptr<BMessage> msg,
                                  BViewFlags flags)
-    : BTextControl(name != NULL ? name : "", label != NULL ? label : "",
-                   text != NULL ? text : "", std::move(msg), flags),
+    : BTextControl(name != nullptr ? name : "", label != nullptr ? label : "",
+                   text != nullptr ? text : "", std::move(msg), flags),
       filter_(nullptr),
       window_filter_(nullptr),
       char_limit_(0) {
@@ -125,10 +125,10 @@ AutoTextControlFilter::AutoTextControlFilter(AutoTextControl* box)
     : BMessageFilter(BMessageDelivery::Programmed, BMessageSource::Any,
                      kKeyDown),
       box_(box),
-      current_message_(NULL),
+      current_message_(nullptr),
       messenger_(nullptr) {}
 
-AutoTextControlFilter::~AutoTextControlFilter() {}
+AutoTextControlFilter::~AutoTextControlFilter() = default;
 
 BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
                                             BHandler** /*target*/) {
@@ -149,7 +149,7 @@ BFilterResult AutoTextControlFilter::Filter(BMessage* msg,
 
   current_message_ = msg;
   BFilterResult result = key_filter(rawchar, mod);
-  current_message_ = NULL;
+  current_message_ = nullptr;
 
   if (box_->char_limit_ && result == BFilterResult::Dispatch) {
     // See to it that we still allow shortcut keys

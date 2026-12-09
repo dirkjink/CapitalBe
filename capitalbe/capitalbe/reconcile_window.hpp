@@ -33,8 +33,8 @@ void add_reconcile_items(const TransactionData& data, void* recwin);
 
 class ReconcileWindow : public ngui::BWindow, public Observer {
  public:
-  ReconcileWindow(const ngui::gfx::Rect frame, Account* account);
-  ~ReconcileWindow();
+  ReconcileWindow(ngui::gfx::Rect frame, Account* account);
+  ~ReconcileWindow() override;
 
   void MessageReceived(ngui::BMessage* msg) override;
 

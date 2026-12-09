@@ -211,7 +211,7 @@ TEST(LocaleTest, RefusesWhatIsNoDate) {
   Locale locale;
   time_t date = 0;
   EXPECT_EQ(locale.string_to_date("not a date", date), Status::ok);
-  EXPECT_LE(std::abs(static_cast<long long>(date - time(NULL))), 5LL);
+  EXPECT_LE(std::abs(static_cast<long long>(date - time(nullptr))), 5LL);
 }
 
 // The helpers for strings do what BString did for them.

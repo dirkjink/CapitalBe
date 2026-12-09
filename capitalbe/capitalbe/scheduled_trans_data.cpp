@@ -47,7 +47,7 @@ ScheduledTransData::ScheduledTransData(const TransactionData& data,
       next_date_(0),
       destination_(-1) {}
 
-ScheduledTransData::~ScheduledTransData() {}
+ScheduledTransData::~ScheduledTransData() = default;
 
 ScheduledTransData& ScheduledTransData::operator=(
     const ScheduledTransData& from) {

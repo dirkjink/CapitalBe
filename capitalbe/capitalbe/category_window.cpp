@@ -138,7 +138,7 @@ void show_centered(std::unique_ptr<BWindow> window, const gfx::Rect& frame) {
 }  // namespace
 
 CategoryView::CategoryView(const char* name, BViewFlags flags)
-    : BView(name, flags), income_item_(NULL), expenses_item_(NULL) {
+    : BView(name, flags), income_item_(nullptr), expenses_item_(nullptr) {
   // the buttons
   auto help_button = std::make_unique<HelpButton>("menus.html", "#categories");
 
@@ -415,7 +415,7 @@ void CategoryItem::DrawItem(BView* owner, DrawContext& context, gfx::Rect frame,
   // Compute vertical alignment factor
   FontHeight fh;
   owner->GetFontHeight(&fh);
-  float font_factor = ceilf(fh.ascent + fh.descent + fh.leading) / 4 + 1;
+  float font_factor = (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
 
   // Haiku's frame.bottom is inside the frame
   canvas.Save();
@@ -470,7 +470,7 @@ CategoryInputWindow::CategoryInputWindow(BMessenger target)
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
       .SetInsets(kUseDefaultSpacing)
-      .AddGrid(0.f, 0.f)
+      .AddGrid(0.F, 0.F)
       .Add(std::move(name_label_item), 0, 0)
       .Add(name_box_->CreateTextViewLayoutItem(), 1, 0)
       .Add(BSpaceLayoutItem::CreateVerticalStrut(kUseDefaultSpacing), 0, 1)
@@ -685,7 +685,7 @@ CategoryEditWindow::CategoryEditWindow(const char* oldname, BMessenger target)
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical)
       .SetInsets(kUseDefaultSpacing)
-      .AddGrid(1.0f, kUseSmallSpacing)
+      .AddGrid(1.0F, kUseSmallSpacing)
       .Add(std::move(old_label), 0, 0)
       .Add(std::move(old_name), 1, 0)
       .Add(std::move(name_label_item), 0, 1)

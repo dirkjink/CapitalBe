@@ -38,7 +38,8 @@ CategoryButton::CategoryButton(CategoryBox* categorybox)
     : BButton("calenderbutton", "", std::make_unique<BMessage>(m_show_popup)),
       category_box_(categorybox),
       showing_pop_up_menu_(false) {
-  float width, height;
+  float width;
+  float height;
   category_box_->GetPreferredSize(&width, &height);
   gfx::Size size{height - 2, height};
   SetExplicitSize(size);
@@ -102,8 +103,8 @@ void CategoryButton::Draw(DrawContext& context) {
   gfx::Rect bounds = Bounds();
   gfx::Size size{font_height - 1, font_height + 1};
   gfx::Rect rect = gfx::Rect::FromSize(
-      gfx::Point{floorf(bounds.x0 + (bounds.Width() - size.w) / 2),
-                 floorf(bounds.y0 + (bounds.Height() - size.h) / 2)},
+      gfx::Point{floorf(bounds.x0 + ((bounds.Width() - size.w) / 2)),
+                 floorf(bounds.y0 + ((bounds.Height() - size.h) / 2))},
       size);
   draw_icon(context, rect);
 }
@@ -123,25 +124,25 @@ void CategoryButton::draw_icon(DrawContext& context, gfx::Rect rect) {
       {rect.x0, rect.y1}, {rect.x1, rect.y0}, {rect.x0, rect.y0}};
   canvas.FillConvexPolygon(triangle, gfx::Paint{.color = high});
 
-  const float bar = std::max(1.0f, roundf(rect.Width() / 10));
+  const float bar = std::max(1.0F, roundf(rect.Width() / 10));
   const float arm = roundf(rect.Width() / 6);
 
   // the minus in the lower right half
-  const gfx::Point minus{roundf(rect.x0 + rect.Width() * 0.72f),
-                         roundf(rect.y0 + rect.Height() * 0.72f)};
-  canvas.FillRect(gfx::Rect{minus.x - arm, minus.y - bar / 2, minus.x + arm,
-                            minus.y + bar / 2},
+  const gfx::Point minus{roundf(rect.x0 + (rect.Width() * 0.72F)),
+                         roundf(rect.y0 + (rect.Height() * 0.72F))};
+  canvas.FillRect(gfx::Rect{minus.x - arm, minus.y - (bar / 2), minus.x + arm,
+                            minus.y + (bar / 2)},
                   gfx::Paint{.color = high});
 
   // the plus in the upper left half
-  const gfx::Point plus{roundf(rect.x0 + rect.Width() * 0.3f),
-                        roundf(rect.y0 + rect.Height() * 0.3f)};
-  canvas.FillRect(
-      gfx::Rect{plus.x - arm, plus.y - bar / 2, plus.x + arm, plus.y + bar / 2},
-      gfx::Paint{.color = background});
-  canvas.FillRect(
-      gfx::Rect{plus.x - bar / 2, plus.y - arm, plus.x + bar / 2, plus.y + arm},
-      gfx::Paint{.color = background});
+  const gfx::Point plus{roundf(rect.x0 + (rect.Width() * 0.3F)),
+                        roundf(rect.y0 + (rect.Height() * 0.3F))};
+  canvas.FillRect(gfx::Rect{plus.x - arm, plus.y - (bar / 2), plus.x + arm,
+                            plus.y + (bar / 2)},
+                  gfx::Paint{.color = background});
+  canvas.FillRect(gfx::Rect{plus.x - (bar / 2), plus.y - arm,
+                            plus.x + (bar / 2), plus.y + arm},
+                  gfx::Paint{.color = background});
 }
 
 void CategoryButton::show_pop_up_menu() {

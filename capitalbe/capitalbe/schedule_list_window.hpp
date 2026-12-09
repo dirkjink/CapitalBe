@@ -25,7 +25,7 @@ enum { m_remove_item = 'rmit', m_selection, m_close_context };
 class ScheduleContext : public ngui::BPopUpMenu {
  public:
   ScheduleContext(const char* name, ngui::BMessenger target);
-  virtual ~ScheduleContext();
+  ~ScheduleContext() override;
 
  private:
   ngui::BMessenger target_;
@@ -34,7 +34,7 @@ class ScheduleContext : public ngui::BPopUpMenu {
 class ScheduleListView : public ngui::BView {
  public:
   ScheduleListView(const char* name, ngui::BViewFlags flags);
-  ~ScheduleListView();
+  ~ScheduleListView() override;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;

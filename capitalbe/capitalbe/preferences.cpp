@@ -99,7 +99,7 @@ float get_muted_tint(const gfx::Color& color, const CapitalBeMuted& type) {
       return is_dark(color) ? kLighten2Tint : kDarken1Tint;
     }
     case cb_alt_row: {
-      return is_dark(color) ? 0.94f : 1.05f;
+      return is_dark(color) ? 0.94F : 1.05F;
     }
     default:
       return kNoTint;
@@ -111,9 +111,9 @@ gfx::Color ui_color(BColorWhich which) { return Palette::Current().Get(which); }
 bool is_dark(const gfx::Color& color) {
   // Haiku's rgb_color::Brightness() on 8-bit components
   const float brightness =
-      (color.r * 255.0f * 41 + color.g * 255.0f * 187 + color.b * 255.0f * 28) /
-      256.0f;
-  return brightness <= 127.0f;
+      (color.r * 255.0F * 41 + color.g * 255.0F * 187 + color.b * 255.0F * 28) /
+      256.0F;
+  return brightness <= 127.0F;
 }
 
 gfx::Color failure_color() {

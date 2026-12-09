@@ -10,12 +10,12 @@
 
 using namespace ngui;
 
-SplitItem::SplitItem() : BStringItem(""), name_(""), amount_(0L), memo_("") {}
+SplitItem::SplitItem() : BStringItem(""), amount_(0L) {}
 
-SplitItem::~SplitItem() {}
+SplitItem::~SplitItem() = default;
 
 void SplitItem::set_category(const char* value) {
-  name_ = value != NULL ? value : "";
+  name_ = value != nullptr ? value : "";
   update_label();
 }
 
@@ -29,7 +29,7 @@ void SplitItem::set_amount(const Fixed& fixed) {
 Fixed SplitItem::get_amount() const { return amount_; }
 
 void SplitItem::set_memo(const char* value) {
-  memo_ = value != NULL ? value : "";
+  memo_ = value != nullptr ? value : "";
   update_label();
 }
 

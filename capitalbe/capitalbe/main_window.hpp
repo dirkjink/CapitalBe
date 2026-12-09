@@ -102,7 +102,7 @@ bool is_ledger_locked(const std::filesystem::path& ledger);
 class MainWindow : public ngui::BWindow, public Observer {
  public:
   MainWindow(ngui::gfx::Rect frame, const std::filesystem::path& last_file);
-  ~MainWindow();
+  ~MainWindow() override;
 
   bool QuitRequested() override;
   void MessageReceived(ngui::BMessage* msg) override;

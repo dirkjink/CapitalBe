@@ -22,7 +22,7 @@ class ScheduledTransData : public TransactionData {
   ScheduledTransData(const TransactionData& data,
                      const TransactionInterval& interval = scheduled_monthly,
                      const int32& count = 0);
-  virtual ~ScheduledTransData();
+  ~ScheduledTransData() override;
 
   ScheduledTransData& operator=(const ScheduledTransData& from);
 
@@ -46,8 +46,8 @@ class ScheduledTransData : public TransactionData {
 
   // If everything which needs to be in a transaction is there and valid, it
   // returns true
-  virtual bool is_valid() const;
-  virtual void make_empty();
+  bool is_valid() const override;
+  void make_empty() override;
 
  private:
   TransactionInterval interval_;

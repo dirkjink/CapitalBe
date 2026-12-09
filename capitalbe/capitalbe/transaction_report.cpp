@@ -21,7 +21,7 @@
 #include <ngui/ColumnListView.h>
 #include <ngui/ColumnTypes.h>
 
-#include <stdlib.h>
+#include <cstdlib>
 
 #include <vector>
 
@@ -109,16 +109,16 @@ void ReportWindow::compute_transactions() {
       std::make_unique<BStringField>(B_TRANSLATE("Transactions")), 0);
   add_row();
 
-  int32 payeechars = count_chars(B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
-        memochars = count_chars(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
-        categorychars =
-            count_chars(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
-  float maxpayee = grid_view_->StringWidth(
-            B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
-        maxmemo =
-            grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
-        maxcategory = grid_view_->StringWidth(
-            B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
+  int32 payeechars = count_chars(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
+  int32 memochars = count_chars(B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
+  int32 categorychars =
+      count_chars(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
+  float maxpayee =
+      grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
+  float maxmemo =
+      grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
+  float maxcategory =
+      grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
 
   int32 count = static_cast<int32>(timelist.size()) - 1;
   for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
@@ -127,7 +127,8 @@ void ReportWindow::compute_transactions() {
 
     BRow* row = add_row();
 
-    std::string datestring, tempstr;
+    std::string datestring;
+    std::string tempstr;
     default_locale.date_to_string(subtotal_start, datestring);
     row->SetField(std::make_unique<BStringField>(datestring), 0);
     row->SetField(std::make_unique<BStringField>("-"), 1);

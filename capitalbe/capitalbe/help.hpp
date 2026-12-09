@@ -18,10 +18,10 @@
 class HelpButton : public ngui::BButton {
  public:
   HelpButton(const char* helpfilename, const char* anchor);
-  ~HelpButton();
+  ~HelpButton() override;
 
-  virtual void AttachedToWindow() override;
-  virtual void MessageReceived(ngui::BMessage* msg) override;
+  void AttachedToWindow() override;
+  void MessageReceived(ngui::BMessage* msg) override;
 
  private:
   std::string helpfile_;

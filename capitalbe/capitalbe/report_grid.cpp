@@ -11,7 +11,7 @@
 #include <cinttypes>
 #include <cstring>
 
-#include <stdio.h>
+#include <cstdio>
 
 ReportGrid::ReportGrid(const uint32& width, const uint32& height)
     : width_(width) {
@@ -21,12 +21,12 @@ ReportGrid::ReportGrid(const uint32& width, const uint32& height)
   }
 }
 
-ReportGrid::~ReportGrid() {}
+ReportGrid::~ReportGrid() = default;
 
 // NewGUI port: BObjectList::ItemAt() returned NULL for an index out of range.
 ReportGrid::GridRecord* ReportGrid::record_at(const int32& index) const {
   if (index < 0 || index >= count_items()) {
-    return NULL;
+    return nullptr;
   }
   return list_[static_cast<size_t>(index)].get();
 }
@@ -34,7 +34,7 @@ ReportGrid::GridRecord* ReportGrid::record_at(const int32& index) const {
 const char* ReportGrid::row_title(const int32& index) {
   ReportGrid::GridRecord* record = record_at(index);
 
-  return (record) ? record->title() : NULL;
+  return (record) ? record->title() : nullptr;
 }
 
 void ReportGrid::set_row_title(const int32& index, const char* title) {
@@ -137,9 +137,9 @@ void ReportGrid::print_to_stream() {
 //------------------------------------------------------------------------------
 
 ReportGrid::GridRecord::GridRecord(const uint32& size, const char* title)
-    : list_(size), title_(title != NULL ? title : "") {}
+    : list_(size), title_(title != nullptr ? title : "") {}
 
-ReportGrid::GridRecord::~GridRecord() {}
+ReportGrid::GridRecord::~GridRecord() = default;
 
 Status ReportGrid::GridRecord::value_at(const uint32& index, Fixed& fixed) {
   if (index >= list_.size()) {

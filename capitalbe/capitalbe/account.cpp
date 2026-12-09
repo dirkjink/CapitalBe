@@ -12,21 +12,23 @@
 
 #include <ngui/Catalog.h>
 
-#include <stdlib.h>
-#include <string.h>
+#include <cstdlib>
+#include <cstring>
 
 using namespace ngui;
 
 Account::Account(const char* name, const bool& isclosed)
-    : name_(name != NULL ? name : ""),
+    : name_(name != nullptr ? name : ""),
       id_(0),
       closed_(isclosed),
       current_transaction_(0),
       use_default_locale_(true) {}
 
-Account::~Account() {}
+Account::~Account() = default;
 
-void Account::set_name(const char* name) { name_ = name != NULL ? name : ""; }
+void Account::set_name(const char* name) {
+  name_ = name != nullptr ? name : "";
+}
 
 bool Account::set_current_transaction(const uint32& id) {
   if (database.has_transaction(id)) {
@@ -67,7 +69,7 @@ Fixed Account::balance_at(const time_t& date) {
 
   int64 amount = 0;
   if (query.eof()) {
-    return Fixed();
+    return {};
   }
 
   amount = query.get_int64_field(0);
@@ -79,7 +81,7 @@ Fixed Account::balance_at(const time_t& date) {
 
 Fixed Account::balance_at_transaction(const time_t& time, const char* payee) {
   if (!payee) {
-    return Fixed();
+    return {};
   }
 
   std::string command;
@@ -113,7 +115,7 @@ Fixed Account::balance_at_transaction(const time_t& time, const char* payee) {
 
 std::string Account::autocomplete_category(const char* input) {
   if (!input) {
-    return std::string();
+    return {};
   }
 
   CppSQLite3Buffer buf_sql;
@@ -125,7 +127,7 @@ std::string Account::autocomplete_category(const char* input) {
       database.db_query(buf_sql, "Account::AutocompleteCategory");
 
   if (query.eof()) {
-    return std::string();
+    return {};
   }
 
   return query.get_string_field(0);
@@ -133,7 +135,7 @@ std::string Account::autocomplete_category(const char* input) {
 
 std::string Account::autocomplete_payee(const char* input) {
   if (!input) {
-    return std::string();
+    return {};
   }
 
   CppSQLite3Buffer buf_sql;
@@ -145,7 +147,7 @@ std::string Account::autocomplete_payee(const char* input) {
       database.db_query(buf_sql, "Account::AutocompletePayee");
 
   if (query.eof()) {
-    return std::string();
+    return {};
   }
 
   return query.get_string_field(0);
@@ -193,7 +195,8 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
   CppSQLite3Query query =
       database.db_query(command.c_str(), "Account::DoForEachTransaction");
 
-  uint32 currentid = 0, newid = 0;
+  uint32 currentid = 0;
+  uint32 newid = 0;
   if (!query.eof()) {
     TransactionData data;
 

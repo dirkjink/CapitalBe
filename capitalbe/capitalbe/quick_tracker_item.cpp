@@ -70,11 +70,11 @@ void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
             return;
     */
   if (value & WATCH_ACCOUNT) {
-    if (msg == NULL || !msg->HasPointer("item")) {
+    if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc =
-        static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)));
+    Account* acc = static_cast<Account*>(
+        const_cast<void*>(msg->GetPointer("item", nullptr)));
 
     if (value & WATCH_CREATE) {
       acc->add_observer(this);
@@ -95,7 +95,8 @@ void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
 }
 
 void QTNetWorthItem::calculate() {
-  std::string balance_text, balance_label;
+  std::string balance_text;
+  std::string balance_label;
   Fixed balance;
 
   if (database.count_accounts() == 0) {  // No accounts
@@ -149,7 +150,7 @@ void QTNetWorthItem::calculate() {
         "SELECT a1.accountid FROM accountlist AS a1 JOIN accountlocale AS a2 "
         "ON "
         "a1.accountid=a2.accountid WHERE a2.currencysymbol = \"";
-    command += currencies.at(i) + "\" AND a1.status = \"Open\";";
+    command += currencies.at(i) + R"(" AND a1.status = "Open";)";
     query = database.db_query(command.c_str(), "Database::Calculate");
 
     balance = 0;
@@ -224,18 +225,19 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
             return;
     */
   if (value & WATCH_ACCOUNT) {
-    if (msg == NULL || !msg->HasPointer("item")) {
+    if (msg == nullptr || !msg->HasPointer("item")) {
       return;
     }
-    Account* acc =
-        static_cast<Account*>(const_cast<void*>(msg->GetPointer("item", NULL)));
+    Account* acc = static_cast<Account*>(
+        const_cast<void*>(msg->GetPointer("item", nullptr)));
 
     if (value & WATCH_CREATE) {
       acc->add_observer(this);
     } else if (value & WATCH_DELETE) {
       acc->remove_observer(this);
       if (database.count_accounts() == 1) {
-        std::string label, temp;
+        std::string label;
+        std::string temp;
         temp += std::string(B_TRANSLATE("Account total")) + ": ";
         if (current_locale.currency_to_string(Fixed(), label) == Status::ok) {
           temp += label;
@@ -251,7 +253,8 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
 }
 
 void QTBudgetCategoryItem::calculate() {
-  std::string label, temp;
+  std::string label;
+  std::string temp;
   Fixed variance;
 
   temp += std::string(B_TRANSLATE("Budget")) + ": " + entry_.name;

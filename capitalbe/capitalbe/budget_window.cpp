@@ -103,12 +103,12 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
   build_stats_and_editor();
   build_category_list();
 
-  BLayoutBuilder::Group<>(cat_box_, BOrientation::Vertical, 0.0f)
+  BLayoutBuilder::Group<>(cat_box_, BOrientation::Vertical, 0.0F)
       .SetInsets(kUseDefaultSpacing, kUseBigSpacing, kUseDefaultSpacing,
                  kUseSmallSpacing)
       .Add(std::move(amount_label_owner_))
       .Add(std::move(amount_box_owner_))
-      .AddGrid(kUseDefaultSpacing, 1.0f)
+      .AddGrid(kUseDefaultSpacing, 1.0F)
       .Add(std::move(monthly_owner_), 0, 0)
       .Add(std::move(weekly_owner_), 1, 0)
       .Add(std::move(quarterly_owner_), 0, 1)
@@ -127,29 +127,29 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
   refresh_budget_summary();
   category_list_->MakeFocus(true);
 
-  BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0.0f)
+  BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0.0F)
       .SetInsets(0)
-      .AddGroup(BOrientation::Horizontal, 0.0f)
-      .Add(std::move(bar_owner_), 1.0f)
-      .Add(std::move(help_bar), 0.0f)
+      .AddGroup(BOrientation::Horizontal, 0.0F)
+      .Add(std::move(bar_owner_), 1.0F)
+      .Add(std::move(help_bar), 0.0F)
       .End()
       .AddGroup(BOrientation::Vertical)
       .SetInsets(kUseDefaultSpacing, kUseSmallSpacing, kUseDefaultSpacing,
                  kUseDefaultSpacing)
-      .AddGroup(BOrientation::Horizontal, 0, 1.0f)
+      .AddGroup(BOrientation::Horizontal, 0, 1.0F)
       .Add(std::move(category_list_owner_))
       .AddGroup(BOrientation::Vertical, -2)
       .Add(std::move(cat_box_owner_))
       .Add(std::move(cat_stat_owner_))
       .End()
       .End()
-      .Add(std::move(budget_summary_owner_), 0.0f)
+      .Add(std::move(budget_summary_owner_), 0.0F)
       .End();
 
   FontHeight fh;
   BFont::Plain().GetHeight(&fh);
   float rowheight = fh.ascent + fh.descent + fh.leading;
-  rowheight = std::max(14.0f, rowheight);
+  rowheight = std::max(14.0F, rowheight);
   budget_summary_->SetExplicitMinSize(gfx::Size{kSizeUnset, rowheight * 6});
 
   ResizeToPreferred();
@@ -158,12 +158,12 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
   CenterIn(frame);
 }
 
-BudgetWindow::~BudgetWindow() {}
+BudgetWindow::~BudgetWindow() = default;
 
 void BudgetWindow::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case M_HELP: {
-      open_documentation("budget.html", NULL);
+      open_documentation("budget.html", nullptr);
       break;
     }
     case m_select_category: {
@@ -260,7 +260,7 @@ void BudgetWindow::MessageReceived(BMessage* msg) {
 
 void BudgetWindow::handle_category_selection() {
   BRow* row = category_list_->CurrentSelection();
-  if (row == NULL) {
+  if (row == nullptr) {
     amount_box_->SetText("");
     monthly_->SetValue(kControlOn);
     stat_average_row_->SetField(std::make_unique<BStringField>(""), 1);
@@ -271,7 +271,7 @@ void BudgetWindow::handle_category_selection() {
 
   BudgetEntry entry;
   BStringField* strfield = static_cast<BStringField*>(row->GetField(0));
-  if (strfield == NULL ||
+  if (strfield == nullptr ||
       !database.get_budget_entry(strfield->String().c_str(), entry)) {
     return;
   }
@@ -307,7 +307,9 @@ void BudgetWindow::handle_category_selection() {
   remove_first(str, default_locale.currency_symbol());
   amount_box_->SetText(str);
 
-  Fixed high, low, avg;
+  Fixed high;
+  Fixed low;
+  Fixed avg;
   calc_stats(entry.name.c_str(), high, low, avg);
 
   default_locale.currency_to_string(avg.absolute_value(), str);
@@ -387,8 +389,13 @@ void BudgetWindow::refresh_categories() {
 }
 
 void BudgetWindow::refresh_budget_summary() {
-  Fixed itotal, stotal, mtotal, f;
-  Fixed irowtotal, srowtotal, ttotal;
+  Fixed itotal;
+  Fixed stotal;
+  Fixed mtotal;
+  Fixed f;
+  Fixed irowtotal;
+  Fixed srowtotal;
+  Fixed ttotal;
   for (int32 i = 0; i < 12; i++) {
     itotal = stotal = mtotal = 0;
 
@@ -412,7 +419,9 @@ void BudgetWindow::refresh_budget_summary() {
     stotal.round();
     mtotal.round();
 
-    std::string itemp, stemp, mtemp;
+    std::string itemp;
+    std::string stemp;
+    std::string mtemp;
     default_locale.currency_to_string(itotal, itemp);
     default_locale.currency_to_string(stotal, stemp);
     default_locale.currency_to_string(mtotal, mtemp);
@@ -509,7 +518,8 @@ void BudgetWindow::refresh_budget_grid() {
 
 void BudgetWindow::generate_budget(const bool& zero) {
   // Generate a budget based on the last year's transactions
-  ReportGrid income(1, 0), expenses(1, 0);
+  ReportGrid income(1, 0);
+  ReportGrid expenses(1, 0);
 
   database.db_command("DELETE FROM budgetlist",
                       "BudgetWindow::GenerateBudget:empty budget");
@@ -669,7 +679,7 @@ void BudgetWindow::set_period(const BudgetPeriod& period) {
 
   BudgetEntry entry;
   BStringField* strfield = static_cast<BStringField*>(row->GetField(0));
-  if (strfield == NULL ||
+  if (strfield == nullptr ||
       !database.get_budget_entry(strfield->String().c_str(), entry)) {
     return;
   }
@@ -748,7 +758,7 @@ void BudgetWindow::build_stats_and_editor() {
   FontHeight fh;
   cat_stat_->GetFontHeight(&fh);
   float rowheight = fh.ascent + fh.descent + fh.leading;
-  rowheight = std::max(14.0f, rowheight);
+  rowheight = std::max(14.0F, rowheight);
   cat_stat_->SetExplicitMinSize(
       gfx::Size{statwidth + amountwidth + 50, rowheight * 5});
 

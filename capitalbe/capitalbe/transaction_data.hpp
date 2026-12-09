@@ -42,7 +42,7 @@ class TransactionData {
   void set_type(const char* type);
 
   const char* payee() const { return payee_.c_str(); }
-  void set_payee(const char* payee) { payee_ = payee != NULL ? payee : ""; }
+  void set_payee(const char* payee) { payee_ = payee != nullptr ? payee : ""; }
 
   Fixed amount() const { return amount_; }
   void set_amount(const Fixed& fixed) { amount_ = fixed; }
@@ -81,7 +81,7 @@ class TransactionData {
   Category get_category() { return category_; }
 
   const char* memo() const { return memo_.c_str(); }
-  void set_memo(const char* memo) { memo_ = memo != NULL ? memo : ""; }
+  void set_memo(const char* memo) { memo_ = memo != nullptr ? memo : ""; }
 
   Account* get_account() const { return account_; }
   void set_account(Account* acc) { account_ = acc; }

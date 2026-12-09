@@ -40,7 +40,7 @@ class Locale {
   void set_currency_symbol_prefix(const bool& value);
   bool is_currency_symbol_prefix() const { return prefix_symbol_; }
 
-  void set_currency_decimal_place(const uint8 place);
+  void set_currency_decimal_place(uint8 place);
   uint8 currency_decimal_place() const { return currency_decimal_place_; }
 
  private:

@@ -62,7 +62,7 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
 
   opening_transaction_exists_ = false;
 
-  if (account_ == NULL) {
+  if (account_ == nullptr) {
     SetTitle(B_TRANSLATE("New account"));
   } else {
     opening_transaction_exists_ = get_opening_transaction();
@@ -90,7 +90,8 @@ AccountSettingsWindow::AccountSettingsWindow(Account* account)
   negative_button_ = negative_button.get();
   negative_button_->SetBehavior(BButton::BBehavior::Toggle);
   negative_button_->SetToolTip(B_TRANSLATE("Use a negative opening balance."));
-  float width, height;
+  float width;
+  float height;
   opening_amount_->GetPreferredSize(&width, &height);
   gfx::Size size{height - 2, height};
   negative_button_->SetExplicitSize(size);
@@ -222,7 +223,7 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
       if (!account_) {
         database.add_account(
             name.c_str(), account_bank, "Open",
-            use_default_->Value() == kControlOn ? NULL : &custom_locale);
+            use_default_->Value() == kControlOn ? nullptr : &custom_locale);
         account_ = database.account_by_name(name.c_str());
       } else {
         if (name != account_->name()) {
@@ -242,9 +243,9 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
         const char* type =
             negative_button_->Value() == kControlOff ? "DEP" : "ATM";
         opening_transaction_.set(
-            account_, std::string(opening_date_->Text()).c_str(), type, NULL,
+            account_, std::string(opening_date_->Text()).c_str(), type, nullptr,
             std::string(opening_amount_->Text()).c_str(),
-            B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms"), NULL,
+            B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms"), nullptr,
             opening_transaction_.status());
         try {
           if (opening_transaction_exists_) {

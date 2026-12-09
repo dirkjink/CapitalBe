@@ -67,7 +67,8 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
     return BFilterResult::Dispatch;
   }
 
-  int32 start, end;
+  int32 start;
+  int32 end;
   text_control()->TextView()->GetSelection(&start, &end);
   if (end == text_control()->TextLength()) {
     text_control()->TextView()->Delete(start, end);
@@ -111,7 +112,7 @@ bool CategoryBox::validate(std::unique_ptr<BMessage> retry) {
   }
   retry_message_ = std::move(retry);
 
-  if (category == "") {
+  if (category.empty()) {
     ask_for_type(
         B_TRANSLATE("Category is missing"),
         B_TRANSLATE(

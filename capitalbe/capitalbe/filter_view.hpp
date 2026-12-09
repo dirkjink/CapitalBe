@@ -25,7 +25,7 @@ enum {
 class FilterView : public ngui::BView {
  public:
   FilterView(const char* name, ngui::BViewFlags flags);
-  ~FilterView();
+  ~FilterView() override;
 
   void AttachedToWindow() override;
   void MessageReceived(ngui::BMessage* msg) override;

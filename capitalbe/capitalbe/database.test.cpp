@@ -136,7 +136,7 @@ TEST_F(DatabaseTest, AddsAndReadsTransactions) {
   EXPECT_STREQ(read.name_at(0), "Groceries");
   EXPECT_STREQ(read.memo(), "memo");
 
-  EXPECT_EQ(account->count_transactions(), 1u);
+  EXPECT_EQ(account->count_transactions(), 1U);
   EXPECT_EQ(account->balance(), Fixed(-1234L, true));
   EXPECT_EQ(account->autocomplete_payee("Gro"), "Grocer");
   EXPECT_EQ(account->autocomplete_category("Groc"), "Groceries");
@@ -169,7 +169,7 @@ TEST_F(DatabaseTest, SplitsAndRemovesTransactions) {
   database.set_transaction_status(id, TRANS_RECONCILED);
   EXPECT_TRUE(database.remove_transaction(id));
   EXPECT_FALSE(database.has_transaction(id));
-  EXPECT_EQ(account->count_transactions(), 0u);
+  EXPECT_EQ(account->count_transactions(), 0U);
 }
 
 // A removed account leaves the list, but its object stays valid for late

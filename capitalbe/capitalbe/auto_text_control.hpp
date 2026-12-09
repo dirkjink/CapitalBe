@@ -41,10 +41,10 @@ class AutoTextControl : public ngui::BTextControl {
                   ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
                                            ngui::BViewFlag::Navigable);
 
-  virtual ~AutoTextControl();
+  ~AutoTextControl() override;
 
-  virtual void AttachedToWindow() override;
-  virtual void DetachedFromWindow() override;
+  void AttachedToWindow() override;
+  void DetachedFromWindow() override;
 
   void set_filter(std::unique_ptr<AutoTextControlFilter> filter);
 
@@ -81,9 +81,9 @@ class AutoTextControl : public ngui::BTextControl {
 class AutoTextControlFilter : public ngui::BMessageFilter {
  public:
   AutoTextControlFilter(AutoTextControl* checkview);
-  ~AutoTextControlFilter();
-  virtual ngui::BFilterResult Filter(ngui::BMessage* msg,
-                                     ngui::BHandler** target) override;
+  ~AutoTextControlFilter() override;
+  ngui::BFilterResult Filter(ngui::BMessage* msg,
+                             ngui::BHandler** target) override;
   virtual ngui::BFilterResult key_filter(const int32& key, const int32& mod);
 
   AutoTextControl* text_control() const { return box_; }

@@ -12,8 +12,8 @@
 
 #include <algorithm>
 
-#include <stdio.h>
-#include <stdlib.h>
+#include <cstdio>
+#include <cstdlib>
 
 Category::Category(const char* string, const Fixed& fixed, const char* memo) {
   if (string) {
@@ -30,12 +30,12 @@ Category::Category(const Category& from) {
   }
 }
 
-Category::~Category() {}
+Category::~Category() = default;
 
 // BObjectList::ItemAt(): NULL outside the list.
 Category::CatItem* Category::item_at(const int32& index) const {
   if (index < 0 || index >= count_items()) {
-    return NULL;
+    return nullptr;
   }
   return list_[static_cast<size_t>(index)].get();
 }
@@ -44,7 +44,7 @@ void Category::set_name_at(const int32& index, const char* string) {
   CatItem* item = item_at(index);
 
   if (item) {
-    item->string = string != NULL ? string : "";
+    item->string = string != nullptr ? string : "";
   }
 }
 
@@ -60,14 +60,14 @@ void Category::set_memo_at(const int32& index, const char* string) {
   CatItem* item = item_at(index);
 
   if (item) {
-    item->memo = string != NULL ? string : "";
+    item->memo = string != nullptr ? string : "";
   }
 }
 
 const char* Category::name_at(const int32& index) const {
   CatItem* item = item_at(index);
 
-  return item ? item->string.c_str() : NULL;
+  return item ? item->string.c_str() : nullptr;
 }
 
 Fixed Category::amount_at(const int32& index) const {
@@ -79,7 +79,7 @@ Fixed Category::amount_at(const int32& index) const {
 const char* Category::memo_at(const int32& index) const {
   CatItem* item = item_at(index);
 
-  return item ? item->memo.c_str() : NULL;
+  return item ? item->memo.c_str() : nullptr;
 }
 
 bool Category::add_item(const char* name, const Fixed& amount,
@@ -200,15 +200,14 @@ int Category::compare_cat_item(const CatItem* item1, const CatItem* item2) {
   if (!item1) {
     if (item2) {
       return 1;
-    } else {
-      return 0;
     }
-  } else if (!item2) {
+    return 0;
+  }
+  if (!item2) {
     if (item1) {
       return -1;
-    } else {
-      return 0;
     }
+    return 0;
   }
 
   return item1->string.compare(item2->string);

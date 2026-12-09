@@ -213,11 +213,11 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
     (void)item->TakeView(std::move(control));
     return item;
   };
-  BGridLayout* grid_layout = NULL;
+  BGridLayout* grid_layout = nullptr;
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical)
       .SetInsets(kUseDefaultSpacing)
-      .AddGrid(kUseDefaultSpacing, 1.0f)
+      .AddGrid(kUseDefaultSpacing, 1.0F)
       .GetLayout(&grid_layout)
       .Add(std::move(date_label), 0, 0)
       .Add(std::move(calendar_widget), 0, 1)
@@ -232,7 +232,7 @@ ReconcileWindow::ReconcileWindow(const gfx::Rect frame, Account* account)
       .End()
       .Add(std::make_unique<BSeparatorView>(BOrientation::Horizontal,
                                             BBorderStyle::Plain))
-      .AddGrid(kUseDefaultSpacing, 1.0f)
+      .AddGrid(kUseDefaultSpacing, 1.0F)
       .Add(std::move(dep_label), 0, 0)
       .Add(std::move(dep_scroll), 0, 1)
       .Add(std::move(charge_label), 1, 0)
@@ -274,7 +274,8 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
 
   int32 index;
   ReconcileItem* selection;
-  std::string label, temp;
+  std::string label;
+  std::string temp;
 
   switch (msg->what) {
     case m_previous_field: {
@@ -413,7 +414,8 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_set_balances: {
-      Fixed fixed, fixed2;
+      Fixed fixed;
+      Fixed fixed2;
       if (current_locale.string_to_currency(
               std::string(opening_->Text()).c_str(), fixed) != Status::ok ||
           current_locale.string_to_currency(
@@ -473,7 +475,7 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
     return;
   }
 
-  Account* acc = NULL;
+  Account* acc = nullptr;
   if ((value & WATCH_ACCOUNT) && (value & WATCH_DELETE)) {
     if (auto item = msg->FindPointer("item"); item.has_value()) {
       acc = static_cast<Account*>(const_cast<void*>(*item));
@@ -541,21 +543,21 @@ void ReconcileWindow::apply_charges_and_interest() {
   const std::string interests(interest_->Text());
 
   Fixed charge;
-  if (charges.size() > 0 && current_locale.string_to_currency(
-                                charges.c_str(), charge) == Status::ok) {
+  if (!charges.empty() && current_locale.string_to_currency(
+                              charges.c_str(), charge) == Status::ok) {
     TransactionData chargetrans(
         account_, date.c_str(), "ATM", B_TRANSLATE("Bank charge"),
-        charges.c_str(), B_TRANSLATE("Bank charge"), NULL, TRANS_RECONCILED);
+        charges.c_str(), B_TRANSLATE("Bank charge"), nullptr, TRANS_RECONCILED);
     database.add_transaction(chargetrans);
   }
 
   Fixed interest;
-  if (interests.size() > 0 && current_locale.string_to_currency(
-                                  interests.c_str(), interest) == Status::ok) {
+  if (!interests.empty() && current_locale.string_to_currency(
+                                interests.c_str(), interest) == Status::ok) {
     TransactionData interesttrans(
         account_, date.c_str(), B_TRANSLATE("DEP"),
         B_TRANSLATE("Account interest"), interests.c_str(),
-        B_TRANSLATE("Account interest"), NULL, TRANS_RECONCILED);
+        B_TRANSLATE("Account interest"), nullptr, TRANS_RECONCILED);
     database.add_transaction(interesttrans);
   }
 }
@@ -584,10 +586,14 @@ bool ReconcileWindow::auto_reconcile() {
     }
   }
 
-  Fixed dep, chrg, chk, bankchrg, interest;
+  Fixed dep;
+  Fixed chrg;
+  Fixed chk;
+  Fixed bankchrg;
+  Fixed interest;
   std::vector<ReconcileItem*> list;
 
-  if (charges.size() > 0) {
+  if (!charges.empty()) {
     if (current_locale.string_to_currency(charges.c_str(), bankchrg) ==
         Status::ok) {
       bankchrg.invert();
@@ -602,7 +608,7 @@ bool ReconcileWindow::auto_reconcile() {
     }
   }
 
-  if (interests.size() > 0) {
+  if (!interests.empty()) {
     if (current_locale.string_to_currency(interests.c_str(), interest) !=
         Status::ok) {
       show_alert(
@@ -668,7 +674,7 @@ ReconcileItem* ReconcileWindow::find_item_for_id(BListView* target,
       return temp;
     }
   }
-  return NULL;
+  return nullptr;
 }
 
 void ReconcileWindow::insert_transaction_item(

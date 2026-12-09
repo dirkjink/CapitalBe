@@ -61,7 +61,7 @@ class PrefWindow : public ngui::BWindow {
 
 class CurrencyPrefView : public ngui::BView {
  public:
-  CurrencyPrefView(const char* name, Locale* locale = NULL,
+  CurrencyPrefView(const char* name, Locale* locale = nullptr,
                    ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
 
   void AttachedToWindow() override;

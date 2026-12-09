@@ -67,7 +67,7 @@ CppSQLite3Exception::CppSQLite3Exception(const int err_code,
 
 CppSQLite3Exception::CppSQLite3Exception(const CppSQLite3Exception& e)
     : err_code_(e.err_code_) {
-  err_mess_ = 0;
+  err_mess_ = nullptr;
   if (e.err_mess_) {
     err_mess_ = sqlite3_mprintf("%s", e.err_mess_);
   }
@@ -141,20 +141,20 @@ const char* CppSQLite3Exception::error_code_as_string(int err_code) {
 CppSQLite3Exception::~CppSQLite3Exception() {
   if (err_mess_) {
     sqlite3_free(err_mess_);
-    err_mess_ = 0;
+    err_mess_ = nullptr;
   }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
-CppSQLite3Buffer::CppSQLite3Buffer() { buf_ = 0; }
+CppSQLite3Buffer::CppSQLite3Buffer() { buf_ = nullptr; }
 
 CppSQLite3Buffer::~CppSQLite3Buffer() { clear(); }
 
 void CppSQLite3Buffer::clear() {
   if (buf_) {
     sqlite3_free(buf_);
-    buf_ = 0;
+    buf_ = nullptr;
   }
 }
 
@@ -170,7 +170,7 @@ const char* CppSQLite3Buffer::format(const char* format, ...) {
 ////////////////////////////////////////////////////////////////////////////////
 
 CppSQLite3Binary::CppSQLite3Binary()
-    : buf_(0),
+    : buf_(nullptr),
       binary_len_(0),
       buffer_len_(0),
       encoded_len_(0),
@@ -260,14 +260,14 @@ void CppSQLite3Binary::clear() {
     binary_len_ = 0;
     buffer_len_ = 0;
     free(buf_);
-    buf_ = 0;
+    buf_ = nullptr;
   }
 }
 
 ////////////////////////////////////////////////////////////////////////////////
 
 CppSQLite3Query::CppSQLite3Query() {
-  vm_ = 0;
+  vm_ = nullptr;
   eof_ = true;
   cols_ = 0;
   own_vm_ = false;
@@ -276,7 +276,7 @@ CppSQLite3Query::CppSQLite3Query() {
 CppSQLite3Query::CppSQLite3Query(const CppSQLite3Query& query) {
   vm_ = query.vm_;
   // Only one object can own the VM
-  const_cast<CppSQLite3Query&>(query).vm_ = 0;
+  const_cast<CppSQLite3Query&>(query).vm_ = nullptr;
   eof_ = query.eof_;
   cols_ = query.cols_;
   own_vm_ = query.own_vm_;
@@ -313,7 +313,7 @@ CppSQLite3Query& CppSQLite3Query::operator=(const CppSQLite3Query& query) {
   }
   vm_ = query.vm_;
   // Only one object can own the VM
-  const_cast<CppSQLite3Query&>(query).vm_ = 0;
+  const_cast<CppSQLite3Query&>(query).vm_ = nullptr;
   eof_ = query.eof_;
   cols_ = query.cols_;
   own_vm_ = query.own_vm_;
@@ -344,9 +344,8 @@ const char* CppSQLite3Query::field_value(const char* field) {
 int CppSQLite3Query::get_int_field(int field, int null_value /*=0*/) {
   if (field_data_type(field) == SQLITE_NULL) {
     return null_value;
-  } else {
-    return sqlite3_column_int(vm_, field);
   }
+  return sqlite3_column_int(vm_, field);
 }
 
 int CppSQLite3Query::get_int_field(const char* field, int null_value /*=0*/) {
@@ -358,9 +357,8 @@ sqlite_int64 CppSQLite3Query::get_int64_field(int field,
                                               sqlite_int64 null_value /*=0*/) {
   if (field_data_type(field) == SQLITE_NULL) {
     return null_value;
-  } else {
-    return sqlite3_column_int64(vm_, field);
   }
+  return sqlite3_column_int64(vm_, field);
 }
 
 sqlite_int64 CppSQLite3Query::get_int64_field(const char* field,
@@ -373,9 +371,8 @@ double CppSQLite3Query::get_float_field(int field,
                                         double f_null_value /*=0.0*/) {
   if (field_data_type(field) == SQLITE_NULL) {
     return f_null_value;
-  } else {
-    return sqlite3_column_double(vm_, field);
   }
+  return sqlite3_column_double(vm_, field);
 }
 
 double CppSQLite3Query::get_float_field(const char* field,
@@ -388,9 +385,8 @@ const char* CppSQLite3Query::get_string_field(int field,
                                               const char* null_value /*=""*/) {
   if (field_data_type(field) == SQLITE_NULL) {
     return null_value;
-  } else {
-    return (const char*)sqlite3_column_text(vm_, field);
   }
+  return (const char*)sqlite3_column_text(vm_, field);
 }
 
 const char* CppSQLite3Query::get_string_field(const char* field,
@@ -467,7 +463,7 @@ const char* CppSQLite3Query::field_decl_type(int col) {
 
 int CppSQLite3Query::field_data_type(int col) {
   // NewGUI port: an empty query (see eof()) has only NULL fields
-  if (vm_ == 0) {
+  if (vm_ == nullptr) {
     return SQLITE_NULL;
   }
   check_vm();
@@ -485,7 +481,7 @@ bool CppSQLite3Query::eof() {
   // database error (reported through show_bug()), is an empty result: the
   // callers' loops end instead of throwing, which nothing caught and which
   // ended the application (found by database.fuzz.cpp)
-  if (vm_ == 0) {
+  if (vm_ == nullptr) {
     return true;
   }
   return eof_;
@@ -493,7 +489,7 @@ bool CppSQLite3Query::eof() {
 
 void CppSQLite3Query::next_row() {
   // NewGUI port: no rows in an empty query, see eof()
-  if (vm_ == 0) {
+  if (vm_ == nullptr) {
     return;
   }
   check_vm();
@@ -507,7 +503,7 @@ void CppSQLite3Query::next_row() {
     // more rows, nothing to do
   } else {
     ret = sqlite3_finalize(vm_);
-    vm_ = 0;
+    vm_ = nullptr;
     const char* error = sqlite3_errmsg(db_);
     throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
   }
@@ -516,7 +512,7 @@ void CppSQLite3Query::next_row() {
 void CppSQLite3Query::finalize() {
   if (vm_ && own_vm_) {
     int ret = sqlite3_finalize(vm_);
-    vm_ = 0;
+    vm_ = nullptr;
     if (ret != SQLITE_OK) {
       const char* error = sqlite3_errmsg(db_);
       throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
@@ -525,7 +521,7 @@ void CppSQLite3Query::finalize() {
 }
 
 void CppSQLite3Query::check_vm() {
-  if (vm_ == 0) {
+  if (vm_ == nullptr) {
     throw CppSQLite3Exception(CPPSQLITE_ERROR, "Null Virtual Machine pointer",
                               dont_delete_msg);
   }
@@ -534,7 +530,7 @@ void CppSQLite3Query::check_vm() {
 ////////////////////////////////////////////////////////////////////////////////
 
 CppSQLite3Table::CppSQLite3Table() {
-  results_ = 0;
+  results_ = nullptr;
   rows_ = 0;
   cols_ = 0;
   current_row_ = 0;
@@ -543,7 +539,7 @@ CppSQLite3Table::CppSQLite3Table() {
 CppSQLite3Table::CppSQLite3Table(const CppSQLite3Table& table) {
   results_ = table.results_;
   // Only one object can own the results
-  const_cast<CppSQLite3Table&>(table).results_ = 0;
+  const_cast<CppSQLite3Table&>(table).results_ = nullptr;
   rows_ = table.rows_;
   cols_ = table.cols_;
   current_row_ = table.current_row_;
@@ -578,7 +574,7 @@ CppSQLite3Table& CppSQLite3Table::operator=(const CppSQLite3Table& table) {
   }
   results_ = table.results_;
   // Only one object can own the results
-  const_cast<CppSQLite3Table&>(table).results_ = 0;
+  const_cast<CppSQLite3Table&>(table).results_ = nullptr;
   rows_ = table.rows_;
   cols_ = table.cols_;
   current_row_ = table.current_row_;
@@ -588,7 +584,7 @@ CppSQLite3Table& CppSQLite3Table::operator=(const CppSQLite3Table& table) {
 void CppSQLite3Table::finalize() {
   if (results_) {
     sqlite3_free_table(results_);
-    results_ = 0;
+    results_ = nullptr;
   }
 }
 
@@ -633,63 +629,57 @@ const char* CppSQLite3Table::field_value(const char* field) {
 int CppSQLite3Table::get_int_field(int field, int null_value /*=0*/) {
   if (field_is_null(field)) {
     return null_value;
-  } else {
-    return atoi(field_value(field));
   }
+  return atoi(field_value(field));
 }
 
 int CppSQLite3Table::get_int_field(const char* field, int null_value /*=0*/) {
   if (field_is_null(field)) {
     return null_value;
-  } else {
-    return atoi(field_value(field));
   }
+  return atoi(field_value(field));
 }
 
 double CppSQLite3Table::get_float_field(int field,
                                         double f_null_value /*=0.0*/) {
   if (field_is_null(field)) {
     return f_null_value;
-  } else {
-    return atof(field_value(field));
   }
+  return atof(field_value(field));
 }
 
 double CppSQLite3Table::get_float_field(const char* field,
                                         double f_null_value /*=0.0*/) {
   if (field_is_null(field)) {
     return f_null_value;
-  } else {
-    return atof(field_value(field));
   }
+  return atof(field_value(field));
 }
 
 const char* CppSQLite3Table::get_string_field(int field,
                                               const char* null_value /*=""*/) {
   if (field_is_null(field)) {
     return null_value;
-  } else {
-    return field_value(field);
   }
+  return field_value(field);
 }
 
 const char* CppSQLite3Table::get_string_field(const char* field,
                                               const char* null_value /*=""*/) {
   if (field_is_null(field)) {
     return null_value;
-  } else {
-    return field_value(field);
   }
+  return field_value(field);
 }
 
 bool CppSQLite3Table::field_is_null(int field) {
   check_results();
-  return (field_value(field) == 0);
+  return (field_value(field) == nullptr);
 }
 
 bool CppSQLite3Table::field_is_null(const char* field) {
   check_results();
-  return (field_value(field) == 0);
+  return (field_value(field) == nullptr);
 }
 
 const char* CppSQLite3Table::field_name(int col) {
@@ -715,7 +705,7 @@ void CppSQLite3Table::set_row(int row) {
 }
 
 void CppSQLite3Table::check_results() {
-  if (results_ == 0) {
+  if (results_ == nullptr) {
     throw CppSQLite3Exception(CPPSQLITE_ERROR, "Null Results pointer",
                               dont_delete_msg);
   }
@@ -724,15 +714,15 @@ void CppSQLite3Table::check_results() {
 ////////////////////////////////////////////////////////////////////////////////
 
 CppSQLite3Statement::CppSQLite3Statement() {
-  db_ = 0;
-  vm_ = 0;
+  db_ = nullptr;
+  vm_ = nullptr;
 }
 
 CppSQLite3Statement::CppSQLite3Statement(const CppSQLite3Statement& statement) {
   db_ = statement.db_;
   vm_ = statement.vm_;
   // Only one object can own VM
-  const_cast<CppSQLite3Statement&>(statement).vm_ = 0;
+  const_cast<CppSQLite3Statement&>(statement).vm_ = nullptr;
 }
 
 CppSQLite3Statement::CppSQLite3Statement(sqlite3* db, sqlite3_stmt* vm) {
@@ -758,7 +748,7 @@ CppSQLite3Statement& CppSQLite3Statement::operator=(
   db_ = statement.db_;
   vm_ = statement.vm_;
   // Only one object can own VM
-  const_cast<CppSQLite3Statement&>(statement).vm_ = 0;
+  const_cast<CppSQLite3Statement&>(statement).vm_ = nullptr;
   return *this;
 }
 
@@ -766,7 +756,7 @@ int CppSQLite3Statement::exec_dml() {
   check_db();
   check_vm();
 
-  const char* error = 0;
+  const char* error = nullptr;
 
   int ret = sqlite3_step(vm_);
 
@@ -781,11 +771,10 @@ int CppSQLite3Statement::exec_dml() {
     }
 
     return rows_changed;
-  } else {
-    ret = sqlite3_reset(vm_);
-    error = sqlite3_errmsg(db_);
-    throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
   }
+  ret = sqlite3_reset(vm_);
+  error = sqlite3_errmsg(db_);
+  throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
 }
 
 CppSQLite3Query CppSQLite3Statement::exec_query() {
@@ -796,15 +785,15 @@ CppSQLite3Query CppSQLite3Statement::exec_query() {
 
   if (ret == SQLITE_DONE) {
     // no rows
-    return CppSQLite3Query(db_, vm_, true /*eof*/, false);
-  } else if (ret == SQLITE_ROW) {
-    // at least 1 row
-    return CppSQLite3Query(db_, vm_, false /*eof*/, false);
-  } else {
-    ret = sqlite3_reset(vm_);
-    const char* error = sqlite3_errmsg(db_);
-    throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
+    return {db_, vm_, true /*eof*/, false};
   }
+  if (ret == SQLITE_ROW) {
+    // at least 1 row
+    return {db_, vm_, false /*eof*/, false};
+  }
+  ret = sqlite3_reset(vm_);
+  const char* error = sqlite3_errmsg(db_);
+  throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
 }
 
 void CppSQLite3Statement::bind(int param, const char* value) {
@@ -910,7 +899,7 @@ void CppSQLite3Statement::reset() {
 void CppSQLite3Statement::finalize() {
   if (vm_) {
     int ret = sqlite3_finalize(vm_);
-    vm_ = 0;
+    vm_ = nullptr;
 
     if (ret != SQLITE_OK) {
       const char* error = sqlite3_errmsg(db_);
@@ -920,14 +909,14 @@ void CppSQLite3Statement::finalize() {
 }
 
 void CppSQLite3Statement::check_db() {
-  if (db_ == 0) {
+  if (db_ == nullptr) {
     throw CppSQLite3Exception(CPPSQLITE_ERROR, "Database not open",
                               dont_delete_msg);
   }
 }
 
 void CppSQLite3Statement::check_vm() {
-  if (vm_ == 0) {
+  if (vm_ == nullptr) {
     throw CppSQLite3Exception(CPPSQLITE_ERROR, "Null Virtual Machine pointer",
                               dont_delete_msg);
   }
@@ -936,7 +925,7 @@ void CppSQLite3Statement::check_vm() {
 ////////////////////////////////////////////////////////////////////////////////
 
 CppSQLite3DB::CppSQLite3DB() {
-  db_ = 0;
+  db_ = nullptr;
   busy_timeout_ms_ = 60000;  // 60 seconds
 }
 
@@ -977,7 +966,7 @@ void CppSQLite3DB::open(const char* file) {
 void CppSQLite3DB::close() {
   if (db_) {
     if (sqlite3_close(db_) == SQLITE_OK) {
-      db_ = 0;
+      db_ = nullptr;
     } else {
       throw CppSQLite3Exception(CPPSQLITE_ERROR, "Unable to close database",
                                 dont_delete_msg);
@@ -989,7 +978,7 @@ CppSQLite3Statement CppSQLite3DB::compile_statement(const char* sql) {
   check_db();
 
   sqlite3_stmt* vm = compile(sql);
-  return CppSQLite3Statement(db_, vm);
+  return {db_, vm};
 }
 
 bool CppSQLite3DB::table_exists(const char* table) {
@@ -1004,15 +993,14 @@ bool CppSQLite3DB::table_exists(const char* table) {
 int CppSQLite3DB::exec_dml(const char* sql) {
   check_db();
 
-  char* error = 0;
+  char* error = nullptr;
 
-  int ret = sqlite3_exec(db_, sql, 0, 0, &error);
+  int ret = sqlite3_exec(db_, sql, nullptr, nullptr, &error);
 
   if (ret == SQLITE_OK) {
     return sqlite3_changes(db_);
-  } else {
-    throw CppSQLite3Exception(ret, error);
   }
+  throw CppSQLite3Exception(ret, error);
 }
 
 CppSQLite3Query CppSQLite3DB::exec_query(const char* sql) {
@@ -1024,15 +1012,15 @@ CppSQLite3Query CppSQLite3DB::exec_query(const char* sql) {
 
   if (ret == SQLITE_DONE) {
     // no rows
-    return CppSQLite3Query(db_, vm, true /*eof*/);
-  } else if (ret == SQLITE_ROW) {
-    // at least 1 row
-    return CppSQLite3Query(db_, vm, false /*eof*/);
-  } else {
-    ret = sqlite3_finalize(vm);
-    const char* error = sqlite3_errmsg(db_);
-    throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
+    return {db_, vm, true /*eof*/};
   }
+  if (ret == SQLITE_ROW) {
+    // at least 1 row
+    return {db_, vm, false /*eof*/};
+  }
+  ret = sqlite3_finalize(vm);
+  const char* error = sqlite3_errmsg(db_);
+  throw CppSQLite3Exception(ret, (char*)error, dont_delete_msg);
 }
 
 int CppSQLite3DB::exec_scalar(const char* sql, int null_value /*=0*/) {
@@ -1049,8 +1037,8 @@ int CppSQLite3DB::exec_scalar(const char* sql, int null_value /*=0*/) {
 CppSQLite3Table CppSQLite3DB::get_table(const char* sql) {
   check_db();
 
-  char* error = 0;
-  char** results = 0;
+  char* error = nullptr;
+  char** results = nullptr;
   int ret;
   int rows(0);
   int cols(0);
@@ -1058,10 +1046,9 @@ CppSQLite3Table CppSQLite3DB::get_table(const char* sql) {
   ret = sqlite3_get_table(db_, sql, &results, &rows, &cols, &error);
 
   if (ret == SQLITE_OK) {
-    return CppSQLite3Table(results, rows, cols);
-  } else {
-    throw CppSQLite3Exception(ret, error);
+    return {results, rows, cols};
   }
+  throw CppSQLite3Exception(ret, error);
 }
 
 sqlite_int64 CppSQLite3DB::last_row_id() {
@@ -1083,7 +1070,7 @@ void CppSQLite3DB::check_db() {
 sqlite3_stmt* CppSQLite3DB::compile(const char* sql) {
   check_db();
 
-  const char* tail = 0;
+  const char* tail = nullptr;
   sqlite3_stmt* vm;
 
   int ret = sqlite3_prepare_v2(db_, sql, -1, &vm, &tail);
@@ -1223,7 +1210,9 @@ bool CppSQLite3DB::is_auto_commit_on() {
 ** string, excluding the "\000" terminator.
 */
 int sqlite3_encode_binary(const unsigned char* in, int n, unsigned char* out) {
-  int i, j, m;
+  int i;
+  int j;
+  int m;
   // set for GCC (-Wmaybe-uninitialized): for n > 0 the loop below always sets
   // it
   int e = 0;
@@ -1284,7 +1273,9 @@ int sqlite3_encode_binary(const unsigned char* in, int n, unsigned char* out) {
 ** to decode a string in place.
 */
 int sqlite3_decode_binary(const unsigned char* in, unsigned char* out) {
-  int i, c, e;
+  int i;
+  int c;
+  int e;
   e = *(in++);
   i = 0;
   while ((c = *(in++)) != 0) {

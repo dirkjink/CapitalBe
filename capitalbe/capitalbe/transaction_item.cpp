@@ -24,8 +24,8 @@
 #include <ngui/View.h>
 #include <ngui/gfx/Canvas.h>
 
-#include <stdio.h>
 #include <algorithm>
+#include <cstdio>
 #include <ctime>
 
 using namespace ngui;
@@ -60,9 +60,8 @@ static void clip_to(DrawContext& context, float left, float top, float right,
 }
 
 TransactionItem::TransactionItem(const TransactionData& trans)
-    : BListItem(),
-      account_(trans.get_account()),
-      category_(""),
+    : account_(trans.get_account()),
+
       memo_(trans.memo_at(0)),
       payee_(trans.payee()),
       type_(trans.type().type()),

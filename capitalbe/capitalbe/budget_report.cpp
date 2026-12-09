@@ -8,6 +8,7 @@
  *  dospuntos (Johan Wagenheim)
  *  waddlesplash (Augustin Cavalier)
  */
+#include <algorithm>
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
 #include <capitalbe/cb_locale.hpp>
@@ -146,7 +147,7 @@ void ReportWindow::compute_budget() {
 
   // Later this will iterate over all items in the category list
   BStringItem* stringitem = (BStringItem*)category_list_->ItemAt(0);
-  if (stringitem == NULL) {
+  if (stringitem == nullptr) {
     return;
   }
 
@@ -166,7 +167,8 @@ void ReportWindow::compute_budget() {
 
   // Construct and execute the query which finds all expense in the selected
   // category
-  std::string command, account;
+  std::string command;
+  std::string account;
   CppSQLite3Buffer buf_sql;
   int32 accountcount = 0;
   for (i = 0; i < account_list_->CountItems(); i++) {
@@ -207,9 +209,7 @@ void ReportWindow::compute_budget() {
   diffrow->SetField(std::make_unique<BStringField>(""), 0);
 
   float stringwidth = BFont::Plain().StringWidth(stringitem->Text()) + 20;
-  if (maxwidths[0] < stringwidth) {
-    maxwidths[0] = stringwidth;
-  }
+  maxwidths[0] = std::max(maxwidths[0], stringwidth);
 
   // This flag is for getting the next value from the row only when we don't
   // already have a value
@@ -230,7 +230,8 @@ void ReportWindow::compute_budget() {
 
     if (mapstatus == map_unchanged) {
       continue;
-    } else if (mapstatus == map_bad_value) {
+    }
+    if (mapstatus == map_bad_value) {
       show_bug(
           "Passed bad value to ReportWindow::BudgetReport:MapBudgetToSubtotal");
       return;

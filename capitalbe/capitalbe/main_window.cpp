@@ -338,9 +338,9 @@ MainWindow::MainWindow(gfx::Rect frame, const std::filesystem::path& last_file)
 
   BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseSmallSpacing)
       .SetInsets(0)
-      .AddGroup(BOrientation::Horizontal, 0.0f)
-      .Add(std::move(bar), 1.0f)
-      .Add(std::move(help_bar), 0.0f)
+      .AddGroup(BOrientation::Horizontal, 0.0F)
+      .Add(std::move(bar), 1.0F)
+      .Add(std::move(help_bar), 0.0F)
       .End()
       .Add(std::move(register_view));
 
@@ -414,7 +414,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
 
       if (database.count_accounts() < 2) {  // deleting the last account
         database.set_current_account(-1);
-        if (database.current_account() != NULL) {
+        if (database.current_account() != nullptr) {
           database.current_account()->set_current_transaction(
               static_cast<uint32>(-1));
         }
@@ -434,7 +434,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case M_HELP: {
-      open_documentation("start.html", NULL);
+      open_documentation("start.html", nullptr);
       break;
     }
     case m_report_bug: {
@@ -717,7 +717,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
     case m_use_for_filter: {
       BMessage message(m_set_filter);
       BView* target = register_view_->FindView("filterview");
-      if (target != NULL) {
+      if (target != nullptr) {
         target->MessageReceived(&message);
       }
       break;
@@ -827,11 +827,11 @@ void MainWindow::MessageReceived(BMessage* msg) {
     }
     case m_neg_color_changed: {
       BView* view = register_view_->FindView("transactionview");
-      if (view != NULL) {
+      if (view != nullptr) {
         // the list is named "TransactionList" (master looked for
         // "RegisterList", which does not exist, so it never repainted)
         view = view->FindView("TransactionList");
-        if (view != NULL) {
+        if (view != nullptr) {
           view->Invalidate();
         }
       }
@@ -921,7 +921,7 @@ void MainWindow::set_file_settings() {
   int32 select = 0;
   BListView* acc_list =
       dynamic_cast<BListView*>(register_view_->FindView("AccountList"));
-  if (acc_list != NULL) {
+  if (acc_list != nullptr) {
     select = acc_list->CurrentSelection();
   }
 
@@ -1007,7 +1007,7 @@ void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
 
   if (value & WATCH_ACCOUNT) {
     const void* pointer =
-        msg != NULL ? msg->GetPointer("item", nullptr) : nullptr;
+        msg != nullptr ? msg->GetPointer("item", nullptr) : nullptr;
     Account* acc = static_cast<Account*>(const_cast<void*>(pointer));
     if (!acc) {
       return;
@@ -1016,7 +1016,7 @@ void MainWindow::handle_notify(const uint64& value, const BMessage* msg) {
     if (value & WATCH_SELECT || value & WATCH_CHANGE) {
       BMessage message(m_start_filter);
       BView* target = register_view_->FindView("filterview");
-      if (target != NULL) {
+      if (target != nullptr) {
         target->MessageReceived(&message);
       }
       if (acc->is_closed()) {

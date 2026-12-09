@@ -22,8 +22,8 @@
 #include <ngui/View.h>
 #include <ngui/gfx/Canvas.h>
 
-#include <stdio.h>
 #include <array>
+#include <cstdio>
 #include <ctime>
 
 using namespace ngui;
@@ -51,22 +51,20 @@ struct HaikuRect {
 void stroke_line(gfx::Canvas& canvas, gfx::Point start, gfx::Point end,
                  const gfx::Color& color) {
   const std::array<gfx::Line, 1> line = {
-      {{gfx::Point{start.x + 0.5f, start.y + 0.5f},
-        gfx::Point{end.x + 0.5f, end.y + 0.5f}, color}}};
-  canvas.DrawLines(line, 1.0f, gfx::Paint::Cap::Square);
+      {{gfx::Point{start.x + 0.5F, start.y + 0.5F},
+        gfx::Point{end.x + 0.5F, end.y + 0.5F}, color}}};
+  canvas.DrawLines(line, 1.0F, gfx::Paint::Cap::Square);
 }
 
 }  // namespace
 
 ScheduledTransItem::ScheduledTransItem(const ScheduledTransData& data)
-    : BListItem(),
-      account_(data.get_account()),
+    : account_(data.get_account()),
       type_(data.type().type()),
       payee_(data.payee()),
-      amount_(""),
-      category_(""),
+
       memo_(data.memo()),
-      date_(""),
+
       id_(data.get_id()) {
   Locale locale = data.get_account()->get_locale();
   locale.currency_to_string(data.amount().absolute_value(), amount_);

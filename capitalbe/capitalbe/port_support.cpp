@@ -14,7 +14,7 @@
 #else
 #include <spawn.h>
 #include <sys/wait.h>
-extern char** environ;
+
 #endif
 #include <cstdarg>
 #include <vector>

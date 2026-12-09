@@ -49,13 +49,13 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
                                         ngui::BViewFlag::Navigable |
                                         ngui::BViewFlag::PulseNeeded);
 
-  virtual ~CalendarView();
+  ~CalendarView() override;
 
-  virtual void AttachedToWindow() override;
+  void AttachedToWindow() override;
 
-  virtual void FrameResized(float width, float height) override;
+  void FrameResized(float width, float height) override;
 
-  virtual void Draw(ngui::DrawContext& context) override;
+  void Draw(ngui::DrawContext& context) override;
 
   virtual void draw_day(ngui::DrawContext& context, ngui::gfx::Rect frame,
                         const char* text, bool is_selected = false,
@@ -74,22 +74,22 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   ngui::BMessage* invocation_message() const;
   virtual void set_invocation_message(std::unique_ptr<ngui::BMessage> message);
 
-  virtual void MakeFocus(bool state = true) override;
-  virtual std::expected<void, ngui::Error> Invoke(
+  void MakeFocus(bool state = true) override;
+  std::expected<void, ngui::Error> Invoke(
       const ngui::BMessage* message = nullptr) override;
 
-  virtual void MouseDown(ngui::gfx::Point where) override;
+  void MouseDown(ngui::gfx::Point where) override;
 
-  virtual void KeyDown(std::string_view bytes) override;
+  void KeyDown(std::string_view bytes) override;
 
-  virtual void Pulse() override;
+  void Pulse() override;
 
-  virtual void ResizeToPreferred() override;
-  virtual void GetPreferredSize(float* width, float* height) override;
+  void ResizeToPreferred() override;
+  void GetPreferredSize(float* width, float* height) override;
 
-  virtual ngui::gfx::Size MaxSize() override;
-  virtual ngui::gfx::Size MinSize() override;
-  virtual ngui::gfx::Size PreferredSize() override;
+  ngui::gfx::Size MaxSize() override;
+  ngui::gfx::Size MinSize() override;
+  ngui::gfx::Size PreferredSize() override;
 
   int32 day() const;
   int32 month() const;
@@ -177,7 +177,6 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
 
   ngui::gfx::Rect rect_of_day(const Selection& selection) const;
 
- private:
   std::unique_ptr<ngui::BMessage> selection_message_;
 
   std::chrono::year_month_day date_;

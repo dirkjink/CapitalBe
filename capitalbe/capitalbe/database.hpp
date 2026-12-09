@@ -36,8 +36,8 @@ bool is_internal_category(const char* category);
 
 class Database : public Notifier {
  public:
-  Database(const char* file = NULL);
-  ~Database();
+  Database(const char* file = nullptr);
+  ~Database() override;
 
   // ---------------------------------------------------------------------------
   // Old API functions (list-based)
@@ -50,7 +50,7 @@ class Database : public Notifier {
   Account* account_at(int32 index) {
     return index >= 0 && index < count_accounts()
                ? list_[static_cast<size_t>(index)].get()
-               : NULL;
+               : nullptr;
   }
 
   Account* account_by_name(const char* name);
@@ -77,7 +77,7 @@ class Database : public Notifier {
 
   Account* add_account(const char* name, const AccountType& type,
                        const char* status = "Open",
-                       const Locale* locale = NULL);
+                       const Locale* locale = nullptr);
   bool remove_account(const int& accountid);
   void remove_account(Account* item);
   void rename_account(Account* item, const char* name);

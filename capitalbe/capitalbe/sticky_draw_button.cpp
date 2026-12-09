@@ -29,7 +29,7 @@ StickyDrawButton::StickyDrawButton(gfx::Rect frame, const char* name,
                                    std::unique_ptr<BMessage> msg,
                                    const BResizingMode& resize,
                                    const BViewFlags& flags)
-    : BButton(frame, name != NULL ? name : "", "", std::move(msg), resize,
+    : BButton(frame, name != nullptr ? name : "", "", std::move(msg), resize,
               flags),
       up_(std::move(up)),
       down_(std::move(down)),
@@ -37,7 +37,7 @@ StickyDrawButton::StickyDrawButton(gfx::Rect frame, const char* name,
       disabled_down_(nullptr),
       button_state_(kControlOff) {}
 
-StickyDrawButton::~StickyDrawButton() {}
+StickyDrawButton::~StickyDrawButton() = default;
 
 void StickyDrawButton::ResizeToPreferred() {
   if (up_) {
@@ -95,26 +95,25 @@ void StickyDrawButton::Draw(DrawContext& context) {
         context.canvas.StrokeRect(Bounds(), frame);
       }
       return;
-    } else {
-      if (down_) {
-        draw_bitmap(context, *down_);
-      } else {
-        context.canvas.StrokeRect(Bounds(), frame);
-      }
-      return;
     }
-  } else if (!IsEnabled()) {
+    if (down_) {
+      draw_bitmap(context, *down_);
+    } else {
+      context.canvas.StrokeRect(Bounds(), frame);
+    }
+    return;
+  }
+  if (!IsEnabled()) {
     if (disabled_up_) {
       draw_bitmap(context, *disabled_up_);
     } else {
       context.canvas.StrokeRect(Bounds(), frame);
     }
     return;
+  }
+  if (up_) {
+    draw_bitmap(context, *up_);
   } else {
-    if (up_) {
-      draw_bitmap(context, *up_);
-    } else {
-      context.canvas.StrokeRect(Bounds(), frame);
-    }
+    context.canvas.StrokeRect(Bounds(), frame);
   }
 }

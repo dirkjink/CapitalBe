@@ -22,7 +22,7 @@ namespace {
 
 bool bug_reported = false;
 
-void record_bug(const char*) { bug_reported = true; }
+void record_bug(const char* /*unused*/) { bug_reported = true; }
 
 // The account sections the import knows: it creates an account for each line
 // that contains one of these once its carriage returns are removed (as the

@@ -57,9 +57,9 @@ void ReportWindow::compute_cash_flow() {
   timelist.push_back(end_date_);
   const int32 timecount = static_cast<int32>(timelist.size());
 
-  ReportGrid incomegrid(static_cast<uint32>(timecount - 1), 0),
-      expensegrid(static_cast<uint32>(timecount - 1), 0);
-  std::string longestname("");
+  ReportGrid incomegrid(static_cast<uint32>(timecount - 1), 0);
+  ReportGrid expensegrid(static_cast<uint32>(timecount - 1), 0);
+  std::string longestname;
 
   for (int32 i = 0; i < category_list_->CountItems(); i++) {
     BStringItem* catitem = (BStringItem*)category_list_->ItemAt(i);
@@ -75,7 +75,8 @@ void ReportWindow::compute_cash_flow() {
 
     CppSQLite3Query query;
 
-    std::string command, expcommand;
+    std::string command;
+    std::string expcommand;
     int32 accountcount = 0;
 
     int32 count = timecount - 1;
@@ -93,7 +94,8 @@ void ReportWindow::compute_cash_flow() {
 
       accountcount = 0;
       command = expcommand = "";
-      CppSQLite3Buffer command_buffer, expcommand_buffer;
+      CppSQLite3Buffer command_buffer;
+      CppSQLite3Buffer expcommand_buffer;
 
       for (int32 i = 0; i < account_list_->CountItems(); i++) {
         AccountItem* item = (AccountItem*)account_list_->ItemAt(i);
@@ -134,7 +136,8 @@ void ReportWindow::compute_cash_flow() {
                                 "ReportWindow::ComputeCashFlow:income");
 
       if (!query.eof()) {
-        Fixed inctotal, f;
+        Fixed inctotal;
+        Fixed f;
 
         while (!query.eof()) {
           f.set_premultiplied(query.get_int64_field(0));
@@ -159,7 +162,8 @@ void ReportWindow::compute_cash_flow() {
                                 "ReportWindow::ComputeCashFlow:expense");
 
       if (!query.eof()) {
-        Fixed exptotal, f;
+        Fixed exptotal;
+        Fixed f;
 
         while (!query.eof()) {
           f.set_premultiplied(query.get_int64_field(0));
@@ -206,7 +210,7 @@ void ReportWindow::compute_cash_flow() {
       }
       case subtotal_quarter: {
         char year[10];
-        int quarternumber = timestruct->tm_mon / 3 + 1;
+        int quarternumber = (timestruct->tm_mon / 3) + 1;
         strftime(year, 10, "%Y", timestruct);
         snprintf(columntitle, sizeof(columntitle), "Q%d %s", quarternumber,
                  year);

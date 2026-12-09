@@ -24,7 +24,7 @@
 #include <string>
 #include <string_view>
 
-#include <string.h>
+#include <cstring>
 
 using namespace ngui;
 
@@ -36,7 +36,7 @@ SplitViewFilter::SplitViewFilter(SplitView* checkview)
                      kKeyDown),
       view_(checkview) {}
 
-SplitViewFilter::~SplitViewFilter() {}
+SplitViewFilter::~SplitViewFilter() = default;
 
 BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   int32 mod = msg->GetInt32("modifiers", 0);
@@ -46,7 +46,8 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   }
 
   // NewGUI port: the focus view of the window (Haiku: *target)
-  BView* v = view_->Window() != NULL ? view_->Window()->CurrentFocus() : NULL;
+  BView* v =
+      view_->Window() != nullptr ? view_->Window()->CurrentFocus() : nullptr;
   if (!v) {
     return BFilterResult::Dispatch;
   }
@@ -157,7 +158,8 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
     return BFilterResult::Dispatch;
   }
 
-  int32 start, end;
+  int32 start;
+  int32 end;
   text->TextView()->GetSelection(&start, &end);
 
   Account* acc = database.current_account();

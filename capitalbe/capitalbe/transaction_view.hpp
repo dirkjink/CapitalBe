@@ -31,9 +31,9 @@ class TransactionItem;
 class TransactionList : public ngui::BListView {
  public:
   TransactionList();
-  ~TransactionList();
+  ~TransactionList() override;
 
-  virtual void MessageReceived(ngui::BMessage* message) override;
+  void MessageReceived(ngui::BMessage* message) override;
   void MouseDown(ngui::gfx::Point position) override;
 
  private:
@@ -44,7 +44,7 @@ class TransactionList : public ngui::BListView {
 class TransactionContext : public ngui::BPopUpMenu {
  public:
   TransactionContext(const char* name, ngui::BMessenger target);
-  virtual ~TransactionContext();
+  ~TransactionContext() override;
 
  private:
   ngui::BMessenger target_;
@@ -53,12 +53,12 @@ class TransactionContext : public ngui::BPopUpMenu {
 class TransactionView : public ngui::BView, public Observer {
  public:
   TransactionView();
-  ~TransactionView();
+  ~TransactionView() override;
 
   void AttachedToWindow() override;
   void DetachedFromWindow() override;
 
-  void set_account(Account* acc, ngui::BMessage* msg = NULL);
+  void set_account(Account* acc, ngui::BMessage* msg = nullptr);
   TransactionItem* add_transaction(const TransactionData& trans,
                                    const int32& index = -1);
   void delete_transaction(const int32& index);
@@ -80,7 +80,7 @@ class TransactionView : public ngui::BView, public Observer {
   int32 find_index_for_date(const time_t& time, const char* payee);
   void calculate_period(int32 period, time_t& start, time_t& end);
   std::string generate_query_command(int32 account_id,
-                                     ngui::BMessage* message = NULL);
+                                     ngui::BMessage* message = nullptr);
 
   // NewGUI port: the list owns its items; the original's second, owning
   // list of them (fItemList) is gone

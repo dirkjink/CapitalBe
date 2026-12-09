@@ -60,7 +60,8 @@ BFilterResult PayeeBoxFilter::key_filter(const int32& key, const int32& mod) {
     return BFilterResult::Dispatch;
   }
 
-  int32 start, end;
+  int32 start;
+  int32 end;
   text_control()->TextView()->GetSelection(&start, &end);
   if (end == text_control()->TextLength()) {
     text_control()->TextView()->Delete(start, end);

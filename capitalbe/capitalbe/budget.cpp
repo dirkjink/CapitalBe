@@ -32,7 +32,7 @@ BudgetEntry& BudgetEntry::operator=(const BudgetEntry& from) {
 
 void BudgetEntry::set(const char* nm, const Fixed& amt, const BudgetPeriod& per,
                       const bool& isexp) {
-  name = nm != NULL ? nm : "";
+  name = nm != nullptr ? nm : "";
   amount = amt;
   period = per;
   isexpense = isexp;
@@ -65,18 +65,21 @@ std::string budget_period_to_string(const BudgetPeriod& period) {
 
 BudgetPeriod string_to_budget_period(const char* string) {
   // TODO: Does this need translated?
-  std::string str(string != NULL ? string : "");
+  std::string str(string != nullptr ? string : "");
   if (count_chars(str) < 1) {
     return budget_unknown;
   }
 
   if (i_compare(str, "monthly") == 0) {
     return budget_monthly;
-  } else if (i_compare(str, "weekly") == 0) {
+  }
+  if (i_compare(str, "weekly") == 0) {
     return budget_weekly;
-  } else if (i_compare(str, "quarterly") == 0) {
+  }
+  if (i_compare(str, "quarterly") == 0) {
     return budget_quarterly;
-  } else if (i_compare(str, "annually") == 0 || i_compare(str, "yearly") == 0) {
+  }
+  if (i_compare(str, "annually") == 0 || i_compare(str, "yearly") == 0) {
     return budget_annually;
   }
 

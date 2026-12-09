@@ -34,7 +34,7 @@ namespace {
 
 bool bug_reported = false;
 
-void record_bug(const char*) { bug_reported = true; }
+void record_bug(const char* /*unused*/) { bug_reported = true; }
 
 // A directory of this process for the ledgers, removed when it ends.
 struct WorkDirectoryHolder {
@@ -126,8 +126,9 @@ const std::filesystem::path& template_ledger() {
 
 // What the SQL of an input may do to the ledger: change its content, not
 // reach other files, not run for long and not allocate much.
-int authorize(void*, int action, const char* argument1, const char* argument2,
-              const char*, const char*) {
+int authorize(void* /*unused*/, int action, const char* argument1,
+              const char* argument2, const char* /*unused*/,
+              const char* /*unused*/) {
   switch (action) {
     case SQLITE_ATTACH:
     case SQLITE_DETACH:
@@ -181,7 +182,7 @@ void prepare(const std::filesystem::path& path, std::string_view text) {
   sqlite3_close(db);
 }
 
-void visit_transaction(const TransactionData& data, void*) {
+void visit_transaction(const TransactionData& data, void* /*unused*/) {
   TransactionData copy;
   (void)database.get_transaction(data.get_id(), copy);
   if (data.get_account() != nullptr) {
