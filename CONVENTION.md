@@ -481,6 +481,15 @@ Disabled clang-tidy checks and why:
 | `portability-avoid-pragma-once` ([clang-tidy 21+](docs/TOOLSET.md#code-quality-tools)) | Contradicts Section 3; flagged every header with clang-tidy 21 *(tested)* |
 | `cppcoreguidelines-pro-bounds-avoid-unchecked-container-access` ([clang-tidy 23+](docs/TOOLSET.md#code-quality-tools)) | Flags every `operator[]`, also after an explicit size check *(tested)* |
 
+One check option differs from clang-tidy's default:
+`readability-function-cognitive-complexity` ignores macros
+(`IgnoreMacros: true`). GoogleTest's `EXPECT_*` and `ASSERT_*` expand to `if`
+and `else`, so a test of twenty assertions counts as a deeply nested function
+and goes over the limit of 25 while its body is a straight list of steps. In
+Beezer, the first project moved onto the template, twelve tests went over the
+limit for this reason alone *(tested)*. The project's own code has hardly any
+macros to hide behind: `cppcoreguidelines-macro-usage` flags them.
+
 **Tool versions.** IDEs bundle their own clang-tidy, usually newer than the
 one in CI, and the wildcard check groups grow with every release. Checks that
 contradict this convention are therefore excluded by name; with that, the
@@ -550,6 +559,9 @@ WarningsAsErrors: '*'
 # third-party headers: they are included as SYSTEM (docs/THIRD_PARTY.md).
 HeaderFilterRegex: '.*/([a-z0-9_]+)/\1/.*'
 CheckOptions:
+  # GoogleTest's EXPECT_* and ASSERT_* expand to if and else: counted, they
+  # make every longer test too complex (CONVENTION.md, section 10).
+  readability-function-cognitive-complexity.IgnoreMacros: true
   readability-identifier-naming.NamespaceCase: lower_case
   readability-identifier-naming.ClassCase: CamelCase
   readability-identifier-naming.StructCase: CamelCase
