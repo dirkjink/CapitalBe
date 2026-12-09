@@ -3,13 +3,26 @@
  * Distributed under the terms of the MIT license.
  */
 #include <capitalbe/app.hpp>
+#include <capitalbe/budget.hpp>
 #include <capitalbe/database.hpp>
+#include <capitalbe/fixed.hpp>
+#include <capitalbe/main_window.hpp>
+#include <capitalbe/port_support.hpp>
+#include <capitalbe/time_support.hpp>
+#include <capitalbe/transaction_data.hpp>
 
 #include <gtest/gtest.h>
 #include <ngui/Bitmap.h>
 #include <ngui/Button.h>
+#include <ngui/ColumnListView.h>
+#include <ngui/ColumnTypes.h>
 #include <ngui/ListView.h>
+#include <ngui/MenuField.h>
+#include <ngui/MenuItem.h>
+#include <ngui/Message.h>
 #include <ngui/TextSystem.h>
+#include <ngui/View.h>
+#include <ngui/Window.h>
 #include <ngui/gfx/BackendRegistry.h>
 #include <ngui/gfx/SkiaBackend.h>
 #include <ngui/test/Driver.h>
@@ -22,7 +35,10 @@
 #include <ios>
 #include <memory>
 #include <string>
+#include <string_view>
+#include <tuple>
 #include <utility>
+#include <vector>
 
 using namespace ngui;
 using namespace ngui::test;
@@ -84,6 +100,112 @@ void save_snapshot(const WindowRef& window, const char* name) {
              static_cast<std::streamsize>(png->size()));
 }
 
+// Invokes the item \a label of the menu field \a field, as a click on it
+// would.
+void choose(const WindowRef& window, std::string_view field,
+            std::string_view label) {
+  ASSERT_TRUE(window.Find(field)
+                  .Run([label](BView& view) {
+                    BMenuItem* item =
+                        dynamic_cast<BMenuField&>(view).Menu()->FindItem(label);
+                    ASSERT_NE(item, nullptr) << label;
+                    std::ignore = item->Invoke();
+                  })
+                  .has_value());
+}
+
+// The texts of the first \a fields fields of each row of the report's grid.
+std::vector<std::vector<std::string>> grid_texts(const WindowRef& report,
+                                                 int32 fields) {
+  std::vector<std::vector<std::string>> texts;
+  std::ignore = report.Find("gridview").Run([&texts, fields](BView& view) {
+    const auto& grid = dynamic_cast<BColumnListView&>(view);
+    for (int32 i = 0; i < grid.CountRows(); i++) {
+      const BRow* row = grid.RowAt(i);
+      std::vector<std::string>& line = texts.emplace_back();
+      for (int32 field = 0; field < fields; field++) {
+        const auto* text =
+            dynamic_cast<const BStringField*>(row->GetField(field));
+        line.push_back(text != nullptr ? text->String() : std::string());
+      }
+    }
+  });
+  return texts;
+}
+
+// Types \a name into the "New account" window and confirms it.
+void create_account(Driver& driver, std::string_view name) {
+  const WindowRef account = driver.Window("New account");
+  ASSERT_TRUE(driver.Click(account.Find("accname")).has_value());
+  ASSERT_TRUE(driver.Type(name).has_value());
+  ASSERT_TRUE(driver.Click(account.Find<BButton>("okbutton")).has_value());
+  ASSERT_TRUE(driver.WaitForIdle().has_value());
+}
+
+// An expense of 30.00 for "Food" on January 1st of this year, and a monthly
+// budget of 100.00 for food.
+void add_food_expense_and_budget() {
+  TransactionData expense;
+  expense.set_account(database().account_by_name("Checking"));
+  expense.set_date(get_current_year());
+  expense.set_payee("Market");
+  expense.set_type("ATM");
+  expense.set_amount(Fixed(-30));
+  expense.set_category("Food");
+  ASSERT_TRUE(database().add_transaction(expense));
+  // A budget entry needs its category, which the expense creates.
+  database().add_budget_entry(
+      BudgetEntry("Food", Fixed(100), BudgetPeriod::monthly, true));
+}
+
+// The ledger of the budget test: the account "Checking" with the expense and
+// the budget of add_food_expense_and_budget().
+void prepare_budget_ledger(Driver& driver) {
+  ASSERT_TRUE(driver.InitCheck().has_value() &&
+              driver.WaitForIdle().has_value());
+  // A failure here leaves no account "Checking", so the expense fails too.
+  create_account(driver, "Checking");
+  add_food_expense_and_budget();
+}
+
+// Opens the Reports window from \a main and shows the budget by month.
+void open_budget_report(Driver& driver, const WindowRef& main) {
+  ASSERT_TRUE(main.Find("AccountList")
+                  .Run([](BView& view) {
+                    BMessage message(m_show_reports_window);
+                    view.Window()->MessageReceived(&message);
+                  })
+                  .has_value());
+  ASSERT_TRUE(driver.WaitForIdle().has_value());
+  const WindowRef report = driver.Window("Reports");
+  ASSERT_TRUE(report.IsValid());
+  choose(report, "reportfield", "Budget");
+  choose(report, "subtotalfield", "Month");
+  ASSERT_TRUE(driver.WaitForIdle().has_value());
+}
+
+// Checks the category, budget, actual and difference rows of the report's
+// first category in \a column.
+void expect_column(const std::vector<std::vector<std::string>>& rows,
+                   std::size_t column, std::string_view budget,
+                   std::string_view actual, std::string_view difference) {
+  ASSERT_GE(rows.size(), 4U);
+  EXPECT_EQ(rows.at(1).at(0), "Food");
+  EXPECT_EQ(rows.at(1).at(column), budget) << "column " << column;
+  EXPECT_EQ(rows.at(2).at(column), actual) << "column " << column;
+  EXPECT_EQ(rows.at(3).at(column), difference) << "column " << column;
+}
+
+// Checks January's column of the budget report and, where the year has one
+// by now, February's.
+void expect_budget_months(const WindowRef& report) {
+  const std::vector<std::vector<std::string>> rows = grid_texts(report, 3);
+  expect_column(rows, 1, "100.00", "30.00", "70.00");
+  if (increment_date_by_month(get_current_year()) < get_current_date()) {
+    expect_column(rows, 2, "100.00", "0.00", "100.00");
+  }
+}
+
 }  // namespace
 
 TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
@@ -128,6 +250,42 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
       });
   EXPECT_EQ(count, 1);
   save_snapshot(main, "main-window");
+}
+
+// The budget report shows each month's budget, spending and difference.
+TEST_F(AppSmokeTest, ShowsTheBudgetReportByMonth) {
+  // What is tested: the Reports window of a ledger with a monthly budget of
+  //   100.00 for "Food" and an expense of 30.00 for food on January 1st of
+  //   this year, switched to the budget report by month.
+  // Success criteria: the report has the rows of "Food": the budget 100.00,
+  //   the actual amount 30.00 and the difference 70.00 in January's column;
+  //   February's column, where the year has one by now, shows 100.00, 0.00
+  //   and 100.00.
+  // Why it matters: the budget report wrote every month into one column and
+  //   was left out of the menu for it; this runs it as the user does, from
+  //   the menu to the grid.
+  //
+  // Given
+  if (get_current_year() >= get_current_date()) {
+    GTEST_SKIP() << "the report covers no day on January 1st";
+  }
+  const TestEnvironment environment;
+  const std::string ledger = (directory_ / "budget-ledger").string();
+  std::string program = "CapitalBe";
+  std::string ledger_argument = ledger;
+  std::array<char*, 3> argv{program.data(), ledger_argument.data(), nullptr};
+  App app(2, argv.data());
+  Driver driver(app);
+  ASSERT_NO_FATAL_FAILURE(prepare_budget_ledger(driver));
+  const WindowRef main = driver.Window("CapitalBe: budget-ledger");
+
+  // When
+  ASSERT_NO_FATAL_FAILURE(open_budget_report(driver, main));
+  const WindowRef report = driver.Window("Reports");
+  save_snapshot(report, "budget-report");
+
+  // Then
+  expect_budget_months(report);
 }
 
 }  // namespace capitalbe_app

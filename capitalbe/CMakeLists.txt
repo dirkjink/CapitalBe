@@ -108,6 +108,7 @@ target_sources(capitalbe_objects
       capitalbe/app.hpp
       capitalbe/auto_text_control.hpp
       capitalbe/budget.hpp
+      capitalbe/budget_report.hpp
       capitalbe/budget_window.hpp
       capitalbe/calendar_button.hpp
       capitalbe/calendar_menu_window.hpp
@@ -224,6 +225,7 @@ function(capitalbe_add_unit_test source)
 endfunction()
 
 capitalbe_add_unit_test(capitalbe/app.test.cpp)
+capitalbe_add_unit_test(capitalbe/budget_report.test.cpp)
 capitalbe_add_unit_test(capitalbe/category.test.cpp)
 capitalbe_add_unit_test(capitalbe/database.test.cpp)
 capitalbe_add_unit_test(capitalbe/fixed.test.cpp)

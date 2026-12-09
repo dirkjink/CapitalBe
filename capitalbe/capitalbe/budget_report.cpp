@@ -8,6 +8,8 @@
  *  dospuntos (Johan Wagenheim)
  *  waddlesplash (Augustin Cavalier)
  */
+#include <capitalbe/budget_report.hpp>
+
 #include <capitalbe/account.hpp>
 #include <capitalbe/budget.hpp>
 #include <capitalbe/cb_locale.hpp>
@@ -29,8 +31,9 @@
 #include <cstdint>
 #include <ctime>
 #include <format>
-#include <iostream>
 #include <memory>
+#include <optional>
+#include <span>
 #include <string>
 #include <vector>
 
@@ -43,15 +46,9 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-// Status: different tack on the same task - go one row at a time by querying
-// once for all transactions in the category within the time range and
-// iterating over the row. Right now, it only acts on the first category in
-// the list (easy to mod to work on all of 'em) and the logic doesn't work
-// right. No subtotaling results in proper display, but going to monthly
-// displays absolutely nothing.
-//
-// There also seems to be some bugs in the BudgetWindow editor code -- are
-// the items in the budget defaulting to a Weekly period?
+// For each selected category with a budget, the report queries once for its
+// transactions within the time range and sums them per column
+// (budget_columns()).
 
 enum class MapStatus : std::int8_t {
   unchanged = 0,
@@ -113,7 +110,7 @@ std::string column_title(const time_t& date, Subtotal subtotal_mode) {
       break;
     }
     case Subtotal::quarter: {
-      const int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
+      const int quarternumber = (timestruct->tm_mon / 3) + 1;
       columntitle =
           std::format("Q{} {}", quarternumber, format_date(*timestruct, "%Y"));
       break;
@@ -133,22 +130,6 @@ std::string column_title(const time_t& date, Subtotal subtotal_mode) {
 // Adds up the amounts of the transactions before the end of a period. The
 // query is on the transaction after the last one added, which is in
 // transdate and transamount.
-void add_up_until(CppSQLite3Query& query, time_t subtotal_end,
-                  time_t& transdate, Fixed& transamount, Fixed& transtotal) {
-  while (transdate < subtotal_end) {
-    transtotal += transamount;
-
-    query.next_row();
-
-    if (query.eof()) {
-      break;
-    }
-
-    transdate = query.get_int64_field(0);
-    transamount.set_premultiplied(query.get_int64_field(1));
-  }
-}
-
 }  // namespace
 
 void ReportWindow::compute_budget() {
@@ -183,8 +164,7 @@ void ReportWindow::compute_budget() {
                             maxwidths[0], 10, 300, TruncationMode::End),
                         0);
 
-  int32 i = 0;
-  for (i = 0; i < count; i++) {
+  for (int32 i = 0; i < count; i++) {
     const std::string columntitle =
         column_title(timelist[static_cast<size_t>(i)], subtotal_mode_);
     maxwidths[static_cast<size_t>(i) + 1] =
@@ -196,62 +176,40 @@ void ReportWindow::compute_budget() {
         i + 1);
   }
 
-  // Later this will iterate over all items in the category list
-  auto* stringitem = dynamic_cast<BStringItem*>(category_list_->ItemAt(0));
-  if (stringitem == nullptr) {
-    return;
-  }
-
-  BudgetEntry budgetentry;
-
-  // Remove this line when moving to code which loops over all categories
-  database().get_budget_entry(stringitem->Text().c_str(), budgetentry);
-
-  // TODO(after-port): operate on the selected categories which are in the
-  // budget instead of the first entry only
-  //  if( !stringitem->IsSelected() ||
-  //          !gDatabase.GetBudgetEntry(stringitem->Text(),budgetentry) )
-  //      continue;
-
   // Spacer row under title headings
   add_row();
 
-  // Construct and execute the query which finds all expense in the selected
-  // category
-  std::string command;
-  std::string account;
-  CppSQLite3Buffer buf_sql;
-  int32 accountcount = 0;
-  for (i = 0; i < account_list_->CountItems(); i++) {
-    auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
-    if ((item == nullptr) || !item->IsSelected()) {
+  // Three rows for each selected category that has a budget: the budget,
+  // the actual amount and their difference
+  float category_width = maxwidths[0];
+  for (int32 i = 0; i < category_list_->CountItems(); i++) {
+    auto* stringitem = dynamic_cast<BStringItem*>(category_list_->ItemAt(i));
+    BudgetEntry budgetentry;
+    if (stringitem == nullptr || !stringitem->IsSelected() ||
+        !database().get_budget_entry(stringitem->Text().c_str(), budgetentry)) {
       continue;
     }
-
-    if (accountcount > 0) {
-      command += " UNION ALL ";
+    if (!add_budget_rows(stringitem->Text(), budgetentry, timelist)) {
+      show_bug("Unsupported subtotal period in ReportWindow::compute_budget");
+      return;
     }
-
-    account = "account_" + std::to_string(item->account->get_id());
-
-    buf_sql.format(
-        "SELECT date,amount FROM %s WHERE category = %Q AND date >= %" PRId64
-        " AND date < %" PRId64 ";",
-        account.c_str(), stringitem->Text().c_str(),
-        static_cast<int64_t>(start_date_), static_cast<int64_t>(end_date_));
-    command += buf_sql;
-
-    accountcount++;
+    category_width = std::max(
+        category_width, BFont::Plain().StringWidth(stringitem->Text()) + 20);
   }
-  command += " ORDER BY date;";
-  CppSQLite3Query query =
-      database().db_query(command.c_str(), "ComputeBudget::Get amounts");
-  if (query.eof()) {
-    return;
+  grid_view_->ColumnAt(0)->SetWidth(category_width);
+}
+
+bool ReportWindow::add_budget_rows(const std::string& category,
+                                   const BudgetEntry& entry,
+                                   std::span<const time_t> boundaries) {
+  const std::optional<std::vector<BudgetColumn>> columns = budget_columns(
+      entry, subtotal_mode_, boundaries, category_transactions(category));
+  if (!columns.has_value()) {
+    return false;
   }
 
   BRow* budrow = add_row();
-  budrow->SetField(std::make_unique<BStringField>(stringitem->Text()), 0);
+  budrow->SetField(std::make_unique<BStringField>(category), 0);
 
   BRow* amtrow = add_row();
   amtrow->SetField(std::make_unique<BStringField>(""), 0);
@@ -259,67 +217,112 @@ void ReportWindow::compute_budget() {
   BRow* diffrow = add_row();
   diffrow->SetField(std::make_unique<BStringField>(""), 0);
 
-  const float stringwidth = BFont::Plain().StringWidth(stringitem->Text()) + 20;
-  maxwidths[0] = std::max(maxwidths[0], stringwidth);
-
-  // This flag is for getting the next value from the row only when we don't
-  // already have a value
-  bool have_row = false;
-  time_t transdate = 0;
-  Fixed transamount;
-  Fixed transtotal;
-
-  // This loop places values for a row into corresponding places in each grid
-  for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
-    const time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
-    const time_t subtotal_end =
-        timelist[static_cast<size_t>(subtotal_index) + 1];
-
-    Fixed budamount = budgetentry.amount;
-    const MapStatus mapstatus =
-        map_budget_to_subtotal(budamount, budgetentry.period, subtotal_mode_,
-                               subtotal_start, subtotal_end);
-
-    if (mapstatus == MapStatus::unchanged) {
-      continue;
-    }
-    if (mapstatus == MapStatus::bad_value) {
-      show_bug(
-          "Passed bad value to ReportWindow::BudgetReport:MapBudgetToSubtotal");
-      return;
-    }
-
-    if (!have_row) {
-      transdate = query.get_int64_field(0);
-      transamount.set_premultiplied(query.get_int64_field(1));
-      have_row = true;
-    }
-
-    if (transdate < subtotal_start) {
-      continue;
-    }
-
-    add_up_until(query, subtotal_end, transdate, transamount, transtotal);
-
-    std::cout << "Actual vs Budget for " << stringitem->Text() << ": ("
-              << transtotal.as_long() << ',' << budamount.as_long() << ")\n";
+  // Column 0 holds the category; the periods follow from column 1 on.
+  int32 field = 1;
+  for (const BudgetColumn& column : *columns) {
     // NewGUI port: BString's << of a float wrote two decimals
-    std::string string;
-
-    string = std::format("{:.2f}", budamount.absolute_value().as_float());
-    budrow->SetField(std::make_unique<BStringField>(string), i);
-
-    string = std::format("{:.2f}", transtotal.absolute_value().as_float());
-    amtrow->SetField(std::make_unique<BStringField>(string), i);
-
-    transamount = budamount.absolute_value() - transtotal.absolute_value();
-
-    string = std::format("{:.2f}", transamount.as_float());
-    diffrow->SetField(std::make_unique<BStringField>(string), i);
-
-  }  // end for-each-subtotal-period row loop
-  query.finalize();
+    if (column.budget.has_value()) {
+      budrow->SetField(
+          std::make_unique<BStringField>(std::format(
+              "{:.2f}", column.budget->absolute_value().as_float())),
+          field);
+    }
+    amtrow->SetField(std::make_unique<BStringField>(
+                         std::format("{:.2f}", column.actual.as_float())),
+                     field);
+    if (column.difference.has_value()) {
+      diffrow->SetField(std::make_unique<BStringField>(std::format(
+                            "{:.2f}", column.difference->as_float())),
+                        field);
+    }
+    field++;
+  }
   add_row();
+  return true;
+}
+
+std::vector<DatedAmount> ReportWindow::category_transactions(
+    const std::string& category) const {
+  // Construct and execute the query which finds all expense in the selected
+  // category
+  std::string command;
+  CppSQLite3Buffer buf_sql;
+  for (int32 i = 0; i < account_list_->CountItems(); i++) {
+    auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
+    if ((item == nullptr) || !item->IsSelected()) {
+      continue;
+    }
+
+    if (!command.empty()) {
+      command += " UNION ALL ";
+    }
+
+    const std::string account =
+        "account_" + std::to_string(item->account->get_id());
+
+    buf_sql.format(
+        "SELECT date,amount FROM %s WHERE category = %Q AND date >= %" PRId64
+        " AND date < %" PRId64,
+        account.c_str(), category.c_str(), static_cast<int64_t>(start_date_),
+        static_cast<int64_t>(end_date_));
+    command += buf_sql;
+  }
+
+  std::vector<DatedAmount> transactions;
+  // No account selected: there is nothing to query.
+  if (command.empty()) {
+    return transactions;
+  }
+  command += " ORDER BY date;";
+
+  CppSQLite3Query query =
+      database().db_query(command.c_str(), "ComputeBudget::Get amounts");
+  while (!query.eof()) {
+    transactions.push_back(
+        {.date = static_cast<time_t>(query.get_int64_field(0)),
+         .amount = Fixed(query.get_int64_field(1), true)});
+    query.next_row();
+  }
+  query.finalize();
+  return transactions;
+}
+
+std::optional<std::vector<BudgetColumn>> budget_columns(
+    const BudgetEntry& entry, Subtotal subtotal,
+    std::span<const time_t> boundaries,
+    std::span<const DatedAmount> transactions) {
+  std::vector<BudgetColumn> columns;
+  for (std::size_t i = 0; i + 1 < boundaries.size(); i++) {
+    const time_t start = boundaries[i];
+    const time_t end = boundaries[i + 1];
+
+    BudgetColumn column;
+    Fixed total;
+    for (const DatedAmount& transaction : transactions) {
+      if (transaction.date >= start && transaction.date < end) {
+        total += transaction.amount;
+      }
+    }
+    column.actual = total.absolute_value();
+
+    Fixed budget = entry.amount;
+    switch (
+        map_budget_to_subtotal(budget, entry.period, subtotal, start, end)) {
+      case MapStatus::bad_value: {
+        return std::nullopt;
+      }
+      case MapStatus::changed: {
+        column.budget = budget;
+        column.difference = budget.absolute_value() - column.actual;
+        break;
+      }
+      case MapStatus::unchanged: {
+        break;
+      }
+    }
+    columns.push_back(column);
+  }
+  return columns;
 }
 
 namespace {
@@ -338,7 +341,6 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
 
   // This is currently unsupported
   if (subtotal == Subtotal::week) {
-    show_bug("Weekly Subtotal period in MapBudgetToSubtotal");
     return MapStatus::bad_value;
   }
 
@@ -386,11 +388,11 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
         }
         case Subtotal::quarter: {
           // Budget = $/Month, Report = Quarterly
-          fixed *= 4;
+          fixed *= 3;
           break;
         }
         case Subtotal::year: {
-          // Budget = $/Month, Report = Quarterly
+          // Budget = $/Month, Report = Yearly
           fixed *= 12;
           break;
         }

@@ -24,13 +24,17 @@
 #include <ngui/Window.h>
 
 #include <ctime>
+#include <span>
 #include <string>
+#include <vector>
 
 namespace capitalbe_app {
 
 class StickyDrawButton;
 class DateBox;
 class ReportGrid;
+struct DatedAmount;
+class BudgetEntry;
 
 // This is ordered from smallest interval to largest for a reason. :^)
 // Note that if this is changed, you need to also change BudgetPeriod in
@@ -66,6 +70,14 @@ class ReportWindow : public ngui::BWindow, public Observer {
   void compute_net_worth();
   void compute_transactions();
   void compute_budget();
+  // The transactions of \a category in the selected accounts and the date
+  // range, by date.
+  [[nodiscard]] std::vector<DatedAmount> category_transactions(
+      const std::string& category) const;
+  // Adds the rows of \a category, budgeted as \a entry, for the columns that
+  // begin at \a boundaries. False for a subtotal the report does not support.
+  bool add_budget_rows(const std::string& category, const BudgetEntry& entry,
+                       std::span<const time_t> boundaries);
 
   // The SQL which sums up the income (or the expenses) of a category in the
   // period over the selected accounts.

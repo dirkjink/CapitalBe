@@ -143,9 +143,6 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   auto reportmenu = std::make_unique<BMenu>("Reports");
   reportmenu->SetLabelFromMarked(true);
 
-  // TODO(after-port): re-enable the budget report
-  //  reportmenu->AddItem(std::make_unique<BMenuItem>(B_TRANSLATE("Budget"),
-  //      std::make_unique<BMessage>(M_REPORT_BUDGET)));
   temp = std::string(B_TRANSLATE_CONTEXT("Income", "CommonTerms")) + " / " +
          B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
   reportmenu->AddItem(std::make_unique<BMenuItem>(
@@ -156,6 +153,10 @@ ReportWindow::ReportWindow(gfx::Rect frame)
   reportmenu->AddItem(std::make_unique<BMenuItem>(
       B_TRANSLATE("Transactions"),
       std::make_unique<BMessage>(m_report_transactions)));
+  reportmenu->AddItem(std::make_unique<BMenuItem>(
+      // The catalogs translate "Budget" in the main window's context.
+      B_TRANSLATE_CONTEXT("Budget", "MainWindow"),
+      std::make_unique<BMessage>(m_report_budget)));
   reportmenu->SetRadioMode(true);
   reportmenu->ItemAt(0L)->SetMarked(true);
 
