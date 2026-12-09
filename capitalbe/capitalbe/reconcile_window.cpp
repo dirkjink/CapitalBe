@@ -296,174 +296,33 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     return;
   }
 
-  int32 index = 0;
-  ReconcileItem* selection = nullptr;
-  std::string label;
-  std::string temp;
-
   switch (msg->what) {
     case m_previous_field: {
-      if (date_->TextView()->IsFocus()) {
-        reconcile_->MakeFocus(true);
-      } else if (opening_->TextView()->IsFocus()) {
-        date_->MakeFocus(true);
-      } else if (closing_->TextView()->IsFocus()) {
-        opening_->MakeFocus(true);
-      } else if (charges_->TextView()->IsFocus()) {
-        closing_->MakeFocus(true);
-      } else if (interest_->TextView()->IsFocus()) {
-        charges_->MakeFocus(true);
-      }
+      handle_previous_field();
       break;
     }
     case m_next_field: {
-      if (date_->TextView()->IsFocus()) {
-        opening_->MakeFocus(true);
-      } else if (opening_->TextView()->IsFocus()) {
-        closing_->MakeFocus(true);
-      } else if (closing_->TextView()->IsFocus()) {
-        charges_->MakeFocus(true);
-      } else if (charges_->TextView()->IsFocus()) {
-        interest_->MakeFocus(true);
-      } else if (interest_->TextView()->IsFocus()) {
-        deposit_list_->MakeFocus(true);
-      }
-
+      handle_next_field();
       break;
     }
     case m_reconcile: {
-      apply_charges_and_interest();
-
-      int32 i = 0;
-      ReconcileItem* item = nullptr;
-      for (i = 0; i < deposit_list_->CountItems(); i++) {
-        item = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(i));
-        if (item->is_reconciled()) {
-          item->sync_to_transaction();
-        }
-      }
-
-      for (i = 0; i < charge_list_->CountItems(); i++) {
-        item = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(i));
-        if (item->is_reconciled()) {
-          item->sync_to_transaction();
-        }
-      }
-
-      const BMessage notify;
-      account_->notify(watch_redraw | watch_account, &notify);
-      std::ignore = PostMessage(kQuitRequested);
+      handle_reconcile();
       break;
     }
     case m_reset: {
-      int32 i = 0;
-      ReconcileItem* item = nullptr;
-      for (i = 0; i < deposit_list_->CountItems(); i++) {
-        item = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(i));
-        if (item->is_reconciled()) {
-          item->revert_transaction();
-          deposit_list_->InvalidateItem(i);
-        }
-      }
-
-      for (i = 0; i < charge_list_->CountItems(); i++) {
-        item = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(i));
-        if (item->is_reconciled()) {
-          item->revert_transaction();
-          charge_list_->InvalidateItem(i);
-        }
-      }
+      handle_reset();
       break;
     }
     case m_toggle_deposit: {
-      index = deposit_list_->CurrentSelection();
-      selection = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(index));
-      if (selection != nullptr) {
-        if (selection->is_reconciled()) {
-          selection->set_reconciled(false);
-          deposit_total_ -= selection->get_transaction()->amount();
-          total_ -= selection->get_transaction()->amount();
-        } else {
-          selection->set_reconciled(true);
-          deposit_total_ += selection->get_transaction()->amount();
-          total_ += selection->get_transaction()->amount();
-        }
-        deposit_list_->InvalidateItem(index);
-
-        account_->get_locale().currency_to_string(deposit_total_, label);
-        temp = replace_first(B_TRANSLATE("Total deposits: %s"), "%s", label);
-        dep_label_->SetText(temp);
-
-        account_->get_locale().currency_to_string(total_ + difference_, label);
-        temp =
-            replace_first(B_TRANSLATE("Unreconciled total: %s"), "%s", label);
-        total_label_->SetText(temp);
-
-        if ((total_ + difference_) == 0) {
-          reconcile_->SetEnabled(true);
-        } else {
-          reconcile_->SetEnabled(false);
-        }
-      }
+      handle_toggle_deposit();
       break;
     }
     case m_toggle_charge: {
-      index = charge_list_->CurrentSelection();
-      selection = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(index));
-      if (selection != nullptr) {
-        if (selection->is_reconciled()) {
-          selection->set_reconciled(false);
-          charge_total_ += selection->get_transaction()->amount();
-          total_ -= selection->get_transaction()->amount();
-        } else {
-          selection->set_reconciled(true);
-          charge_total_ -= selection->get_transaction()->amount();
-          total_ += selection->get_transaction()->amount();
-        }
-        charge_list_->InvalidateItem(index);
-
-        account_->get_locale().currency_to_string(charge_total_, label);
-        temp = replace_first(B_TRANSLATE("Total charges: %s"), "%s", label);
-        charge_label_->SetText(temp);
-
-        account_->get_locale().currency_to_string(total_ + difference_, label);
-        temp =
-            replace_first(B_TRANSLATE("Unreconciled total: %s"), "%s", label);
-        total_label_->SetText(temp);
-
-        if ((total_ + difference_) == 0) {
-          reconcile_->SetEnabled(true);
-        } else {
-          reconcile_->SetEnabled(false);
-        }
-      }
+      handle_toggle_charge();
       break;
     }
     case m_set_balances: {
-      Fixed fixed;
-      Fixed fixed2;
-      if (current_locale().string_to_currency(
-              std::string(opening_->Text()).c_str(), fixed) != Status::ok ||
-          current_locale().string_to_currency(
-              std::string(closing_->Text()).c_str(), fixed2) != Status::ok) {
-        break;
-      }
-
-      difference_ = fixed - fixed2;
-
-      current_locale().currency_to_string(total_ + difference_, label);
-      label.insert(0, " ");
-      label.insert(0, "Unreconciled total:");
-      total_label_->SetText(label);
-
-      if ((total_ + difference_) == 0) {
-        reconcile_->SetEnabled(true);
-      } else {
-        reconcile_->SetEnabled(false);
-      }
-
-      opening_->validate(true);
-      closing_->validate(true);
+      handle_set_balances();
       break;
     }
     case m_format_amount: {
@@ -481,6 +340,172 @@ void ReconcileWindow::MessageReceived(BMessage* msg) {
     default:
       BWindow::MessageReceived(msg);
   }
+}
+
+void ReconcileWindow::handle_previous_field() {
+  if (date_->TextView()->IsFocus()) {
+    reconcile_->MakeFocus(true);
+  } else if (opening_->TextView()->IsFocus()) {
+    date_->MakeFocus(true);
+  } else if (closing_->TextView()->IsFocus()) {
+    opening_->MakeFocus(true);
+  } else if (charges_->TextView()->IsFocus()) {
+    closing_->MakeFocus(true);
+  } else if (interest_->TextView()->IsFocus()) {
+    charges_->MakeFocus(true);
+  }
+}
+
+void ReconcileWindow::handle_next_field() {
+  if (date_->TextView()->IsFocus()) {
+    opening_->MakeFocus(true);
+  } else if (opening_->TextView()->IsFocus()) {
+    closing_->MakeFocus(true);
+  } else if (closing_->TextView()->IsFocus()) {
+    charges_->MakeFocus(true);
+  } else if (charges_->TextView()->IsFocus()) {
+    interest_->MakeFocus(true);
+  } else if (interest_->TextView()->IsFocus()) {
+    deposit_list_->MakeFocus(true);
+  }
+}
+
+void ReconcileWindow::handle_reconcile() {
+  apply_charges_and_interest();
+
+  int32 i = 0;
+  ReconcileItem* item = nullptr;
+  for (i = 0; i < deposit_list_->CountItems(); i++) {
+    item = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(i));
+    if (item->is_reconciled()) {
+      item->sync_to_transaction();
+    }
+  }
+
+  for (i = 0; i < charge_list_->CountItems(); i++) {
+    item = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(i));
+    if (item->is_reconciled()) {
+      item->sync_to_transaction();
+    }
+  }
+
+  const BMessage notify;
+  account_->notify(watch_redraw | watch_account, &notify);
+  std::ignore = PostMessage(kQuitRequested);
+}
+
+void ReconcileWindow::handle_reset() {
+  int32 i = 0;
+  ReconcileItem* item = nullptr;
+  for (i = 0; i < deposit_list_->CountItems(); i++) {
+    item = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(i));
+    if (item->is_reconciled()) {
+      item->revert_transaction();
+      deposit_list_->InvalidateItem(i);
+    }
+  }
+
+  for (i = 0; i < charge_list_->CountItems(); i++) {
+    item = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(i));
+    if (item->is_reconciled()) {
+      item->revert_transaction();
+      charge_list_->InvalidateItem(i);
+    }
+  }
+}
+
+void ReconcileWindow::handle_toggle_deposit() {
+  const int32 index = deposit_list_->CurrentSelection();
+  auto* selection = dynamic_cast<ReconcileItem*>(deposit_list_->ItemAt(index));
+  if (selection != nullptr) {
+    if (selection->is_reconciled()) {
+      selection->set_reconciled(false);
+      deposit_total_ -= selection->get_transaction()->amount();
+      total_ -= selection->get_transaction()->amount();
+    } else {
+      selection->set_reconciled(true);
+      deposit_total_ += selection->get_transaction()->amount();
+      total_ += selection->get_transaction()->amount();
+    }
+    deposit_list_->InvalidateItem(index);
+
+    std::string label;
+    account_->get_locale().currency_to_string(deposit_total_, label);
+    std::string temp =
+        replace_first(B_TRANSLATE("Total deposits: %s"), "%s", label);
+    dep_label_->SetText(temp);
+
+    account_->get_locale().currency_to_string(total_ + difference_, label);
+    temp = replace_first(B_TRANSLATE("Unreconciled total: %s"), "%s", label);
+    total_label_->SetText(temp);
+
+    if ((total_ + difference_) == 0) {
+      reconcile_->SetEnabled(true);
+    } else {
+      reconcile_->SetEnabled(false);
+    }
+  }
+}
+
+void ReconcileWindow::handle_toggle_charge() {
+  const int32 index = charge_list_->CurrentSelection();
+  auto* selection = dynamic_cast<ReconcileItem*>(charge_list_->ItemAt(index));
+  if (selection != nullptr) {
+    if (selection->is_reconciled()) {
+      selection->set_reconciled(false);
+      charge_total_ += selection->get_transaction()->amount();
+      total_ -= selection->get_transaction()->amount();
+    } else {
+      selection->set_reconciled(true);
+      charge_total_ -= selection->get_transaction()->amount();
+      total_ += selection->get_transaction()->amount();
+    }
+    charge_list_->InvalidateItem(index);
+
+    std::string label;
+    account_->get_locale().currency_to_string(charge_total_, label);
+    std::string temp =
+        replace_first(B_TRANSLATE("Total charges: %s"), "%s", label);
+    charge_label_->SetText(temp);
+
+    account_->get_locale().currency_to_string(total_ + difference_, label);
+    temp = replace_first(B_TRANSLATE("Unreconciled total: %s"), "%s", label);
+    total_label_->SetText(temp);
+
+    if ((total_ + difference_) == 0) {
+      reconcile_->SetEnabled(true);
+    } else {
+      reconcile_->SetEnabled(false);
+    }
+  }
+}
+
+void ReconcileWindow::handle_set_balances() {
+  Fixed fixed;
+  Fixed fixed2;
+  if (current_locale().string_to_currency(std::string(opening_->Text()).c_str(),
+                                          fixed) != Status::ok ||
+      current_locale().string_to_currency(std::string(closing_->Text()).c_str(),
+                                          fixed2) != Status::ok) {
+    return;
+  }
+
+  difference_ = fixed - fixed2;
+
+  std::string label;
+  current_locale().currency_to_string(total_ + difference_, label);
+  label.insert(0, " ");
+  label.insert(0, "Unreconciled total:");
+  total_label_->SetText(label);
+
+  if ((total_ + difference_) == 0) {
+    reconcile_->SetEnabled(true);
+  } else {
+    reconcile_->SetEnabled(false);
+  }
+
+  opening_->validate(true);
+  closing_->validate(true);
 }
 
 void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
@@ -511,49 +536,57 @@ void ReconcileWindow::handle_notify(const uint64& value, const BMessage* msg) {
     }
   } else if ((value & watch_transaction) != 0U) {
     if ((value & watch_delete) != 0U) {
-      if (auto found_id = msg->FindInt32("id"); found_id.has_value()) {
-        const auto id = static_cast<uint32>(*found_id);
-        ReconcileItem* deleteditem = nullptr;
-        BListView* itemlist = nullptr;
-
-        deleteditem = find_item_for_id(deposit_list_, id);
-        if (deleteditem != nullptr) {
-          itemlist = deposit_list_;
-        } else {
-          deleteditem = find_item_for_id(charge_list_, id);
-          if (deleteditem != nullptr) {
-            itemlist = charge_list_;
-          } else {
-            show_bug("No list for ID in ReconcileWindow::HandleNotify");
-            return;
-          }
-        }
-
-        // the list gives the item back; dropping it deletes it
-        std::ignore = itemlist->RemoveItem(deleteditem);
-      }
+      transaction_deleted(msg);
     } else if ((value & watch_create) != 0U) {
-      auto accountid = msg->FindInt32("accountid");
-      if (!accountid.has_value() ||
-          static_cast<uint32>(*accountid) != account_->get_id()) {
+      transaction_created(msg);
+    }
+  }
+}
+
+void ReconcileWindow::transaction_deleted(const BMessage* msg) {
+  if (auto found_id = msg->FindInt32("id"); found_id.has_value()) {
+    const auto id = static_cast<uint32>(*found_id);
+    ReconcileItem* deleteditem = nullptr;
+    BListView* itemlist = nullptr;
+
+    deleteditem = find_item_for_id(deposit_list_, id);
+    if (deleteditem != nullptr) {
+      itemlist = deposit_list_;
+    } else {
+      deleteditem = find_item_for_id(charge_list_, id);
+      if (deleteditem != nullptr) {
+        itemlist = charge_list_;
+      } else {
+        show_bug("No list for ID in ReconcileWindow::HandleNotify");
         return;
       }
+    }
 
-      // NewGUI port: the notification carries the transaction's ID (was
-      // a pointer to it in "item")
-      TransactionData data;
-      if (auto id = msg->FindInt32("id");
-          id.has_value() &&
-          database().get_transaction(static_cast<uint32>(*id),
-                                     static_cast<uint32>(*accountid), data)) {
-        auto newitem = std::make_unique<ReconcileItem>(data);
+    // the list gives the item back; dropping it deletes it
+    std::ignore = itemlist->RemoveItem(deleteditem);
+  }
+}
 
-        if (data.type().type_code() == TransactionTypeCode::dep) {
-          insert_transaction_item(deposit_list_, std::move(newitem));
-        } else {
-          insert_transaction_item(charge_list_, std::move(newitem));
-        }
-      }
+void ReconcileWindow::transaction_created(const BMessage* msg) {
+  auto accountid = msg->FindInt32("accountid");
+  if (!accountid.has_value() ||
+      static_cast<uint32>(*accountid) != account_->get_id()) {
+    return;
+  }
+
+  // NewGUI port: the notification carries the transaction's ID (was
+  // a pointer to it in "item")
+  TransactionData data;
+  if (auto id = msg->FindInt32("id");
+      id.has_value() &&
+      database().get_transaction(static_cast<uint32>(*id),
+                                 static_cast<uint32>(*accountid), data)) {
+    auto newitem = std::make_unique<ReconcileItem>(data);
+
+    if (data.type().type_code() == TransactionTypeCode::dep) {
+      insert_transaction_item(deposit_list_, std::move(newitem));
+    } else {
+      insert_transaction_item(charge_list_, std::move(newitem));
     }
   }
 }

@@ -78,6 +78,22 @@ class SplitView : public ngui::BView, public Observer {
 
  private:
   friend SplitViewFilter;
+  void handle_category_autocomplete(const ngui::BMessage* msg);
+  void handle_enter_transaction();
+  void handle_previous_field();
+  bool focus_previous_from_entry();
+  bool focus_previous_from_split();
+  void handle_next_field();
+  bool focus_next_from_entry();
+  bool focus_next_from_split();
+  void handle_add_split();
+  void handle_remove_split();
+  void handle_select_split();
+  void handle_split_category_changed();
+  void handle_split_amount_changed();
+  void handle_split_memo_changed();
+  void handle_next_split();
+  void handle_previous_split();
   bool validate_all_fields();
   //  bool ValidateDateField();
   //  bool ValidateAmountField();

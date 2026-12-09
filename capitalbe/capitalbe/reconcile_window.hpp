@@ -50,6 +50,15 @@ class ReconcileWindow : public ngui::BWindow, public Observer {
  private:
   friend void add_reconcile_items(const TransactionData& data, void* ptr);
 
+  void handle_previous_field();
+  void handle_next_field();
+  void handle_reconcile();
+  void handle_reset();
+  void handle_toggle_deposit();
+  void handle_toggle_charge();
+  void handle_set_balances();
+  void transaction_deleted(const ngui::BMessage* msg);
+  void transaction_created(const ngui::BMessage* msg);
   void apply_charges_and_interest();
   bool auto_reconcile();
   static ReconcileItem* find_item_for_id(ngui::BListView* target,

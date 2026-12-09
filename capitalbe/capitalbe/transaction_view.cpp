@@ -57,6 +57,42 @@ namespace capitalbe_app {
 // headers lack (its sources use the value of the "buttons" field, 2)
 static constexpr int32 secondary_mouse_button = 2;
 
+namespace {
+
+// Reads the fields the splits of a transaction share from the query's
+// current row
+void read_transaction_fields(CppSQLite3Query& query, TransactionData& data,
+                             uint32 id, Account* acc) {
+  data.set_id(id);
+  data.set_date(query.get_int64_field(2));
+  data.set_type(query.get_string_field(3));
+  data.set_payee(query.get_string_field(4));
+  data.set_account(acc);
+}
+
+// Adds the split in the query's current row to the transaction and takes
+// over its status
+void read_split(CppSQLite3Query& query, TransactionData& data) {
+  Fixed f;
+  f.set_premultiplied(query.get_int64_field(5));
+  data.add_category(query.get_string_field(6), f, true);
+
+  if (!query.field_is_null(7)) {
+    data.set_memo_at(data.count_categories() - 1, query.get_string_field(7));
+  }
+
+  const std::string status = query.get_string_field(8);
+  if (i_compare(status, "Reconciled") == 0) {
+    data.set_status(TransactionStatus::reconciled);
+  } else if (i_compare(status, "Cleared") == 0) {
+    data.set_status(TransactionStatus::cleared);
+  } else {
+    data.set_status(TransactionStatus::open);
+  }
+}
+
+}  // namespace
+
 TransactionView::TransactionView()
     : BView("transactionview", BViewFlag::WillDraw | BViewFlag::FrameEvents) {
   init_transaction_item_layout(this);
@@ -130,28 +166,8 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
     TransactionData data;
 
     currentid = static_cast<uint32>(query.get_int_field(1));
-    data.set_id(currentid);
-    data.set_date(query.get_int64_field(2));
-    data.set_type(query.get_string_field(3));
-    data.set_payee(query.get_string_field(4));
-    data.set_account(acc);
-
-    Fixed f;
-    f.set_premultiplied(query.get_int64_field(5));
-    data.add_category(query.get_string_field(6), f, true);
-
-    if (!query.field_is_null(7)) {
-      data.set_memo_at(data.count_categories() - 1, query.get_string_field(7));
-    }
-
-    std::string status = query.get_string_field(8);
-    if (i_compare(status, "Reconciled") == 0) {
-      data.set_status(TransactionStatus::reconciled);
-    } else if (i_compare(status, "Cleared") == 0) {
-      data.set_status(TransactionStatus::cleared);
-    } else {
-      data.set_status(TransactionStatus::open);
-    }
+    read_transaction_fields(query, data, currentid, acc);
+    read_split(query, data);
 
     query.next_row();
 
@@ -167,29 +183,10 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
         data.make_empty();
 
         currentid = newid;
-        data.set_id(currentid);
-        data.set_date(query.get_int64_field(2));
-        data.set_type(query.get_string_field(3));
-        data.set_payee(query.get_string_field(4));
-        data.set_account(acc);
+        read_transaction_fields(query, data, currentid, acc);
       }
 
-      f.set_premultiplied(query.get_int64_field(5));
-      data.add_category(query.get_string_field(6), f, true);
-
-      if (!query.field_is_null(7)) {
-        data.set_memo_at(data.count_categories() - 1,
-                         query.get_string_field(7));
-      }
-
-      status = query.get_string_field(8);
-      if (i_compare(status, "Reconciled") == 0) {
-        data.set_status(TransactionStatus::reconciled);
-      } else if (i_compare(status, "Cleared") == 0) {
-        data.set_status(TransactionStatus::cleared);
-      } else {
-        data.set_status(TransactionStatus::open);
-      }
+      read_split(query, data);
 
       query.next_row();
     }
@@ -302,87 +299,9 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
   }
 
   if ((value & watch_transaction) != 0U) {
-    uint32 accountid = 0;
-    if (auto id = msg->FindInt32("accountid"); id.has_value()) {
-      accountid = static_cast<uint32>(*id);
-    } else {
-      return;
-    }
-
-    if (database().current_account() != nullptr &&
-        accountid == database().current_account()->get_id()) {
-      // NewGUI port: the notifications carry the transaction's ID
-      // instead of a pointer to its data, which is read here
-      uint32 id = 0;
-      if (auto found = msg->FindInt32("id"); found.has_value()) {
-        id = static_cast<uint32>(*found);
-      } else {
-        return;
-      }
-
-      if ((value & watch_create) != 0U) {
-        TransactionData trans;
-        if (!database().get_transaction(id, accountid, trans)) {
-          return;
-        }
-
-        // set_account() may have read it already since it was created
-        const int32 index = find_item_for_id(id);
-        if (index >= 0) {
-          (dynamic_cast<TransactionItem*>(list_view_->ItemAt(index)))
-              ->set_data(trans);
-          list_view_->InvalidateItem(index);
-          return;
-        }
-
-        TransactionItem* item = add_transaction(trans);
-        list_view_->Select(list_view_->IndexOf(item));
-        list_view_->ScrollToSelection();
-      } else if ((value & watch_delete) != 0U) {
-        const int32 index = find_item_for_id(id);
-        if (index < 0) {
-          return;
-        }
-
-        delete_transaction(index);
-      } else if ((value & watch_change) != 0U) {
-        TransactionData data;
-        if (database().get_transaction(id, accountid, data)) {
-          const int32 index = find_item_for_id(data.get_id());
-          auto* item =
-              dynamic_cast<TransactionItem*>(list_view_->ItemAt(index));
-          if (item != nullptr) {
-            item->set_data(data);
-            list_view_->InvalidateItem(index);
-          }
-        }
-      }
-        /*          else
-                    if(value & WATCH_SELECT)
-                    {
-                        fListView->Select(index);
-                        fListView->ScrollToSelection();
-                    }
-        */      }
+    handle_transaction_notify(value, msg);
   } else if ((value & watch_account) != 0U) {
-    if ((value & watch_redraw) != 0U) {
-      list_view_->Invalidate();
-    }
-
-    if (msg == nullptr || !msg->HasPointer("item")) {
-      return;
-    }
-    auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
-
-    if ((value & watch_select) != 0U) {
-      set_account(database().current_account());
-    } else if ((value & watch_create) != 0U) {
-      acc->add_observer(this);
-    } else if ((value & (watch_change | watch_locale)) != 0U) {
-      if (acc == database().current_account()) {
-        list_view_->Invalidate();
-      }
-    }
+    handle_account_notify(value, msg);
   } else if ((value & (watch_change | watch_locale)) != 0U) {
     // this case handles updates to the default locale
     // when the default locale is updated
@@ -391,6 +310,106 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
       if (locale == &default_locale()) {
         list_view_->Invalidate();
       }
+    }
+  }
+}
+
+void TransactionView::handle_transaction_notify(const uint64& value,
+                                                const BMessage* msg) {
+  uint32 accountid = 0;
+  if (auto id = msg->FindInt32("accountid"); id.has_value()) {
+    accountid = static_cast<uint32>(*id);
+  } else {
+    return;
+  }
+
+  if (database().current_account() != nullptr &&
+      accountid == database().current_account()->get_id()) {
+    // NewGUI port: the notifications carry the transaction's ID
+    // instead of a pointer to its data, which is read here
+    uint32 id = 0;
+    if (auto found = msg->FindInt32("id"); found.has_value()) {
+      id = static_cast<uint32>(*found);
+    } else {
+      return;
+    }
+
+    if ((value & watch_create) != 0U) {
+      transaction_created(id, accountid);
+    } else if ((value & watch_delete) != 0U) {
+      transaction_deleted(id);
+    } else if ((value & watch_change) != 0U) {
+      transaction_changed(id, accountid);
+    }
+    /*          else
+                if(value & WATCH_SELECT)
+                {
+                    fListView->Select(index);
+                    fListView->ScrollToSelection();
+                }
+    */
+  }
+}
+
+void TransactionView::transaction_created(uint32 id, uint32 accountid) {
+  TransactionData trans;
+  if (!database().get_transaction(id, accountid, trans)) {
+    return;
+  }
+
+  // set_account() may have read it already since it was created
+  const int32 index = find_item_for_id(id);
+  if (index >= 0) {
+    (dynamic_cast<TransactionItem*>(list_view_->ItemAt(index)))
+        ->set_data(trans);
+    list_view_->InvalidateItem(index);
+    return;
+  }
+
+  TransactionItem* item = add_transaction(trans);
+  list_view_->Select(list_view_->IndexOf(item));
+  list_view_->ScrollToSelection();
+}
+
+void TransactionView::transaction_deleted(uint32 id) {
+  const int32 index = find_item_for_id(id);
+  if (index < 0) {
+    return;
+  }
+
+  delete_transaction(index);
+}
+
+void TransactionView::transaction_changed(uint32 id, uint32 accountid) {
+  TransactionData data;
+  if (database().get_transaction(id, accountid, data)) {
+    const int32 index = find_item_for_id(data.get_id());
+    auto* item = dynamic_cast<TransactionItem*>(list_view_->ItemAt(index));
+    if (item != nullptr) {
+      item->set_data(data);
+      list_view_->InvalidateItem(index);
+    }
+  }
+}
+
+void TransactionView::handle_account_notify(const uint64& value,
+                                            const BMessage* msg) {
+  if ((value & watch_redraw) != 0U) {
+    list_view_->Invalidate();
+  }
+
+  if (msg == nullptr || !msg->HasPointer("item")) {
+    return;
+  }
+  auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
+
+  if ((value & watch_select) != 0U) {
+    set_account(database().current_account());
+  } else if ((value & watch_create) != 0U) {
+    acc->add_observer(this);
+  } else if ((value & (watch_change | watch_locale)) != 0U) {
+    if (acc == database().current_account()) {
+      list_view_->Invalidate();
     }
   }
 }
@@ -670,7 +689,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     payee = "%" + payee + "%";
     sql_buf.format("%Q", payee.c_str());  // Make sure the string is escaped
     command += std::string(" WHERE LOWER(payee) LIKE LOWER(") +
-               (const char*)sql_buf + ")";
+               static_cast<const char*>(sql_buf) + ")";
     has_conditions = true;
   }
 
@@ -681,7 +700,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     sql_buf.format("%Q",
                    category.c_str());  // Make sure the string is escaped
     command += std::string(" LOWER(category) LIKE LOWER(") +
-               (const char*)sql_buf + ")";
+               static_cast<const char*>(sql_buf) + ")";
     has_conditions = true;
   }
 
@@ -690,8 +709,8 @@ std::string TransactionView::generate_query_command(int32 account_id,
     command += (!has_conditions ? " WHERE " : " AND ");
     memo = "%" + memo + "%";
     sql_buf.format("%Q", memo.c_str());  // Make sure the string is escaped
-    command +=
-        std::string(" LOWER(memo) LIKE LOWER(") + (const char*)sql_buf + ")";
+    command += std::string(" LOWER(memo) LIKE LOWER(") +
+               static_cast<const char*>(sql_buf) + ")";
     has_conditions = true;
   }
 

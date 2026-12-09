@@ -236,59 +236,7 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_edit_account_settings: {
-      update_states();
-      if (!ok_->IsEnabled()) {
-        break;
-      }
-
-      Locale custom_locale;
-      pref_view_->get_settings(custom_locale);
-
-      const std::string name(account_name_->Text());
-      if (account_ == nullptr) {
-        database().add_account(
-            name.c_str(), AccountType::bank, "Open",
-            use_default_->Value() == kControlOn ? nullptr : &custom_locale);
-        account_ = database().account_by_name(name.c_str());
-      } else {
-        if (name != account_->name()) {
-          database().rename_account(account_, name.c_str());
-        }
-
-        if (use_default_->Value() != kControlOn) {
-          account_->use_default_locale(false);
-          account_->set_locale(custom_locale);
-        } else {
-          account_->use_default_locale(true);
-        }
-      }
-
-      // Opening balance date and amount not empty, create opening transaction.
-      if (!opening_amount_->Text().empty() && !opening_date_->Text().empty()) {
-        const char* type =
-            negative_button_->Value() == kControlOff ? "DEP" : "ATM";
-        opening_transaction_.set(
-            account_, std::string(opening_date_->Text()).c_str(), type, nullptr,
-            std::string(opening_amount_->Text()).c_str(),
-            B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms"), nullptr,
-            opening_transaction_.status());
-        try {
-          if (opening_transaction_exists_) {
-            database().remove_transaction(opening_transaction_.get_id());
-          }
-
-          database().add_transaction(opening_transaction_);
-        } catch (CppSQLite3Exception& e) {
-          // NewGUI port: not the message, which may quote the
-          // opening transaction (see reportable_error())
-          const std::string msg =
-              "Database Exception in AccountSettingsWindow: " +
-              reportable_error(e) + "\n";
-          show_bug(msg.c_str());
-        }
-      }
-
-      std::ignore = PostMessage(kQuitRequested);
+      handle_edit_account_settings();
       break;
     }
     case m_toggle_use_default: {
@@ -321,6 +269,65 @@ void AccountSettingsWindow::MessageReceived(BMessage* msg) {
   }
 }
 
+void AccountSettingsWindow::handle_edit_account_settings() {
+  update_states();
+  if (!ok_->IsEnabled()) {
+    return;
+  }
+
+  Locale custom_locale;
+  pref_view_->get_settings(custom_locale);
+
+  const std::string name(account_name_->Text());
+  if (account_ == nullptr) {
+    database().add_account(
+        name.c_str(), AccountType::bank, "Open",
+        use_default_->Value() == kControlOn ? nullptr : &custom_locale);
+    account_ = database().account_by_name(name.c_str());
+  } else {
+    if (name != account_->name()) {
+      database().rename_account(account_, name.c_str());
+    }
+
+    if (use_default_->Value() != kControlOn) {
+      account_->use_default_locale(false);
+      account_->set_locale(custom_locale);
+    } else {
+      account_->use_default_locale(true);
+    }
+  }
+
+  // Opening balance date and amount not empty, create opening transaction.
+  if (!opening_amount_->Text().empty() && !opening_date_->Text().empty()) {
+    save_opening_transaction();
+  }
+
+  std::ignore = PostMessage(kQuitRequested);
+}
+
+void AccountSettingsWindow::save_opening_transaction() {
+  const char* type = negative_button_->Value() == kControlOff ? "DEP" : "ATM";
+  opening_transaction_.set(
+      account_, std::string(opening_date_->Text()).c_str(), type, nullptr,
+      std::string(opening_amount_->Text()).c_str(),
+      B_TRANSLATE_CONTEXT("Opening balance", "CommonTerms"), nullptr,
+      opening_transaction_.status());
+  try {
+    if (opening_transaction_exists_) {
+      database().remove_transaction(opening_transaction_.get_id());
+    }
+
+    database().add_transaction(opening_transaction_);
+  } catch (CppSQLite3Exception& e) {
+    // NewGUI port: not the message, which may quote the
+    // opening transaction (see reportable_error())
+    const std::string msg =
+        "Database Exception in AccountSettingsWindow: " + reportable_error(e) +
+        "\n";
+    show_bug(msg.c_str());
+  }
+}
+
 bool AccountSettingsWindow::get_opening_transaction() {
   std::string command;
   std::string category;
@@ -331,8 +338,8 @@ bool AccountSettingsWindow::get_opening_transaction() {
   sql_buf.format("%Q", category.c_str());  // Make sure the string is escaped
 
   command = "SELECT * FROM account_" + std::to_string(account_->get_id()) +
-            " WHERE" + " LOWER(category) LIKE LOWER(" + (const char*)sql_buf +
-            ")" + " ORDER BY date, payee;";
+            " WHERE" + " LOWER(category) LIKE LOWER(" +
+            static_cast<const char*>(sql_buf) + ")" + " ORDER BY date, payee;";
 
   CppSQLite3Query query =
       database().db_query(command.c_str(), "Find opening transaction");

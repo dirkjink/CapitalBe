@@ -30,6 +30,7 @@ namespace capitalbe_app {
 
 class StickyDrawButton;
 class DateBox;
+class ReportGrid;
 
 // This is ordered from smallest interval to largest for a reason. :^)
 // Note that if this is changed, you need to also change BudgetPeriod in
@@ -65,6 +66,21 @@ class ReportWindow : public ngui::BWindow, public Observer {
   void compute_net_worth();
   void compute_transactions();
   void compute_budget();
+
+  // The SQL which sums up the income (or the expenses) of a category in the
+  // period over the selected accounts.
+  [[nodiscard]] std::string cash_flow_query(const std::string& category,
+                                            time_t subtotal_start,
+                                            time_t subtotal_end,
+                                            bool income) const;
+  // The rows of the cash flow report for the categories of a grid.
+  void add_cash_flow_rows(ReportGrid& grid, int32 timecount);
+
+  void add_transaction_columns();
+  // The SQL which finds the transactions in the selected accounts and
+  // categories in the period.
+  [[nodiscard]] std::string transaction_query(time_t subtotal_start,
+                                              time_t subtotal_end) const;
 
   void calc_category_string();
 

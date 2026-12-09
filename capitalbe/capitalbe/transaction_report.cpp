@@ -39,40 +39,73 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-void ReportWindow::compute_transactions() {
-  // Total of all accounts
-  // Calculate the number of columns and the starting date for each one
+namespace {
+
+// The starting date of each column and, last, the end date.
+std::vector<time_t> column_dates(time_t start_date, time_t end_date,
+                                 Subtotal subtotal_mode) {
   std::vector<time_t> timelist;
 
-  if (subtotal_mode_ == Subtotal::none) {
-    timelist.push_back(start_date_);
-    timelist.push_back(end_date_);
-  } else {
-    for (time_t t = start_date_; t < end_date_;) {
-      timelist.push_back(t);
-
-      switch (subtotal_mode_) {
-        case Subtotal::month: {
-          t = increment_date_by_month(t);
-          break;
-        }
-        case Subtotal::quarter: {
-          t = increment_date_by_quarter(t);
-          break;
-        }
-        case Subtotal::year: {
-          t = increment_date_by_year(t);
-          break;
-        }
-        default: {
-          t = end_date_;
-          break;
-        }
-      }
-    }
-    timelist.push_back(end_date_);
+  if (subtotal_mode == Subtotal::none) {
+    timelist.push_back(start_date);
+    timelist.push_back(end_date);
+    return timelist;
   }
 
+  for (time_t t = start_date; t < end_date;) {
+    timelist.push_back(t);
+
+    switch (subtotal_mode) {
+      case Subtotal::month: {
+        t = increment_date_by_month(t);
+        break;
+      }
+      case Subtotal::quarter: {
+        t = increment_date_by_quarter(t);
+        break;
+      }
+      case Subtotal::year: {
+        t = increment_date_by_year(t);
+        break;
+      }
+      default: {
+        t = end_date;
+        break;
+      }
+    }
+  }
+  timelist.push_back(end_date);
+  return timelist;
+}
+
+// The widest text of a column, measured by its number of characters.
+struct WidestText {
+  int32 chars;
+  float width;
+
+  void measure(const BColumnListView& grid, const std::string& text) {
+    if (count_chars(text) > chars) {
+      chars = count_chars(text);
+      width = grid.StringWidth(text);
+    }
+  }
+};
+
+// The displayed name of a transaction type.
+std::string type_name(std::string type) {
+  if (type == "ATM") {
+    type = B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
+  } else if (type == "DEP") {
+    type = B_TRANSLATE_CONTEXT("Income", "CommonTerms");
+  } else if (type == "XFER") {
+    type = B_TRANSLATE_CONTEXT("Transfer", "CommonTerms");
+  }
+  return type;
+}
+
+}  // namespace
+
+void ReportWindow::add_transaction_columns() {
   grid_view_->AddColumn(
       std::make_unique<BStringColumn>(
           "", grid_view_->StringWidth(B_TRANSLATE("Transactions")) + 20, 10,
@@ -111,6 +144,42 @@ void ReportWindow::compute_transactions() {
                             B_TRANSLATE_CONTEXT("Memo", "CommonTerms"), 75, 10,
                             300, TruncationMode::End),
                         6);
+}
+
+std::string ReportWindow::transaction_query(time_t subtotal_start,
+                                            time_t subtotal_end) const {
+  std::string command;
+
+  int32 accountcount = 0;
+  for (int32 i = 0; i < account_list_->CountItems(); i++) {
+    auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
+    if ((item == nullptr) || !item->IsSelected()) {
+      continue;
+    }
+
+    if (accountcount > 0) {
+      command += " union all ";
+    }
+
+    command +=
+        "SELECT date,type,payee,amount,category,memo,transid FROM account_" +
+        std::to_string(item->account->get_id()) + " WHERE category IN (" +
+        category_string_ + ") AND date >= " + std::to_string(subtotal_start) +
+        " AND date < " + std::to_string(subtotal_end);
+
+    accountcount++;
+  }
+  command += " ORDER BY date,transid;";
+  return command;
+}
+
+void ReportWindow::compute_transactions() {
+  // Total of all accounts
+  // Calculate the number of columns and the starting date for each one
+  const std::vector<time_t> timelist =
+      column_dates(start_date_, end_date_, subtotal_mode_);
+
+  add_transaction_columns();
 
   add_row();
   BRow* titlerow = add_row();
@@ -118,16 +187,18 @@ void ReportWindow::compute_transactions() {
       std::make_unique<BStringField>(B_TRANSLATE("Transactions")), 0);
   add_row();
 
-  int32 payeechars = count_chars(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-  int32 memochars = count_chars(B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  int32 categorychars =
-      count_chars(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
-  float maxpayee =
-      grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"));
-  float maxmemo =
-      grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Memo", "CommonTerms"));
-  float maxcategory =
-      grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Category", "CommonTerms"));
+  WidestText payee{
+      .chars = count_chars(B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
+      .width =
+          grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"))};
+  WidestText memo{
+      .chars = count_chars(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
+      .width =
+          grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Memo", "CommonTerms"))};
+  WidestText category{
+      .chars = count_chars(B_TRANSLATE_CONTEXT("Category", "CommonTerms")),
+      .width = grid_view_->StringWidth(
+          B_TRANSLATE_CONTEXT("Category", "CommonTerms"))};
 
   const int32 count = static_cast<int32>(timelist.size()) - 1;
   for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
@@ -148,28 +219,7 @@ void ReportWindow::compute_transactions() {
 
     add_row();
 
-    std::string command;
-
-    int32 accountcount = 0;
-    for (int32 i = 0; i < account_list_->CountItems(); i++) {
-      auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
-      if ((item == nullptr) || !item->IsSelected()) {
-        continue;
-      }
-
-      if (accountcount > 0) {
-        command += " union all ";
-      }
-
-      command +=
-          "SELECT date,type,payee,amount,category,memo,transid FROM account_" +
-          std::to_string(item->account->get_id()) + " WHERE category IN (" +
-          category_string_ + ") AND date >= " + std::to_string(subtotal_start) +
-          " AND date < " + std::to_string(subtotal_end);
-
-      accountcount++;
-    }
-    command += " ORDER BY date,transid;";
+    const std::string command = transaction_query(subtotal_start, subtotal_end);
     CppSQLite3Query query = database().db_query(
         command.c_str(), "ReportWindow::ComputeTransactions()");
 
@@ -190,22 +240,13 @@ void ReportWindow::compute_transactions() {
         row->SetField(std::make_unique<BStringField>(tempstr), 1);
 
         // type
-        std::string type(query.get_string_field(1));
-        if (type == "ATM") {
-          type = B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
-        } else if (type == "DEP") {
-          type = B_TRANSLATE_CONTEXT("Income", "CommonTerms");
-        } else if (type == "XFER") {
-          type = B_TRANSLATE_CONTEXT("Transfer", "CommonTerms");
-        }
-        row->SetField(std::make_unique<BStringField>(type), 2);
+        row->SetField(std::make_unique<BStringField>(
+                          type_name(query.get_string_field(1))),
+                      2);
 
         // payee
         tempstr = query.get_string_field(2);
-        if (count_chars(tempstr) > payeechars) {
-          payeechars = count_chars(tempstr);
-          maxpayee = grid_view_->StringWidth(tempstr);
-        }
+        payee.measure(*grid_view_, tempstr);
         row->SetField(std::make_unique<BStringField>(tempstr), 3);
 
         // amount
@@ -215,19 +256,13 @@ void ReportWindow::compute_transactions() {
 
         // category
         tempstr = query.get_string_field(4);
-        if (count_chars(tempstr) > categorychars) {
-          categorychars = count_chars(tempstr);
-          maxcategory = grid_view_->StringWidth(tempstr);
-        }
+        category.measure(*grid_view_, tempstr);
         row->SetField(std::make_unique<BStringField>(tempstr), 5);
 
         // memo
         if (!query.field_is_null(5)) {
           tempstr = query.get_string_field(5);
-          if (count_chars(tempstr) > memochars) {
-            memochars = count_chars(tempstr);
-            maxmemo = grid_view_->StringWidth(tempstr);
-          }
+          memo.measure(*grid_view_, tempstr);
           row->SetField(std::make_unique<BStringField>(tempstr), 6);
         }
 
@@ -238,9 +273,9 @@ void ReportWindow::compute_transactions() {
 
     add_row();
   }
-  grid_view_->ColumnAt(3)->SetWidth(maxpayee + 15);
-  grid_view_->ColumnAt(5)->SetWidth(maxcategory + 15);
-  grid_view_->ColumnAt(6)->SetWidth(maxmemo + 15);
+  grid_view_->ColumnAt(3)->SetWidth(payee.width + 15);
+  grid_view_->ColumnAt(5)->SetWidth(category.width + 15);
+  grid_view_->ColumnAt(6)->SetWidth(memo.width + 15);
 }
 
 }  // namespace capitalbe_app

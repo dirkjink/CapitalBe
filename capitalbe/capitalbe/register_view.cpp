@@ -53,6 +53,21 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
+namespace {
+
+// The index of the account's item in the list, -1 if it has none
+int32 index_of_account(const AccountList& list, const Account* acc) {
+  for (int32 i = 0; i < list.CountItems(); i++) {
+    auto* listitem = dynamic_cast<AccountListItem*>(list.ItemAt(i));
+    if ((listitem != nullptr) && listitem->get_account() == acc) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+}  // namespace
+
 RegisterView::RegisterView(const char* name, int32 select)
     : BView(name, BViewFlag::WillDraw | BViewFlag::FrameEvents),
       selected_acc_(select) {
@@ -209,44 +224,7 @@ void RegisterView::MessageReceived(BMessage* msg) {
 
 void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
   if ((value & watch_account) != 0U) {
-    if (msg == nullptr || !msg->HasPointer("item")) {
-      return;
-    }
-    auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
-    if (acc == nullptr) {
-      return;
-    }
-
-    if ((value & watch_create) != 0U) {
-      account_view_->AddItem(std::make_unique<AccountListItem>(acc));
-      if (account_view_->CountItems() == 1) {
-        account_view_->Select(0);
-      }
-      acc->add_observer(this);
-    } else if ((value & watch_delete) != 0U) {
-      // NewGUI port: the account has left the database when the
-      // notification arrives, so its item is found by the account
-      // (Haiku: gDatabase.IndexOf(acc))
-      for (int32 i = 0; i < account_view_->CountItems(); i++) {
-        auto* listitem =
-            dynamic_cast<AccountListItem*>(account_view_->ItemAt(i));
-        if ((listitem != nullptr) && listitem->get_account() == acc) {
-          account_view_->RemoveItem(i);
-          break;
-        }
-      }
-      account_view_->Select(0);
-    } else if ((value & watch_change) != 0U) {
-      for (int32 i = 0; i < account_view_->CountItems(); i++) {
-        auto* listitem =
-            dynamic_cast<AccountListItem*>(account_view_->ItemAt(i));
-        if ((listitem != nullptr) && listitem->get_account() == acc) {
-          account_view_->InvalidateItem(i);
-          break;
-        }
-      }
-      check_view_->set_fields_enabled(!acc->is_closed());
-    }
+    handle_account_notify(value, msg);
   } else if ((value & watch_transaction) != 0U) {
     if (((value & watch_create) != 0U) || ((value & watch_delete) != 0U) ||
         ((value & watch_change) != 0U)) {
@@ -259,6 +237,40 @@ void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
         account_view_->InvalidateItem(i);
       }
     }
+  }
+}
+
+void RegisterView::handle_account_notify(const uint64& value,
+                                         const BMessage* msg) {
+  if (msg == nullptr || !msg->HasPointer("item")) {
+    return;
+  }
+  auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
+  if (acc == nullptr) {
+    return;
+  }
+
+  if ((value & watch_create) != 0U) {
+    account_view_->AddItem(std::make_unique<AccountListItem>(acc));
+    if (account_view_->CountItems() == 1) {
+      account_view_->Select(0);
+    }
+    acc->add_observer(this);
+  } else if ((value & watch_delete) != 0U) {
+    // NewGUI port: the account has left the database when the
+    // notification arrives, so its item is found by the account
+    // (Haiku: gDatabase.IndexOf(acc))
+    const int32 index = index_of_account(*account_view_, acc);
+    if (index >= 0) {
+      account_view_->RemoveItem(index);
+    }
+    account_view_->Select(0);
+  } else if ((value & watch_change) != 0U) {
+    const int32 index = index_of_account(*account_view_, acc);
+    if (index >= 0) {
+      account_view_->InvalidateItem(index);
+    }
+    check_view_->set_fields_enabled(!acc->is_closed());
   }
 }
 

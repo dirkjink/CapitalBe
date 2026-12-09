@@ -28,6 +28,7 @@
 
 namespace capitalbe_app {
 
+class Account;
 class RegisterView;
 
 inline constexpr std::string_view application_signature =
@@ -129,6 +130,19 @@ class MainWindow : public ngui::BWindow, public Observer {
   void add_recent_ledger();
 
   static void create_transfer(ngui::BMessage* msg);
+
+  // MessageReceived() cases
+  void handle_show_account_settings(Account* acc);
+  void handle_delete_account(const Account* acc);
+  void handle_previous_account(Account* acc);
+  void handle_next_account(Account* acc);
+  void handle_delete_transaction(const Account* acc);
+  void handle_enter_transfer();
+  void handle_edit_transaction(Account* acc);
+  void handle_use_transaction(const Account* acc);
+  void handle_schedule_transaction(const Account* acc);
+  void handle_show_reconcile_window(Account* acc);
+  void handle_neg_color_changed();
 
   RegisterView* register_view_;
   std::unique_ptr<ngui::BFilePanel> new_panel_, open_panel_, import_panel_,

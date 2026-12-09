@@ -12,6 +12,7 @@
 #include <ngui/MessageFilter.h>
 
 #include <string>
+#include <string_view>
 
 namespace capitalbe_app {
 
@@ -27,6 +28,12 @@ class SplitViewFilter : public ngui::BMessageFilter {
                              ngui::BHandler** target) override;
 
  private:
+  ngui::BFilterResult handle_enter(const ngui::BTextControl* text,
+                                   const ngui::BButton* button);
+  ngui::BFilterResult handle_split_key(ngui::BTextControl* text, int32 rawchar,
+                                       std::string_view bytes);
+  void send_edit_key(const ngui::BTextControl* text);
+
   SplitView* view_;
   std::string payee_text_;
 };

@@ -65,40 +65,96 @@ MapStatus map_budget_to_subtotal(Fixed& fixed, BudgetPeriod budgetperiod,
                                  Subtotal subtotal, const time_t& start,
                                  const time_t& end);
 
+// The starting date of each column and, last, the end date.
+std::vector<time_t> column_dates(time_t start_date, time_t end_date,
+                                 Subtotal subtotal_mode) {
+  std::vector<time_t> timelist;
+
+  if (subtotal_mode == Subtotal::none) {
+    timelist.push_back(start_date);
+    timelist.push_back(end_date);
+    return timelist;
+  }
+
+  for (time_t t = start_date; t < end_date;) {
+    timelist.push_back(t);
+
+    switch (subtotal_mode) {
+      case Subtotal::month: {
+        t = increment_date_by_month(t);
+        break;
+      }
+      case Subtotal::quarter: {
+        t = increment_date_by_quarter(t);
+        break;
+      }
+      case Subtotal::year: {
+        t = increment_date_by_year(t);
+        break;
+      }
+      default: {
+        t = end_date;
+        break;
+      }
+    }
+  }
+  timelist.push_back(end_date);
+  return timelist;
+}
+
+// The title of the column which starts at the date.
+std::string column_title(const time_t& date, Subtotal subtotal_mode) {
+  std::string columntitle;
+  const std::tm* timestruct = localtime(&date);
+
+  switch (subtotal_mode) {
+    case Subtotal::month: {
+      columntitle = format_date(*timestruct, "%b %Y");
+      break;
+    }
+    case Subtotal::quarter: {
+      const int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
+      columntitle =
+          std::format("Q{} {}", quarternumber, format_date(*timestruct, "%Y"));
+      break;
+    }
+    case Subtotal::year: {
+      columntitle = format_date(*timestruct, "%Y");
+      break;
+    }
+    default: {
+      columntitle = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
+      break;
+    }
+  }
+  return columntitle;
+}
+
+// Adds up the amounts of the transactions before the end of a period. The
+// query is on the transaction after the last one added, which is in
+// transdate and transamount.
+void add_up_until(CppSQLite3Query& query, time_t subtotal_end,
+                  time_t& transdate, Fixed& transamount, Fixed& transtotal) {
+  while (transdate < subtotal_end) {
+    transtotal += transamount;
+
+    query.next_row();
+
+    if (query.eof()) {
+      break;
+    }
+
+    transdate = query.get_int64_field(0);
+    transamount.set_premultiplied(query.get_int64_field(1));
+  }
+}
+
 }  // namespace
 
 void ReportWindow::compute_budget() {
-  std::vector<time_t> timelist;
-
   // Calculate the number of columns and the starting date for each one
-  if (subtotal_mode_ == Subtotal::none) {
-    timelist.push_back(start_date_);
-    timelist.push_back(end_date_);
-  } else {
-    for (time_t t = start_date_; t < end_date_;) {
-      timelist.push_back(t);
-
-      switch (subtotal_mode_) {
-        case Subtotal::month: {
-          t = increment_date_by_month(t);
-          break;
-        }
-        case Subtotal::quarter: {
-          t = increment_date_by_quarter(t);
-          break;
-        }
-        case Subtotal::year: {
-          t = increment_date_by_year(t);
-          break;
-        }
-        default: {
-          t = end_date_;
-          break;
-        }
-      }
-    }
-    timelist.push_back(end_date_);
-  }
+  const std::vector<time_t> timelist =
+      column_dates(start_date_, end_date_, subtotal_mode_);
 
   // Here's where all the *real* work begins. For each category in the selected
   // accounts, we need to get the budget amount, the actual amount, and the
@@ -129,29 +185,8 @@ void ReportWindow::compute_budget() {
 
   int32 i = 0;
   for (i = 0; i < count; i++) {
-    std::string columntitle;
-    const std::tm* timestruct = localtime(&timelist[static_cast<size_t>(i)]);
-
-    switch (subtotal_mode_) {
-      case Subtotal::month: {
-        columntitle = format_date(*timestruct, "%b %Y");
-        break;
-      }
-      case Subtotal::quarter: {
-        const int quarternumber = ((timestruct->tm_mon + 2) / 3) + 1;
-        columntitle = std::format("Q{} {}", quarternumber,
-                                  format_date(*timestruct, "%Y"));
-        break;
-      }
-      case Subtotal::year: {
-        columntitle = format_date(*timestruct, "%Y");
-        break;
-      }
-      default: {
-        columntitle = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
-        break;
-      }
-    }
+    const std::string columntitle =
+        column_title(timelist[static_cast<size_t>(i)], subtotal_mode_);
     maxwidths[static_cast<size_t>(i) + 1] =
         BFont::Plain().StringWidth(columntitle) + 20;
     grid_view_->AddColumn(
@@ -264,18 +299,7 @@ void ReportWindow::compute_budget() {
       continue;
     }
 
-    while (transdate < subtotal_end) {
-      transtotal += transamount;
-
-      query.next_row();
-
-      if (query.eof()) {
-        break;
-      }
-
-      transdate = query.get_int64_field(0);
-      transamount.set_premultiplied(query.get_int64_field(1));
-    }
+    add_up_until(query, subtotal_end, transdate, transamount, transtotal);
 
     std::cout << "Actual vs Budget for " << stringitem->Text() << ": ("
               << transtotal.as_long() << ',' << budamount.as_long() << ")\n";

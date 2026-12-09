@@ -160,6 +160,88 @@ std::string read_categories(std::istream& file) {
   return catdata;
 }
 
+// The date of a transaction from its QIF line.
+void read_date(TransactionData& data, std::string transdata) {
+  // Date. Note that there are two formats.
+  // The antequated format is immediately compatible with
+  // StringToDate - MM/DD/YY. The other is downright
+  // funky: MM/DD/' F . F is an offset from the year 2000,
+  // so a line reading D1/23' 5 is 1/23/2005.
+  remove_first(transdata, "D");
+  replace_first(transdata, "' ", "/200");
+  replace_first(transdata, "'", "/20");
+  data.set_date(qif_date_to_date(transdata));
+}
+
+// One split of a transaction: its category line, then the optional memo and
+// the amount from the lines that follow.
+void read_split(TransactionData& data, const std::string& transdata,
+                std::istream& file) {
+  std::string splitamount = read_line(file);
+  std::string splitmemo;
+  if (splitamount[0] == 'E') {
+    splitmemo = field_text(splitamount);
+    remove_all(splitmemo, "\r");
+
+    splitamount = read_line(file);
+    remove_all(splitamount, "\r");
+  }
+
+  if (splitamount[0] != '$') {
+    return;
+  }
+
+  Fixed splitfixed;
+  if (current_locale().string_to_currency(field_text(splitamount).c_str(),
+                                          splitfixed) != Status::ok) {
+    return;
+  }
+
+  data.add_category(field_text(transdata).c_str(), splitfixed, false);
+  if (count_chars(splitmemo) > 0) {
+    data.set_memo_at(data.count_categories() - 1, splitmemo.c_str());
+  }
+}
+
+// The amount of a transaction from its QIF line, which also gives the type.
+void read_amount(TransactionData& data, const std::string& transdata) {
+  Fixed amount;
+  if (current_locale().string_to_currency(field_text(transdata).c_str(),
+                                          amount) == Status::ok) {
+    data.set_amount(amount);
+  }
+
+  if (amount.is_positive()) {
+    data.set_type("DEP");
+  } else if (data.type().type_code() == TransactionTypeCode::init) {
+    data.set_type("ATM");
+  }
+}
+
+// Ends a transaction: adds it to the account and starts the next one. Returns
+// false when the transaction is skipped and kept as it is.
+bool end_transaction(TransactionData& data, Account* account) {
+  if (strlen(data.payee()) < 1) {
+    // There shouldn't be a transaction without a payee. Apparently,
+    // though, things aren't so pretty, necessarily. We will handle this
+    // with two conditions - skip the thing entirely if the amount is 0
+    // and use [No Payee Entered] otherwise
+    if (data.amount().as_long() == 0) {
+      return false;
+    }
+    data.set_payee(B_TRANSLATE("<No payee entered>"));
+  }
+
+  if (data.count_categories() < 1) {
+    data.set_category(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
+  }
+
+  database().add_transaction(data);
+  data.make_empty();
+  data.set_account(account);
+  return true;
+}
+
 std::string read_transactions(Account* account, std::istream& file) {
   database().set_notify(false);
   database().db_command("BEGIN EXCLUSIVE", "Import:Turn off autocommit");
@@ -175,15 +257,7 @@ std::string read_transactions(Account* account, std::istream& file) {
 
     switch (transdata[0]) {
       case 'D': {
-        // Date. Note that there are two formats.
-        // The antequated format is immediately compatible with
-        // StringToDate - MM/DD/YY. The other is downright
-        // funky: MM/DD/' F . F is an offset from the year 2000,
-        // so a line reading D1/23' 5 is 1/23/2005.
-        remove_first(transdata, "D");
-        replace_first(transdata, "' ", "/200");
-        replace_first(transdata, "'", "/20");
-        data.set_date(qif_date_to_date(transdata));
+        read_date(data, transdata);
         break;
       }
       case 'C': {
@@ -210,47 +284,12 @@ std::string read_transactions(Account* account, std::istream& file) {
           data.set_category("");
           splitmode = true;
         }
-
-        std::string splitamount = read_line(file);
-        std::string splitmemo;
-        if (splitamount[0] == 'E') {
-          splitmemo = field_text(splitamount);
-          remove_all(splitmemo, "\r");
-
-          splitamount = read_line(file);
-          remove_all(splitamount, "\r");
-        }
-
-        if (splitamount[0] != '$') {
-          break;
-        }
-
-        Fixed splitfixed;
-        if (current_locale().string_to_currency(field_text(splitamount).c_str(),
-                                                splitfixed) != Status::ok) {
-          break;
-        }
-
-        data.add_category(field_text(transdata).c_str(), splitfixed, false);
-        if (count_chars(splitmemo) > 0) {
-          data.set_memo_at(data.count_categories() - 1, splitmemo.c_str());
-        }
-
+        read_split(data, transdata, file);
         break;
       }
       case 'U':
       case 'T': {
-        Fixed amount;
-        if (current_locale().string_to_currency(field_text(transdata).c_str(),
-                                                amount) == Status::ok) {
-          data.set_amount(amount);
-        }
-
-        if (amount.is_positive()) {
-          data.set_type("DEP");
-        } else if (data.type().type_code() == TransactionTypeCode::init) {
-          data.set_type("ATM");
-        }
+        read_amount(data, transdata);
         break;
       }
       case 'L': {
@@ -259,26 +298,9 @@ std::string read_transactions(Account* account, std::istream& file) {
         break;
       }
       case '^': {
-        if (strlen(data.payee()) < 1) {
-          // There shouldn't be a transaction without a payee. Apparently,
-          // though, things aren't so pretty, necessarily. We will handle this
-          // with two conditions - skip the thing entirely if the amount is 0
-          // and use [No Payee Entered] otherwise
-          if (data.amount().as_long() == 0) {
-            break;
-          }
-          data.set_payee(B_TRANSLATE("<No payee entered>"));
+        if (end_transaction(data, account)) {
+          splitmode = false;
         }
-
-        if (data.count_categories() < 1) {
-          data.set_category(
-              B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
-        }
-
-        database().add_transaction(data);
-        data.make_empty();
-        data.set_account(account);
-        splitmode = false;
         break;
       }
       default:

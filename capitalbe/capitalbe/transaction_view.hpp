@@ -98,6 +98,12 @@ class TransactionView : public ngui::BView, public Observer {
   bool select_last();
 
  private:
+  void handle_transaction_notify(const uint64& value,
+                                 const ngui::BMessage* msg);
+  void handle_account_notify(const uint64& value, const ngui::BMessage* msg);
+  void transaction_created(uint32 id, uint32 accountid);
+  void transaction_deleted(uint32 id);
+  void transaction_changed(uint32 id, uint32 accountid);
   int32 find_item_for_id(const uint32& id);
   int32 find_index_for_date(const time_t& time, const char* payee);
   static void calculate_period(FilterPeriodField period, time_t& start,

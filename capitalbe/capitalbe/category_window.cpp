@@ -89,6 +89,12 @@ class CategoryView : public BView {
 
  private:
   float refresh_category_list();
+  void handle_select_item();
+  void handle_show_remove_window();
+  void handle_show_edit_window();
+  void handle_add_category(const BMessage* msg);
+  void handle_remove_category(const BMessage* msg);
+  void handle_edit_category(const BMessage* msg);
 
   BOutlineListView* list_view_;
 
@@ -216,20 +222,7 @@ void CategoryView::AttachedToWindow() {
 void CategoryView::MessageReceived(BMessage* msg) {
   switch (msg->what) {
     case m_select_item: {
-      const int32 index = list_view_->CurrentSelection();
-      if (list_view_->CurrentSelection() < 0) {
-        break;
-      }
-
-      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
-
-      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
-        edit_button_->SetEnabled(false);
-        remove_button_->SetEnabled(false);
-      } else {
-        edit_button_->SetEnabled(true);
-        remove_button_->SetEnabled(true);
-      }
+      handle_select_item();
       break;
     }
     case m_show_add_window: {
@@ -238,96 +231,23 @@ void CategoryView::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_remove_window: {
-      const int32 index = list_view_->CurrentSelection();
-      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
-
-      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
-        break;
-      }
-
-      show_centered(std::make_unique<CategoryRemoveWindow>(item->Text().c_str(),
-                                                           BMessenger(this)),
-                    Window()->Frame());
+      handle_show_remove_window();
       break;
     }
     case m_show_edit_window: {
-      const int32 index = list_view_->CurrentSelection();
-      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
-
-      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
-        break;
-      }
-
-      show_centered(std::make_unique<CategoryEditWindow>(item->Text().c_str(),
-                                                         BMessenger(this)),
-                    Window()->Frame());
+      handle_show_edit_window();
       break;
     }
     case m_add_category: {
-      auto found_name = msg->FindString("name");
-      auto found_expense = msg->FindBool("expense");
-      if (!found_name.has_value() || !found_expense.has_value()) {
-        break;
-      }
-      const std::string name(*found_name);
-      const bool expense = *found_expense;
-
-      if (is_internal_category(name.c_str())) {
-        show_alert(
-            B_TRANSLATE("Can't use this category name"),
-            B_TRANSLATE(
-                "CapitalBe uses 'Income', 'Expenses', 'Opening balance', "
-                "'Split', "
-                "'Transfer', and 'Uncategorized' for managing accounts, "
-                "so you can't use "
-                "them as category names.\n\n"
-                "Please choose a different name for your new category."));
-        break;
-      }
-
-      database().add_category(name.c_str(), expense);
-      refresh_category_list();
+      handle_add_category(msg);
       break;
     }
     case m_remove_category: {
-      auto found_newcat = msg->FindString("newcat");
-      if (!found_newcat.has_value()) {
-        break;
-      }
-      const std::string newcat(*found_newcat);
-
-      const int32 index = list_view_->CurrentSelection();
-      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
-
-      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
-        break;
-      }
-
-      database().recategorize_transactions(item->Text().c_str(),
-                                           newcat.c_str());
-      database().remove_category(item->Text().c_str());
-      refresh_category_list();
-
+      handle_remove_category(msg);
       break;
     }
     case m_edit_category: {
-      auto found_newname = msg->FindString("newname");
-      if (!found_newname.has_value()) {
-        break;
-      }
-      const std::string newname(*found_newname);
-
-      const int32 index = list_view_->CurrentSelection();
-      auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
-
-      if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
-        break;
-      }
-
-      database().recategorize_transactions(item->Text().c_str(),
-                                           newname.c_str());
-      database().remove_category(item->Text().c_str());
-      refresh_category_list();
+      handle_edit_category(msg);
       break;
     }
     default: {
@@ -335,6 +255,112 @@ void CategoryView::MessageReceived(BMessage* msg) {
       break;
     }
   }
+}
+
+void CategoryView::handle_select_item() {
+  const int32 index = list_view_->CurrentSelection();
+  if (list_view_->CurrentSelection() < 0) {
+    return;
+  }
+
+  auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
+
+  if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
+    edit_button_->SetEnabled(false);
+    remove_button_->SetEnabled(false);
+  } else {
+    edit_button_->SetEnabled(true);
+    remove_button_->SetEnabled(true);
+  }
+}
+
+void CategoryView::handle_show_remove_window() {
+  const int32 index = list_view_->CurrentSelection();
+  auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
+
+  if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
+    return;
+  }
+
+  show_centered(std::make_unique<CategoryRemoveWindow>(item->Text().c_str(),
+                                                       BMessenger(this)),
+                Window()->Frame());
+}
+
+void CategoryView::handle_show_edit_window() {
+  const int32 index = list_view_->CurrentSelection();
+  auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
+
+  if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
+    return;
+  }
+
+  show_centered(std::make_unique<CategoryEditWindow>(item->Text().c_str(),
+                                                     BMessenger(this)),
+                Window()->Frame());
+}
+
+void CategoryView::handle_add_category(const BMessage* msg) {
+  auto found_name = msg->FindString("name");
+  auto found_expense = msg->FindBool("expense");
+  if (!found_name.has_value() || !found_expense.has_value()) {
+    return;
+  }
+  const std::string name(*found_name);
+  const bool expense = *found_expense;
+
+  if (is_internal_category(name.c_str())) {
+    show_alert(
+        B_TRANSLATE("Can't use this category name"),
+        B_TRANSLATE("CapitalBe uses 'Income', 'Expenses', 'Opening balance', "
+                    "'Split', "
+                    "'Transfer', and 'Uncategorized' for managing accounts, "
+                    "so you can't use "
+                    "them as category names.\n\n"
+                    "Please choose a different name for your new category."));
+    return;
+  }
+
+  database().add_category(name.c_str(), expense);
+  refresh_category_list();
+}
+
+void CategoryView::handle_remove_category(const BMessage* msg) {
+  auto found_newcat = msg->FindString("newcat");
+  if (!found_newcat.has_value()) {
+    return;
+  }
+  const std::string newcat(*found_newcat);
+
+  const int32 index = list_view_->CurrentSelection();
+  auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
+
+  if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
+    return;
+  }
+
+  database().recategorize_transactions(item->Text().c_str(), newcat.c_str());
+  database().remove_category(item->Text().c_str());
+  refresh_category_list();
+}
+
+void CategoryView::handle_edit_category(const BMessage* msg) {
+  auto found_newname = msg->FindString("newname");
+  if (!found_newname.has_value()) {
+    return;
+  }
+  const std::string newname(*found_newname);
+
+  const int32 index = list_view_->CurrentSelection();
+  auto* item = dynamic_cast<CategoryItem*>(list_view_->ItemAt(index));
+
+  if ((item == nullptr) || item == income_item_ || item == expenses_item_) {
+    return;
+  }
+
+  database().recategorize_transactions(item->Text().c_str(), newname.c_str());
+  database().remove_category(item->Text().c_str());
+  refresh_category_list();
 }
 
 float CategoryView::refresh_category_list() {

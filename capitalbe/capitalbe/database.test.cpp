@@ -62,6 +62,36 @@ class DatabaseTest : public testing::Test {
   std::filesystem::path path_;
 };
 
+// Turns the ledger at \a path into the format before the first migration: no
+// table db_version, the old columns of accountlocale, no destination of
+// scheduled transactions.
+void make_unversioned(const std::filesystem::path& path) {
+  sqlite3* db = nullptr;
+  ASSERT_EQ(sqlite3_open(path.string().c_str(), &db), SQLITE_OK);
+  for (const char* statement :
+       {"DROP TABLE db_version;",
+        "ALTER TABLE accountlocale ADD COLUMN dateformat;",
+        "ALTER TABLE accountlocale ADD COLUMN dateseparator;",
+        "ALTER TABLE accountlocale ADD COLUMN currencyseparator;",
+        "ALTER TABLE scheduledlist DROP COLUMN destination;"}) {
+    EXPECT_EQ(sqlite3_exec(db, statement, nullptr, nullptr, nullptr), SQLITE_OK)
+        << statement;
+  }
+  sqlite3_close(db);
+}
+
+// Reads \a query as the callers do after a failed query and checks that it
+// is an empty result whose fields are NULL.
+void expect_empty_result(CppSQLite3Query& query) {
+  EXPECT_TRUE(query.eof());
+  query.next_row();
+  EXPECT_TRUE(query.eof());
+  EXPECT_EQ(query.get_int64_field(0), 0);
+  EXPECT_STREQ(query.get_string_field(0), "");
+  EXPECT_TRUE(query.field_is_null(0));
+  query.finalize();
+}
+
 }  // namespace
 
 // Creating a file writes an SQLite database with no accounts.
@@ -321,18 +351,7 @@ TEST_F(DatabaseTest, BacksUpTheOpenedLedgerBeforeMigrating) {
   // Given
   ASSERT_NE(database().add_account("Checking", AccountType::bank), nullptr);
   database().close_file();
-  sqlite3* db = nullptr;
-  ASSERT_EQ(sqlite3_open(path_.string().c_str(), &db), SQLITE_OK);
-  for (const char* statement :
-       {"DROP TABLE db_version;",
-        "ALTER TABLE accountlocale ADD COLUMN dateformat;",
-        "ALTER TABLE accountlocale ADD COLUMN dateseparator;",
-        "ALTER TABLE accountlocale ADD COLUMN currencyseparator;",
-        "ALTER TABLE scheduledlist DROP COLUMN destination;"}) {
-    EXPECT_EQ(sqlite3_exec(db, statement, nullptr, nullptr, nullptr), SQLITE_OK)
-        << statement;
-  }
-  sqlite3_close(db);
+  ASSERT_NO_FATAL_FAILURE(make_unversioned(path_));
   static bool bug_reported;
   bug_reported = false;
   set_bug_handler([](const char*) { bug_reported = true; });
@@ -371,15 +390,7 @@ TEST_F(DatabaseTest, AFailedQueryIsReportedAndEmpty) {
   set_bug_handler(nullptr);
 
   EXPECT_EQ(bugs, 1);
-  EXPECT_NO_THROW({
-    EXPECT_TRUE(query.eof());
-    query.next_row();
-    EXPECT_TRUE(query.eof());
-    EXPECT_EQ(query.get_int64_field(0), 0);
-    EXPECT_STREQ(query.get_string_field(0), "");
-    EXPECT_TRUE(query.field_is_null(0));
-    query.finalize();
-  });
+  EXPECT_NO_THROW(expect_empty_result(query));
 }
 
 // The escaping of the old storage format reverses.

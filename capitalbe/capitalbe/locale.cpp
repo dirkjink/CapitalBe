@@ -170,6 +170,48 @@ std::optional<long> leading_integer(std::string_view text) {
   return result.ec == std::errc() ? value : 0;
 }
 
+// What format_monetary() writes before the amount: the common start of the
+// amounts 5 and 6, cut back to the start of a UTF-8 sequence.
+std::string monetary_prefix() {
+  std::string format5 = format_monetary(5.0);
+  const std::string format6 = format_monetary(6.0);
+  std::string::size_type i = 0;
+  while (i < format5.size() && i < format6.size() && format5[i] == format6[i]) {
+    i++;
+  }
+  while (i > 0 && i < format5.size() && (format5[i] & 0xc0) == 0x80) {
+    i--;
+  }
+  format5.resize(i);
+  return format5;
+}
+
+// NewGUI port: format_monetary() may put the sign beside the symbol
+// ("CHF-7.00") or write parentheses: keep the sign, the digits and the
+// decimal separator.
+std::string sign_digits_and_decimal(const std::string& dollars,
+                                    const std::string& decimal_symbol) {
+  const bool parentheses = dollars.find('(') != std::string::npos;
+  std::string kept;
+  for (std::string::size_type at = 0; at < dollars.size();) {
+    if (!decimal_symbol.empty() &&
+        dollars.compare(at, decimal_symbol.size(), decimal_symbol) == 0) {
+      kept += decimal_symbol;
+      at += decimal_symbol.size();
+      continue;
+    }
+    if ((isdigit(static_cast<unsigned char>(dollars[at])) != 0) ||
+        dollars[at] == '-') {
+      kept += dollars[at];
+    }
+    at++;
+  }
+  if (parentheses && kept.find('-') == std::string::npos) {
+    kept.insert(0, "-");
+  }
+  return kept;
+}
+
 }  // namespace
 
 Status Locale::string_to_currency(const char* string, Fixed& amount) {
@@ -191,41 +233,8 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
   if (currency_symbol_.empty()) {
     // Remove currency symbol
     // https://discuss.haiku-os.org/t/parsing-a-currency-formatted-string-to-number/15077/3
-    std::string format5 = format_monetary(5.0);
-    std::string format6 = format_monetary(6.0);
-    std::string::size_type i = 0;
-    while (i < format5.size() && i < format6.size() &&
-           format5[i] == format6[i]) {
-      i++;
-    }
-    while (i > 0 && i < format5.size() && (format5[i] & 0xc0) == 0x80) {
-      i--;
-    }
-    format5.resize(i);
-    remove_first(dollars, format5);
-
-    // NewGUI port: format_monetary() may put the sign beside the symbol
-    // ("CHF-7.00") or write parentheses: keep the sign, the digits and the
-    // decimal separator.
-    const bool parentheses = dollars.find('(') != std::string::npos;
-    std::string kept;
-    for (std::string::size_type at = 0; at < dollars.size();) {
-      if (!decimal_symbol.empty() &&
-          dollars.compare(at, decimal_symbol.size(), decimal_symbol) == 0) {
-        kept += decimal_symbol;
-        at += decimal_symbol.size();
-        continue;
-      }
-      if ((isdigit(static_cast<unsigned char>(dollars[at])) != 0) ||
-          dollars[at] == '-') {
-        kept += dollars[at];
-      }
-      at++;
-    }
-    if (parentheses && kept.find('-') == std::string::npos) {
-      kept.insert(0, "-");
-    }
-    dollars = kept;
+    remove_first(dollars, monetary_prefix());
+    dollars = sign_digits_and_decimal(dollars, decimal_symbol);
   } else {
     remove_all(dollars, currency_symbol_);
   }
@@ -361,20 +370,10 @@ MonetaryFormat read_monetary_format() {
   return format;
 }
 
-}  // namespace
-
-std::string format_monetary(double amount) {
-  static const MonetaryFormat format = read_monetary_format();
-  const BNumberFormat number_formatter;
-
-  if (format.symbol.empty()) {
-    return number_formatter.Format(amount, 2);
-  }
-
-  const bool negative = amount < 0;
-  const std::string digits =
-      number_formatter.Format(std::fabs(amount), format.fraction_digits);
-
+// \a digits as BNumberFormat writes them, with the separators of money.
+std::string with_monetary_separators(const std::string& digits,
+                                     const MonetaryFormat& format,
+                                     const BNumberFormat& number_formatter) {
   // BNumberFormat writes the numeric separators; money may have its own.
   std::string value;
   const std::string& decimal = number_formatter.DecimalSeparator();
@@ -391,6 +390,47 @@ std::string format_monetary(double amount) {
       value += digits[i++];
     }
   }
+  return value;
+}
+
+// \a amount with \a sign or parentheses where C's sign positions 0, 1 and 2
+// put them; the other positions leave it as it is.
+std::string with_sign(const std::string& amount, const std::string& sign,
+                      int sign_position, int separated_by_space) {
+  std::string result = amount;
+  switch (sign_position) {
+    case 0:
+      result = "(" + result + ")";
+      break;
+    case 1:
+      result =
+          sign + (separated_by_space == 2 && !sign.empty() ? " " : "") + result;
+      break;
+    case 2:
+      result += (separated_by_space == 2 && !sign.empty() ? " " : "") + sign;
+      break;
+    default:
+      break;
+  }
+  return result;
+}
+
+}  // namespace
+
+std::string format_monetary(double amount) {
+  static const MonetaryFormat format = read_monetary_format();
+  const BNumberFormat number_formatter;
+
+  if (format.symbol.empty()) {
+    return number_formatter.Format(amount, 2);
+  }
+
+  const bool negative = amount < 0;
+  const std::string digits =
+      number_formatter.Format(std::fabs(amount), format.fraction_digits);
+
+  const std::string value =
+      with_monetary_separators(digits, format, number_formatter);
 
   std::string sign = negative ? format.negative_sign : format.positive_sign;
   if (negative && sign.empty()) {
@@ -412,23 +452,9 @@ std::string format_monetary(double amount) {
   }
 
   const std::string space = separated_by_space == 1 ? " " : "";
-  std::string result =
+  const std::string result =
       precedes ? symbol + space + value : value + space + symbol;
-  switch (sign_position) {
-    case 0:
-      result = "(" + result + ")";
-      break;
-    case 1:
-      result =
-          sign + (separated_by_space == 2 && !sign.empty() ? " " : "") + result;
-      break;
-    case 2:
-      result += (separated_by_space == 2 && !sign.empty() ? " " : "") + sign;
-      break;
-    default:
-      break;
-  }
-  return result;
+  return with_sign(result, sign, sign_position, separated_by_space);
 }
 
 // The order in which the short date style writes day, month and year.

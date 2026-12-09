@@ -38,6 +38,29 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
+namespace {
+
+// The date that the key moves to: the arrow keys step by a day (with Shift,
+// by a month), the page keys by a year
+time_t stepped_date(const time_t date, const int32 key, const bool shift) {
+  switch (key) {
+    case keys::kUpArrow:
+      return shift ? increment_date_by_month(date)
+                   : increment_date_by_day(date);
+    case keys::kDownArrow:
+      return shift ? decrement_date_by_month(date)
+                   : decrement_date_by_day(date);
+    case keys::kPageUp:
+      return increment_date_by_year(date);
+    case keys::kPageDown:
+      return decrement_date_by_year(date);
+    default:
+      return date;
+  }
+}
+
+}  // namespace
+
 DateBoxFilter::DateBoxFilter(DateBox* box) : AutoTextControlFilter(box) {}
 
 BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
@@ -70,35 +93,17 @@ BFilterResult DateBoxFilter::key_filter(const int32& key, const int32& mod) {
   auto* box = dynamic_cast<DateBox*>(text_control());
   box->TextView()->GetSelection(&start, &end);
 
-  std::string string;
-  if (key == keys::kUpArrow) {
-    if (!box->Text().empty()) {
-      if (has_modifier(mod, BModifier::Shift)) {
-        box->current_date_ = increment_date_by_month(box->current_date_);
-      } else {
-        box->current_date_ = increment_date_by_day(box->current_date_);
-      }
-    }
-  } else if (key == keys::kDownArrow) {
-    if (!box->Text().empty()) {
-      if (has_modifier(mod, BModifier::Shift)) {
-        box->current_date_ = decrement_date_by_month(box->current_date_);
-      } else {
-        box->current_date_ = decrement_date_by_day(box->current_date_);
-      }
-    }
-  } else if (key == keys::kPageUp) {
-    if (!box->Text().empty()) {
-      box->current_date_ = increment_date_by_year(box->current_date_);
-    }
-  } else if (key == keys::kPageDown) {
-    if (!box->Text().empty()) {
-      box->current_date_ = decrement_date_by_year(box->current_date_);
-    }
-  } else {
+  if (key != keys::kUpArrow && key != keys::kDownArrow &&
+      key != keys::kPageUp && key != keys::kPageDown) {
     return BFilterResult::Dispatch;
   }
 
+  if (!box->Text().empty()) {
+    box->current_date_ = stepped_date(box->current_date_, key,
+                                      has_modifier(mod, BModifier::Shift));
+  }
+
+  std::string string;
   Locale::date_to_string(box->current_date_, string);
   box->SetText(string);
   box->TextView()->SelectAll();

@@ -119,6 +119,81 @@ std::string ledger_key(const char* setting,
 
 const int32 max_recent_ledgers = 9;
 
+// The answer of the "Really delete account?" alert: removes \a acc and
+// selects another account.
+void handle_delete_account_confirmed(const BMessage* msg, Account* acc) {
+  if (msg->GetInt32("which", 1) != 0 || (acc == nullptr)) {
+    return;
+  }
+
+  const int32 index = database().index_of(acc);
+
+  if (database().count_accounts() < 2) {  // deleting the last account
+    database().set_current_account(-1);
+    if (database().current_account() != nullptr) {
+      database().current_account()->set_current_transaction(
+          static_cast<uint32>(-1));
+    }
+  } else if (index == 0) {
+    database().set_current_account(1);
+  } else if (index > 0) {
+    database().set_current_account(index - 1);
+  }
+
+  database().remove_account(acc);
+}
+
+void handle_import_account(const BMessage* msg) {
+  auto found = msg->FindString("paths");
+  if (!found.has_value()) {
+    return;
+  }
+  const std::filesystem::path path = path_from_string(*found);
+
+  if (!database().import_file(path)) {
+    std::string errmsg(
+        B_TRANSLATE("Could not import the data in the file '%%FILENAME%%'"));
+    replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
+    show_alert(
+        errmsg.c_str(),
+        B_TRANSLATE("This happens when the kind of file is not "
+                    "supported, when the file's data is damaged, or when you "
+                    "feed it a recipe for quiche."));
+  }
+}
+
+void handle_export_account(const BMessage* msg) {
+  auto dir = msg->FindString("directory");
+  auto name = msg->FindString("name");
+  if (!dir.has_value() || !name.has_value()) {
+    return;
+  }
+
+  const std::filesystem::path path =
+      path_from_string(*dir) / path_from_string(*name);
+
+  if (!Database::export_file(path)) {
+    std::string errmsg(B_TRANSLATE(
+        "Could not export your financial data to the file '%%FILENAME%%'"));
+    replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
+    show_alert(errmsg.c_str(),
+               B_TRANSLATE("This really shouldn't happen, so you probably "
+                           "should report a bug for this."));
+  }
+}
+
+void handle_close_account(Account* acc) {
+  if (acc == nullptr) {
+    return;
+  }
+
+  if (acc->is_closed()) {
+    database().reopen_account(acc);
+  } else {
+    database().close_account(acc);
+  }
+}
+
 }  // namespace
 
 bool LedgerFileFilter::is_valid(const std::filesystem::path& path) {
@@ -423,25 +498,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_delete_account_confirmed: {
-      if (msg->GetInt32("which", 1) != 0 || (acc == nullptr)) {
-        break;
-      }
-
-      const int32 index = database().index_of(acc);
-
-      if (database().count_accounts() < 2) {  // deleting the last account
-        database().set_current_account(-1);
-        if (database().current_account() != nullptr) {
-          database().current_account()->set_current_transaction(
-              static_cast<uint32>(-1));
-        }
-      } else if (index == 0) {
-        database().set_current_account(1);
-      } else if (index > 0) {
-        database().set_current_account(index - 1);
-      }
-
-      database().remove_account(acc);
+      handle_delete_account_confirmed(msg, acc);
       break;
     }
     case m_focus_filter: {
@@ -464,93 +521,19 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_account_settings: {
-      if (acc == nullptr) {
-        break;
-      }
-
-      if (acc->is_closed()) {
-        show_alert(
-            B_TRANSLATE("Closed account"),
-            B_TRANSLATE("This account is closed, and the settings cannot be "
-                        "edited. Please "
-                        "reopen the account if you need to make changes."),
-            BAlertType::Warning);
-        break;
-      }
-
-      show_centered(std::make_unique<AccountSettingsWindow>(acc), Frame());
+      handle_show_account_settings(acc);
       break;
     }
     case m_delete_account: {
-      if (acc == nullptr) {
-        break;
-      }
-
-      const uint32 scheduled_transactions =
-          database().count_scheduled_transactions(
-              static_cast<int>(acc->get_id()));
-      std::string text;
-      if (scheduled_transactions > 0) {
-        // Haiku: BStringFormat with an ICU plural pattern
-        text = replace_first(
-            B_TRANSLATE_PLURAL("This account has %d scheduled "
-                               "transaction that will be removed.",
-                               "This account has %d scheduled "
-                               "transactions that will be removed.",
-                               scheduled_transactions),
-            "%d", std::to_string(scheduled_transactions));
-        text += "\n\n";
-      }
-
-      text += B_TRANSLATE(
-          "Once deleted, you will not be able to get back any data on this "
-          "account.");
-
-      // the answer comes as M_DELETE_ACCOUNT_CONFIRMED (Go() is asynchronous)
-      std::ignore = BAlert::Go(
-          std::make_unique<BAlert>(B_TRANSLATE("Really delete account?"), text,
-                                   B_TRANSLATE("Delete"), B_TRANSLATE("Cancel"),
-                                   std::string_view(), BButtonWidth::AsUsual,
-                                   BAlertType::Stop),
-          std::make_unique<BInvoker>(
-              std::make_unique<BMessage>(m_delete_account_confirmed),
-              BMessenger(this)));
+      handle_delete_account(acc);
       break;
     }
     case m_previous_account: {
-      if (database().count_accounts() < 2) {
-        break;
-      }
-
-      const int32 index = database().index_of(acc);
-      if (index < 1 || index > database().count_accounts() - 1) {
-        break;
-      }
-
-      // Because there is no way to call BListView::Select without generating a
-      // selection notification firing, we have to hack a method to manually do
-      // the selecting which then generates the proper notification instead of
-      // tweaking the database via SetCurrentAccount. Man, I hate hacks
-      // sometimes. :/
-      register_view_->select_account(index - 1);
+      handle_previous_account(acc);
       break;
     }
     case m_next_account: {
-      if (database().count_accounts() < 2) {
-        break;
-      }
-
-      const int32 index = database().index_of(acc);
-      if (index < 0 || index >= database().count_accounts() - 1) {
-        break;
-      }
-
-      // Because there is no way to call BListView::Select without generating a
-      // selection notification firing, we have to hack a method to manually do
-      // the selecting which then generates the proper notification instead of
-      // tweaking the database via SetCurrentAccount. Man, I hate hacks
-      // sometimes. :/
-      register_view_->select_account(index + 1);
+      handle_next_account(acc);
       break;
     }
     case kSimpleData: {
@@ -578,23 +561,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_import_account: {
-      auto found = msg->FindString("paths");
-      if (!found.has_value()) {
-        break;
-      }
-      const std::filesystem::path path = path_from_string(*found);
-
-      if (!database().import_file(path)) {
-        std::string errmsg(B_TRANSLATE(
-            "Could not import the data in the file '%%FILENAME%%'"));
-        replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
-        show_alert(
-            errmsg.c_str(),
-            B_TRANSLATE(
-                "This happens when the kind of file is not "
-                "supported, when the file's data is damaged, or when you feed "
-                "it a recipe for quiche."));
-      }
+      handle_import_account(msg);
       break;
     }
     case m_show_export_panel: {
@@ -603,35 +570,11 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_export_account: {
-      auto dir = msg->FindString("directory");
-      auto name = msg->FindString("name");
-      if (!dir.has_value() || !name.has_value()) {
-        break;
-      }
-
-      const std::filesystem::path path =
-          path_from_string(*dir) / path_from_string(*name);
-
-      if (!Database::export_file(path)) {
-        std::string errmsg(B_TRANSLATE(
-            "Could not export your financial data to the file '%%FILENAME%%'"));
-        replace_all(errmsg, "%%FILENAME%%", path_string(path.filename()));
-        show_alert(errmsg.c_str(),
-                   B_TRANSLATE("This really shouldn't happen, so you probably "
-                               "should report a bug for this."));
-      }
+      handle_export_account(msg);
       break;
     }
     case m_close_account: {
-      if (acc == nullptr) {
-        break;
-      }
-
-      if (acc->is_closed()) {
-        database().reopen_account(acc);
-      } else {
-        database().close_account(acc);
-      }
+      handle_close_account(acc);
       break;
     }
     case m_previous_transaction: {
@@ -651,88 +594,19 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_delete_transaction: {
-      if (acc == nullptr) {
-        break;
-      }
-
-      const uint32 count = acc->count_transactions();
-      if (count == 0U) {
-        break;
-      }
-
-      const uint32 item = acc->current_transaction();
-
-      if (!register_view_->select_previous_transaction()) {
-        register_view_->select_next_transaction();
-      }
-      database().remove_transaction(item);
+      handle_delete_transaction(acc);
       break;
     }
     case m_enter_transfer: {
-      if (database().count_accounts() < 2) {
-        show_alert(
-            B_TRANSLATE("Not enough accounts for a transfer"),
-            B_TRANSLATE(
-                "You need to have at least 2 accounts to perform a transfer."));
-        break;
-      }
-
-      show_centered(std::make_unique<TransferWindow>(BMessenger(this)),
-                    Frame());
+      handle_enter_transfer();
       break;
     }
     case m_edit_transaction: {
-      if (acc == nullptr) {
-        break;
-      }
-
-      if (acc->current_transaction() == 0U) {
-        if (acc->count_transactions() == 0U) {
-          break;
-        }
-      }
-
-      if (acc->is_closed()) {
-        show_alert(
-            B_TRANSLATE("Closed account"),
-            B_TRANSLATE(
-                "This transaction belongs to a closed account and cannot be "
-                "edited. Please reopen the account if you need to make "
-                "changes."),
-            BAlertType::Warning);
-        break;
-      }
-
-      TransactionData data;
-      database().get_transaction(acc->current_transaction(), acc->get_id(),
-                                 data);
-
-      // If category is empty it's the initial balance transaction.
-      // Edit in account settings.
-      const std::string category = data.name_at(0);
-      if (category == B_TRANSLATE("Opening balance")) {
-        show_centered(std::make_unique<AccountSettingsWindow>(acc), Frame());
-        break;
-      }
-
-      show_centered(std::make_unique<TransactionEditWindow>(data), Frame());
+      handle_edit_transaction(acc);
       break;
     }
     case m_use_transaction: {
-      if (acc == nullptr) {
-        break;
-      }
-
-      if (acc->current_transaction() == 0U) {
-        if (acc->count_transactions() == 0U) {
-          break;
-        }
-      }
-
-      TransactionData data;
-      database().get_transaction(acc->current_transaction(), acc->get_id(),
-                                 data);
-      register_view_->set_check_fields(data);
+      handle_use_transaction(acc);
       break;
     }
     case m_use_for_filter: {
@@ -744,52 +618,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_schedule_transaction: {
-      if (acc == nullptr) {
-        break;
-      }
-
-      if (acc->current_transaction() == 0U) {
-        if (acc->count_transactions() == 0U) {
-          break;
-        }
-      }
-
-      if (acc->is_closed()) {
-        show_alert(B_TRANSLATE("Closed account"),
-                   B_TRANSLATE(
-                       "You cannot schedule transactions on a closed account."),
-                   BAlertType::Warning);
-        break;
-      }
-
-      TransactionData data;
-      database().get_transaction(acc->current_transaction(), acc->get_id(),
-                                 data);
-
-      if (data.type().type_code() == TransactionTypeCode::xfer) {
-        int32 dest_account = -1;
-        dest_account =
-            database().get_transfer_destination(data.get_id(), acc->get_id());
-        if (dest_account < 0) {
-          show_alert(B_TRANSLATE("Scheduling error"),
-                     B_TRANSLATE("Transfers generated by scheduling cannot be "
-                                 "scheduled themselves."));
-          break;
-        }
-
-        // Scheduling from destination, get the corresponding transaction before
-        // scheduling
-        if (data.amount().is_positive()) {
-          database().get_transaction(acc->current_transaction(),
-                                     static_cast<uint32>(dest_account), data);
-        }
-      }
-
-      gfx::Rect r(Frame());
-      r.x1 = r.x0 + 401;
-      r.y1 = r.y0 + 301;
-
-      show_centered(std::make_unique<ScheduleAddWindow>(r, data), Frame());
+      handle_schedule_transaction(acc);
       break;
     }
     case m_run_scheduled_transactions: {
@@ -812,23 +641,7 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_show_reconcile_window: {
-      if (acc == nullptr) {
-        if (database().count_accounts() < 1) {
-          show_alert(B_TRANSLATE("Oops!"),
-                     B_TRANSLATE("You need to have an account created in order "
-                                 "to reconcile it."));
-        } else {
-          show_alert(
-              B_TRANSLATE("Oops!"),
-              B_TRANSLATE(
-                  "You need to select an account in order to reconcile it."));
-        }
-        break;
-      }
-
-      show_centered(std::make_unique<ReconcileWindow>(
-                        gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 701, .y1 = 551}, acc),
-                    Frame());
+      handle_show_reconcile_window(acc);
       break;
     }
     case m_show_scheduled_window: {
@@ -848,20 +661,261 @@ void MainWindow::MessageReceived(BMessage* msg) {
       break;
     }
     case m_neg_color_changed: {
-      BView* view = register_view_->FindView("transactionview");
-      if (view != nullptr) {
-        // the list is named "TransactionList" (master looked for
-        // "RegisterList", which does not exist, so it never repainted)
-        view = view->FindView("TransactionList");
-        if (view != nullptr) {
-          view->Invalidate();
-        }
-      }
+      handle_neg_color_changed();
       break;
     }
     default: {
       BWindow::MessageReceived(msg);
       break;
+    }
+  }
+}
+
+void MainWindow::handle_show_account_settings(Account* acc) {
+  if (acc == nullptr) {
+    return;
+  }
+
+  if (acc->is_closed()) {
+    show_alert(B_TRANSLATE("Closed account"),
+               B_TRANSLATE("This account is closed, and the settings cannot be "
+                           "edited. Please "
+                           "reopen the account if you need to make changes."),
+               BAlertType::Warning);
+    return;
+  }
+
+  show_centered(std::make_unique<AccountSettingsWindow>(acc), Frame());
+}
+
+void MainWindow::handle_delete_account(const Account* acc) {
+  if (acc == nullptr) {
+    return;
+  }
+
+  const uint32 scheduled_transactions =
+      database().count_scheduled_transactions(static_cast<int>(acc->get_id()));
+  std::string text;
+  if (scheduled_transactions > 0) {
+    // Haiku: BStringFormat with an ICU plural pattern
+    text =
+        replace_first(B_TRANSLATE_PLURAL("This account has %d scheduled "
+                                         "transaction that will be removed.",
+                                         "This account has %d scheduled "
+                                         "transactions that will be removed.",
+                                         scheduled_transactions),
+                      "%d", std::to_string(scheduled_transactions));
+    text += "\n\n";
+  }
+
+  text += B_TRANSLATE(
+      "Once deleted, you will not be able to get back any data on this "
+      "account.");
+
+  // the answer comes as M_DELETE_ACCOUNT_CONFIRMED (Go() is asynchronous)
+  std::ignore = BAlert::Go(
+      std::make_unique<BAlert>(B_TRANSLATE("Really delete account?"), text,
+                               B_TRANSLATE("Delete"), B_TRANSLATE("Cancel"),
+                               std::string_view(), BButtonWidth::AsUsual,
+                               BAlertType::Stop),
+      std::make_unique<BInvoker>(
+          std::make_unique<BMessage>(m_delete_account_confirmed),
+          BMessenger(this)));
+}
+
+void MainWindow::handle_previous_account(Account* acc) {
+  if (database().count_accounts() < 2) {
+    return;
+  }
+
+  const int32 index = database().index_of(acc);
+  if (index < 1 || index > database().count_accounts() - 1) {
+    return;
+  }
+
+  // Because there is no way to call BListView::Select without generating a
+  // selection notification firing, we have to hack a method to manually do
+  // the selecting which then generates the proper notification instead of
+  // tweaking the database via SetCurrentAccount. Man, I hate hacks
+  // sometimes. :/
+  register_view_->select_account(index - 1);
+}
+
+void MainWindow::handle_next_account(Account* acc) {
+  if (database().count_accounts() < 2) {
+    return;
+  }
+
+  const int32 index = database().index_of(acc);
+  if (index < 0 || index >= database().count_accounts() - 1) {
+    return;
+  }
+
+  // Because there is no way to call BListView::Select without generating a
+  // selection notification firing, we have to hack a method to manually do
+  // the selecting which then generates the proper notification instead of
+  // tweaking the database via SetCurrentAccount. Man, I hate hacks
+  // sometimes. :/
+  register_view_->select_account(index + 1);
+}
+
+void MainWindow::handle_delete_transaction(const Account* acc) {
+  if (acc == nullptr) {
+    return;
+  }
+
+  const uint32 count = acc->count_transactions();
+  if (count == 0U) {
+    return;
+  }
+
+  const uint32 item = acc->current_transaction();
+
+  if (!register_view_->select_previous_transaction()) {
+    register_view_->select_next_transaction();
+  }
+  database().remove_transaction(item);
+}
+
+void MainWindow::handle_enter_transfer() {
+  if (database().count_accounts() < 2) {
+    show_alert(
+        B_TRANSLATE("Not enough accounts for a transfer"),
+        B_TRANSLATE(
+            "You need to have at least 2 accounts to perform a transfer."));
+    return;
+  }
+
+  show_centered(std::make_unique<TransferWindow>(BMessenger(this)), Frame());
+}
+
+void MainWindow::handle_edit_transaction(Account* acc) {
+  if (acc == nullptr) {
+    return;
+  }
+
+  if (acc->current_transaction() == 0U) {
+    if (acc->count_transactions() == 0U) {
+      return;
+    }
+  }
+
+  if (acc->is_closed()) {
+    show_alert(B_TRANSLATE("Closed account"),
+               B_TRANSLATE(
+                   "This transaction belongs to a closed account and cannot be "
+                   "edited. Please reopen the account if you need to make "
+                   "changes."),
+               BAlertType::Warning);
+    return;
+  }
+
+  TransactionData data;
+  database().get_transaction(acc->current_transaction(), acc->get_id(), data);
+
+  // If category is empty it's the initial balance transaction.
+  // Edit in account settings.
+  const std::string category = data.name_at(0);
+  if (category == B_TRANSLATE("Opening balance")) {
+    show_centered(std::make_unique<AccountSettingsWindow>(acc), Frame());
+    return;
+  }
+
+  show_centered(std::make_unique<TransactionEditWindow>(data), Frame());
+}
+
+void MainWindow::handle_use_transaction(const Account* acc) {
+  if (acc == nullptr) {
+    return;
+  }
+
+  if (acc->current_transaction() == 0U) {
+    if (acc->count_transactions() == 0U) {
+      return;
+    }
+  }
+
+  TransactionData data;
+  database().get_transaction(acc->current_transaction(), acc->get_id(), data);
+  register_view_->set_check_fields(data);
+}
+
+void MainWindow::handle_schedule_transaction(const Account* acc) {
+  if (acc == nullptr) {
+    return;
+  }
+
+  if (acc->current_transaction() == 0U) {
+    if (acc->count_transactions() == 0U) {
+      return;
+    }
+  }
+
+  if (acc->is_closed()) {
+    show_alert(
+        B_TRANSLATE("Closed account"),
+        B_TRANSLATE("You cannot schedule transactions on a closed account."),
+        BAlertType::Warning);
+    return;
+  }
+
+  TransactionData data;
+  database().get_transaction(acc->current_transaction(), acc->get_id(), data);
+
+  if (data.type().type_code() == TransactionTypeCode::xfer) {
+    int32 dest_account = -1;
+    dest_account =
+        database().get_transfer_destination(data.get_id(), acc->get_id());
+    if (dest_account < 0) {
+      show_alert(B_TRANSLATE("Scheduling error"),
+                 B_TRANSLATE("Transfers generated by scheduling cannot be "
+                             "scheduled themselves."));
+      return;
+    }
+
+    // Scheduling from destination, get the corresponding transaction before
+    // scheduling
+    if (data.amount().is_positive()) {
+      database().get_transaction(acc->current_transaction(),
+                                 static_cast<uint32>(dest_account), data);
+    }
+  }
+
+  gfx::Rect r(Frame());
+  r.x1 = r.x0 + 401;
+  r.y1 = r.y0 + 301;
+
+  show_centered(std::make_unique<ScheduleAddWindow>(r, data), Frame());
+}
+
+void MainWindow::handle_show_reconcile_window(Account* acc) {
+  if (acc == nullptr) {
+    if (database().count_accounts() < 1) {
+      show_alert(B_TRANSLATE("Oops!"),
+                 B_TRANSLATE("You need to have an account created in order "
+                             "to reconcile it."));
+    } else {
+      show_alert(
+          B_TRANSLATE("Oops!"),
+          B_TRANSLATE(
+              "You need to select an account in order to reconcile it."));
+    }
+    return;
+  }
+
+  show_centered(std::make_unique<ReconcileWindow>(
+                    gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 701, .y1 = 551}, acc),
+                Frame());
+}
+
+void MainWindow::handle_neg_color_changed() {
+  BView* view = register_view_->FindView("transactionview");
+  if (view != nullptr) {
+    // the list is named "TransactionList" (master looked for
+    // "RegisterList", which does not exist, so it never repainted)
+    view = view->FindView("TransactionList");
+    if (view != nullptr) {
+      view->Invalidate();
     }
   }
 }

@@ -33,6 +33,8 @@ class AccountSettingsWindow : public ngui::BWindow {
   friend class NewAccountFilter;
 
   bool get_opening_transaction();
+  void handle_edit_account_settings();
+  void save_opening_transaction();
   void update_states();
 
   bool opening_transaction_exists_{false};

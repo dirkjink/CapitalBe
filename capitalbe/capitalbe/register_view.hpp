@@ -54,6 +54,8 @@ class RegisterView : public ngui::BView, public Observer {
   bool select_last_transaction() { return transaction_view_->select_last(); }
 
  private:
+  void handle_account_notify(const uint64& value, const ngui::BMessage* msg);
+
   CheckView* check_view_;
   AccountList* account_view_;
   FilterView* filter_view_;

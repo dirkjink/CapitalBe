@@ -200,76 +200,11 @@ void CheckView::MessageReceived(BMessage* msg) {
     }
 
     case m_enter_transaction: {
-      // The text filter sends this message whenever the user hits Enter
-      // from the Memo field. The CheckView instance should do whatever is
-      // needed to post the transaction into the register
-
-      // NewGUI port: CategoryBox::validate() may have to ask for the
-      // type; then it sends this message again once the user answered
-      if (!date_->validate() || !payee_->validate() || !amount_->validate() ||
-          !category_->validate(
-              std::make_unique<BMessage>(m_enter_transaction))) {
-        break;
-      }
-
-      Account* acc = database().current_account();
-      if (acc == nullptr) {
-        break;
-      }
-
-      // NewGUI port: the time stamp goes to set_time_stamp(); the original
-      // passed it as the status (the last argument), whose low byte
-      // then became the status
-      TransactionData trans(acc, std::string(date_->Text()).c_str(),
-                            category_->get_type().c_str(),
-                            std::string(payee_->Text()).c_str(),
-                            std::string(amount_->Text()).c_str(),
-                            std::string(category_->Text()).c_str(),
-                            std::string(memo_->Text()).c_str());
-      trans.set_time_stamp(real_time_clock_usecs());
-
-      database().add_transaction(trans);
-      acc->set_current_transaction(trans.get_id());
-
-      make_empty();
-
-      database().get_transaction(trans.get_id(), trans);
-      date_->set_date(trans.date());
-
-      std::string str;
-      Locale::date_to_string(date_->get_date(), str);
-      date_->SetText(str);
-      date_->MakeFocus(true);
+      handle_enter_transaction();
       break;
     }
     case m_previous_field: {
-      if (date_->TextView()->IsFocus()) {
-        if (date_->validate(false)) {
-          if ((database().current_account() != nullptr) &&
-              !date_->Text().empty()) {
-            time_t date = 0;
-            Locale::string_to_date(std::string(date_->Text()).c_str(), date);
-            date_->set_date(date);
-          }
-          memo_->MakeFocus(true);
-        }
-        break;
-      }
-      if (payee_->TextView()->IsFocus()) {
-        if (payee_->validate(false)) {
-          date_->MakeFocus(true);
-        }
-      } else if (amount_->TextView()->IsFocus()) {
-        if (amount_->validate(false)) {
-          payee_->MakeFocus(true);
-        }
-      } else if (category_->TextView()->IsFocus()) {
-        //              if(fCategory->Validate())
-        amount_->MakeFocus(true);
-      }
-      if (memo_->TextView()->IsFocus()) {
-        category_->MakeFocus(true);
-      }
+      handle_previous_field();
       break;
     }
     case m_next_field: {
@@ -279,6 +214,76 @@ void CheckView::MessageReceived(BMessage* msg) {
     default: {
       BView::MessageReceived(msg);
     }
+  }
+}
+
+void CheckView::handle_enter_transaction() {
+  // The text filter sends this message whenever the user hits Enter
+  // from the Memo field. The CheckView instance should do whatever is
+  // needed to post the transaction into the register
+
+  // NewGUI port: CategoryBox::validate() may have to ask for the
+  // type; then it sends this message again once the user answered
+  if (!date_->validate() || !payee_->validate() || !amount_->validate() ||
+      !category_->validate(std::make_unique<BMessage>(m_enter_transaction))) {
+    return;
+  }
+
+  Account* acc = database().current_account();
+  if (acc == nullptr) {
+    return;
+  }
+
+  // NewGUI port: the time stamp goes to set_time_stamp(); the original
+  // passed it as the status (the last argument), whose low byte
+  // then became the status
+  TransactionData trans(
+      acc, std::string(date_->Text()).c_str(), category_->get_type().c_str(),
+      std::string(payee_->Text()).c_str(), std::string(amount_->Text()).c_str(),
+      std::string(category_->Text()).c_str(),
+      std::string(memo_->Text()).c_str());
+  trans.set_time_stamp(real_time_clock_usecs());
+
+  database().add_transaction(trans);
+  acc->set_current_transaction(trans.get_id());
+
+  make_empty();
+
+  database().get_transaction(trans.get_id(), trans);
+  date_->set_date(trans.date());
+
+  std::string str;
+  Locale::date_to_string(date_->get_date(), str);
+  date_->SetText(str);
+  date_->MakeFocus(true);
+}
+
+void CheckView::handle_previous_field() {
+  if (date_->TextView()->IsFocus()) {
+    if (date_->validate(false)) {
+      if ((database().current_account() != nullptr) && !date_->Text().empty()) {
+        time_t date = 0;
+        Locale::string_to_date(std::string(date_->Text()).c_str(), date);
+        date_->set_date(date);
+      }
+      memo_->MakeFocus(true);
+    }
+    return;
+  }
+  if (payee_->TextView()->IsFocus()) {
+    if (payee_->validate(false)) {
+      date_->MakeFocus(true);
+    }
+  } else if (amount_->TextView()->IsFocus()) {
+    if (amount_->validate(false)) {
+      payee_->MakeFocus(true);
+    }
+  } else if (category_->TextView()->IsFocus()) {
+    //              if(fCategory->Validate())
+    amount_->MakeFocus(true);
+  }
+  if (memo_->TextView()->IsFocus()) {
+    category_->MakeFocus(true);
   }
 }
 

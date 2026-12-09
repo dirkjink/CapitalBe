@@ -57,6 +57,8 @@ class CheckView : public ngui::BView, public Observer {
   void set_fields_enabled(bool enabled);
 
  private:
+  void handle_enter_transaction();
+  void handle_previous_field();
   void do_next_field();
 
   DateBox* date_;
