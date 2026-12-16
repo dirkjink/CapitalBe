@@ -8,12 +8,12 @@
  */
 #pragma once
 
-#include <ngui/Button.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/Messenger.h>
-#include <ngui/PopUpMenu.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/column_list_view.hpp>
+#include <libngui/widgets/pop_up_menu.hpp>
+#include <libngui/window.hpp>
 
 #include <memory>
 #include <vector>
@@ -22,13 +22,13 @@ namespace capitalbe_app {
 
 class ScheduledTransData;
 
-inline constexpr std::uint32_t m_remove_item = ngui::FourCharCode("rmit");
+inline constexpr std::uint32_t m_remove_item = ngui::four_char_code("rmit");
 inline constexpr std::uint32_t m_selection = m_remove_item + 1;
 inline constexpr std::uint32_t m_close_context = m_selection + 1;
 
-class ScheduleContext : public ngui::BPopUpMenu {
+class ScheduleContext : public ngui::widgets::PopUpMenu {
  public:
-  ScheduleContext(const char* name, ngui::BMessenger target);
+  ScheduleContext(const char* name, ngui::Messenger target);
   ~ScheduleContext() override;
   ScheduleContext(const ScheduleContext&) = delete;
   ScheduleContext(ScheduleContext&&) = delete;
@@ -36,33 +36,33 @@ class ScheduleContext : public ngui::BPopUpMenu {
   ScheduleContext& operator=(ScheduleContext&&) = delete;
 
  private:
-  ngui::BMessenger target_;
+  ngui::Messenger target_;
 };
 
-class ScheduleListView : public ngui::BView {
+class ScheduleListView : public ngui::View {
  public:
-  ScheduleListView(const char* name, ngui::BViewFlags flags);
+  ScheduleListView(const char* name, ngui::ViewFlags flags);
 
-  void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void message_received(ngui::Message* msg) override;
 
  private:
   // This is a float so we can get the maximum string width for payees.
   float refresh_schedule_list();
   void show_pop_up_menu(ngui::gfx::Point position);
 
-  ngui::BColumnListView* list_view_;
+  ngui::widgets::ColumnListView* list_view_;
   bool showing_pop_up_menu_{false};
 
-  ngui::BButton* remove_button_;
+  ngui::widgets::Button* remove_button_;
   std::vector<std::unique_ptr<ScheduledTransData>> trans_list_;
 
   float best_width_;
 };
 
-class ScheduleListWindow : public ngui::BWindow {
+class ScheduleListWindow : public ngui::Window {
  public:
-  ScheduleListWindow(const ngui::gfx::Rect& frame);
+  ScheduleListWindow(const ngui::gfx::Rect& window_frame);
 };
 
 }  // namespace capitalbe_app

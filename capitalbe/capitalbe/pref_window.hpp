@@ -15,18 +15,18 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/fixed.hpp>
 
-#include <ngui/Box.h>
-#include <ngui/Button.h>
-#include <ngui/CheckBox.h>
-#include <ngui/ColorControl.h>
-#include <ngui/Message.h>
-#include <ngui/Messenger.h>
-#include <ngui/Spinner.h>
-#include <ngui/StringView.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Color.h>
+#include <libngui/gfx/color.hpp>
+#include <libngui/message.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/check_box.hpp>
+#include <libngui/widgets/color_control.hpp>
+#include <libngui/widgets/group_box.hpp>
+#include <libngui/widgets/label.hpp>
+#include <libngui/widgets/spinner.hpp>
+#include <libngui/widgets/text_view.hpp>
+#include <libngui/window.hpp>
 
 namespace capitalbe_app {
 
@@ -35,7 +35,7 @@ class CurrencyPrefView;
 class NegativeNumberView;
 
 // PrefWindow
-inline constexpr std::uint32_t m_edit_options = ngui::FourCharCode("edop");
+inline constexpr std::uint32_t m_edit_options = ngui::four_char_code("edop");
 inline constexpr std::uint32_t m_neg_color_changed = m_edit_options + 1;
 
 // CurrencyPrefView
@@ -50,52 +50,53 @@ inline constexpr std::uint32_t m_update_color = 0;
 
 // NewGUI port: M_NEG_COLOR_CHANGED to the target also carries the new color
 // in "color".
-class PrefWindow : public ngui::BWindow {
+class PrefWindow : public ngui::Window {
  public:
-  PrefWindow(const ngui::gfx::Rect& frame, ngui::BMessenger target);
+  PrefWindow(const ngui::gfx::Rect& frame, ngui::Messenger target);
 
-  void MessageReceived(ngui::BMessage* msg) override;
+  void message_received(ngui::Message* msg) override;
 
  private:
-  ngui::BMessenger target_;
+  ngui::Messenger target_;
   NegativeNumberView* neg_number_view_;
 };
 
-class CurrencyPrefView : public ngui::BView {
+class CurrencyPrefView : public ngui::View {
  public:
   CurrencyPrefView(const char* name, Locale* locale = nullptr,
-                   ngui::BViewFlags flags = ngui::BViewFlag::WillDraw);
+                   ngui::ViewFlags flags = ngui::ViewFlag::will_draw);
 
-  void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void message_received(ngui::Message* msg) override;
 
   void get_settings(Locale& locale);
 
  private:
   void update_currency_label();
 
-  ngui::BBox* currency_box_;
+  ngui::widgets::GroupBox* currency_box_;
   AutoTextControl* currency_symbol_box_;
-  ngui::BCheckBox* currency_symbol_prefix_;
-  ngui::BSpinner* decimal_spinner_;
+  ngui::widgets::CheckBox* currency_symbol_prefix_;
+  ngui::widgets::Spinner* decimal_spinner_;
   Locale locale_;
   Fixed sample_amount_;
 };
 
-class NegativeNumberView : public ngui::BView {
+class NegativeNumberView : public ngui::View {
  public:
   NegativeNumberView(const char* name, ngui::gfx::Color neg_color);
 
-  void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void message_received(ngui::Message* msg) override;
 
   void get_color(ngui::gfx::Color& color);
 
  private:
   void update_color(ngui::gfx::Color color);
 
-  ngui::BColorControl* color_picker_;
-  ngui::BTextView *selected_preview_, *unselected_preview_, *closed_preview_;
+  ngui::widgets::ColorControl* color_picker_;
+  ngui::widgets::TextView *selected_preview_, *unselected_preview_,
+      *closed_preview_;
 };
 
 }  // namespace capitalbe_app

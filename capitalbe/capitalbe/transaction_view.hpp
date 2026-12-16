@@ -14,12 +14,12 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/ListView.h>
-#include <ngui/Messenger.h>
-#include <ngui/PopUpMenu.h>
-#include <ngui/ScrollView.h>
-#include <ngui/StringView.h>
-#include <ngui/View.h>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/label.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/pop_up_menu.hpp>
+#include <libngui/widgets/scroll_view.hpp>
 
 #include <string>
 
@@ -37,27 +37,27 @@ enum class FilterPeriodField : std::uint8_t {
 };
 
 inline constexpr std::uint32_t m_transaction_selected =
-    ngui::FourCharCode("trsl");
+    ngui::four_char_code("trsl");
 inline constexpr std::uint32_t m_transaction_invoked =
-    ngui::FourCharCode("trin");
+    ngui::four_char_code("trin");
 
 class TransactionItem;
 
-class TransactionList : public ngui::BListView {
+class TransactionList : public ngui::widgets::ListView {
  public:
   TransactionList();
 
-  void MessageReceived(ngui::BMessage* message) override;
-  void MouseDown(ngui::gfx::Point position) override;
+  void message_received(ngui::Message* message) override;
+  void mouse_down(ngui::gfx::Point position) override;
 
  private:
   void show_pop_up_menu(ngui::gfx::Point position);
   bool showing_pop_up_menu_{false};
 };
 
-class TransactionContext : public ngui::BPopUpMenu {
+class TransactionContext : public ngui::widgets::PopUpMenu {
  public:
-  TransactionContext(const char* name, ngui::BMessenger target);
+  TransactionContext(const char* name, ngui::Messenger target);
   ~TransactionContext() override;
   TransactionContext(const TransactionContext&) = delete;
   TransactionContext(TransactionContext&&) = delete;
@@ -65,10 +65,10 @@ class TransactionContext : public ngui::BPopUpMenu {
   TransactionContext& operator=(TransactionContext&&) = delete;
 
  private:
-  ngui::BMessenger target_;
+  ngui::Messenger target_;
 };
 
-class TransactionView : public ngui::BView, public Observer {
+class TransactionView : public ngui::View, public Observer {
  public:
   TransactionView();
   ~TransactionView() override;
@@ -77,20 +77,21 @@ class TransactionView : public ngui::BView, public Observer {
   TransactionView& operator=(const TransactionView&) = delete;
   TransactionView& operator=(TransactionView&&) = delete;
 
-  void AttachedToWindow() override;
-  void DetachedFromWindow() override;
+  void attached_to_window() override;
+  void detached_from_window() override;
 
-  void set_account(Account* acc, ngui::BMessage* msg = nullptr);
+  void set_account(Account* acc, ngui::Message* msg = nullptr);
   TransactionItem* add_transaction(const TransactionData& trans,
-                                   const int32& index = -1);
-  void delete_transaction(const int32& index);
+                                   const std::int32_t& index = -1);
+  void delete_transaction(const std::int32_t& index);
   void edit_transaction();
 
-  void Draw(ngui::DrawContext& context) override;
-  void MessageReceived(ngui::BMessage* message) override;
+  void draw(ngui::look::DrawContext& context) override;
+  void message_received(ngui::Message* message) override;
 
-  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
-  void FrameResized(float width, float height) override;
+  void handle_notify(const std::uint64_t& value,
+                     const ngui::Message* msg) override;
+  void frame_resized(float width, float height) override;
 
   bool select_next();
   bool select_previous();
@@ -98,23 +99,24 @@ class TransactionView : public ngui::BView, public Observer {
   bool select_last();
 
  private:
-  void handle_transaction_notify(const uint64& value,
-                                 const ngui::BMessage* msg);
-  void handle_account_notify(const uint64& value, const ngui::BMessage* msg);
-  void transaction_created(uint32 id, uint32 accountid);
-  void transaction_deleted(uint32 id);
-  void transaction_changed(uint32 id, uint32 accountid);
-  int32 find_item_for_id(const uint32& id);
-  int32 find_index_for_date(const time_t& time, const char* payee);
+  void handle_transaction_notify(const std::uint64_t& value,
+                                 const ngui::Message* msg);
+  void handle_account_notify(const std::uint64_t& value,
+                             const ngui::Message* msg);
+  void transaction_created(std::uint32_t id, std::uint32_t accountid);
+  void transaction_deleted(std::uint32_t id);
+  void transaction_changed(std::uint32_t id, std::uint32_t accountid);
+  std::int32_t find_item_for_id(const std::uint32_t& id);
+  std::int32_t find_index_for_date(const time_t& time, const char* payee);
   static void calculate_period(FilterPeriodField period, time_t& start,
                                time_t& end);
-  static std::string generate_query_command(int32 account_id,
-                                            ngui::BMessage* message = nullptr);
+  static std::string generate_query_command(std::int32_t account_id,
+                                            ngui::Message* message = nullptr);
 
   // NewGUI port: the list owns its items; the original's second, owning
   // list of them (fItemList) is gone
   TransactionList* list_view_;
-  ngui::BScrollView* scroll_view_;
+  ngui::widgets::ScrollView* scroll_view_;
 };
 
 }  // namespace capitalbe_app

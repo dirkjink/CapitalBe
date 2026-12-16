@@ -11,6 +11,7 @@
 #include <capitalbe/port_support.hpp>
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <cstring>
 #include <format>
@@ -19,29 +20,29 @@
 
 namespace capitalbe_app {
 
-ReportGrid::ReportGrid(const uint32& width, const uint32& height)
+ReportGrid::ReportGrid(const std::uint32_t& width, const std::uint32_t& height)
     : width_(width) {
   list_.reserve(20);
-  for (uint32 i = 0; i < height; i++) {
+  for (std::uint32_t i = 0; i < height; i++) {
     add_item();
   }
 }
 
 // NewGUI port: BObjectList::ItemAt() returned NULL for an index out of range.
-ReportGrid::GridRecord* ReportGrid::record_at(const int32& index) const {
+ReportGrid::GridRecord* ReportGrid::record_at(const std::int32_t& index) const {
   if (index < 0 || index >= count_items()) {
     return nullptr;
   }
   return list_[static_cast<size_t>(index)].get();
 }
 
-const char* ReportGrid::row_title(const int32& index) {
+const char* ReportGrid::row_title(const std::int32_t& index) {
   ReportGrid::GridRecord* record = record_at(index);
 
   return ((record) != nullptr) ? record->title() : nullptr;
 }
 
-void ReportGrid::set_row_title(const int32& index, const char* title) {
+void ReportGrid::set_row_title(const std::int32_t& index, const char* title) {
   ReportGrid::GridRecord* record = record_at(index);
 
   if (record != nullptr) {
@@ -49,12 +50,12 @@ void ReportGrid::set_row_title(const int32& index, const char* title) {
   }
 }
 
-int32 ReportGrid::find_title(const char* title) {
+std::int32_t ReportGrid::find_title(const char* title) {
   if ((title == nullptr) || list_.empty()) {
     return -1;
   }
 
-  for (int32 i = 0; i < count_items(); i++) {
+  for (std::int32_t i = 0; i < count_items(); i++) {
     ReportGrid::GridRecord* record = list_[static_cast<size_t>(i)].get();
     if (strcmp(record->title(), title) == 0) {
       return i;
@@ -63,8 +64,9 @@ int32 ReportGrid::find_title(const char* title) {
   return -1;
 }
 
-Status ReportGrid::value_at(const uint32& x, const uint32& y, Fixed& fixed) {
-  if (y >= static_cast<uint32>(list_.size()) || x >= width_) {
+Status ReportGrid::value_at(const std::uint32_t& x, const std::uint32_t& y,
+                            Fixed& fixed) {
+  if (y >= static_cast<std::uint32_t>(list_.size()) || x >= width_) {
     return Status::error;
   }
 
@@ -77,9 +79,9 @@ Status ReportGrid::value_at(const uint32& x, const uint32& y, Fixed& fixed) {
   return record->value_at(x, fixed);
 }
 
-Status ReportGrid::set_value(const uint32& x, const uint32& y,
+Status ReportGrid::set_value(const std::uint32_t& x, const std::uint32_t& y,
                              const Fixed& fixed) {
-  if (y >= static_cast<uint32>(list_.size()) || x >= width_) {
+  if (y >= static_cast<std::uint32_t>(list_.size()) || x >= width_) {
     return Status::error;
   }
 
@@ -98,7 +100,7 @@ bool ReportGrid::compare_gridrecord(
   return strcmp(item1->title(), item2->title()) < 0;
 }
 
-void ReportGrid::add_item(const int32& index) {
+void ReportGrid::add_item(const std::int32_t& index) {
   if (index < 0 || index > count_items()) {
     list_.push_back(std::make_unique<ReportGrid::GridRecord>(width_));
   } else {
@@ -107,7 +109,7 @@ void ReportGrid::add_item(const int32& index) {
   }
 }
 
-void ReportGrid::remove_item(const int32& index) {
+void ReportGrid::remove_item(const std::int32_t& index) {
   if (index >= 0 && index < count_items()) {
     list_.erase(list_.begin() + index);
   }
@@ -121,11 +123,11 @@ void ReportGrid::print_to_stream() {
   if (count_items() == 0) {
     std::cout << "Grid is empty\n";
   } else {
-    for (int32 i = 0; i < count_items(); i++) {
+    for (std::int32_t i = 0; i < count_items(); i++) {
       ReportGrid::GridRecord* item = list_[static_cast<size_t>(i)].get();
 
       std::cout << "Row " << i << ": " << item->title() << ' ';
-      for (uint32 j = 0; j < width_; j++) {
+      for (std::uint32_t j = 0; j < width_; j++) {
         Fixed f;
         item->value_at(j, f);
         std::cout << std::format("{:.2f} ", f.as_float());
@@ -138,10 +140,11 @@ void ReportGrid::print_to_stream() {
 
 //------------------------------------------------------------------------------
 
-ReportGrid::GridRecord::GridRecord(const uint32& size, const char* title)
+ReportGrid::GridRecord::GridRecord(const std::uint32_t& size, const char* title)
     : list_(size), title_(title != nullptr ? title : "") {}
 
-Status ReportGrid::GridRecord::value_at(const uint32& index, Fixed& fixed) {
+Status ReportGrid::GridRecord::value_at(const std::uint32_t& index,
+                                        Fixed& fixed) {
   if (index >= list_.size()) {
     return Status::error;
   }
@@ -150,7 +153,7 @@ Status ReportGrid::GridRecord::value_at(const uint32& index, Fixed& fixed) {
   return Status::ok;
 }
 
-Status ReportGrid::GridRecord::set_value(const uint32& index,
+Status ReportGrid::GridRecord::set_value(const std::uint32_t& index,
                                          const Fixed& fixed) {
   if (index >= list_.size()) {
     return Status::error;

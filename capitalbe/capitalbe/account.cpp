@@ -16,8 +16,9 @@
 #include <capitalbe/port_support.hpp>
 #include <capitalbe/transaction.hpp>
 
-#include <ngui/Message.h>
+#include <libngui/message.hpp>
 
+#include <cstdint>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -38,11 +39,11 @@ void Account::set_name(const char* name) {
   name_ = name != nullptr ? name : "";
 }
 
-bool Account::set_current_transaction(const uint32& id) {
+bool Account::set_current_transaction(const std::uint32_t& id) {
   if (database().has_transaction(id)) {
     if (id != current_transaction_) {
-      BMessage msg;
-      std::ignore = msg.AddInt32("id", static_cast<int32>(id));
+      Message msg;
+      std::ignore = msg.add_int32("id", static_cast<std::int32_t>(id));
       notify(watch_transaction | watch_select, &msg);
     }
     current_transaction_ = id;
@@ -57,7 +58,7 @@ Fixed Account::balance() const {
   CppSQLite3Query query =
       database().db_query(command.c_str(), "Account::Balance");
 
-  int64 amount = 0;
+  std::int64_t amount = 0;
   if (!query.eof()) {
     amount = query.get_int64_field(0);
   }
@@ -75,7 +76,7 @@ Fixed Account::balance_at(const time_t& date) const {
   CppSQLite3Query query =
       database().db_query(command.c_str(), "Account::BalanceAt");
 
-  int64 amount = 0;
+  std::int64_t amount = 0;
   if (query.eof()) {
     return {};
   }
@@ -101,9 +102,8 @@ Fixed Account::balance_at_transaction(const time_t& time,
   CppSQLite3Query query =
       database().db_query(command.c_str(), "Account::BalanceAt");
 
-  // NewGUI port: summed as a Fixed, which saturates; the int64 sum of the
-  // amounts of a ledger changed elsewhere overflowed
-  // (database.fuzz.cpp)
+  // NewGUI port: summed as a Fixed, which saturates; the std::int64_t sum of
+  // the amounts of a ledger changed elsewhere overflowed (database.fuzz.cpp)
   Fixed f;
   time_t date = 0;
 
@@ -176,13 +176,13 @@ void Account::set_locale(const Locale& locale) {
     locale_ = locale;
     database().set_account_locale(id_, locale_);
 
-    BMessage msg;
-    std::ignore = msg.AddPointer("item", this);
+    Message msg;
+    std::ignore = msg.add_pointer("item", this);
     notify(watch_account | watch_locale | watch_change, &msg);
   }
 }
 
-uint32 Account::count_transactions() const {
+std::uint32_t Account::count_transactions() const {
   std::string command;
   command += "SELECT COUNT(*) FROM account_" + std::to_string(get_id());
   CppSQLite3Query query =
@@ -192,7 +192,7 @@ uint32 Account::count_transactions() const {
     return 0;
   }
 
-  return static_cast<uint32>(query.get_int_field(0));
+  return static_cast<std::uint32_t>(query.get_int_field(0));
 }
 
 void Account::do_for_each_transaction(void (*func)(const TransactionData&,
@@ -204,11 +204,11 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
   CppSQLite3Query query =
       database().db_query(command.c_str(), "Account::DoForEachTransaction");
 
-  uint32 currentid = 0;
+  std::uint32_t currentid = 0;
   if (!query.eof()) {
     TransactionData data;
 
-    currentid = static_cast<uint32>(query.get_int_field(1));
+    currentid = static_cast<std::uint32_t>(query.get_int_field(1));
     data.set_id(currentid);
     data.set_date(query.get_int64_field(2));
     data.set_type(query.get_string_field(3));
@@ -234,7 +234,7 @@ void Account::do_for_each_transaction(void (*func)(const TransactionData&,
     query.next_row();
 
     while (!query.eof()) {
-      const auto newid = static_cast<uint32>(query.get_int_field(1));
+      const auto newid = static_cast<std::uint32_t>(query.get_int_field(1));
 
       if (currentid != newid) {
         if (data.count_categories() == 1) {
@@ -295,13 +295,13 @@ void Account::use_default_locale(const bool& usedefault) {
     database().set_account_locale(id_, locale_);
   }
 
-  BMessage msg;
-  std::ignore = msg.AddPointer("item", this);
+  Message msg;
+  std::ignore = msg.add_pointer("item", this);
   notify(watch_account | watch_locale | watch_change, &msg);
 }
 
 Account* account_from_pointer(const void* pointer) {
-  // The one place that undoes BMessage's const; see the declaration.
+  // The one place that undoes Message's const; see the declaration.
   // NOLINTNEXTLINE(cppcoreguidelines-pro-type-const-cast)
   return static_cast<Account*>(const_cast<void*>(pointer));
 }

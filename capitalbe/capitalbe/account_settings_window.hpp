@@ -13,10 +13,10 @@
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/CheckBox.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/check_box.hpp>
+#include <libngui/window.hpp>
 
 namespace capitalbe_app {
 
@@ -24,10 +24,10 @@ class AutoTextControl;
 class CurrencyPrefView;
 class Account;
 
-class AccountSettingsWindow : public ngui::BWindow {
+class AccountSettingsWindow : public ngui::Window {
  public:
   AccountSettingsWindow(Account* account);
-  void MessageReceived(ngui::BMessage* msg) override;
+  void message_received(ngui::Message* msg) override;
 
  private:
   friend class NewAccountFilter;
@@ -41,12 +41,12 @@ class AccountSettingsWindow : public ngui::BWindow {
   AutoTextControl* account_name_;
   DateBox* opening_date_;
   CurrencyBox* opening_amount_;
-  ngui::BButton* negative_button_;
-  ngui::BButton* ok_;
+  ngui::widgets::Button* negative_button_;
+  ngui::widgets::Button* ok_;
   CurrencyPrefView* pref_view_;
   Account* account_;
   TransactionData opening_transaction_;
-  ngui::BCheckBox* use_default_;
+  ngui::widgets::CheckBox* use_default_;
 };
 
 }  // namespace capitalbe_app

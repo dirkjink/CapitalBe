@@ -9,10 +9,11 @@
 #include <capitalbe/scheduled_trans_data.hpp>
 
 #include <capitalbe/cb_locale.hpp>
-#include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
+
+#include <cstdint>
 
 namespace capitalbe_app {
 
@@ -27,7 +28,7 @@ ScheduledTransData::ScheduledTransData(Account* account, const char* date,
                                        const char* amount, const char* category,
                                        const char* memo,
                                        const TransactionInterval& interval,
-                                       const int32& count)
+                                       const std::int32_t& count)
     : TransactionData(account, date, type, payee, amount, category, memo,
                       TransactionStatus::open),
       interval_(interval),
@@ -37,7 +38,7 @@ ScheduledTransData::ScheduledTransData(Account* account, const char* date,
 
 ScheduledTransData::ScheduledTransData(const TransactionData& data,
                                        const TransactionInterval& interval,
-                                       const int32& count)
+                                       const std::int32_t& count)
     : TransactionData(data),
       interval_(interval),
       count_(count),

@@ -18,17 +18,17 @@
 #include <capitalbe/transaction_data.hpp>
 #include <capitalbe/transaction_layout.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/ControlLook.h>
-#include <ngui/ListItem.h>
-#include <ngui/Palette.h>
-#include <ngui/TextSystem.h>
-#include <ngui/View.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Color.h>
-#include <ngui/gfx/Line.h>
-#include <ngui/gfx/Point.h>
-#include <ngui/gfx/Rect.h>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/line.hpp>
+#include <libngui/gfx/point.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/list_item.hpp>
 
 #include <array>
 #include <cstdio>
@@ -37,10 +37,8 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "ScheduledTransItem"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "ScheduledTransItem";
 
 namespace capitalbe_app {
 
@@ -55,7 +53,7 @@ struct HaikuRect {
   float bottom = -1;
 
   [[nodiscard]] gfx::Rect frame() const {
-    return gfx::Rect{.x0 = left, .y0 = top, .x1 = right + 1, .y1 = bottom + 1};
+    return gfx::Rect{left, top, right + 1, bottom + 1};
   }
 };
 
@@ -64,10 +62,10 @@ struct HaikuRect {
 void stroke_line(gfx::Canvas& canvas, gfx::Point start, gfx::Point end,
                  const gfx::Color& color) {
   const std::array<gfx::Line, 1> line = {
-      {{.p0 = gfx::Point{.x = start.x + 0.5F, .y = start.y + 0.5F},
-        .p1 = gfx::Point{.x = end.x + 0.5F, .y = end.y + 0.5F},
+      {{.p0 = gfx::Point{start.x + 0.5F, start.y + 0.5F},
+        .p1 = gfx::Point{end.x + 0.5F, end.y + 0.5F},
         .color = color}}};
-  canvas.DrawLines(line, 1.0F, gfx::Paint::Cap::Square);
+  canvas.draw_lines(line, 1.0F, gfx::Paint::Cap::square);
 }
 
 }  // namespace
@@ -85,24 +83,25 @@ ScheduledTransItem::ScheduledTransItem(const ScheduledTransData& data)
   Locale::date_to_string(data.date(), date_);
 
   if (data.count_categories() > 1) {
-    category_ = B_TRANSLATE_ALL("Split", "CommonTerms",
-                                "The noun 'split', as in 'a split-category'");
+    category_ = LIBNGUI_TRANSLATE_ALL(
+        "Split", "CommonTerms", "The noun 'split', as in 'a split-category'");
   } else {
     category_ = data.name_at(0);
   }
 }
 
-void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
-                                  gfx::Rect frame,
-                                  const gfx::Color& /*textColor*/,
-                                  bool /*complete*/) {
+void ScheduledTransItem::draw_item(View* owner, look::DrawContext& context,
+                                   gfx::Rect frame,
+                                   const gfx::Color& /*textColor*/,
+                                   bool /*complete*/) {
   const Locale locale = account_->get_locale();
   gfx::Canvas& canvas = context.canvas;
-  const ControlLook& look = owner->Look();
+  const look::ControlLook& look = owner->look();
 
   const gfx::Color border_color =
-      context.palette.Get(BColorWhich::ControlBorder);
-  const gfx::Color text_color = context.palette.Get(BColorWhich::ListItemText);
+      context.palette.get(look::ColorRole::control_border);
+  const gfx::Color text_color =
+      context.palette.get(look::ColorRole::list_item_text);
   gfx::Color background{};
 
   HaikuRect r{.left = frame.x0,
@@ -111,16 +110,17 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
               .bottom = frame.y1 - 1};
   r.right--;
 
-  if (IsSelected()) {
-    background = context.palette.Get(BColorWhich::ListSelectedBackground);
-    canvas.FillRect(frame, gfx::Paint{.color = background});
-    canvas.StrokeRect(frame, gfx::Paint{.color = context.palette.Get(
-                                            BColorWhich::ControlHighlight)});
+  if (is_selected()) {
+    background = context.palette.get(look::ColorRole::list_selected_background);
+    canvas.fill_rect(frame, gfx::Paint{.color = background});
+    canvas.stroke_rect(frame,
+                       gfx::Paint{.color = context.palette.get(
+                                      look::ColorRole::control_highlight)});
   } else {
-    background = context.palette.Get(BColorWhich::ListBackground);
-    canvas.FillRect(frame, gfx::Paint{.color = background});
-    stroke_line(canvas, gfx::Point{.x = r.left, .y = r.bottom},
-                gfx::Point{.x = r.right, .y = r.bottom}, border_color);
+    background = context.palette.get(look::ColorRole::list_background);
+    canvas.fill_rect(frame, gfx::Paint{.color = background});
+    stroke_line(canvas, gfx::Point{r.left, r.bottom},
+                gfx::Point{r.right, r.bottom}, border_color);
   }
 
   // Draws \a text with its baseline at \a where, clipped to \a clip
@@ -128,12 +128,12 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
                          const gfx::Color& color,
                          const HaikuRect* clip = nullptr) {
     if (clip != nullptr) {
-      canvas.Save();
-      canvas.ClipRect(clip->frame());
+      canvas.save();
+      canvas.clip_rect(clip->frame());
     }
-    look.DrawLabel(context, text, background, {}, where, &color);
+    look.draw_label(context, text, background, {}, where, &color);
     if (clip != nullptr) {
-      canvas.Restore();
+      canvas.restore();
     }
   };
 
@@ -147,25 +147,24 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
   cliprect.top = ypos - t_row_height();
   cliprect.bottom = ypos;
 
-  draw_string(date_, gfx::Point{.x = xpos, .y = ypos - 3}, text_color,
-              &cliprect);
+  draw_string(date_, gfx::Point{xpos, ypos - 3}, text_color, &cliprect);
 
   xpos += t_date_width();
 
   // Line Between Date & Type
-  stroke_line(canvas, gfx::Point{.x = xpos, .y = ypos - t_row_height()},
-              gfx::Point{.x = xpos, .y = ypos}, border_color);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
-  stroke_line(canvas, gfx::Point{.x = 0, .y = ypos},
-              gfx::Point{.x = r.right, .y = ypos}, border_color);
+  stroke_line(canvas, gfx::Point{0, ypos}, gfx::Point{r.right, ypos},
+              border_color);
 
   // Type
-  draw_string(type_, gfx::Point{.x = xpos + 5, .y = ypos - 3}, text_color);
+  draw_string(type_, gfx::Point{xpos + 5, ypos - 3}, text_color);
 
   // Line between Type and Payee
   xpos += t_num_width();
-  stroke_line(canvas, gfx::Point{.x = xpos, .y = ypos - t_row_height()},
-              gfx::Point{.x = xpos, .y = ypos}, border_color);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Calculate the rectangle for the payee, but this field depends on the
   // width of the view, so we can't yet easily calculate the right coordinate
@@ -187,20 +186,19 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
         owner->DrawString(string.String(), BPoint(xpos + 5, ypos - 3));
     */
   // Line between Balance and Amount
-  stroke_line(canvas, gfx::Point{.x = xpos, .y = ypos - t_row_height()},
-              gfx::Point{.x = xpos, .y = ypos}, border_color);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Amount
   xpos -= t_amount_width();
   cliprect.right = cliprect.left;
   cliprect.left = xpos;
 
-  draw_string(amount_, gfx::Point{.x = xpos + 5, .y = ypos - 3}, text_color,
-              &cliprect);
+  draw_string(amount_, gfx::Point{xpos + 5, ypos - 3}, text_color, &cliprect);
 
   // Line between Amount and Payee
-  stroke_line(canvas, gfx::Point{.x = xpos, .y = ypos - t_row_height()},
-              gfx::Point{.x = xpos, .y = ypos}, border_color);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Payee
   payee_rect.right = xpos;
@@ -208,11 +206,10 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
   payee_rect.bottom = ypos;
   xpos = payee_rect.left;
 
-  draw_string(payee_, gfx::Point{.x = xpos + 5, .y = ypos - 3}, text_color,
-              &payee_rect);
+  draw_string(payee_, gfx::Point{xpos + 5, ypos - 3}, text_color, &payee_rect);
 
-  stroke_line(canvas, gfx::Point{.x = r.left, .y = ypos},
-              gfx::Point{.x = r.right, .y = ypos}, border_color);
+  stroke_line(canvas, gfx::Point{r.left, ypos}, gfx::Point{r.right, ypos},
+              border_color);
 
   // Category
   ypos += t_row_height();
@@ -221,33 +218,31 @@ void ScheduledTransItem::DrawItem(BView* owner, DrawContext& context,
   cliprect.right = r.right / 2;
   cliprect.top = cliprect.bottom;
   cliprect.bottom += t_row_height();
-  draw_string(category_, gfx::Point{.x = xpos, .y = ypos - 3}, text_color,
-              &cliprect);
+  draw_string(category_, gfx::Point{xpos, ypos - 3}, text_color, &cliprect);
 
   xpos = r.right / 2;
   cliprect.left = xpos;
   cliprect.right = r.right;
 
   // Line between Category and Memo
-  stroke_line(canvas, gfx::Point{.x = xpos, .y = ypos - t_row_height()},
-              gfx::Point{.x = xpos, .y = ypos}, border_color);
+  stroke_line(canvas, gfx::Point{xpos, ypos - t_row_height()},
+              gfx::Point{xpos, ypos}, border_color);
 
   // Memo
   if (count_chars(memo_) > 0) {
-    draw_string(memo_, gfx::Point{.x = xpos + 5, .y = ypos - 3}, text_color,
-                &cliprect);
+    draw_string(memo_, gfx::Point{xpos + 5, ypos - 3}, text_color, &cliprect);
   } else {
-    const gfx::Color muted =
-        TintColor(text_color, get_muted_tint(text_color, CapitalBeMuted::text));
-    draw_string(B_TRANSLATE("No memo"),
-                gfx::Point{.x = xpos + 5, .y = ypos - 3}, muted, &cliprect);
+    const gfx::Color muted = look::tint_color(
+        text_color, get_muted_tint(text_color, CapitalBeMuted::text));
+    draw_string(LIBNGUI_TRANSLATE("No memo"), gfx::Point{xpos + 5, ypos - 3},
+                muted, &cliprect);
   }
 }
 
-void ScheduledTransItem::Update(BView* owner, const TextSystem& text,
-                                const BFont* finfo) {
-  BListItem::Update(owner, text, finfo);
-  SetHeight(t_row_height() * 2);
+void ScheduledTransItem::update(View* owner, const text::TextSystem& text,
+                                const text::Font* finfo) {
+  widgets::ListItem::update(owner, text, finfo);
+  set_height(t_row_height() * 2);
 }
 
 void ScheduledTransItem::set_data(const TransactionData& trans) {
@@ -259,8 +254,8 @@ void ScheduledTransItem::set_data(const TransactionData& trans) {
   payee_ = trans.payee();
   locale.currency_to_string(trans.amount().absolute_value(), amount_);
   if (trans.count_categories() > 1) {
-    category_ = B_TRANSLATE_ALL("Split", "CommonTerms",
-                                "The noun 'split', as in 'a split-category'");
+    category_ = LIBNGUI_TRANSLATE_ALL(
+        "Split", "CommonTerms", "The noun 'split', as in 'a split-category'");
   } else {
     category_ = trans.name_at(0);
   }

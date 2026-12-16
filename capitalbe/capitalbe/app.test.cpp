@@ -7,28 +7,28 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/main_window.hpp>
-#include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction_data.hpp>
 
 #include <gtest/gtest.h>
-#include <ngui/Bitmap.h>
-#include <ngui/Button.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/ListView.h>
-#include <ngui/MenuField.h>
-#include <ngui/MenuItem.h>
-#include <ngui/Message.h>
-#include <ngui/TextSystem.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/BackendRegistry.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/test/Driver.h>
-#include <ngui/text/FontTextSystem.h>
+#include <libngui/gfx/backend_registry.hpp>
+#include <libngui/gfx/bitmap.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/message.hpp>
+#include <libngui/test/driver.hpp>
+#include <libngui/text/font_text_system.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/column_list_view.hpp>
+#include <libngui/widgets/column_types.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/menu_field.hpp>
+#include <libngui/widgets/menu_item.hpp>
+#include <libngui/window.hpp>
 
 #include <array>
+#include <cstdint>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
@@ -60,15 +60,15 @@ class AppSmokeTest : public ::testing::Test {
     // setenv() is POSIX's addition to <cstdlib>.
     // NOLINTNEXTLINE(misc-include-cleaner)
     ::setenv("XDG_CONFIG_HOME", directory_.string().c_str(), 1);
-    gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
-    auto fonts = text::FontTextSystem::CreateBundled();
+    gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
+    auto fonts = text::FontTextSystem::create_bundled();
     ASSERT_TRUE(fonts.has_value());
     fonts_ = std::move(*fonts);
-    TextSystem::SetDefault(fonts_.get());
+    text::TextSystem::set_default(fonts_.get());
   }
 
   void TearDown() override {
-    TextSystem::SetDefault(nullptr);
+    text::TextSystem::set_default(nullptr);
     std::filesystem::remove_all(directory_);
   }
 
@@ -83,11 +83,11 @@ void save_snapshot(const WindowRef& window, const char* name) {
   if (directory == nullptr || *directory == '\0') {
     return;
   }
-  auto bitmap = window.Snapshot();
+  auto bitmap = window.snapshot();
   if (!bitmap.has_value()) {
     return;
   }
-  auto png = EncodePng(*bitmap);
+  auto png = gfx::encode_png(*bitmap);
   if (!png.has_value()) {
     return;
   }
@@ -104,29 +104,31 @@ void save_snapshot(const WindowRef& window, const char* name) {
 // would.
 void choose(const WindowRef& window, std::string_view field,
             std::string_view label) {
-  ASSERT_TRUE(window.Find(field)
-                  .Run([label](BView& view) {
-                    BMenuItem* item =
-                        dynamic_cast<BMenuField&>(view).Menu()->FindItem(label);
-                    ASSERT_NE(item, nullptr) << label;
-                    std::ignore = item->Invoke();
-                  })
-                  .has_value());
+  ASSERT_TRUE(
+      window.find(field)
+          .run([label](View& view) {
+            widgets::MenuItem* item =
+                dynamic_cast<widgets::MenuField&>(view).menu()->find_item(
+                    label);
+            ASSERT_NE(item, nullptr) << label;
+            std::ignore = item->invoke();
+          })
+          .has_value());
 }
 
 // The texts of the first \a fields fields of each row of the report's grid.
 std::vector<std::vector<std::string>> grid_texts(const WindowRef& report,
-                                                 int32 fields) {
+                                                 std::int32_t fields) {
   std::vector<std::vector<std::string>> texts;
-  std::ignore = report.Find("gridview").Run([&texts, fields](BView& view) {
-    const auto& grid = dynamic_cast<BColumnListView&>(view);
-    for (int32 i = 0; i < grid.CountRows(); i++) {
-      const BRow* row = grid.RowAt(i);
+  std::ignore = report.find("gridview").run([&texts, fields](View& view) {
+    const auto& grid = dynamic_cast<widgets::ColumnListView&>(view);
+    for (std::int32_t i = 0; i < grid.count_rows(); i++) {
+      const widgets::Row* row = grid.row_at(i);
       std::vector<std::string>& line = texts.emplace_back();
-      for (int32 field = 0; field < fields; field++) {
+      for (std::int32_t field = 0; field < fields; field++) {
         const auto* text =
-            dynamic_cast<const BStringField*>(row->GetField(field));
-        line.push_back(text != nullptr ? text->String() : std::string());
+            dynamic_cast<const widgets::StringField*>(row->get_field(field));
+        line.push_back(text != nullptr ? text->string() : std::string());
       }
     }
   });
@@ -135,11 +137,12 @@ std::vector<std::vector<std::string>> grid_texts(const WindowRef& report,
 
 // Types \a name into the "New account" window and confirms it.
 void create_account(Driver& driver, std::string_view name) {
-  const WindowRef account = driver.Window("New account");
-  ASSERT_TRUE(driver.Click(account.Find("accname")).has_value());
-  ASSERT_TRUE(driver.Type(name).has_value());
-  ASSERT_TRUE(driver.Click(account.Find<BButton>("okbutton")).has_value());
-  ASSERT_TRUE(driver.WaitForIdle().has_value());
+  const WindowRef account = driver.window("New account");
+  ASSERT_TRUE(driver.click(account.find("accname")).has_value());
+  ASSERT_TRUE(driver.type(name).has_value());
+  ASSERT_TRUE(
+      driver.click(account.find<widgets::Button>("okbutton")).has_value());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
 }
 
 // An expense of 30.00 for "Food" on January 1st of this year, and a monthly
@@ -161,8 +164,8 @@ void add_food_expense_and_budget() {
 // The ledger of the budget test: the account "Checking" with the expense and
 // the budget of add_food_expense_and_budget().
 void prepare_budget_ledger(Driver& driver) {
-  ASSERT_TRUE(driver.InitCheck().has_value() &&
-              driver.WaitForIdle().has_value());
+  ASSERT_TRUE(driver.init_check().has_value() &&
+              driver.wait_for_idle().has_value());
   // A failure here leaves no account "Checking", so the expense fails too.
   create_account(driver, "Checking");
   add_food_expense_and_budget();
@@ -170,18 +173,18 @@ void prepare_budget_ledger(Driver& driver) {
 
 // Opens the Reports window from \a main and shows the budget by month.
 void open_budget_report(Driver& driver, const WindowRef& main) {
-  ASSERT_TRUE(main.Find("AccountList")
-                  .Run([](BView& view) {
-                    BMessage message(m_show_reports_window);
-                    view.Window()->MessageReceived(&message);
+  ASSERT_TRUE(main.find("AccountList")
+                  .run([](View& view) {
+                    Message message(m_show_reports_window);
+                    view.window()->message_received(&message);
                   })
                   .has_value());
-  ASSERT_TRUE(driver.WaitForIdle().has_value());
-  const WindowRef report = driver.Window("Reports");
-  ASSERT_TRUE(report.IsValid());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
+  const WindowRef report = driver.window("Reports");
+  ASSERT_TRUE(report.is_valid());
   choose(report, "reportfield", "Budget");
   choose(report, "subtotalfield", "Month");
-  ASSERT_TRUE(driver.WaitForIdle().has_value());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
 }
 
 // Checks the category, budget, actual and difference rows of the report's
@@ -226,28 +229,29 @@ TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
   std::array<char*, 3> argv{program.data(), ledger_argument.data(), nullptr};
   App app(2, argv.data());
   Driver driver(app);
-  ASSERT_TRUE(driver.InitCheck().has_value());
-  ASSERT_TRUE(driver.WaitForIdle().has_value());
+  ASSERT_TRUE(driver.init_check().has_value());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
 
-  const WindowRef main = driver.Window("CapitalBe: test-ledger");
-  ASSERT_TRUE(main.IsValid());
-  const WindowRef account = driver.Window("New account");
-  ASSERT_TRUE(account.IsValid());
+  const WindowRef main = driver.window("CapitalBe: test-ledger");
+  ASSERT_TRUE(main.is_valid());
+  const WindowRef account = driver.window("New account");
+  ASSERT_TRUE(account.is_valid());
 
   save_snapshot(account, "new-account");
 
   // When
-  ASSERT_TRUE(driver.Click(account.Find("accname")).has_value());
-  ASSERT_TRUE(driver.Type("Checking").has_value());
-  ASSERT_TRUE(driver.Click(account.Find<BButton>("okbutton")).has_value());
-  ASSERT_TRUE(driver.WaitForIdle().has_value());
+  ASSERT_TRUE(driver.click(account.find("accname")).has_value());
+  ASSERT_TRUE(driver.type("Checking").has_value());
+  ASSERT_TRUE(
+      driver.click(account.find<widgets::Button>("okbutton")).has_value());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
 
   // Then
   EXPECT_NE(database().account_by_name("Checking"), nullptr);
-  const auto count =
-      main.Find<BListView>("AccountList").With<BListView>([](BListView& list) {
-        return list.CountItems();
-      });
+  const auto count = main.find<widgets::ListView>("AccountList")
+                         .with<widgets::ListView>([](widgets::ListView& list) {
+                           return list.count_items();
+                         });
   EXPECT_EQ(count, 1);
   save_snapshot(main, "main-window");
 }
@@ -277,11 +281,11 @@ TEST_F(AppSmokeTest, ShowsTheBudgetReportByMonth) {
   App app(2, argv.data());
   Driver driver(app);
   ASSERT_NO_FATAL_FAILURE(prepare_budget_ledger(driver));
-  const WindowRef main = driver.Window("CapitalBe: budget-ledger");
+  const WindowRef main = driver.window("CapitalBe: budget-ledger");
 
   // When
   ASSERT_NO_FATAL_FAILURE(open_budget_report(driver, main));
-  const WindowRef report = driver.Window("Reports");
+  const WindowRef report = driver.window("Reports");
   save_snapshot(report, "budget-report");
 
   // Then

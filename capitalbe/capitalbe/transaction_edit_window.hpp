@@ -10,17 +10,17 @@
 
 #include <capitalbe/split_view.hpp>
 
-#include <ngui/Message.h>
-#include <ngui/Window.h>
+#include <libngui/message.hpp>
+#include <libngui/window.hpp>
 
 namespace capitalbe_app {
 
 class TransactionData;
 
-class TransactionEditWindow : public ngui::BWindow {
+class TransactionEditWindow : public ngui::Window {
  public:
   TransactionEditWindow(const TransactionData& trans);
-  void MessageReceived(ngui::BMessage* msg) override;
+  void message_received(ngui::Message* msg) override;
 
  private:
   SplitView* split_view_;

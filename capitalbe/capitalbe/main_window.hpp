@@ -13,13 +13,13 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <ngui/Application.h>
-#include <ngui/FilePanel.h>
-#include <ngui/Menu.h>
-#include <ngui/MenuItem.h>
-#include <ngui/Message.h>
-#include <ngui/MessageRunner.h>
-#include <ngui/Window.h>
+#include <libngui/application.hpp>
+#include <libngui/message.hpp>
+#include <libngui/message_runner.hpp>
+#include <libngui/widgets/file_panel.hpp>
+#include <libngui/widgets/menu.hpp>
+#include <libngui/widgets/menu_item.hpp>
+#include <libngui/window.hpp>
 
 #include <filesystem>
 #include <memory>
@@ -81,12 +81,12 @@ inline constexpr std::uint32_t m_show_scheduled_window =
     m_show_options_window + 1;
 inline constexpr std::uint32_t m_run_scheduled_transactions =
     m_show_scheduled_window + 1;
-inline constexpr std::uint32_t m_filter = ngui::FourCharCode("filt");
+inline constexpr std::uint32_t m_filter = ngui::four_char_code("filt");
 inline constexpr std::uint32_t m_set_filter = m_filter + 1;
-inline constexpr std::uint32_t m_close_ledger = ngui::FourCharCode("clld");
+inline constexpr std::uint32_t m_close_ledger = ngui::four_char_code("clld");
 inline constexpr std::uint32_t m_delete_account_confirmed =
-    ngui::FourCharCode("dacc");
-inline constexpr std::uint32_t m_open_recent = ngui::FourCharCode("orec");
+    ngui::four_char_code("dacc");
+inline constexpr std::uint32_t m_open_recent = ngui::four_char_code("orec");
 
 // NewGUI port: the system's file dialogs have no BRefFilter, and other
 // systems no MIME type attribute; a ledger is recognized by its content, an
@@ -102,7 +102,7 @@ class LedgerFileFilter {
 std::filesystem::path ledger_lock_path(const std::filesystem::path& ledger);
 bool is_ledger_locked(const std::filesystem::path& ledger);
 
-class MainWindow : public ngui::BWindow, public Observer {
+class MainWindow : public ngui::Window, public Observer {
  public:
   MainWindow(ngui::gfx::Rect frame, const std::filesystem::path& last_file);
   ~MainWindow() override;
@@ -111,27 +111,28 @@ class MainWindow : public ngui::BWindow, public Observer {
   MainWindow& operator=(const MainWindow&) = delete;
   MainWindow& operator=(MainWindow&&) = delete;
 
-  bool QuitRequested() override;
-  void MessageReceived(ngui::BMessage* msg) override;
-  void Zoom(ngui::gfx::Point origin, float width, float height) override;
+  bool quit_requested() override;
+  void message_received(ngui::Message* msg) override;
+  void zoom(ngui::gfx::Point origin, float width, float height) override;
 
-  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void handle_notify(const std::uint64_t& value,
+                     const ngui::Message* msg) override;
   void open_about();
 
  private:
   std::string generate_file_name();
-  void get_file_settings(ngui::gfx::Rect* win_frame, int32* select_acc);
+  void get_file_settings(ngui::gfx::Rect* win_frame, std::int32_t* select_acc);
   void set_file_settings();
 
   void load_data();
   void set_file_lock(bool state);
   void close_ledger();
-  static std::unique_ptr<ngui::BMenu> recent_ledgers_menu();
+  static std::unique_ptr<ngui::widgets::Menu> recent_ledgers_menu();
   void add_recent_ledger();
 
-  static void create_transfer(ngui::BMessage* msg);
+  static void create_transfer(ngui::Message* msg);
 
-  // MessageReceived() cases
+  // message_received() cases
   void handle_show_account_settings(Account* acc);
   void handle_delete_account(const Account* acc);
   void handle_previous_account(Account* acc);
@@ -145,12 +146,12 @@ class MainWindow : public ngui::BWindow, public Observer {
   void handle_neg_color_changed();
 
   RegisterView* register_view_;
-  std::unique_ptr<ngui::BFilePanel> new_panel_, open_panel_, import_panel_,
-      export_panel_;
+  std::unique_ptr<ngui::widgets::FilePanel> new_panel_, open_panel_,
+      import_panel_, export_panel_;
 
   std::filesystem::path last_file_;
-  ngui::BMenuItem* account_closed_item_;
-  std::unique_ptr<ngui::BMessageRunner> runner_;
+  ngui::widgets::MenuItem* account_closed_item_;
+  std::unique_ptr<ngui::MessageRunner> runner_;
 
   ngui::gfx::Rect frame_before_zoom_;
   bool is_zoomed_{false};

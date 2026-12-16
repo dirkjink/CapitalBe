@@ -38,8 +38,8 @@ class TransactionData {
              const char* memo,
              TransactionStatus status = TransactionStatus::open);
 
-  uint8 month();
-  uint8 year();
+  std::uint8_t month();
+  std::uint8_t year();
 
   [[nodiscard]] time_t date() const { return date_; }
   void set_date(const time_t& t) { date_ = t; }
@@ -61,31 +61,33 @@ class TransactionData {
   void set_category(const Category& cat);
   void add_category(const char* name, const Fixed& amount = 0,
                     const bool& recalculate = true);
-  void remove_category(const int32& index) { category_.remove_item(index); }
+  void remove_category(const std::int32_t& index) {
+    category_.remove_item(index);
+  }
 
-  void set_name_at(const int32& index, const char* name) {
+  void set_name_at(const std::int32_t& index, const char* name) {
     category_.set_name_at(index, name);
   }
-  [[nodiscard]] const char* name_at(const int32& index) const {
+  [[nodiscard]] const char* name_at(const std::int32_t& index) const {
     return category_.name_at(index);
   }
 
-  void set_amount_at(const int32& index, const Fixed& amount) {
+  void set_amount_at(const std::int32_t& index, const Fixed& amount) {
     category_.set_amount_at(index, amount);
   }
 
-  [[nodiscard]] Fixed amount_at(const int32& index) const {
+  [[nodiscard]] Fixed amount_at(const std::int32_t& index) const {
     return category_.amount_at(index);
   }
 
-  void set_memo_at(const int32& index, const char* memo) {
+  void set_memo_at(const std::int32_t& index, const char* memo) {
     category_.set_memo_at(index, memo);
   }
-  [[nodiscard]] const char* memo_at(const int32& index) const {
+  [[nodiscard]] const char* memo_at(const std::int32_t& index) const {
     return category_.memo_at(index);
   }
 
-  [[nodiscard]] int32 count_categories() const {
+  [[nodiscard]] std::int32_t count_categories() const {
     return category_.count_items();
   }
   Category get_category() { return category_; }
@@ -96,8 +98,8 @@ class TransactionData {
   [[nodiscard]] Account* get_account() const { return account_; }
   void set_account(Account* acc) { account_ = acc; }
 
-  [[nodiscard]] uint32 get_id() const { return id_; }
-  void set_id(const uint32 value) { id_ = value; }
+  [[nodiscard]] std::uint32_t get_id() const { return id_; }
+  void set_id(const std::uint32_t value) { id_ = value; }
 
   // Cleared, Reconciled, etc.
   [[nodiscard]] TransactionStatus status() const { return status_; }
@@ -121,7 +123,7 @@ class TransactionData {
   Category category_;
   std::string memo_;
   TransactionStatus status_;
-  uint32 id_{};
+  std::uint32_t id_{};
   std::int64_t time_stamp_;
 };
 

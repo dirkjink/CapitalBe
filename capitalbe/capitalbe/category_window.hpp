@@ -7,11 +7,11 @@
  */
 #pragma once
 
-#include <ngui/Window.h>
+#include <libngui/window.hpp>
 
 namespace capitalbe_app {
 
-class CategoryWindow : public ngui::BWindow {
+class CategoryWindow : public ngui::Window {
  public:
   CategoryWindow(const ngui::gfx::Rect& frame);
 };

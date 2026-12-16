@@ -6,6 +6,6 @@
     "repository": "https://github.com/microsoft/vcpkg"
   },
   "overlay-ports": [
-    "./external/NewGUI/ports"
+    "./external/NewGUI/vcpkg-ports"
   ]
 }

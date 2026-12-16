@@ -11,10 +11,10 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Locker.h>
-#include <ngui/Message.h>
-#include <ngui/Palette.h>
-#include <ngui/gfx/Color.h>
+#include <libngui/gfx/color.hpp>
+#include <libngui/locker.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/message.hpp>
 
 #include <filesystem>
 
@@ -23,8 +23,8 @@ namespace capitalbe_app {
 // The program's preferences, guarded by prefs_lock(), and where they are
 // kept. Function-local statics instead of globals (I.2): each is made on
 // first use.
-ngui::BLocker& prefs_lock();
-ngui::BMessage& preferences();
+ngui::Locker& prefs_lock();
+ngui::Message& preferences();
 std::filesystem::path& settings_path();
 // The color of negative amounts.
 ngui::gfx::Color& negative_color();
@@ -42,7 +42,7 @@ enum class CapitalBeMuted : std::uint8_t { text, background, alt_row };
 float get_muted_tint(const ngui::gfx::Color& color, const CapitalBeMuted& type);
 
 // Haiku's ui_color() and rgb_color::IsDark() for NewGUI's colors.
-ngui::gfx::Color ui_color(ngui::BColorWhich which);
+ngui::gfx::Color ui_color(ngui::look::ColorRole which);
 bool is_dark(const ngui::gfx::Color& color);
 // Haiku's B_FAILURE_COLOR, which NewGUI's palette lacks.
 ngui::gfx::Color failure_color();

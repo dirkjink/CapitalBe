@@ -42,10 +42,10 @@ cp README.md CHANGELOG "$root/"
 
 cp LICENSE "$root/licenses/CapitalBe.txt"
 cp external/NewGUI/LICENSE "$root/licenses/NewGUI.txt"
-cp external/NewGUI/data/fonts/OFL.txt "$root/licenses/fonts-Noto-OFL.txt"
-cp external/NewGUI/data/fonts/LICENSE-Liberation.txt "$root/licenses/fonts-Liberation.txt"
-cp external/NewGUI/data/fonts/README.md "$root/licenses/fonts-README.md"
-cp external/NewGUI/data/icons/haiku/README.md "$root/licenses/icons-Haiku-README.md"
+cp external/NewGUI/libngui/data/fonts/OFL.txt "$root/licenses/fonts-Noto-OFL.txt"
+cp external/NewGUI/libngui/data/fonts/LICENSE-Liberation.txt "$root/licenses/fonts-Liberation.txt"
+cp external/NewGUI/libngui/data/fonts/README.md "$root/licenses/fonts-README.md"
+cp external/NewGUI/libngui/data/icons/haiku/README.md "$root/licenses/icons-Haiku-README.md"
 # The vcpkg ports, without the helpers that only build (as vcpkg-sbom.py)
 for copyright in "$build"/vcpkg_installed/x64-linux/share/*/copyright; do
 	port=$(basename "$(dirname "$copyright")")

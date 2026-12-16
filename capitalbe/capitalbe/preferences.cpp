@@ -11,10 +11,10 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Locker.h>
-#include <ngui/Message.h>
-#include <ngui/Palette.h>
-#include <ngui/gfx/Color.h>
+#include <libngui/gfx/color.hpp>
+#include <libngui/locker.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/message.hpp>
 
 #include <cstdlib>
 #include <filesystem>
@@ -28,13 +28,13 @@ using namespace ngui;
 
 namespace capitalbe_app {
 
-BLocker& prefs_lock() {
-  static BLocker lock;
+Locker& prefs_lock() {
+  static Locker lock;
   return lock;
 }
 
-BMessage& preferences() {
-  static BMessage message;
+Message& preferences() {
+  static Message message;
   return message;
 }
 
@@ -73,18 +73,18 @@ std::filesystem::path user_settings_directory() {
 }
 
 Status save_preferences() {
-  prefs_lock().Lock();
+  prefs_lock().lock();
   const std::filesystem::path path = settings_path() / "CapitalBeSettings";
 
-  auto flat = preferences().Flatten();
+  auto flat = preferences().flatten();
   if (!flat.has_value()) {
-    prefs_lock().Unlock();
+    prefs_lock().unlock();
     return Status::error;
   }
 
   std::ofstream file(path, std::ios::binary | std::ios::trunc);
   if (!file) {
-    prefs_lock().Unlock();
+    prefs_lock().unlock();
     return Status::error;
   }
   // std::ostream writes bytes as char.
@@ -92,50 +92,52 @@ Status save_preferences() {
   file.write(reinterpret_cast<const char*>(flat->data()),
              static_cast<std::streamsize>(flat->size()));
   const Status status = file ? Status::ok : Status::error;
-  prefs_lock().Unlock();
+  prefs_lock().unlock();
   return status;
 }
 
 Status load_preferences() {
-  prefs_lock().Lock();
+  prefs_lock().lock();
   const std::filesystem::path path = settings_path() / "CapitalBeSettings";
 
   std::ifstream file(path, std::ios::binary);
   if (!file) {
-    prefs_lock().Unlock();
+    prefs_lock().unlock();
     return Status::error;
   }
   const std::vector<char> bytes((std::istreambuf_iterator<char>(file)),
                                 std::istreambuf_iterator<char>());
 
-  BMessage msg;
+  Message msg;
   Status status = Status::error;
-  if (msg.Unflatten(std::as_bytes(std::span(bytes.data(), bytes.size())))
+  if (msg.unflatten(std::as_bytes(std::span(bytes.data(), bytes.size())))
           .has_value()) {
     preferences() = msg;
     status = Status::ok;
   }
-  prefs_lock().Unlock();
+  prefs_lock().unlock();
   return status;
 }
 
 float get_muted_tint(const gfx::Color& color, const CapitalBeMuted& type) {
   switch (type) {
     case CapitalBeMuted::text: {
-      return is_dark(color) ? kDarken2Tint : kLighten1Tint;
+      return is_dark(color) ? look::darken2_tint : look::lighten1_tint;
     }
     case CapitalBeMuted::background: {
-      return is_dark(color) ? kLighten2Tint : kDarken1Tint;
+      return is_dark(color) ? look::lighten2_tint : look::darken1_tint;
     }
     case CapitalBeMuted::alt_row: {
       return is_dark(color) ? 0.94F : 1.05F;
     }
     default:
-      return kNoTint;
+      return look::no_tint;
   }
 }
 
-gfx::Color ui_color(BColorWhich which) { return Palette::Current().Get(which); }
+gfx::Color ui_color(look::ColorRole which) {
+  return look::Palette::current().get(which);
+}
 
 bool is_dark(const gfx::Color& color) {
   // Haiku's rgb_color::Brightness() on 8-bit components
@@ -147,7 +149,7 @@ bool is_dark(const gfx::Color& color) {
 
 gfx::Color failure_color() {
   // Haiku's default B_FAILURE_COLOR, light and dark alike
-  return gfx::Color::FromRgba8(255, 65, 54);
+  return gfx::Color::from_rgba8(255, 65, 54);
 }
 
 }  // namespace capitalbe_app

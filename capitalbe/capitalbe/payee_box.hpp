@@ -13,22 +13,23 @@
 namespace capitalbe_app {
 
 inline constexpr std::uint32_t m_payee_autocomplete =
-    ngui::FourCharCode("acpy");
+    ngui::four_char_code("acpy");
 
 class PayeeBox;
 
 class PayeeBoxFilter : public AutoTextControlFilter {
  public:
   PayeeBoxFilter(PayeeBox* box);
-  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
+  ngui::FilterResult key_filter(const std::int32_t& key,
+                                const std::int32_t& mod) override;
 };
 
 class PayeeBox : public AutoTextControl {
  public:
   PayeeBox(const char* name, const char* label, const char* text,
-           std::unique_ptr<ngui::BMessage> msg,
-           ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
-                                    ngui::BViewFlag::Navigable);
+           std::unique_ptr<ngui::Message> msg,
+           ngui::ViewFlags flags = ngui::ViewFlag::will_draw |
+                                   ngui::ViewFlag::navigable);
 
   bool validate(const bool& showalert = true);
 

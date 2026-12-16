@@ -40,7 +40,7 @@ time_t get_last_year();
 // strftime() into a std::string.
 [[nodiscard]] std::string format_date(const std::tm& time, const char* format);
 
-std::string get_short_month_name(const uint8& number);
+std::string get_short_month_name(const std::uint8_t& number);
 
 int get_quarter_for_date(const time_t& t);
 int get_quarter_month_for_date(const time_t& t);

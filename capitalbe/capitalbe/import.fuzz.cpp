@@ -7,7 +7,6 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
 #include <capitalbe/import.hpp>
-#include <capitalbe/port_support.hpp>
 #include <capitalbe/transaction_data.hpp>
 
 #include <cstddef>
@@ -102,8 +101,8 @@ extern "C" int LLVMFuzzerTestOneInput(const std::uint8_t* data,
 
   check(database().count_accounts() <= count_account_headers(text));
 
-  const uint32 next = database().next_transaction_id();
-  for (uint32 id = 0; id < next; id++) {
+  const std::uint32_t next = database().next_transaction_id();
+  for (std::uint32_t id = 0; id < next; id++) {
     if (!database().has_transaction(id)) {
       continue;
     }

@@ -9,18 +9,18 @@
 
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/ControlLook.h>
-#include <ngui/StringItem.h>
+#include <libngui/look/control_look.hpp>
+#include <libngui/widgets/string_item.hpp>
 
 namespace capitalbe_app {
 
-class ReconcileItem : public ngui::BStringItem {
+class ReconcileItem : public ngui::widgets::StringItem {
  public:
   ReconcileItem(TransactionData trans);
 
-  void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
-                ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
-                bool complete = false) override;
+  void draw_item(ngui::View* owner, ngui::look::DrawContext& context,
+                 ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
+                 bool complete = false) override;
 
   TransactionData* get_transaction() { return &transaction_; }
 

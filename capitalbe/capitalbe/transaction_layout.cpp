@@ -7,10 +7,10 @@
  */
 #include <capitalbe/transaction_layout.hpp>
 
-#include <capitalbe/port_support.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/view.hpp>
 
-#include <ngui/TextSystem.h>
-#include <ngui/View.h>
+#include <cstdint>
 
 using namespace ngui;
 
@@ -32,22 +32,23 @@ Layout& layout() {
   return value;
 }
 
-// A width or height in whole pixels, as the Haiku original kept them (uint8).
+// A width or height in whole pixels, as the Haiku original kept them
+// (std::uint8_t).
 float whole_pixels(float value) {
-  return static_cast<float>(static_cast<uint8>(value));
+  return static_cast<float>(static_cast<std::uint8_t>(value));
 }
 
 }  // namespace
 
-void init_transaction_item_layout(BView* owner) {
-  FontHeight fh{};
-  owner->GetFontHeight(&fh);
+void init_transaction_item_layout(View* owner) {
+  text::FontHeight fh{};
+  owner->get_font_height(&fh);
   const float fontheight = fh.ascent + fh.descent + fh.leading;
   layout().row_height = whole_pixels(fontheight) + 2;
 
-  layout().num_width = whole_pixels(owner->StringWidth("000000"));
-  layout().date_width = whole_pixels(owner->StringWidth("0000000000"));
-  layout().amount_width = whole_pixels(owner->StringWidth("00,000,000.00"));
+  layout().num_width = whole_pixels(owner->string_width("000000"));
+  layout().date_width = whole_pixels(owner->string_width("0000000000"));
+  layout().amount_width = whole_pixels(owner->string_width("00,000,000.00"));
 }
 
 float t_left_padding() { return layout().left_padding; }

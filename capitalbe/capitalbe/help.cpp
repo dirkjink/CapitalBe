@@ -9,14 +9,14 @@
 #include <capitalbe/icon_menu_item.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Bitmap.h>
-#include <ngui/Button.h>
-#include <ngui/IconUtils.h>
-#include <ngui/LayoutUtils.h>
-#include <ngui/LocaleRoster.h>
-#include <ngui/Message.h>
-#include <ngui/gfx/Rect.h>
-#include <ngui/gfx/Size.h>
+#include <libngui/gfx/bitmap.hpp>
+#include <libngui/gfx/icon_utils.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/size.hpp>
+#include <libngui/layout/layout_utils.hpp>
+#include <libngui/locale/locale_roster.hpp>
+#include <libngui/message.hpp>
+#include <libngui/widgets/button.hpp>
 
 #include <cstdint>
 #include <filesystem>
@@ -61,7 +61,7 @@ constexpr std::string_view help_icon =
 )svg";
 
 // NewGUI port: the directory of the running executable (NewGUI tells it only
-// through a BApplication, BAppInfo::executable); empty if unknown.
+// through an Application, AppInfo::executable); empty if unknown.
 std::filesystem::path executable_directory() {
   std::error_code error;
 #if defined(_WIN32)
@@ -155,7 +155,7 @@ std::filesystem::path get_help_file(const char* helpfilename) {
   std::filesystem::path ref;
   // NewGUI's preferred languages follow each "de_DE" with "de" already
   for (const std::string& language :
-       BLocaleRoster::Default()->PreferredLanguages()) {
+       locale::LocaleRoster::get_default()->preferred_languages()) {
     // in case of the current locale is a subset like "es_419", remove the
     // "_419"
     if (get_local_help_file(ref, helpfilename, language) ||
@@ -182,49 +182,49 @@ void open_documentation(const char* helpfilename,
   std::ignore = open_url(url);
 }
 
-std::unique_ptr<BBitmap> get_help_icon() {
+std::unique_ptr<gfx::Bitmap> get_help_icon() {
   const float size = compose_icon_size(mini_icon_size);
-  auto icon = std::make_unique<BBitmap>(
-      gfx::Rect{.x0 = 0, .y0 = 0, .x1 = size, .y1 = size}, BColorSpace::RGBA32);
+  auto icon = std::make_unique<gfx::Bitmap>(gfx::Rect{0, 0, size, size},
+                                            gfx::ColorSpace::rgba32);
   const std::span<const std::uint8_t> data(
       // The icon's bytes, embedded as a string.
       // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
       reinterpret_cast<const std::uint8_t*>(help_icon.data()),
       help_icon.size());
-  if (!BIconUtils::GetVectorIcon(data, icon.get()).has_value()) {
+  if (!gfx::IconUtils::get_vector_icon(data, icon.get()).has_value()) {
     return nullptr;
   }
   return icon;
 }
 
 HelpButton::HelpButton(const char* helpfilename, const char* anchor = nullptr)
-    : BButton(helpfilename, "", std::make_unique<BMessage>(m_help)),
+    : widgets::Button(helpfilename, "", std::make_unique<Message>(m_help)),
       helpfile_(helpfilename),
       anchor_(anchor != nullptr ? anchor : "") {
-  std::unique_ptr<BBitmap> icon = get_help_icon();
+  std::unique_ptr<gfx::Bitmap> icon = get_help_icon();
   float icon_width = compose_icon_size(mini_icon_size);
   if (icon != nullptr) {
-    std::ignore = SetIcon(icon.get());
-    icon_width = icon->Bounds().Width();
+    std::ignore = set_icon(icon.get());
+    icon_width = icon->bounds().width();
   } else {
     // NewGUI port: without a vector icon renderer, a "?"
-    SetLabel("?");
+    set_label("?");
   }
-  const float width = icon_width + BLayoutUtils::ComposeSpacing(8);
-  SetExplicitSize(gfx::Size{.w = width, .h = width});
+  const float width = icon_width + layout::LayoutUtils::compose_spacing(8);
+  set_explicit_size(gfx::Size{width, width});
 }
 
-void HelpButton::AttachedToWindow() {
-  SetTarget(this);
-  BButton::AttachedToWindow();
+void HelpButton::attached_to_window() {
+  set_target(this);
+  widgets::Button::attached_to_window();
 }
 
-void HelpButton::MessageReceived(BMessage* msg) {
+void HelpButton::message_received(Message* msg) {
   if (msg->what == m_help) {
     open_documentation(helpfile_.c_str(),
                        anchor_.empty() ? nullptr : anchor_.c_str());
   } else {
-    BButton::MessageReceived(msg);
+    widgets::Button::message_received(msg);
   }
 }
 

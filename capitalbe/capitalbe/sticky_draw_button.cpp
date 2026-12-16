@@ -7,19 +7,18 @@
  */
 #include <capitalbe/sticky_draw_button.hpp>
 
-#include <capitalbe/port_support.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/paint.hpp>
+#include <libngui/gfx/point.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/message.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/control.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/Control.h>
-#include <ngui/ControlLook.h>
-#include <ngui/Message.h>
-#include <ngui/Palette.h>
-#include <ngui/View.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Paint.h>
-#include <ngui/gfx/Point.h>
-#include <ngui/gfx/Rect.h>
-
+#include <cstdint>
 #include <memory>
 #include <utility>
 
@@ -30,102 +29,103 @@ namespace capitalbe_app {
 namespace {
 
 // Haiku's DrawBitmap(bitmap, BPoint(0, 0))
-void draw_bitmap(DrawContext& context, const BBitmap& bitmap) {
-  context.canvas.DrawImage(bitmap.Image(), bitmap.Bounds(), bitmap.Bounds());
+void draw_bitmap(look::DrawContext& context, const gfx::Bitmap& bitmap) {
+  context.canvas.draw_image(bitmap.image(), bitmap.bounds(), bitmap.bounds());
 }
 
 }  // namespace
 
 StickyDrawButton::StickyDrawButton(gfx::Rect frame, const char* name,
-                                   std::unique_ptr<BBitmap> up,
-                                   std::unique_ptr<BBitmap> down,
-                                   std::unique_ptr<BMessage> msg,
-                                   const BResizingMode& resize,
-                                   const BViewFlags& flags)
-    : BButton(frame, name != nullptr ? name : "", "", std::move(msg), resize,
-              flags),
+                                   std::unique_ptr<gfx::Bitmap> up,
+                                   std::unique_ptr<gfx::Bitmap> down,
+                                   std::unique_ptr<Message> msg,
+                                   const ResizingMode& resize,
+                                   const ViewFlags& flags)
+    : widgets::Button(frame, name != nullptr ? name : "", "", std::move(msg),
+                      resize, flags),
       up_(std::move(up)),
       down_(std::move(down)),
       disabled_up_(nullptr),
       disabled_down_(nullptr),
-      button_state_(kControlOff) {}
+      button_state_(widgets::control_off) {}
 
-void StickyDrawButton::ResizeToPreferred() {
+void StickyDrawButton::resize_to_preferred() {
   if (up_) {
-    ResizeTo(up_->Bounds().Width(), up_->Bounds().Height());
+    resize_to(up_->bounds().width(), up_->bounds().height());
   } else if (down_) {
-    ResizeTo(down_->Bounds().Width(), down_->Bounds().Height());
+    resize_to(down_->bounds().width(), down_->bounds().height());
   } else if (disabled_up_) {
-    ResizeTo(disabled_up_->Bounds().Width(), disabled_up_->Bounds().Height());
+    resize_to(disabled_up_->bounds().width(), disabled_up_->bounds().height());
   } else if (disabled_down_) {
-    ResizeTo(disabled_down_->Bounds().Width(),
-             disabled_down_->Bounds().Height());
+    resize_to(disabled_down_->bounds().width(),
+              disabled_down_->bounds().height());
   }
 }
 
-void StickyDrawButton::set_bitmaps(std::unique_ptr<BBitmap> up,
-                                   std::unique_ptr<BBitmap> down) {
+void StickyDrawButton::set_bitmaps(std::unique_ptr<gfx::Bitmap> up,
+                                   std::unique_ptr<gfx::Bitmap> down) {
   up_ = std::move(up);
   down_ = std::move(down);
 }
 
-void StickyDrawButton::set_disabled(std::unique_ptr<BBitmap> disabledup,
-                                    std::unique_ptr<BBitmap> disableddown) {
+void StickyDrawButton::set_disabled(std::unique_ptr<gfx::Bitmap> disabledup,
+                                    std::unique_ptr<gfx::Bitmap> disableddown) {
   disabled_up_ = std::move(disabledup);
   disabled_down_ = std::move(disableddown);
 }
 
-void StickyDrawButton::MouseUp(gfx::Point pt) {
-  BButton::MouseUp(pt);
-  button_state_ = (button_state_ == kControlOn) ? kControlOff : kControlOn;
-  Invalidate();
+void StickyDrawButton::mouse_up(gfx::Point pt) {
+  widgets::Button::mouse_up(pt);
+  button_state_ = (button_state_ == widgets::control_on) ? widgets::control_off
+                                                         : widgets::control_on;
+  invalidate();
 }
 
-void StickyDrawButton::set_state(int32 value) {
+void StickyDrawButton::set_state(std::int32_t value) {
   if (button_state_ != value) {
-    if (value == kControlOn) {
-      button_state_ = kControlOff;
+    if (value == widgets::control_on) {
+      button_state_ = widgets::control_off;
     } else {
-      button_state_ = kControlOn;
+      button_state_ = widgets::control_on;
     }
-    Invalidate();
+    invalidate();
   }
 }
 
-void StickyDrawButton::Draw(DrawContext& context) {
+void StickyDrawButton::draw(look::DrawContext& context) {
   // NewGUI port: Haiku's high color, black by default
-  const gfx::Paint frame{.color =
-                             context.palette.Get(BColorWhich::ControlText)};
+  const gfx::Paint frame{
+      .color = context.palette.get(look::ColorRole::control_text)};
 
   // if down
-  if (button_state_ == kControlOn) {
-    if (!IsEnabled()) {
+  if (button_state_ == widgets::control_on) {
+    if (!is_enabled()) {
       if (disabled_down_) {
         draw_bitmap(context, *disabled_down_);
       } else {
-        context.canvas.StrokeRect(Bounds(), frame);
+        context.canvas.stroke_rect(bounds(), frame);
       }
       return;
     }
     if (down_) {
       draw_bitmap(context, *down_);
     } else {
-      context.canvas.StrokeRect(Bounds(), frame);
+      context.canvas.stroke_rect(bounds(), frame);
     }
     return;
   }
-  if (!IsEnabled()) {
+  if (!is_enabled()) {
     if (disabled_up_) {
       draw_bitmap(context, *disabled_up_);
     } else {
-      context.canvas.StrokeRect(Bounds(), frame);
+      context.canvas.stroke_rect(bounds(), frame);
     }
     return;
   }
   if (up_) {
     draw_bitmap(context, *up_);
   } else {
-    context.canvas.StrokeRect(Bounds(), frame);
+    context.canvas.stroke_rect(bounds(), frame);
   }
 }
 

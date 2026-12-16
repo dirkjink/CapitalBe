@@ -40,25 +40,27 @@ class Database : public Notifier {
   // ---------------------------------------------------------------------------
   // Old API functions (list-based)
   // ---------------------------------------------------------------------------
-  Account* set_current_account(const int32& index);
-  int32 set_current_account(Account* account);
+  Account* set_current_account(const std::int32_t& index);
+  std::int32_t set_current_account(Account* account);
 
   [[nodiscard]] Account* current_account() const { return current_; }
 
-  Account* account_at(int32 index) {
+  Account* account_at(std::int32_t index) {
     return index >= 0 && index < count_accounts()
                ? list_[static_cast<size_t>(index)].get()
                : nullptr;
   }
 
   Account* account_by_name(const char* name);
-  Account* account_by_id(const uint32& accountid);
+  Account* account_by_id(const std::uint32_t& accountid);
 
-  int32 count_accounts() { return static_cast<int32>(list_.size()); }
+  std::int32_t count_accounts() {
+    return static_cast<std::int32_t>(list_.size());
+  }
 
   void print_to_stream() const;
 
-  int32 index_of(Account* acc);
+  std::int32_t index_of(Account* acc);
 
   void close_account(Account* item);
   void reopen_account(Account* item);
@@ -84,38 +86,40 @@ class Database : public Notifier {
   bool remove_budget_entry(const char* category);
   bool has_budget_entry(const char* category);
   bool get_budget_entry(const char* name, BudgetEntry& entry);
-  int32 count_budget_entries();
+  std::int32_t count_budget_entries();
 
-  void set_account_locale(const uint32& accountid, const Locale& data);
-  Locale locale_for_account(const uint32& id);
+  void set_account_locale(const std::uint32_t& accountid, const Locale& data);
+  Locale locale_for_account(const std::uint32_t& id);
   Locale get_default_locale();
-  bool uses_default_locale(const uint32& id);
+  bool uses_default_locale(const std::uint32_t& id);
 
-  bool add_transaction(const uint32& accountid, const uint32& id,
+  bool add_transaction(const std::uint32_t& accountid, const std::uint32_t& id,
                        const time_t& date, const TransactionType& type,
                        const char* payee, const Fixed& amount,
                        const char* category, const char* memo,
                        TransactionStatus status = TransactionStatus::open);
   bool add_transaction(TransactionData& data, const bool& newid = true);
-  bool remove_transaction(const uint32& transid);
-  uint32 next_transaction_id();
-  bool has_transaction(const uint32& transid);
-  bool get_transaction(const uint32& transid, TransactionData& data);
-  bool get_transaction(const uint32& transid, const uint32& accountid,
-                       TransactionData& data);
-  void set_transaction_status(const uint32& transid, TransactionStatus status);
+  bool remove_transaction(const std::uint32_t& transid);
+  std::uint32_t next_transaction_id();
+  bool has_transaction(const std::uint32_t& transid);
+  bool get_transaction(const std::uint32_t& transid, TransactionData& data);
+  bool get_transaction(const std::uint32_t& transid,
+                       const std::uint32_t& accountid, TransactionData& data);
+  void set_transaction_status(const std::uint32_t& transid,
+                              TransactionStatus status);
 
-  bool get_transfer_counterpart(const uint32& transid, TransactionData& data);
-  int32 get_transfer_destination(const uint32& transid,
-                                 const uint32& accountid);
+  bool get_transfer_counterpart(const std::uint32_t& transid,
+                                TransactionData& data);
+  std::int32_t get_transfer_destination(const std::uint32_t& transid,
+                                        const std::uint32_t& accountid);
 
   void add_scheduled_transaction(const ScheduledTransData& data,
                                  const bool& newid = true);
-  void remove_scheduled_transaction(const uint32& id);
-  bool get_scheduled_transaction(const uint32& transid,
+  void remove_scheduled_transaction(const std::uint32_t& id);
+  bool get_scheduled_transaction(const std::uint32_t& transid,
                                  ScheduledTransData& data);
-  uint32 count_scheduled_transactions();
-  uint32 count_scheduled_transactions(int accountid);
+  std::uint32_t count_scheduled_transactions();
+  std::uint32_t count_scheduled_transactions(int accountid);
 
   void add_category(const char* name, const bool& isexpense);
   void remove_category(const char* name);
@@ -131,19 +135,17 @@ class Database : public Notifier {
  private:
   Status apply_migrations();
   void clear_accounts();
-  Status create_db_backup(int32 version);
+  Status create_db_backup(std::int32_t version);
   Status deescape_database();
-  int32 get_last_key(const char* table, const char* column);
+  std::int32_t get_last_key(const char* table, const char* column);
 
   // Used to allow split scheduled transactions
-  bool insert_sched_transaction(const uint32& id, const uint32& accountid,
-                                const time_t& startdate,
-                                const TransactionType& type, const char* payee,
-                                const Fixed& amount, const char* category,
-                                const char* memo,
-                                const TransactionInterval& interval,
-                                const time_t& nextdate, const int32& count = -1,
-                                const int32& destination = -1);
+  bool insert_sched_transaction(
+      const std::uint32_t& id, const std::uint32_t& accountid,
+      const time_t& startdate, const TransactionType& type, const char* payee,
+      const Fixed& amount, const char* category, const char* memo,
+      const TransactionInterval& interval, const time_t& nextdate,
+      const std::int32_t& count = -1, const std::int32_t& destination = -1);
 
   Account* current_{nullptr};
   std::vector<std::unique_ptr<Account>> list_;

@@ -7,9 +7,9 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/MessageFilter.h>
-#include <ngui/Messenger.h>
-#include <ngui/TextControl.h>
+#include <libngui/message_filter.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/widgets/text_field.hpp>
 
 #include <memory>
 
@@ -19,8 +19,9 @@ class AutoTextControlFilter;
 
 // NewGUI port: whether the modifiers \a mod of a key message include \a key
 // (Haiku: mod & B_SHIFT_KEY).
-inline bool has_modifier(int32 mod, ngui::BModifier key) {
-  return ngui::BModifierFlags::FromRaw(static_cast<uint32>(mod)).Has(key);
+inline bool has_modifier(std::int32_t mod, ngui::Modifier key) {
+  return ngui::ModifierFlags::from_raw(static_cast<std::uint32_t>(mod))
+      .has(key);
 }
 
 /*
@@ -36,12 +37,12 @@ inline bool has_modifier(int32 mod, ngui::BModifier key) {
     (NewGUI's key events go to the window, which gives them to its focus view).
 */
 
-class AutoTextControl : public ngui::BTextControl {
+class AutoTextControl : public ngui::widgets::TextField {
  public:
   AutoTextControl(const char* name, const char* label, const char* text,
-                  std::unique_ptr<ngui::BMessage> msg,
-                  ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
-                                           ngui::BViewFlag::Navigable);
+                  std::unique_ptr<ngui::Message> msg,
+                  ngui::ViewFlags flags = ngui::ViewFlag::will_draw |
+                                          ngui::ViewFlag::navigable);
 
   ~AutoTextControl() override;
   AutoTextControl(const AutoTextControl&) = delete;
@@ -49,26 +50,27 @@ class AutoTextControl : public ngui::BTextControl {
   AutoTextControl& operator=(const AutoTextControl&) = delete;
   AutoTextControl& operator=(AutoTextControl&&) = delete;
 
-  void AttachedToWindow() override;
-  void DetachedFromWindow() override;
+  void attached_to_window() override;
+  void detached_from_window() override;
 
   void set_filter(std::unique_ptr<AutoTextControlFilter> filter);
 
   AutoTextControlFilter* get_filter() { return filter_.get(); }
 
-  void set_character_limit(const uint32& limit);
-  [[nodiscard]] uint32 get_character_limit(const uint32& limit) const;
+  void set_character_limit(const std::uint32_t& limit);
+  [[nodiscard]] std::uint32_t get_character_limit(
+      const std::uint32_t& limit) const;
 
  private:
   friend class AutoTextControlFilter;
 
   void install_filter();
-  void remove_filter();
+  void uninstall_filter();
 
   std::unique_ptr<AutoTextControlFilter> filter_;
   // the window's common filter that hands key-down messages to filter_
-  ngui::BMessageFilter* window_filter_{nullptr};
-  uint32 char_limit_{0};
+  ngui::MessageFilter* window_filter_{nullptr};
+  std::uint32_t char_limit_{0};
 };
 
 /*
@@ -84,25 +86,26 @@ class AutoTextControl : public ngui::BTextControl {
     "bytes" (Haiku's "raw_char"; keys::kTab, keys::kUpArrow ... for the keys
     that type no text), \a mod its "modifiers" (ngui::BModifier bits).
 */
-class AutoTextControlFilter : public ngui::BMessageFilter {
+class AutoTextControlFilter : public ngui::MessageFilter {
  public:
   AutoTextControlFilter(AutoTextControl* box);
-  ngui::BFilterResult Filter(ngui::BMessage* msg,
-                             ngui::BHandler** target) override;
-  virtual ngui::BFilterResult key_filter(const int32& key, const int32& mod);
+  ngui::FilterResult filter(ngui::Message* msg,
+                            ngui::Handler** target) override;
+  virtual ngui::FilterResult key_filter(const std::int32_t& key,
+                                        const std::int32_t& mod);
 
   [[nodiscard]] AutoTextControl* text_control() const { return box_; }
 
-  ngui::BMessage* get_current_message() { return current_message_; }
+  ngui::Message* get_current_message() { return current_message_; }
 
-  void send_message(const ngui::BMessage& msg);
-  void set_messenger(std::unique_ptr<ngui::BMessenger> msgr);
-  ngui::BMessenger* get_messenger();
+  void send_message(const ngui::Message& msg);
+  void set_messenger(std::unique_ptr<ngui::Messenger> msgr);
+  ngui::Messenger* get_messenger();
 
  private:
   AutoTextControl* box_;
-  ngui::BMessage* current_message_{nullptr};
-  std::unique_ptr<ngui::BMessenger> messenger_;
+  ngui::Message* current_message_{nullptr};
+  std::unique_ptr<ngui::Messenger> messenger_;
 };
 
 }  // namespace capitalbe_app

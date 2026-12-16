@@ -18,15 +18,16 @@ class DateBox;
 class DateBoxFilter : public AutoTextControlFilter {
  public:
   DateBoxFilter(DateBox* box);
-  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
+  ngui::FilterResult key_filter(const std::int32_t& key,
+                                const std::int32_t& mod) override;
 };
 
 class DateBox : public AutoTextControl {
  public:
   DateBox(const char* name, const char* label, const char* text,
-          std::unique_ptr<ngui::BMessage> msg,
-          ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
-                                   ngui::BViewFlag::Navigable);
+          std::unique_ptr<ngui::Message> msg,
+          ngui::ViewFlags flags = ngui::ViewFlag::will_draw |
+                                  ngui::ViewFlag::navigable);
 
   void set_date(const time_t& date) { current_date_ = date; }
   [[nodiscard]] time_t get_date() const { return current_date_; }

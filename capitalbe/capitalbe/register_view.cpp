@@ -18,27 +18,27 @@
 #include <capitalbe/filter_view.hpp>
 #include <capitalbe/main_window.hpp>
 #include <capitalbe/notifier.hpp>
-#include <capitalbe/port_support.hpp>
 #include <capitalbe/quick_tracker_item.hpp>
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction_view.hpp>
 
-#include <ngui/Box.h>
-#include <ngui/Catalog.h>
-#include <ngui/Font.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/LayoutUtils.h>
-#include <ngui/Messenger.h>
-#include <ngui/Palette.h>
-#include <ngui/ScrollView.h>
-#include <ngui/StringView.h>
-#include <ngui/TextControl.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Size.h>
+#include <libngui/gfx/size.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/layout/layout_builder.hpp>
+#include <libngui/layout/layout_utils.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/text/font.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/group_box.hpp>
+#include <libngui/widgets/label.hpp>
+#include <libngui/widgets/scroll_view.hpp>
+#include <libngui/widgets/text_field.hpp>
+#include <libngui/widgets/text_view.hpp>
+#include <libngui/window.hpp>
 
+#include <cstdint>
 #include <memory>
 #include <string>
 #include <tuple>
@@ -46,19 +46,17 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "RegisterView"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "RegisterView";
 
 namespace capitalbe_app {
 
 namespace {
 
 // The index of the account's item in the list, -1 if it has none
-int32 index_of_account(const AccountList& list, const Account* acc) {
-  for (int32 i = 0; i < list.CountItems(); i++) {
-    auto* listitem = dynamic_cast<AccountListItem*>(list.ItemAt(i));
+std::int32_t index_of_account(const AccountList& list, const Account* acc) {
+  for (std::int32_t i = 0; i < list.count_items(); i++) {
+    auto* listitem = dynamic_cast<AccountListItem*>(list.item_at(i));
     if ((listitem != nullptr) && listitem->get_account() == acc) {
       return i;
     }
@@ -68,50 +66,50 @@ int32 index_of_account(const AccountList& list, const Account* acc) {
 
 }  // namespace
 
-RegisterView::RegisterView(const char* name, int32 select)
-    : BView(name, BViewFlag::WillDraw | BViewFlag::FrameEvents),
+RegisterView::RegisterView(const char* name, std::int32_t select)
+    : View(name, ViewFlag::will_draw | ViewFlag::frame_events),
       selected_acc_(select) {
-  SetViewUIColor(BColorWhich::PanelBackground);
+  set_view_color(look::ColorRole::panel_background);
 
   // Accounts
-  auto account_label =
-      std::make_unique<BStringView>("accountlabel", B_TRANSLATE("Accounts"));
-  account_label->SetFont(BFont::Bold());
-  account_label->SetExplicitMaxSize(
-      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
+  auto account_label = std::make_unique<widgets::Label>(
+      "accountlabel", LIBNGUI_TRANSLATE("Accounts"));
+  account_label->set_font(text::Font::bold());
+  account_label->set_explicit_max_size(
+      gfx::Size{layout::size_unlimited, layout::size_unset});
 
   //  fAccountView = new DragListView(r,"accountview");
   auto account_view = std::make_unique<AccountList>();
   account_view_ = account_view.get();
-  account_view_->SetSelectionMessage(
-      std::make_unique<BMessage>(m_select_account));
-  account_view_->SetInvocationMessage(
-      std::make_unique<BMessage>(m_show_account_settings));
+  account_view_->set_selection_message(
+      std::make_unique<Message>(m_select_account));
+  account_view_->set_invocation_message(
+      std::make_unique<Message>(m_show_account_settings));
 
-  auto account_scroller = std::make_unique<BScrollView>(
-      "accountscroll", std::move(account_view), BViewFlags(), false, true);
+  auto account_scroller = std::make_unique<widgets::ScrollView>(
+      "accountscroll", std::move(account_view), ViewFlags(), false, true);
   account_scroller_ = account_scroller.get();
-  account_scroller_->SetViewColor(ViewColor());
+  account_scroller_->set_view_color(view_color());
 
   // Checkview
   auto check_view =
-      std::make_unique<CheckView>("checkview", BViewFlag::WillDraw);
+      std::make_unique<CheckView>("checkview", ViewFlag::will_draw);
   check_view_ = check_view.get();
   database().add_observer(check_view_);
 
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* acc = database().account_at(i);
-    account_view_->AddItem(std::make_unique<AccountListItem>(acc));
+    account_view_->add_item(std::make_unique<AccountListItem>(acc));
     acc->add_observer(this);
   }
 
   // Transactions list
-  auto transaction_label = std::make_unique<BStringView>(
-      "transactionlabel", B_TRANSLATE("Transactions"));
+  auto transaction_label = std::make_unique<widgets::Label>(
+      "transactionlabel", LIBNGUI_TRANSLATE("Transactions"));
   transactionlabel_ = transaction_label.get();
-  transactionlabel_->SetFont(BFont::Bold());
-  transactionlabel_->SetExplicitMaxSize(
-      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
+  transactionlabel_->set_font(text::Font::bold());
+  transactionlabel_->set_explicit_max_size(
+      gfx::Size{layout::size_unlimited, layout::size_unset});
 
   auto transaction_view = std::make_unique<TransactionView>();
   transaction_view_ = transaction_view.get();
@@ -119,49 +117,50 @@ RegisterView::RegisterView(const char* name, int32 select)
   database().add_observer(this);
 
   // Filter
-  auto filter_box = std::make_unique<BBox>("filterbox");
-  filter_box->SetLabel(B_TRANSLATE("Filter"));
+  auto filter_box = std::make_unique<widgets::GroupBox>("filterbox");
+  filter_box->set_label(LIBNGUI_TRANSLATE("Filter"));
   auto filter_view =
-      std::make_unique<FilterView>("filterview", BViewFlag::WillDraw);
+      std::make_unique<FilterView>("filterview", ViewFlag::will_draw);
   filter_view_ = filter_view.get();
 
   // QuickTracker
-  auto qt_box = std::make_unique<BBox>("qtbox");
-  qt_box->SetLabel(B_TRANSLATE("QuickTracker"));
+  auto qt_box = std::make_unique<widgets::GroupBox>("qtbox");
+  qt_box->set_label(LIBNGUI_TRANSLATE("QuickTracker"));
   auto qt_item = std::make_unique<QTNetWorthItem>("networth");
 
-  BLayoutBuilder::Group<>(filter_box.get(), BOrientation::Vertical, 0)
-      .SetInsets(kUseDefaultSpacing, kUseBigSpacing, kUseDefaultSpacing,
-                 kUseDefaultSpacing)
-      .Add(std::move(filter_view));
+  layout::builder::Group<>(filter_box.get(), layout::Orientation::vertical, 0)
+      .set_insets(layout::use_default_spacing, layout::use_big_spacing,
+                  layout::use_default_spacing, layout::use_default_spacing)
+      .add(std::move(filter_view));
 
-  BLayoutBuilder::Group<>(qt_box.get(), BOrientation::Vertical, 0)
-      .SetInsets(kUseDefaultSpacing, kUseBigSpacing, kUseDefaultSpacing,
-                 kUseDefaultSpacing)
-      .Add(std::move(qt_item))
-      .AddGlue(10);
+  layout::builder::Group<>(qt_box.get(), layout::Orientation::vertical, 0)
+      .set_insets(layout::use_default_spacing, layout::use_big_spacing,
+                  layout::use_default_spacing, layout::use_default_spacing)
+      .add(std::move(qt_item))
+      .add_glue(10);
 
-  BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
-      .SetInsets(kUseDefaultSpacing, 0, kUseDefaultSpacing, kUseDefaultSpacing)
-      .AddGroup(BOrientation::Horizontal)
-      .AddGroup(BOrientation::Vertical, 0)
-      .Add(std::move(account_label))
-      .Add(std::move(account_scroller), 2)
-      .AddStrut(kUseDefaultSpacing)
-      .Add(std::move(filter_box))
-      .AddStrut(kUseDefaultSpacing)
-      .Add(std::move(qt_box))
-      .End()
-      .AddGroup(BOrientation::Vertical, 0)
-      .Add(std::move(transaction_label))
-      .Add(std::move(transaction_view))
-      .Add(std::move(check_view))
-      .End()
-      .End();
+  layout::builder::Group<>(this, layout::Orientation::vertical, 0)
+      .set_insets(layout::use_default_spacing, 0, layout::use_default_spacing,
+                  layout::use_default_spacing)
+      .add_group(layout::Orientation::horizontal)
+      .add_group(layout::Orientation::vertical, 0)
+      .add(std::move(account_label))
+      .add(std::move(account_scroller), 2)
+      .add_strut(layout::use_default_spacing)
+      .add(std::move(filter_box))
+      .add_strut(layout::use_default_spacing)
+      .add(std::move(qt_box))
+      .end()
+      .add_group(layout::Orientation::vertical, 0)
+      .add(std::move(transaction_label))
+      .add(std::move(transaction_view))
+      .add(std::move(check_view))
+      .end()
+      .end();
 }
 
 RegisterView::~RegisterView() {
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* acc = database().account_at(i);
     acc->remove_observer(this);
   }
@@ -170,31 +169,31 @@ RegisterView::~RegisterView() {
   database().remove_observer(this);
 }
 
-void RegisterView::AttachedToWindow() {
-  account_view_->SetTarget(this);
-  filter_view_->set_messenger(BMessenger(this));
+void RegisterView::attached_to_window() {
+  account_view_->set_target(this);
+  filter_view_->set_messenger(Messenger(this));
   set_notify_target(this);
 
-  if (selected_acc_ > account_view_->CountItems() || selected_acc_ < 0) {
+  if (selected_acc_ > account_view_->count_items() || selected_acc_ < 0) {
     selected_acc_ = 0;
   }
 
-  account_view_->Select(selected_acc_);
+  account_view_->select(selected_acc_);
 
-  check_view_->MakeFocus(true);
+  check_view_->make_focus(true);
 }
 
-void RegisterView::MessageReceived(BMessage* msg) {
+void RegisterView::message_received(Message* msg) {
   if (dispatch_notification(msg)) {
     return;
   }
 
   switch (msg->what) {
     case m_select_account: {
-      if (account_view_->CurrentSelection() < 0) {
+      if (account_view_->current_selection() < 0) {
         break;
       }
-      database().set_current_account(account_view_->CurrentSelection());
+      database().set_current_account(account_view_->current_selection());
       check_view_->set_fields_enabled(
           !database().current_account()->is_closed());
 
@@ -202,84 +201,87 @@ void RegisterView::MessageReceived(BMessage* msg) {
     }
     case m_filter: {
       if (filter_view_->is_empty()) {
-        transactionlabel_->SetText(B_TRANSLATE("Transactions"));
+        transactionlabel_->set_text(LIBNGUI_TRANSLATE("Transactions"));
       } else {
-        transactionlabel_->SetText(B_TRANSLATE("Transactions (filtered)"));
+        transactionlabel_->set_text(
+            LIBNGUI_TRANSLATE("Transactions (filtered)"));
       }
-      transaction_view_->MessageReceived(msg);
+      transaction_view_->message_received(msg);
       break;
     }
     case m_show_account_settings: {
-      if (Window() != nullptr) {
-        std::ignore = Window()->PostMessage(m_show_account_settings);
+      if (window() != nullptr) {
+        std::ignore = window()->post_message(m_show_account_settings);
       }
       break;
     }
     default: {
-      BView::MessageReceived(msg);
+      View::message_received(msg);
       break;
     }
   }
 }
 
-void RegisterView::handle_notify(const uint64& value, const BMessage* msg) {
+void RegisterView::handle_notify(const std::uint64_t& value,
+                                 const Message* msg) {
   if ((value & watch_account) != 0U) {
     handle_account_notify(value, msg);
   } else if ((value & watch_transaction) != 0U) {
     if (((value & watch_create) != 0U) || ((value & watch_delete) != 0U) ||
         ((value & watch_change) != 0U)) {
-      account_view_->Invalidate();
+      account_view_->invalidate();
     }
   } else if ((value & watch_locale) != 0U) {
-    for (int32 i = 0; i < account_view_->CountItems(); i++) {
-      auto* listitem = dynamic_cast<AccountListItem*>(account_view_->ItemAt(i));
+    for (std::int32_t i = 0; i < account_view_->count_items(); i++) {
+      auto* listitem =
+          dynamic_cast<AccountListItem*>(account_view_->item_at(i));
       if (listitem != nullptr) {
-        account_view_->InvalidateItem(i);
+        account_view_->invalidate_item(i);
       }
     }
   }
 }
 
-void RegisterView::handle_account_notify(const uint64& value,
-                                         const BMessage* msg) {
-  if (msg == nullptr || !msg->HasPointer("item")) {
+void RegisterView::handle_account_notify(const std::uint64_t& value,
+                                         const Message* msg) {
+  if (msg == nullptr || !msg->has_pointer("item")) {
     return;
   }
-  auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
+  auto* acc = account_from_pointer(msg->get_pointer("item", nullptr));
   if (acc == nullptr) {
     return;
   }
 
   if ((value & watch_create) != 0U) {
-    account_view_->AddItem(std::make_unique<AccountListItem>(acc));
-    if (account_view_->CountItems() == 1) {
-      account_view_->Select(0);
+    account_view_->add_item(std::make_unique<AccountListItem>(acc));
+    if (account_view_->count_items() == 1) {
+      account_view_->select(0);
     }
     acc->add_observer(this);
   } else if ((value & watch_delete) != 0U) {
     // NewGUI port: the account has left the database when the
     // notification arrives, so its item is found by the account
     // (Haiku: gDatabase.IndexOf(acc))
-    const int32 index = index_of_account(*account_view_, acc);
+    const std::int32_t index = index_of_account(*account_view_, acc);
     if (index >= 0) {
-      account_view_->RemoveItem(index);
+      account_view_->remove_item(index);
     }
-    account_view_->Select(0);
+    account_view_->select(0);
   } else if ((value & watch_change) != 0U) {
-    const int32 index = index_of_account(*account_view_, acc);
+    const std::int32_t index = index_of_account(*account_view_, acc);
     if (index >= 0) {
-      account_view_->InvalidateItem(index);
+      account_view_->invalidate_item(index);
     }
     check_view_->set_fields_enabled(!acc->is_closed());
   }
 }
 
-void RegisterView::select_account(const int32& index) {
-  if (index < 0 || index > account_view_->CountItems() - 1) {
+void RegisterView::select_account(const std::int32_t& index) {
+  if (index < 0 || index > account_view_->count_items() - 1) {
     return;
   }
 
-  account_view_->Select(index);
+  account_view_->select(index);
 }
 
 void RegisterView::set_check_fields(const TransactionData& data) {
@@ -293,8 +295,8 @@ void RegisterView::set_check_fields(const TransactionData& data) {
                           amount.c_str(), data.name_at(0), data.memo_at(0));
 
   auto* date_box =
-      dynamic_cast<BTextControl*>(check_view_->FindView("dateentry"));
-  date_box->TextView()->MakeFocus(true);
+      dynamic_cast<widgets::TextField*>(check_view_->find_view("dateentry"));
+  date_box->text_view()->make_focus(true);
 }
 
 }  // namespace capitalbe_app

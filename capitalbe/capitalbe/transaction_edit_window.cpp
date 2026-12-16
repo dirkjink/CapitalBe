@@ -12,18 +12,17 @@
 #include <capitalbe/transaction_edit_window.hpp>
 
 #include <capitalbe/auto_text_control.hpp>
-#include <capitalbe/port_support.hpp>
 #include <capitalbe/split_view.hpp>
 
-#include <ngui/AppDefs.h>
-#include <ngui/Catalog.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/Message.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Rect.h>
+#include <libngui/app_defs.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/layout/layout_builder.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/message.hpp>
+#include <libngui/message_filter.hpp>
+#include <libngui/view.hpp>
+#include <libngui/window.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -33,44 +32,42 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "TransactionEdit"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "TransactionEdit";
 
 namespace capitalbe_app {
 
-constexpr std::uint32_t m_toggle_split = ngui::FourCharCode("tspl");
+constexpr std::uint32_t m_toggle_split = ngui::four_char_code("tspl");
 
 TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
-    : BWindow(gfx::Rect{}, B_TRANSLATE("Edit transaction"),
-              BWindowLook::Document, BWindowFeel::FloatingApp,
-              BWindowFlag::AutoUpdateSizeLimits) {
+    : Window(gfx::Rect{}, LIBNGUI_TRANSLATE("Edit transaction"),
+             WindowLook::document, WindowFeel::floating_app,
+             WindowFlag::auto_update_size_limits) {
   auto split_view =
-      std::make_unique<SplitView>("splitview", trans, BViewFlag::WillDraw);
+      std::make_unique<SplitView>("splitview", trans, ViewFlag::will_draw);
   split_view_ = split_view.get();
-  BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
-      .SetInsets(0)
-      .Add(std::move(split_view));
+  layout::builder::Group<>(this, layout::Orientation::vertical, 0)
+      .set_insets(0)
+      .add(std::move(split_view));
 
   // NewGUI port: NewGUI's windows have neither AddShortcut() nor
   // B_CLOSE_ON_ESCAPE; a filter of the key messages does the same as
   // Haiku's AddShortcut('S', B_COMMAND_KEY, m_toggle_split), 'A' (M_ADD_SPLIT),
   // 'R' (M_REMOVE_SPLIT), 'Q' and 'W' (B_QUIT_REQUESTED), B_UP_ARROW
   // (M_PREVIOUS_SPLIT) and B_DOWN_ARROW (M_NEXT_SPLIT), and Escape closes it.
-  AddCommonFilter(std::make_unique<BMessageFilter>(
-      kKeyDown, [this](BMessage* message, BHandler**, BMessageFilter*) {
+  add_common_filter(std::make_unique<MessageFilter>(
+      msg_key_down, [this](Message* message, Handler**, MessageFilter*) {
         const std::string_view bytes =
-            message->GetString("bytes", std::string_view());
-        const int32 modifiers = message->GetInt32("modifiers", 0);
+            message->get_string("bytes", std::string_view());
+        const std::int32_t modifiers = message->get_int32("modifiers", 0);
         if (bytes.size() != 1) {
-          return BFilterResult::Dispatch;
+          return FilterResult::dispatch;
         }
 
-        uint32 command = 0;
-        if (!has_modifier(modifiers, BModifier::Command)) {
-          if (bytes[0] == keys::kEscape) {
-            command = kQuitRequested;
+        std::uint32_t command = 0;
+        if (!has_modifier(modifiers, Modifier::command)) {
+          if (bytes[0] == keys::escape) {
+            command = msg_quit_requested;
           }
         } else {
           switch (bytes[0]) {
@@ -90,12 +87,12 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
             case 'Q':
             case 'w':
             case 'W':
-              command = kQuitRequested;
+              command = msg_quit_requested;
               break;
-            case keys::kUpArrow:
+            case keys::up_arrow:
               command = m_previous_split;
               break;
-            case keys::kDownArrow:
+            case keys::down_arrow:
               command = m_next_split;
               break;
             default:
@@ -103,15 +100,15 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
           }
         }
         if (command == 0) {
-          return BFilterResult::Dispatch;
+          return FilterResult::dispatch;
         }
 
-        std::ignore = PostMessage(command);
-        return BFilterResult::Skip;
+        std::ignore = post_message(command);
+        return FilterResult::skip;
       }));
 }
 
-void TransactionEditWindow::MessageReceived(BMessage* msg) {
+void TransactionEditWindow::message_received(Message* msg) {
   switch (msg->what) {
     case m_toggle_split: {
       split_view_->toggle_split();
@@ -121,11 +118,11 @@ void TransactionEditWindow::MessageReceived(BMessage* msg) {
     case m_remove_split:
     case m_next_split:
     case m_previous_split: {
-      split_view_->MessageReceived(msg);
+      split_view_->message_received(msg);
       break;
     }
     default:
-      BWindow::MessageReceived(msg);
+      Window::message_received(msg);
   }
 }
 

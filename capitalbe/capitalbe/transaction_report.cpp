@@ -18,12 +18,13 @@
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/TextSystem.h>
+#include <libngui/interface_defs.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/widgets/column_list_view.hpp>
+#include <libngui/widgets/column_types.hpp>
 
+#include <cstdint>
 #include <cstdlib>
 #include <ctime>
 #include <memory>
@@ -32,10 +33,8 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "TransactionReport"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "TransactionReport";
 
 namespace capitalbe_app {
 
@@ -80,13 +79,13 @@ std::vector<time_t> column_dates(time_t start_date, time_t end_date,
 
 // The widest text of a column, measured by its number of characters.
 struct WidestText {
-  int32 chars;
+  std::int32_t chars;
   float width;
 
-  void measure(const BColumnListView& grid, const std::string& text) {
+  void measure(const widgets::ColumnListView& grid, const std::string& text) {
     if (count_chars(text) > chars) {
       chars = count_chars(text);
-      width = grid.StringWidth(text);
+      width = grid.string_width(text);
     }
   }
 };
@@ -94,11 +93,11 @@ struct WidestText {
 // The displayed name of a transaction type.
 std::string type_name(std::string type) {
   if (type == "ATM") {
-    type = B_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
+    type = LIBNGUI_TRANSLATE_CONTEXT("Expenses", "CommonTerms");
   } else if (type == "DEP") {
-    type = B_TRANSLATE_CONTEXT("Income", "CommonTerms");
+    type = LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms");
   } else if (type == "XFER") {
-    type = B_TRANSLATE_CONTEXT("Transfer", "CommonTerms");
+    type = LIBNGUI_TRANSLATE_CONTEXT("Transfer", "CommonTerms");
   }
   return type;
 }
@@ -106,54 +105,56 @@ std::string type_name(std::string type) {
 }  // namespace
 
 void ReportWindow::add_transaction_columns() {
-  grid_view_->AddColumn(
-      std::make_unique<BStringColumn>(
-          "", grid_view_->StringWidth(B_TRANSLATE("Transactions")) + 20, 10,
-          300, TruncationMode::End, BHorizontalAlignment::Right),
+  grid_view_->add_column(
+      std::make_unique<widgets::StringColumn>(
+          "", grid_view_->string_width(LIBNGUI_TRANSLATE("Transactions")) + 20,
+          10, 300, text::TruncationMode::end,
+          layout::HorizontalAlignment::right),
       0);
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
-                            grid_view_->StringWidth("00-00-0000") + 15, 10, 300,
-                            TruncationMode::End),
-                        1);
-  grid_view_->AddColumn(
-      std::make_unique<BStringColumn>(
-          B_TRANSLATE_COMMENT("Type",
-                              "Type of transaction, expenses or income"),
-          grid_view_->StringWidth("LongTypeName") + 20, 10, 300,
-          TruncationMode::End),
+  grid_view_->add_column(std::make_unique<widgets::StringColumn>(
+                             LIBNGUI_TRANSLATE_CONTEXT("Date", "CommonTerms"),
+                             grid_view_->string_width("00-00-0000") + 15, 10,
+                             300, text::TruncationMode::end),
+                         1);
+  grid_view_->add_column(
+      std::make_unique<widgets::StringColumn>(
+          LIBNGUI_TRANSLATE_COMMENT("Type",
+                                    "Type of transaction, expenses or income"),
+          grid_view_->string_width("LongTypeName") + 20, 10, 300,
+          text::TruncationMode::end),
       2);
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Payee", "CommonTerms"), 75, 10,
-                            300, TruncationMode::End),
-                        3);
+  grid_view_->add_column(std::make_unique<widgets::StringColumn>(
+                             LIBNGUI_TRANSLATE_CONTEXT("Payee", "CommonTerms"),
+                             75, 10, 300, text::TruncationMode::end),
+                         3);
 
   // The string we use for calculating width here should work well enough for
   // general purposes
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
-                            grid_view_->StringWidth("$100,000.00") + 15, 10,
-                            300, TruncationMode::End),
-                        4);
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
-                            grid_view_->StringWidth("LongCategoryName") + 20,
-                            10, 300, TruncationMode::End),
-                        5);
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Memo", "CommonTerms"), 75, 10,
-                            300, TruncationMode::End),
-                        6);
+  grid_view_->add_column(std::make_unique<widgets::StringColumn>(
+                             LIBNGUI_TRANSLATE_CONTEXT("Amount", "CommonTerms"),
+                             grid_view_->string_width("$100,000.00") + 15, 10,
+                             300, text::TruncationMode::end),
+                         4);
+  grid_view_->add_column(
+      std::make_unique<widgets::StringColumn>(
+          LIBNGUI_TRANSLATE_CONTEXT("Category", "CommonTerms"),
+          grid_view_->string_width("LongCategoryName") + 20, 10, 300,
+          text::TruncationMode::end),
+      5);
+  grid_view_->add_column(std::make_unique<widgets::StringColumn>(
+                             LIBNGUI_TRANSLATE_CONTEXT("Memo", "CommonTerms"),
+                             75, 10, 300, text::TruncationMode::end),
+                         6);
 }
 
 std::string ReportWindow::transaction_query(time_t subtotal_start,
                                             time_t subtotal_end) const {
   std::string command;
 
-  int32 accountcount = 0;
-  for (int32 i = 0; i < account_list_->CountItems(); i++) {
-    auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
-    if ((item == nullptr) || !item->IsSelected()) {
+  std::int32_t accountcount = 0;
+  for (std::int32_t i = 0; i < account_list_->count_items(); i++) {
+    auto* item = dynamic_cast<AccountItem*>(account_list_->item_at(i));
+    if ((item == nullptr) || !item->is_selected()) {
       continue;
     }
 
@@ -182,40 +183,43 @@ void ReportWindow::compute_transactions() {
   add_transaction_columns();
 
   add_row();
-  BRow* titlerow = add_row();
-  titlerow->SetField(
-      std::make_unique<BStringField>(B_TRANSLATE("Transactions")), 0);
+  widgets::Row* titlerow = add_row();
+  titlerow->set_field(
+      std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Transactions")),
+      0);
   add_row();
 
   WidestText payee{
-      .chars = count_chars(B_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
-      .width =
-          grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Payee", "CommonTerms"))};
+      .chars = count_chars(LIBNGUI_TRANSLATE_CONTEXT("Payee", "CommonTerms")),
+      .width = grid_view_->string_width(
+          LIBNGUI_TRANSLATE_CONTEXT("Payee", "CommonTerms"))};
   WidestText memo{
-      .chars = count_chars(B_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
-      .width =
-          grid_view_->StringWidth(B_TRANSLATE_CONTEXT("Memo", "CommonTerms"))};
+      .chars = count_chars(LIBNGUI_TRANSLATE_CONTEXT("Memo", "CommonTerms")),
+      .width = grid_view_->string_width(
+          LIBNGUI_TRANSLATE_CONTEXT("Memo", "CommonTerms"))};
   WidestText category{
-      .chars = count_chars(B_TRANSLATE_CONTEXT("Category", "CommonTerms")),
-      .width = grid_view_->StringWidth(
-          B_TRANSLATE_CONTEXT("Category", "CommonTerms"))};
+      .chars =
+          count_chars(LIBNGUI_TRANSLATE_CONTEXT("Category", "CommonTerms")),
+      .width = grid_view_->string_width(
+          LIBNGUI_TRANSLATE_CONTEXT("Category", "CommonTerms"))};
 
-  const int32 count = static_cast<int32>(timelist.size()) - 1;
-  for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
+  const std::int32_t count = static_cast<std::int32_t>(timelist.size()) - 1;
+  for (std::int32_t subtotal_index = 0; subtotal_index < count;
+       subtotal_index++) {
     const time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
     const time_t subtotal_end =
         timelist[static_cast<size_t>(subtotal_index) + 1];
 
-    BRow* row = add_row();
+    widgets::Row* row = add_row();
 
     std::string datestring;
     std::string tempstr;
     Locale::date_to_string(subtotal_start, datestring);
-    row->SetField(std::make_unique<BStringField>(datestring), 0);
-    row->SetField(std::make_unique<BStringField>("-"), 1);
+    row->set_field(std::make_unique<widgets::StringField>(datestring), 0);
+    row->set_field(std::make_unique<widgets::StringField>("-"), 1);
     row = add_row();
     Locale::date_to_string(subtotal_end, datestring);
-    row->SetField(std::make_unique<BStringField>(datestring), 0);
+    row->set_field(std::make_unique<widgets::StringField>(datestring), 0);
 
     add_row();
 
@@ -225,45 +229,46 @@ void ReportWindow::compute_transactions() {
 
     if (query.eof()) {
       row = add_row();
-      row->SetField(
-          std::make_unique<BStringField>(B_TRANSLATE("No transactions")), 0);
-      grid_view_->ColumnAt(0)->SetWidth(
-          grid_view_->StringWidth(B_TRANSLATE("No transactions")) + 15);
+      row->set_field(std::make_unique<widgets::StringField>(
+                         LIBNGUI_TRANSLATE("No transactions")),
+                     0);
+      grid_view_->column_at(0)->set_width(
+          grid_view_->string_width(LIBNGUI_TRANSLATE("No transactions")) + 15);
     } else {
       while (!query.eof()) {
         row = add_row();
 
-        row->SetField(std::make_unique<BStringField>(""), 0);
+        row->set_field(std::make_unique<widgets::StringField>(""), 0);
 
         // date
         Locale::date_to_string(query.get_int64_field(0), tempstr);
-        row->SetField(std::make_unique<BStringField>(tempstr), 1);
+        row->set_field(std::make_unique<widgets::StringField>(tempstr), 1);
 
         // type
-        row->SetField(std::make_unique<BStringField>(
-                          type_name(query.get_string_field(1))),
-                      2);
+        row->set_field(std::make_unique<widgets::StringField>(
+                           type_name(query.get_string_field(1))),
+                       2);
 
         // payee
         tempstr = query.get_string_field(2);
         payee.measure(*grid_view_, tempstr);
-        row->SetField(std::make_unique<BStringField>(tempstr), 3);
+        row->set_field(std::make_unique<widgets::StringField>(tempstr), 3);
 
         // amount
         const Fixed f(query.get_int64_field(3), true);
         current_locale().currency_to_string(f.absolute_value(), tempstr);
-        row->SetField(std::make_unique<BStringField>(tempstr), 4);
+        row->set_field(std::make_unique<widgets::StringField>(tempstr), 4);
 
         // category
         tempstr = query.get_string_field(4);
         category.measure(*grid_view_, tempstr);
-        row->SetField(std::make_unique<BStringField>(tempstr), 5);
+        row->set_field(std::make_unique<widgets::StringField>(tempstr), 5);
 
         // memo
         if (!query.field_is_null(5)) {
           tempstr = query.get_string_field(5);
           memo.measure(*grid_view_, tempstr);
-          row->SetField(std::make_unique<BStringField>(tempstr), 6);
+          row->set_field(std::make_unique<widgets::StringField>(tempstr), 6);
         }
 
         query.next_row();
@@ -273,9 +278,9 @@ void ReportWindow::compute_transactions() {
 
     add_row();
   }
-  grid_view_->ColumnAt(3)->SetWidth(payee.width + 15);
-  grid_view_->ColumnAt(5)->SetWidth(category.width + 15);
-  grid_view_->ColumnAt(6)->SetWidth(memo.width + 15);
+  grid_view_->column_at(3)->set_width(payee.width + 15);
+  grid_view_->column_at(5)->set_width(category.width + 15);
+  grid_view_->column_at(6)->set_width(memo.width + 15);
 }
 
 }  // namespace capitalbe_app

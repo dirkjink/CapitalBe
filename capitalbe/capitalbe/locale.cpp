@@ -15,19 +15,20 @@
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <ngui/Alert.h>
-#include <ngui/Application.h>
-#include <ngui/Catalog.h>
-#include <ngui/DateFormat.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/Message.h>
-#include <ngui/NumberFormat.h>
+#include <libngui/application.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/locale/date_format.hpp>
+#include <libngui/locale/number_format.hpp>
+#include <libngui/message.hpp>
+#include <libngui/widgets/alert.hpp>
 
 #include <cctype>
 #include <charconv>
 #include <climits>
 #include <clocale>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -64,10 +65,8 @@ constexpr const char* issues_url =
 
 }  // namespace
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "Locale"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "Locale";
 
 Locale::Locale() { set_defaults(); }
 
@@ -91,8 +90,8 @@ void Locale::flatten(std::string& out) {
 }
 
 Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
-  const BNumberFormat number_formatter;
-  const std::string& separator = number_formatter.DecimalSeparator();
+  const locale::NumberFormat number_formatter;
+  const std::string& separator = number_formatter.decimal_separator();
 
   // Determine the formatted number as a string
   std::string num;
@@ -101,8 +100,8 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
     return Status::ok;
   }  // Using custom locale
   num = currency_decimal_place_ > 0
-            ? number_formatter.Format(amount.as_double())
-            : number_formatter.Format(amount.integer_part());
+            ? number_formatter.format(amount.as_double())
+            : number_formatter.format(amount.integer_part());
 
   // Check if the number already has a decimal separator
   const std::string::size_type separator_index = num.find(separator);
@@ -116,8 +115,8 @@ Status Locale::currency_to_string(const Fixed& amount, std::string& string) {
     }
   } else {
     // Ensure the number has exactly currency_decimal_place_ decimals
-    const auto current_decimals =
-        static_cast<int32>(num.size() - (separator_index + separator.size()));
+    const auto current_decimals = static_cast<std::int32_t>(
+        num.size() - (separator_index + separator.size()));
     if (std::cmp_less(current_decimals, currency_decimal_place_)) {
       for (int i = 0; i < currency_decimal_place_ - current_decimals; ++i) {
         num += '0';
@@ -222,9 +221,9 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
     return Status::error;
   }
 
-  const BNumberFormat number_formatter;
-  const std::string& decimal_symbol = number_formatter.DecimalSeparator();
-  const std::string& grouping_separator = number_formatter.GroupingSeparator();
+  const locale::NumberFormat number_formatter;
+  const std::string& decimal_symbol = number_formatter.decimal_separator();
+  const std::string& grouping_separator = number_formatter.grouping_separator();
   std::string dollars(string);
   std::string cents;
 
@@ -278,8 +277,8 @@ Status Locale::string_to_currency(const char* string, Fixed& amount) {
 }
 
 Status Locale::date_to_string(time_t date, std::string& string) {
-  const BDateFormat date_formatter;
-  string = date_formatter.Format(date, BDateFormatStyle::Short);
+  const locale::DateFormat date_formatter;
+  string = date_formatter.format(date, locale::DateFormatStyle::short_form);
   return Status::ok;
 }
 
@@ -370,14 +369,14 @@ MonetaryFormat read_monetary_format() {
   return format;
 }
 
-// \a digits as BNumberFormat writes them, with the separators of money.
-std::string with_monetary_separators(const std::string& digits,
-                                     const MonetaryFormat& format,
-                                     const BNumberFormat& number_formatter) {
-  // BNumberFormat writes the numeric separators; money may have its own.
+// \a digits as NumberFormat writes them, with the separators of money.
+std::string with_monetary_separators(
+    const std::string& digits, const MonetaryFormat& format,
+    const locale::NumberFormat& number_formatter) {
+  // NumberFormat writes the numeric separators; money may have its own.
   std::string value;
-  const std::string& decimal = number_formatter.DecimalSeparator();
-  const std::string& grouping = number_formatter.GroupingSeparator();
+  const std::string& decimal = number_formatter.decimal_separator();
+  const std::string& grouping = number_formatter.grouping_separator();
   for (std::string::size_type i = 0; i < digits.size();) {
     if (!decimal.empty() && digits.compare(i, decimal.size(), decimal) == 0) {
       value += format.decimal_point.empty() ? decimal : format.decimal_point;
@@ -419,15 +418,15 @@ std::string with_sign(const std::string& amount, const std::string& sign,
 
 std::string format_monetary(double amount) {
   static const MonetaryFormat format = read_monetary_format();
-  const BNumberFormat number_formatter;
+  const locale::NumberFormat number_formatter;
 
   if (format.symbol.empty()) {
-    return number_formatter.Format(amount, 2);
+    return number_formatter.format(amount, 2);
   }
 
   const bool negative = amount < 0;
   const std::string digits =
-      number_formatter.Format(std::fabs(amount), format.fraction_digits);
+      number_formatter.format(std::fabs(amount), format.fraction_digits);
 
   const std::string value =
       with_monetary_separators(digits, format, number_formatter);
@@ -494,7 +493,8 @@ ShortDateOrder learn_short_date_order() {
   known.tm_isdst = -1;
   const time_t time = mktime(&known);
 
-  const std::string text = BDateFormat().Format(time, BDateFormatStyle::Short);
+  const std::string text =
+      locale::DateFormat().format(time, locale::DateFormatStyle::short_form);
   const std::vector<std::string> groups = digit_groups(text.c_str());
 
   ShortDateOrder order;
@@ -567,11 +567,12 @@ void Locale::set_defaults() {
   currency_decimal_place_ = 2;
 }
 
-void show_alert(const char* header, const char* message, BAlertType type) {
-  auto alert = std::make_unique<BAlert>(header != nullptr ? header : "",
-                                        message != nullptr ? message : "", "OK",
-                                        "", "", BButtonWidth::AsUsual, type);
-  std::ignore = BAlert::Go(std::move(alert));
+void show_alert(const char* header, const char* message,
+                widgets::AlertType type) {
+  auto alert = std::make_unique<widgets::Alert>(
+      header != nullptr ? header : "", message != nullptr ? message : "", "OK",
+      "", "", ButtonWidth::as_usual, type);
+  std::ignore = widgets::Alert::go(std::move(alert));
 }
 
 // NewGUI port: the version comes from the build (CAPITALBE_VERSION, the
@@ -590,7 +591,7 @@ namespace {
 // This function saves typing and makes debug messages more friendly and easier
 // to test
 //
-// NewGUI port: BAlert::Go() is asynchronous, so ShowBug() cannot wait for the
+// NewGUI port: Alert::go() is asynchronous, so show_bug() cannot wait for the
 // answer before it writes the report, as the original did. It writes the
 // report into user_settings_directory()/CapitalBe at once and then asks: "Open
 // issue tracker" opens it in the browser (the original's "Save bugreport"
@@ -632,22 +633,22 @@ void show_bug(const char* string) {
   }
   std::cerr << report;
 
-  std::string message = B_TRANSLATE(
+  std::string message = LIBNGUI_TRANSLATE(
       "CapitalBe has run into a bug. This shouldn't happen, but it has.\n"
       "The bug was saved to a text file for uploading to\n"
       "CapitalBe's issue tracker "
       "(https://github.com/HaikuArchives/CapitalBe/issues):\n\n");
   message += path.string();
 
-  auto alert = std::make_unique<BAlert>(B_TRANSLATE("Agh! Bug!"), message,
-                                        B_TRANSLATE("Open issue tracker"),
-                                        B_TRANSLATE("Quit"));
-  std::ignore = BAlert::Go(std::move(alert), [](int32 which) {
+  auto alert = std::make_unique<widgets::Alert>(
+      LIBNGUI_TRANSLATE("Agh! Bug!"), message,
+      LIBNGUI_TRANSLATE("Open issue tracker"), LIBNGUI_TRANSLATE("Quit"));
+  std::ignore = widgets::Alert::go(std::move(alert), [](std::int32_t which) {
     // Open issue tracker in browser
     if (which == 0) {
       std::ignore = open_url(issues_url);
     }
-    std::ignore = AppMessenger().SendMessage(BMessage(m_quit_now));
+    std::ignore = app_messenger().send_message(Message(m_quit_now));
   });
 }
 
@@ -696,7 +697,7 @@ void Locale::set_currency_symbol_prefix(const bool& value) {
   prefix_symbol_ = value;
 }
 
-void Locale::set_currency_decimal_place(const uint8 place) {
+void Locale::set_currency_decimal_place(const std::uint8_t place) {
   currency_decimal_place_ = place;
 }
 

@@ -10,44 +10,44 @@
 
 #include <capitalbe/num_box.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/Menu.h>
-#include <ngui/Messenger.h>
-#include <ngui/TextControl.h>
-#include <ngui/View.h>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/menu.hpp>
+#include <libngui/widgets/text_field.hpp>
 
 namespace capitalbe_app {
 
-inline constexpr std::uint32_t m_filter_changed = ngui::FourCharCode("flch");
-inline constexpr std::uint32_t m_clear_filter = ngui::FourCharCode("clar");
-inline constexpr std::uint32_t m_start_filter = ngui::FourCharCode("strt");
+inline constexpr std::uint32_t m_filter_changed = ngui::four_char_code("flch");
+inline constexpr std::uint32_t m_clear_filter = ngui::four_char_code("clar");
+inline constexpr std::uint32_t m_start_filter = ngui::four_char_code("strt");
 
-class FilterView : public ngui::BView {
+class FilterView : public ngui::View {
  public:
-  FilterView(const char* name, ngui::BViewFlags flags);
+  FilterView(const char* name, ngui::ViewFlags flags);
 
-  void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void message_received(ngui::Message* msg) override;
 
-  void set_messenger(ngui::BMessenger msgr) { messenger_ = std::move(msgr); }
+  void set_messenger(ngui::Messenger msgr) { messenger_ = std::move(msgr); }
   bool is_empty();
 
  private:
   void make_empty();
   void send_filter_message();
 
-  ngui::BMenu* period_menu_;
-  ngui::BMenu* compare_menu_;
+  ngui::widgets::Menu* period_menu_;
+  ngui::widgets::Menu* compare_menu_;
 
-  ngui::BTextControl* payee_;
-  ngui::BTextControl* category_;
-  ngui::BTextControl* memo_;
+  ngui::widgets::TextField* payee_;
+  ngui::widgets::TextField* category_;
+  ngui::widgets::TextField* memo_;
   NumBox* amount_;
 
-  ngui::BButton* clear_;
-  ngui::BButton* filter_;
+  ngui::widgets::Button* clear_;
+  ngui::widgets::Button* filter_;
 
-  ngui::BMessenger messenger_;
+  ngui::Messenger messenger_;
 };
 
 }  // namespace capitalbe_app

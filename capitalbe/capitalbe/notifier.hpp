@@ -12,15 +12,15 @@
  * window from outside. NewGUI's loopers belong to their thread (no
  * LockLooper()), so handle_notify() now runs in the observer's own thread,
  * after the notifier has moved on. The handler passes the message to
- * Observer::dispatch_notification() in its MessageReceived().
+ * Observer::dispatch_notification() in its message_received().
  */
 #pragma once
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Handler.h>
-#include <ngui/Message.h>
-#include <ngui/Messenger.h>
+#include <libngui/handler.hpp>
+#include <libngui/message.hpp>
+#include <libngui/messenger.hpp>
 
 #include <algorithm>
 #include <mutex>
@@ -49,13 +49,13 @@ inline constexpr std::uint64_t watch_actions = 0xFFFFFFFF;
 inline constexpr std::uint64_t watch_all = 0xFFFFFFFFFFFFFFFF;
 
 // The message a notification travels in to an observer with a target.
-inline constexpr std::uint32_t m_observer_notify = ngui::FourCharCode("obnt");
+inline constexpr std::uint32_t m_observer_notify = ngui::four_char_code("obnt");
 
-void print_notification(const uint64& value, const ngui::BMessage* msg);
+void print_notification(const std::uint64_t& value, const ngui::Message* msg);
 
 class Observer {
  public:
-  Observer(const uint64& flags = watch_all) { add_watch(flags); }
+  Observer(const std::uint64_t& flags = watch_all) { add_watch(flags); }
 
   virtual ~Observer() = default;
   Observer(const Observer&) = delete;
@@ -63,37 +63,35 @@ class Observer {
   Observer& operator=(const Observer&) = delete;
   Observer& operator=(Observer&&) = delete;
 
-  void add_watch(const uint64& flags) { flags_ |= flags; }
-  void remove_watch(const uint64& flags) { flags_ &= ~flags; }
-  [[nodiscard]] bool is_watching(const uint64& flags) const {
+  void add_watch(const std::uint64_t& flags) { flags_ |= flags; }
+  void remove_watch(const std::uint64_t& flags) { flags_ &= ~flags; }
+  [[nodiscard]] bool is_watching(const std::uint64_t& flags) const {
     return (flags_ & flags) != 0U;
   }
 
   // Implement this to do whatever you want it to.
-  virtual void handle_notify(const uint64& /*value*/,
-                             const ngui::BMessage* /*msg*/) {}
+  virtual void handle_notify(const std::uint64_t& /*value*/,
+                             const ngui::Message* /*msg*/) {}
   virtual void set_observing(const bool& value) { enabled_ = value; }
   [[nodiscard]] bool is_observing() const { return enabled_; }
 
   // Notifications go to \a handler's looper (on its thread or before it runs).
-  void set_notify_target(const ngui::BHandler* handler) {
-    target_ = ngui::BMessenger(handler);
+  void set_notify_target(const ngui::Handler* handler) {
+    target_ = ngui::Messenger(handler);
   }
-  [[nodiscard]] const ngui::BMessenger& notify_target() const {
-    return target_;
-  }
+  [[nodiscard]] const ngui::Messenger& notify_target() const { return target_; }
 
-  // In the target's MessageReceived(): calls handle_notify() if \a message
+  // In the target's message_received(): calls handle_notify() if \a message
   // is a notification for this observer, and says whether it was one.
-  bool dispatch_notification(const ngui::BMessage* message);
+  bool dispatch_notification(const ngui::Message* message);
 
   // Called by Notifier::notify(): directly, or posted to the target.
-  void deliver(const uint64& value, const ngui::BMessage* msg);
+  void deliver(const std::uint64_t& value, const ngui::Message* msg);
 
  private:
-  uint64 flags_{0};
+  std::uint64_t flags_{0};
   bool enabled_{true};
-  ngui::BMessenger target_;
+  ngui::Messenger target_;
 };
 
 class Notifier {
@@ -121,8 +119,8 @@ class Notifier {
     return std::ranges::find(observer_list_, obs) != observer_list_.end();
   }
 
-  virtual void notify(const uint64& value,
-                      const ngui::BMessage* msg = nullptr) {
+  virtual void notify(const std::uint64_t& value,
+                      const ngui::Message* msg = nullptr) {
     if (!enabled_) {
       return;
     }

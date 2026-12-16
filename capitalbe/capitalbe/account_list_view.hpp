@@ -9,30 +9,30 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/ListItem.h>
-#include <ngui/ListView.h>
-#include <ngui/Messenger.h>
-#include <ngui/PopUpMenu.h>
+#include <libngui/messenger.hpp>
+#include <libngui/widgets/list_item.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/pop_up_menu.hpp>
 
 namespace capitalbe_app {
 
 class Account;
 
-class AccountList : public ngui::BListView {
+class AccountList : public ngui::widgets::ListView {
  public:
   AccountList();
 
-  void MessageReceived(ngui::BMessage* message) override;
-  void MouseDown(ngui::gfx::Point position) override;
+  void message_received(ngui::Message* message) override;
+  void mouse_down(ngui::gfx::Point position) override;
 
  private:
   void show_pop_up_menu(ngui::gfx::Point position);
   bool showing_pop_up_menu_{false};
 };
 
-class AccountContext : public ngui::BPopUpMenu {
+class AccountContext : public ngui::widgets::PopUpMenu {
  public:
-  AccountContext(const char* name, ngui::BMessenger target);
+  AccountContext(const char* name, ngui::Messenger target);
   ~AccountContext() override;
   AccountContext(const AccountContext&) = delete;
   AccountContext(AccountContext&&) = delete;
@@ -40,21 +40,23 @@ class AccountContext : public ngui::BPopUpMenu {
   AccountContext& operator=(AccountContext&&) = delete;
 
  private:
-  ngui::BMessenger target_;
+  ngui::Messenger target_;
 };
 
-class AccountListItem : public ngui::BListItem {
+class AccountListItem : public ngui::widgets::ListItem {
  public:
   AccountListItem(Account* acc);
-  void SetEnabled(bool enabled) override;
+  void set_enabled(bool enabled) override;
 
-  [[nodiscard]] bool IsEnabled() const { return enabled_; }
+  // NewGUI port: hides ListItem::is_enabled(), which is not virtual; the
+  // item keeps its own state, as set_enabled() sets it.
+  [[nodiscard]] bool is_enabled() const { return enabled_; }
 
-  void DrawItem(ngui::BView* owner, ngui::DrawContext& context,
-                ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
-                bool complete = false) override;
-  void Update(ngui::BView* owner, const ngui::TextSystem& text,
-              const ngui::BFont* font) override;
+  void draw_item(ngui::View* owner, ngui::look::DrawContext& context,
+                 ngui::gfx::Rect frame, const ngui::gfx::Color& text_color,
+                 bool complete = false) override;
+  void update(ngui::View* owner, const ngui::text::TextSystem& text,
+              const ngui::text::Font* font) override;
 
   [[nodiscard]] Account* get_account() const { return account_; }
 

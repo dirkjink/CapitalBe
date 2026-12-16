@@ -7,10 +7,9 @@
  */
 #include <capitalbe/fixed.hpp>
 
-#include <capitalbe/port_support.hpp>
-
 #include <algorithm>
 #include <cmath>
+#include <cstdint>
 
 namespace capitalbe_app {
 
@@ -19,12 +18,12 @@ namespace capitalbe_app {
 // targets (*.fuzz.cpp): amounts from QIF files and ledgers overflowed.
 namespace {
 
-int64 clamp(int64 cents) {
+std::int64_t clamp(std::int64_t cents) {
   return std::clamp(cents, -Fixed::max_cents, Fixed::max_cents);
 }
 
 // Truncates toward zero, as the original's casts did; NaN is 0.
-int64 clamp_double(double cents) {
+std::int64_t clamp_double(double cents) {
   if (std::isnan(cents)) {
     return 0;
   }
@@ -34,11 +33,11 @@ int64 clamp_double(double cents) {
   if (cents <= -static_cast<double>(Fixed::max_cents)) {
     return -Fixed::max_cents;
   }
-  return static_cast<int64>(cents);
+  return static_cast<std::int64_t>(cents);
 }
 
 // Whole currency units as cents.
-int64 cents(int64 units) {
+std::int64_t cents(std::int64_t units) {
   if (units > Fixed::max_cents / 100) {
     return Fixed::max_cents;
   }
@@ -54,7 +53,7 @@ Fixed::Fixed() : value_(0) {}
 
 Fixed::Fixed(double val) : value_(clamp_double(val * 100.0)) {}
 
-Fixed::Fixed(int64 val, bool premult)
+Fixed::Fixed(std::int64_t val, bool premult)
     : value_(premult ? clamp(val) : cents(val)) {}
 
 Fixed::Fixed(int val) : value_(cents(val)) {}
@@ -65,14 +64,14 @@ float Fixed::as_float() const {
 
 double Fixed::as_double() const { return static_cast<double>(value_) / 100.0; }
 
-int64 Fixed::as_long() const { return value_ / 100; }
+std::int64_t Fixed::as_long() const { return value_ / 100; }
 
-int64 Fixed::as_fixed() const { return value_; }
+std::int64_t Fixed::as_fixed() const { return value_; }
 
-int64 Fixed::integer_part() const { return value_ / 100; }
+std::int64_t Fixed::integer_part() const { return value_ / 100; }
 
 double Fixed::decimal_part() const {
-  const int64 whole = value_ / 100;
+  const std::int64_t whole = value_ / 100;
   return (static_cast<double>(value_) / 100.0) - static_cast<double>(whole);
 }
 
@@ -85,8 +84,8 @@ Fixed Fixed::absolute_value() const {
 }
 
 void Fixed::round() {
-  const int64 integerpart = (value_ / 100) * 100;
-  int64 decimalpart = 0;
+  const std::int64_t integerpart = (value_ / 100) * 100;
+  std::int64_t decimalpart = 0;
 
   decimalpart = value_ - integerpart;
   value_ -= decimalpart;
@@ -101,14 +100,14 @@ void Fixed::round() {
   }
 }
 
-void Fixed::set_premultiplied(int64 value) { value_ = clamp(value); }
+void Fixed::set_premultiplied(std::int64_t value) { value_ = clamp(value); }
 
-void Fixed::add_premultiplied(int64 value) {
+void Fixed::add_premultiplied(std::int64_t value) {
   value_ = clamp(value_ + clamp(value));
 }
 
 // NewGUI port: the original added here
-void Fixed::subtract_premultiplied(int64 value) {
+void Fixed::subtract_premultiplied(std::int64_t value) {
   value_ = clamp(value_ - clamp(value));
 }
 
@@ -175,9 +174,13 @@ Fixed Fixed::operator/=(const double& from) {
   return *this;
 }
 
-bool Fixed::operator<(const int64& from) const { return value_ < cents(from); }
+bool Fixed::operator<(const std::int64_t& from) const {
+  return value_ < cents(from);
+}
 
-bool Fixed::operator>(const int64& from) const { return value_ > cents(from); }
+bool Fixed::operator>(const std::int64_t& from) const {
+  return value_ > cents(from);
+}
 
 bool Fixed::operator<(const Fixed& from) const { return value_ < from.value_; }
 
@@ -191,7 +194,7 @@ bool Fixed::operator>=(const Fixed& from) const {
   return value_ >= from.value_;
 }
 
-bool Fixed::operator==(const int64& from) const {
+bool Fixed::operator==(const std::int64_t& from) const {
   return value_ == cents(from);
 }
 
@@ -205,7 +208,7 @@ Fixed& Fixed::operator-=(const Fixed& from) {
   return *this;
 }
 
-Fixed& Fixed::operator=(const int64& from) {
+Fixed& Fixed::operator=(const std::int64_t& from) {
   value_ = cents(from);
   return *this;
 }

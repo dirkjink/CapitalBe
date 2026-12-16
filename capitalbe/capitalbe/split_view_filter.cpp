@@ -17,16 +17,17 @@
 #include <capitalbe/port_support.hpp>
 #include <capitalbe/split_view.hpp>
 
-#include <ngui/AppDefs.h>
-#include <ngui/Button.h>
-#include <ngui/Catalog.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/TextControl.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/app_defs.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/message_filter.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/text_field.hpp>
+#include <libngui/widgets/text_view.hpp>
+#include <libngui/window.hpp>
 
+#include <cstdint>
 #include <cstring>
 #include <string>
 #include <string_view>
@@ -34,16 +35,11 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "SplitFilterView"
-
 namespace capitalbe_app {
 
 namespace {
 
-bool is_disallowed_in_amount(const int32 rawchar) {
+bool is_disallowed_in_amount(const std::int32_t rawchar) {
   const std::string amount_disallowed(
       "`~!@#$%^&*()_-+=QWERTYUIOP{[}]|\\ASDFGHJKL;:'\""
       "ZXCVBNM<>?qwertyuiopasdfghjklzxcvbnm");
@@ -54,42 +50,42 @@ bool is_disallowed_in_amount(const int32 rawchar) {
 }  // namespace
 
 SplitViewFilter::SplitViewFilter(SplitView* checkview)
-    : BMessageFilter(BMessageDelivery::Programmed, BMessageSource::Any,
-                     kKeyDown),
+    : MessageFilter(MessageDelivery::programmed, MessageSource::any,
+                    msg_key_down),
       view_(checkview) {}
 
-BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
-  const int32 mod = msg->GetInt32("modifiers", 0);
-  if (has_modifier(mod, BModifier::Command) ||
-      has_modifier(mod, BModifier::Option)) {
-    return BFilterResult::Dispatch;
+FilterResult SplitViewFilter::filter(Message* msg, Handler** /*target*/) {
+  const std::int32_t mod = msg->get_int32("modifiers", 0);
+  if (has_modifier(mod, Modifier::command) ||
+      has_modifier(mod, Modifier::option)) {
+    return FilterResult::dispatch;
   }
 
   // NewGUI port: the focus view of the window (Haiku: *target)
-  BView* v =
-      view_->Window() != nullptr ? view_->Window()->CurrentFocus() : nullptr;
+  View* v =
+      view_->window() != nullptr ? view_->window()->current_focus() : nullptr;
   if (v == nullptr) {
-    return BFilterResult::Dispatch;
+    return FilterResult::dispatch;
   }
 
-  auto* text = dynamic_cast<BTextControl*>(v->Parent());
-  auto* button = dynamic_cast<BButton*>(v);
+  auto* text = dynamic_cast<widgets::TextField*>(v->parent());
+  auto* button = dynamic_cast<widgets::Button*>(v);
   if ((text == nullptr) && (button == nullptr)) {
-    return BFilterResult::Dispatch;
+    return FilterResult::dispatch;
   }
 
   // Haiku's "raw_char": the first byte of what the key types
-  const std::string_view bytes = msg->GetString("bytes", "");
-  const int32 rawchar =
+  const std::string_view bytes = msg->get_string("bytes", "");
+  const std::int32_t rawchar =
       bytes.empty() ? 0 : static_cast<unsigned char>(bytes[0]);
 
-  if (rawchar == keys::kTab) {
-    if (has_modifier(mod, BModifier::Shift)) {
-      std::ignore = view_->messenger_.SendMessage(m_previous_field);
+  if (rawchar == keys::tab) {
+    if (has_modifier(mod, Modifier::shift)) {
+      std::ignore = view_->messenger_.send_message(m_previous_field);
     } else {
-      std::ignore = view_->messenger_.SendMessage(m_next_field);
+      std::ignore = view_->messenger_.send_message(m_next_field);
     }
-    return BFilterResult::Skip;
+    return FilterResult::skip;
   }
 
   //      Enter Key Navigation Behavior:
@@ -102,7 +98,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   //      category field. The regular category box is disabled while the split
   //      list is shown. When Enter is pressed from the split memo field, it is
   //      also as if the Enter button was pushed
-  if (rawchar == keys::kEnter) {
+  if (rawchar == keys::enter) {
     return handle_enter(text, button);
   }
 
@@ -111,17 +107,17 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   //  text!=fView->fSplitMemo)
   //  if(rawchar<32 || (button && rawchar==B_SPACE))
   switch (rawchar) {
-    case keys::kUpArrow:
-    case keys::kDownArrow:
-    case keys::kLeftArrow:
-    case keys::kRightArrow:
-    case keys::kHome:
-    case keys::kEnd: {
-      return BFilterResult::Dispatch;
+    case keys::up_arrow:
+    case keys::down_arrow:
+    case keys::left_arrow:
+    case keys::right_arrow:
+    case keys::home:
+    case keys::end: {
+      return FilterResult::dispatch;
     }
-    case keys::kSpace: {
+    case keys::space: {
       if (button != nullptr) {
-        return BFilterResult::Dispatch;
+        return FilterResult::dispatch;
       }
       [[fallthrough]];
     }
@@ -132,7 +128,7 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
   // NewGUI port: a focused button that is no text control's goes on (Haiku
   // dereferenced the NULL text control here)
   if (text == nullptr) {
-    return BFilterResult::Dispatch;
+    return FilterResult::dispatch;
   }
 
   if (text == view_->split_category_ || text == view_->split_amount_ ||
@@ -140,19 +136,19 @@ BFilterResult SplitViewFilter::Filter(BMessage* msg, BHandler** /*target*/) {
     return handle_split_key(text, rawchar, bytes);
   }
 
-  return BFilterResult::Dispatch;
+  return FilterResult::dispatch;
 }
 
-BFilterResult SplitViewFilter::handle_enter(const BTextControl* text,
-                                            const BButton* button) {
+FilterResult SplitViewFilter::handle_enter(const widgets::TextField* text,
+                                           const widgets::Button* button) {
   if (button != nullptr) {
     if (button == view_->enter_) {
-      std::ignore = view_->messenger_.SendMessage(m_enter_transaction);
-      return BFilterResult::Dispatch;
+      std::ignore = view_->messenger_.send_message(m_enter_transaction);
+      return FilterResult::dispatch;
     }
   }
 
-  if (!view_->split_container_->IsHidden()) {
+  if (!view_->split_container_->is_hidden()) {
     // Enter transaction if the last split item amount box
     //          if(text==fView->fSplitCategory || text==fView->fSplitAmount)
     //          {
@@ -167,74 +163,74 @@ BFilterResult SplitViewFilter::handle_enter(const BTextControl* text,
     //          }
 
     if (text == view_->split_memo_) {
-      std::ignore = view_->messenger_.SendMessage(m_enter_transaction);
+      std::ignore = view_->messenger_.send_message(m_enter_transaction);
     }
   }
-  return BFilterResult::Dispatch;
+  return FilterResult::dispatch;
 }
 
-BFilterResult SplitViewFilter::handle_split_key(BTextControl* text,
-                                                const int32 rawchar,
-                                                const std::string_view bytes) {
-  int32 start = 0;
-  int32 end = 0;
-  text->TextView()->GetSelection(&start, &end);
+FilterResult SplitViewFilter::handle_split_key(widgets::TextField* text,
+                                               const std::int32_t rawchar,
+                                               const std::string_view bytes) {
+  std::int32_t start = 0;
+  std::int32_t end = 0;
+  text->text_view()->get_selection(&start, &end);
 
   switch (rawchar) {
-    case keys::kUpArrow:
-    case keys::kDownArrow:
-    case keys::kLeftArrow:
-    case keys::kRightArrow: {
+    case keys::up_arrow:
+    case keys::down_arrow:
+    case keys::left_arrow:
+    case keys::right_arrow: {
       break;
     }
-    case keys::kDelete:
-    case keys::kBackspace: {
+    case keys::del:
+    case keys::backspace: {
       // handle this case because of UTF-8 handling needed
       send_edit_key(text);
       break;
     }
     default: {
       if (text == view_->split_amount_ && is_disallowed_in_amount(rawchar)) {
-        return BFilterResult::Skip;
+        return FilterResult::skip;
       }
       send_edit_key(text);
       break;
     }
   }
-  if (end == text->TextLength()) {
-    text->TextView()->Delete(start, end);
+  if (end == text->text_length()) {
+    text->text_view()->erase(start, end);
 
     std::string string(bytes);
-    string.insert(0, text->Text());
+    string.insert(0, text->text());
 
     const std::string autocomplete =
         Account::autocomplete_category(string.c_str());
 
     if (count_chars(autocomplete) > 0 &&
-        autocomplete !=
-            B_TRANSLATE_ALL("Split", "CommonTerms",
+        autocomplete != LIBNGUI_TRANSLATE_ALL(
+                            "Split", "CommonTerms",
                             "The noun 'split', as in 'a split-category'")) {
-      BMessage automsg(m_category_autocomplete);
-      std::ignore = automsg.AddInt32("start", text->TextLength() + 1);
-      std::ignore = automsg.AddString("string", autocomplete);
-      std::ignore = view_->messenger_.SendMessage(automsg);
+      Message automsg(m_category_autocomplete);
+      std::ignore = automsg.add_int32("start", text->text_length() + 1);
+      std::ignore = automsg.add_string("string", autocomplete);
+      std::ignore = view_->messenger_.send_message(automsg);
     }
   }
-  return BFilterResult::Dispatch;
+  return FilterResult::dispatch;
 }
 
-void SplitViewFilter::send_edit_key(const BTextControl* text) {
-  BMessage editmsg(m_edit_key);
+void SplitViewFilter::send_edit_key(const widgets::TextField* text) {
+  Message editmsg(m_edit_key);
 
   if (text == view_->split_category_) {
-    std::ignore = editmsg.AddInt32("command", m_split_category_changed);
+    std::ignore = editmsg.add_int32("command", m_split_category_changed);
   } else if (text == view_->split_amount_) {
-    std::ignore = editmsg.AddInt32("command", m_split_amount_changed);
+    std::ignore = editmsg.add_int32("command", m_split_amount_changed);
   } else if (text == view_->split_memo_) {
-    std::ignore = editmsg.AddInt32("command", m_split_memo_changed);
+    std::ignore = editmsg.add_int32("command", m_split_memo_changed);
   }
 
-  std::ignore = view_->messenger_.SendMessage(editmsg);
+  std::ignore = view_->messenger_.send_message(editmsg);
 }
 
 }  // namespace capitalbe_app

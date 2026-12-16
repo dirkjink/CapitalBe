@@ -9,13 +9,13 @@
 
 #include <capitalbe/fixed.hpp>
 
-#include <ngui/StringItem.h>
+#include <libngui/widgets/string_item.hpp>
 
 #include <string>
 
 namespace capitalbe_app {
 
-class SplitItem : public ngui::BStringItem {
+class SplitItem : public ngui::widgets::StringItem {
  public:
   SplitItem();
   //  void DrawItem(BView *owner, BRect frame, bool complete = false);

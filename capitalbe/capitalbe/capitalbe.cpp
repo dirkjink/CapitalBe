@@ -10,16 +10,16 @@
  */
 #include <capitalbe/app.hpp>
 
-#include <ngui/IconUtils.h>
-#include <ngui/LocaleRoster.h>
-#include <ngui/TextSystem.h>
-#include <ngui/gfx/BackendRegistry.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/svg/LunaSvgRenderer.h>
-#include <ngui/text/FontSource.h>
-#include <ngui/text/FontTextSystem.h>
+#include <libngui/gfx/backend_registry.hpp>
+#include <libngui/gfx/icon_utils.hpp>
+#include <libngui/gfx/skia_backend.hpp>
+#include <libngui/locale/locale_roster.hpp>
+#include <libngui/svg/lunasvg_renderer.hpp>
+#include <libngui/text/font_source.hpp>
+#include <libngui/text/font_text_system.hpp>
+#include <libngui/text/text_system.hpp>
 #ifdef CAPITALBE_WITH_SDL3
-#include <ngui/platform/SdlPlatform.h>
+#include <libngui/platform/sdl_platform.hpp>
 #endif
 
 #include <cstddef>
@@ -35,44 +35,44 @@ using namespace ngui;
 
 int main(int argc, char** argv) {
   const std::span<char* const> args(argv, static_cast<std::size_t>(argc));
-  gfx::SkiaBackend::Register(gfx::BackendRegistry::Default());
+  gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
 
-  auto fonts = text::FontTextSystem::Create(text::SystemFontSource());
+  auto fonts = text::FontTextSystem::create(text::system_font_source());
   if (!fonts.has_value()) {
     std::cerr << fonts.error().message << '\n';
     return 1;
   }
-  TextSystem::SetDefault(fonts->get());
+  text::TextSystem::set_default(fonts->get());
 
-  std::ignore = BLocaleRoster::Default()->LoadCatalog("capitalbe");
+  std::ignore = locale::LocaleRoster::get_default()->load_catalog("capitalbe");
 
   const svg::LunaSvgRenderer icons;
-  VectorIconRenderer::SetDefault(&icons);
+  gfx::VectorIconRenderer::set_default(&icons);
   if (!args.empty()) {
     const std::string executable(args.front());
     const std::filesystem::path directory =
         std::filesystem::path(
             std::u8string(executable.begin(), executable.end()))
             .parent_path();
-    BIconUtils::SetSystemIconDirectory(directory / "icons" / "haiku");
+    gfx::IconUtils::set_system_icon_directory(directory / "icons" / "haiku");
   }
 
 #ifdef CAPITALBE_WITH_SDL3
-  std::ignore =
-      platform::SdlPlatform::Register(platform::PlatformRegistry::Default());
+  std::ignore = platform::SdlPlatform::add_to_registry(
+      platform::PlatformRegistry::get_default());
 #endif
 
   int result = 1;
   {
     capitalbe_app::App app(argc, argv);
-    if (auto used = app.UsePlatform(std::string_view()); !used.has_value()) {
+    if (auto used = app.use_platform(std::string_view()); !used.has_value()) {
       std::cerr << used.error().message << '\n';
     } else {
-      result = app.Run();
+      result = app.run();
     }
   }
 
-  VectorIconRenderer::SetDefault(nullptr);
-  TextSystem::SetDefault(nullptr);
+  gfx::VectorIconRenderer::set_default(nullptr);
+  text::TextSystem::set_default(nullptr);
   return result;
 }

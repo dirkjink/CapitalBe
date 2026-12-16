@@ -8,8 +8,6 @@
  */
 #pragma once
 
-#include <ngui/SupportDefs.h>
-
 #include <algorithm>
 #include <cctype>
 #include <cstdint>
@@ -19,14 +17,14 @@
 
 namespace capitalbe_app {
 
-using ngui::int16;
-using ngui::int32;
-using ngui::int64;
-using ngui::int8;
-using ngui::uint16;
-using ngui::uint32;
-using ngui::uint64;
-using ngui::uint8;
+using std::int16_t;
+using std::int32_t;
+using std::int64_t;
+using std::int8_t;
+using std::uint16_t;
+using std::uint32_t;
+using std::uint64_t;
+using std::uint8_t;
 
 // The result of an operation that can fail (Haiku's status_t codes, as far
 // as CapitalBe uses them).
@@ -54,7 +52,7 @@ int i_compare(std::string_view a, std::string_view b);
 bool i_starts_with(std::string_view string, std::string_view prefix);
 std::string trim(std::string_view string);
 // The number of UTF-8 characters (BString::CountChars()).
-int32 count_chars(std::string_view string);
+std::int32_t count_chars(std::string_view string);
 // The string with its first placeholder replaced by value
 // (BString::ReplaceFirst()); for translated texts, whose catalog keys keep
 // printf's placeholders ("%s", "%d").

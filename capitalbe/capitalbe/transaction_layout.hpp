@@ -9,7 +9,7 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/View.h>
+#include <libngui/view.hpp>
 
 namespace capitalbe_app {
 
@@ -21,6 +21,6 @@ float t_num_width();
 float t_date_width();
 float t_amount_width();
 
-void init_transaction_item_layout(ngui::BView* owner);
+void init_transaction_item_layout(ngui::View* owner);
 
 }  // namespace capitalbe_app
