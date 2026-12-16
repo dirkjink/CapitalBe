@@ -7,9 +7,9 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/MessageFilter.h>
-#include <ngui/Messenger.h>
-#include <ngui/TextControl.h>
+#include <libngui/MessageFilter.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/TextControl.hpp>
 
 #include <memory>
 

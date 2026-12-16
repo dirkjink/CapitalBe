@@ -15,13 +15,13 @@
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <ngui/Alert.h>
-#include <ngui/Application.h>
-#include <ngui/Catalog.h>
-#include <ngui/DateFormat.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/Message.h>
-#include <ngui/NumberFormat.h>
+#include <libngui/Alert.hpp>
+#include <libngui/Application.hpp>
+#include <libngui/Catalog.hpp>
+#include <libngui/DateFormat.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/NumberFormat.hpp>
 
 #include <cctype>
 #include <charconv>

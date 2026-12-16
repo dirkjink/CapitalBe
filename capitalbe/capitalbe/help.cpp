@@ -9,14 +9,14 @@
 #include <capitalbe/icon_menu_item.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Bitmap.h>
-#include <ngui/Button.h>
-#include <ngui/IconUtils.h>
-#include <ngui/LayoutUtils.h>
-#include <ngui/LocaleRoster.h>
-#include <ngui/Message.h>
-#include <ngui/gfx/Rect.h>
-#include <ngui/gfx/Size.h>
+#include <libngui/Bitmap.hpp>
+#include <libngui/Button.hpp>
+#include <libngui/IconUtils.hpp>
+#include <libngui/LayoutUtils.hpp>
+#include <libngui/LocaleRoster.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 
 #include <cstdint>
 #include <filesystem>

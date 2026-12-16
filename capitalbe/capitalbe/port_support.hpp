@@ -8,7 +8,7 @@
  */
 #pragma once
 
-#include <ngui/SupportDefs.h>
+#include <libngui/SupportDefs.hpp>
 
 #include <algorithm>
 #include <cctype>

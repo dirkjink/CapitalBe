@@ -7,8 +7,8 @@
 #include <capitalbe/port_support.hpp>
 
 #include <gtest/gtest.h>
-#include <ngui/DateFormat.h>
-#include <ngui/NumberFormat.h>
+#include <libngui/DateFormat.hpp>
+#include <libngui/NumberFormat.hpp>
 
 #include <cstdlib>
 #include <ctime>

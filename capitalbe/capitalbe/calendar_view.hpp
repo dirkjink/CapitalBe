@@ -9,8 +9,8 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Invoker.h>
-#include <ngui/View.h>
+#include <libngui/Invoker.hpp>
+#include <libngui/View.hpp>
 
 #include <array>
 #include <chrono>

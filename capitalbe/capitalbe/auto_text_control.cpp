@@ -11,16 +11,16 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/AppDefs.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/Menu.h>
-#include <ngui/Message.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/Messenger.h>
-#include <ngui/TextControl.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/AppDefs.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/Menu.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/MessageFilter.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
 
 #include <cstddef>
 #include <memory>

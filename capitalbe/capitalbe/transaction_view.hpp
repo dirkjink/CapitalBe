@@ -14,12 +14,12 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/ListView.h>
-#include <ngui/Messenger.h>
-#include <ngui/PopUpMenu.h>
-#include <ngui/ScrollView.h>
-#include <ngui/StringView.h>
-#include <ngui/View.h>
+#include <libngui/ListView.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/PopUpMenu.hpp>
+#include <libngui/ScrollView.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/View.hpp>
 
 #include <string>
 

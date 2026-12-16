@@ -10,8 +10,8 @@
 
 #include <capitalbe/split_view.hpp>
 
-#include <ngui/Message.h>
-#include <ngui/Window.h>
+#include <libngui/Message.hpp>
+#include <libngui/Window.hpp>
 
 namespace capitalbe_app {
 

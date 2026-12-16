@@ -189,14 +189,14 @@ add_custom_command(TARGET capitalbe POST_BUILD
   COMMAND "${CMAKE_COMMAND}" -E copy_directory
     "${PROJECT_SOURCE_DIR}/data/documentation" "$<TARGET_FILE_DIR:capitalbe>/documentation"
   COMMAND "${CMAKE_COMMAND}" -E copy_directory
-    "${NewGUI_SOURCE_DIR}/data/icons/haiku/svg" "$<TARGET_FILE_DIR:capitalbe>/icons/haiku"
+    "${libngui_SOURCE_DIR}/data/icons/haiku/svg" "$<TARGET_FILE_DIR:capitalbe>/icons/haiku"
   VERBATIM)
 
 # The same layout in the installation: the data next to the program.
 install(TARGETS capitalbe)
 install(DIRECTORY data/locale data/documentation
   DESTINATION ${CMAKE_INSTALL_BINDIR})
-install(DIRECTORY "${NewGUI_SOURCE_DIR}/data/icons/haiku/svg/"
+install(DIRECTORY "${libngui_SOURCE_DIR}/data/icons/haiku/svg/"
   DESTINATION ${CMAKE_INSTALL_BINDIR}/icons/haiku)
 
 # --- Unit tests -------------------------------------------------------------------

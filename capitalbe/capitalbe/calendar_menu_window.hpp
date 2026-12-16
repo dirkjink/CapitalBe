@@ -7,8 +7,8 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Messenger.h>
-#include <ngui/Window.h>
+#include <libngui/Messenger.hpp>
+#include <libngui/Window.hpp>
 
 #include <ctime>
 #include <memory>

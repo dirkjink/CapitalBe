@@ -8,12 +8,12 @@
  */
 #pragma once
 
-#include <ngui/Button.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/Messenger.h>
-#include <ngui/PopUpMenu.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/Button.hpp>
+#include <libngui/ColumnListView.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/PopUpMenu.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
 
 #include <memory>
 #include <vector>

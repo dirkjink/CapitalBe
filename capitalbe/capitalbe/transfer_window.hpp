@@ -12,14 +12,14 @@
 #include <capitalbe/account_list_view.hpp>
 #include <capitalbe/fixed.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/ListView.h>
-#include <ngui/Message.h>
-#include <ngui/Messenger.h>
-#include <ngui/StringView.h>
-#include <ngui/TextControl.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/Button.hpp>
+#include <libngui/ListView.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
 
 #include <ctime>
 

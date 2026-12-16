@@ -9,7 +9,7 @@
 
 #include <capitalbe/split_view.hpp>
 
-#include <ngui/MessageFilter.h>
+#include <libngui/MessageFilter.hpp>
 
 #include <string>
 #include <string_view>

@@ -11,10 +11,10 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Locker.h>
-#include <ngui/Message.h>
-#include <ngui/Palette.h>
-#include <ngui/gfx/Color.h>
+#include <libngui/Locker.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/gfx/Color.hpp>
 
 #include <cstdlib>
 #include <filesystem>

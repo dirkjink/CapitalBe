@@ -10,10 +10,10 @@
 #include <capitalbe/main_window.hpp>
 #include <capitalbe/msg_defs.hpp>
 
-#include <ngui/Application.h>
-#include <ngui/FilePanel.h>
-#include <ngui/Message.h>
-#include <ngui/Messenger.h>
+#include <libngui/Application.hpp>
+#include <libngui/FilePanel.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Messenger.hpp>
 
 #include <filesystem>
 #include <memory>

@@ -9,8 +9,8 @@
 
 #include <capitalbe/scheduled_trans_data.hpp>
 
-#include <ngui/ControlLook.h>
-#include <ngui/ListItem.h>
+#include <libngui/ControlLook.hpp>
+#include <libngui/ListItem.hpp>
 
 #include <ctime>
 #include <string>

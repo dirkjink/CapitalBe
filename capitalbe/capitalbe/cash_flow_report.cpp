@@ -17,11 +17,11 @@
 #include <capitalbe/report_window.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/StringItem.h>
-#include <ngui/TextSystem.h>
+#include <libngui/Catalog.hpp>
+#include <libngui/ColumnListView.hpp>
+#include <libngui/ColumnTypes.hpp>
+#include <libngui/StringItem.hpp>
+#include <libngui/TextSystem.hpp>
 
 #include <cinttypes>
 #include <cmath>

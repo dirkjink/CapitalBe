@@ -9,10 +9,10 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/ListItem.h>
-#include <ngui/ListView.h>
-#include <ngui/Messenger.h>
-#include <ngui/PopUpMenu.h>
+#include <libngui/ListItem.hpp>
+#include <libngui/ListView.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/PopUpMenu.hpp>
 
 namespace capitalbe_app {
 

@@ -13,13 +13,13 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <ngui/Application.h>
-#include <ngui/FilePanel.h>
-#include <ngui/Menu.h>
-#include <ngui/MenuItem.h>
-#include <ngui/Message.h>
-#include <ngui/MessageRunner.h>
-#include <ngui/Window.h>
+#include <libngui/Application.hpp>
+#include <libngui/FilePanel.hpp>
+#include <libngui/Menu.hpp>
+#include <libngui/MenuItem.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/MessageRunner.hpp>
+#include <libngui/Window.hpp>
 
 #include <filesystem>
 #include <memory>

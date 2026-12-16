@@ -17,15 +17,15 @@
 #include <capitalbe/msg_defs.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Alert.h>
-#include <ngui/Catalog.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/Invoker.h>
-#include <ngui/Message.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/Messenger.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
+#include <libngui/Alert.hpp>
+#include <libngui/Catalog.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/Invoker.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/MessageFilter.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
 
 #include <cstdint>
 #include <memory>

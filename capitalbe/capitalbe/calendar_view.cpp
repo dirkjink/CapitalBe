@@ -12,23 +12,23 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Clock.h>
-#include <ngui/ControlLook.h>
-#include <ngui/Error.h>
-#include <ngui/Font.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/Invoker.h>
-#include <ngui/LayoutUtils.h>
-#include <ngui/Message.h>
-#include <ngui/Palette.h>
-#include <ngui/TextSystem.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Color.h>
-#include <ngui/gfx/Point.h>
-#include <ngui/gfx/Rect.h>
-#include <ngui/gfx/Size.h>
+#include <libngui/Clock.hpp>
+#include <libngui/ControlLook.hpp>
+#include <libngui/Error.hpp>
+#include <libngui/Font.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/Invoker.hpp>
+#include <libngui/LayoutUtils.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/Point.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 
 #include <algorithm>
 #include <chrono>

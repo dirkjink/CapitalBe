@@ -14,7 +14,7 @@
 #include <capitalbe/scheduled_trans_data.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <ngui/Catalog.h>
+#include <libngui/Catalog.hpp>
 
 #include <cstddef>
 #include <ctime>

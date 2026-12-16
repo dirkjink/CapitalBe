@@ -9,11 +9,11 @@
 
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/Menu.h>
-#include <ngui/Message.h>
-#include <ngui/RadioButton.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/Menu.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/RadioButton.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
 
 namespace capitalbe_app {
 

@@ -13,10 +13,10 @@
 #include <capitalbe/msg_defs.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/InterfaceDefs.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/MessageFilter.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
 
 #include <memory>
 #include <string_view>

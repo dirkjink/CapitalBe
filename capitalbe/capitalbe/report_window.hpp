@@ -11,17 +11,17 @@
 #include <capitalbe/account.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <ngui/ColumnListView.h>
-#include <ngui/Font.h>
-#include <ngui/ListItem.h>
-#include <ngui/ListView.h>
-#include <ngui/Menu.h>
-#include <ngui/MenuField.h>
-#include <ngui/MenuItem.h>
-#include <ngui/ScrollView.h>
-#include <ngui/StringItem.h>
-#include <ngui/TextControl.h>
-#include <ngui/Window.h>
+#include <libngui/ColumnListView.hpp>
+#include <libngui/Font.hpp>
+#include <libngui/ListItem.hpp>
+#include <libngui/ListView.hpp>
+#include <libngui/Menu.hpp>
+#include <libngui/MenuField.hpp>
+#include <libngui/MenuItem.hpp>
+#include <libngui/ScrollView.hpp>
+#include <libngui/StringItem.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/Window.hpp>
 
 #include <ctime>
 #include <span>

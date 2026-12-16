@@ -13,10 +13,10 @@
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/CheckBox.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/Button.hpp>
+#include <libngui/CheckBox.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
 
 namespace capitalbe_app {
 

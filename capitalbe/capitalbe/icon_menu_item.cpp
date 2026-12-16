@@ -12,16 +12,16 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Bitmap.h>
-#include <ngui/ControlLook.h>
-#include <ngui/Font.h>
-#include <ngui/IconUtils.h>
-#include <ngui/Menu.h>
-#include <ngui/MenuField.h>
-#include <ngui/Message.h>
-#include <ngui/MimeType.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Point.h>
+#include <libngui/Bitmap.hpp>
+#include <libngui/ControlLook.hpp>
+#include <libngui/Font.hpp>
+#include <libngui/IconUtils.hpp>
+#include <libngui/Menu.hpp>
+#include <libngui/MenuField.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/MimeType.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Point.hpp>
 
 #include <algorithm>
 #include <cmath>

@@ -7,7 +7,7 @@
  */
 #pragma once
 
-#include <ngui/Window.h>
+#include <libngui/Window.hpp>
 
 namespace capitalbe_app {
 

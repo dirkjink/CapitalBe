@@ -12,19 +12,19 @@
 #include <capitalbe/date_box.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/AppDefs.h>
-#include <ngui/ControlLook.h>
-#include <ngui/Font.h>
-#include <ngui/Looper.h>
-#include <ngui/Message.h>
-#include <ngui/Palette.h>
-#include <ngui/TextSystem.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Canvas.h>
-#include <ngui/gfx/Color.h>
-#include <ngui/gfx/Point.h>
-#include <ngui/gfx/Rect.h>
-#include <ngui/gfx/Size.h>
+#include <libngui/AppDefs.hpp>
+#include <libngui/ControlLook.hpp>
+#include <libngui/Font.hpp>
+#include <libngui/Looper.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Canvas.hpp>
+#include <libngui/gfx/Color.hpp>
+#include <libngui/gfx/Point.hpp>
+#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/Size.hpp>
 
 #include <cmath>
 #include <cstdint>

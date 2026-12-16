@@ -11,7 +11,7 @@
 
 #include <capitalbe/fixed.hpp>
 
-#include <ngui/Catalog.h>
+#include <libngui/Catalog.hpp>
 
 // NewGUI's B_TRANSLATE() reads its catalog context from this macro.
 #undef B_TRANSLATION_CONTEXT

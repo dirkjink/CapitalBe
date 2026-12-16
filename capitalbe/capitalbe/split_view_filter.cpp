@@ -17,15 +17,15 @@
 #include <capitalbe/port_support.hpp>
 #include <capitalbe/split_view.hpp>
 
-#include <ngui/AppDefs.h>
-#include <ngui/Button.h>
-#include <ngui/Catalog.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/TextControl.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/AppDefs.hpp>
+#include <libngui/Button.hpp>
+#include <libngui/Catalog.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/MessageFilter.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
 
 #include <cstring>
 #include <string>

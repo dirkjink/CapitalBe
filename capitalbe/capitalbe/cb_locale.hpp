@@ -10,7 +10,7 @@
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Alert.h>
+#include <libngui/Alert.hpp>
 
 #include <ctime>
 #include <string>

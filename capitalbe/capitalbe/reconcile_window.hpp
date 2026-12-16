@@ -13,15 +13,15 @@
 #include <capitalbe/help.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/ListItem.h>
-#include <ngui/ListView.h>
-#include <ngui/Message.h>
-#include <ngui/ScrollView.h>
-#include <ngui/StringView.h>
-#include <ngui/TextControl.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
+#include <libngui/Button.hpp>
+#include <libngui/ListItem.hpp>
+#include <libngui/ListView.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/ScrollView.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
 
 #include <memory>
 

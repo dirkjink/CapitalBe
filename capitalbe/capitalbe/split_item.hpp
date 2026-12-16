@@ -9,7 +9,7 @@
 
 #include <capitalbe/fixed.hpp>
 
-#include <ngui/StringItem.h>
+#include <libngui/StringItem.hpp>
 
 #include <string>
 

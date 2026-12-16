@@ -18,9 +18,9 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Handler.h>
-#include <ngui/Message.h>
-#include <ngui/Messenger.h>
+#include <libngui/Handler.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Messenger.hpp>
 
 #include <algorithm>
 #include <mutex>

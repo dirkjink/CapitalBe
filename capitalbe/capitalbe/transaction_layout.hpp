@@ -9,7 +9,7 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/View.h>
+#include <libngui/View.hpp>
 
 namespace capitalbe_app {
 

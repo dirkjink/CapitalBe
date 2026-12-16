@@ -23,8 +23,8 @@
 #include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/Message.h>
+#include <libngui/Catalog.hpp>
+#include <libngui/Message.hpp>
 
 #include <algorithm>
 #include <array>

@@ -9,8 +9,8 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Bitmap.h>
-#include <ngui/MenuItem.h>
+#include <libngui/Bitmap.hpp>
+#include <libngui/MenuItem.hpp>
 
 #include <memory>
 

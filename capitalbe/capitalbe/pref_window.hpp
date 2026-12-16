@@ -15,18 +15,18 @@
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/fixed.hpp>
 
-#include <ngui/Box.h>
-#include <ngui/Button.h>
-#include <ngui/CheckBox.h>
-#include <ngui/ColorControl.h>
-#include <ngui/Message.h>
-#include <ngui/Messenger.h>
-#include <ngui/Spinner.h>
-#include <ngui/StringView.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Color.h>
+#include <libngui/Box.hpp>
+#include <libngui/Button.hpp>
+#include <libngui/CheckBox.hpp>
+#include <libngui/ColorControl.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/Spinner.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Color.hpp>
 
 namespace capitalbe_app {
 

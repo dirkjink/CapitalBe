@@ -7,7 +7,7 @@
  */
 #pragma once
 
-#include <ngui/Message.h>
+#include <libngui/Message.hpp>
 
 #include <cstdint>
 

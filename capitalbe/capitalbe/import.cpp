@@ -18,7 +18,7 @@
 #include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/Catalog.h>
+#include <libngui/Catalog.hpp>
 
 #include <algorithm>
 #include <cstdio>

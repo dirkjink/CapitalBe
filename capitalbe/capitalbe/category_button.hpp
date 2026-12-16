@@ -9,9 +9,9 @@
 
 #include <capitalbe/category_box.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/Messenger.h>
-#include <ngui/PopUpMenu.h>
+#include <libngui/Button.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/PopUpMenu.hpp>
 
 namespace capitalbe_app {
 

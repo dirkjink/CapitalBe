@@ -16,20 +16,20 @@
 #include <capitalbe/register_view.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/GridLayout.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/LayoutUtils.h>
-#include <ngui/MenuField.h>
-#include <ngui/MenuItem.h>
-#include <ngui/Messenger.h>
-#include <ngui/StringView.h>
-#include <ngui/TextControl.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Size.h>
+#include <libngui/Catalog.hpp>
+#include <libngui/GridLayout.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/LayoutBuilder.hpp>
+#include <libngui/LayoutUtils.hpp>
+#include <libngui/MenuField.hpp>
+#include <libngui/MenuItem.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Size.hpp>
 
 #include <algorithm>
 #include <cstdlib>

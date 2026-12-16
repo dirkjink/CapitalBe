@@ -18,11 +18,11 @@
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/TextSystem.h>
+#include <libngui/Catalog.hpp>
+#include <libngui/ColumnListView.hpp>
+#include <libngui/ColumnTypes.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/TextSystem.hpp>
 
 #include <cstdlib>
 #include <ctime>

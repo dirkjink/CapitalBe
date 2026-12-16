@@ -11,13 +11,13 @@
 #include <capitalbe/budget.hpp>
 #include <capitalbe/report_grid.hpp>
 
-#include <ngui/Box.h>
-#include <ngui/Button.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/MenuBar.h>
-#include <ngui/RadioButton.h>
-#include <ngui/StringView.h>
-#include <ngui/Window.h>
+#include <libngui/Box.hpp>
+#include <libngui/Button.hpp>
+#include <libngui/ColumnListView.hpp>
+#include <libngui/MenuBar.hpp>
+#include <libngui/RadioButton.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/Window.hpp>
 
 #include <ctime>
 #include <memory>

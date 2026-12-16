@@ -28,17 +28,17 @@
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/LayoutBuilder.h>
-#include <ngui/LayoutUtils.h>
-#include <ngui/Message.h>
-#include <ngui/Messenger.h>
-#include <ngui/StringView.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/Size.h>
+#include <libngui/Catalog.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/LayoutBuilder.hpp>
+#include <libngui/LayoutUtils.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/Size.hpp>
 
 #include <cstdint>
 #include <cstdlib>

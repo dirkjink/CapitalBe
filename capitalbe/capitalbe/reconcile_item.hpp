@@ -9,8 +9,8 @@
 
 #include <capitalbe/transaction_data.hpp>
 
-#include <ngui/ControlLook.h>
-#include <ngui/StringItem.h>
+#include <libngui/ControlLook.hpp>
+#include <libngui/StringItem.hpp>
 
 namespace capitalbe_app {
 

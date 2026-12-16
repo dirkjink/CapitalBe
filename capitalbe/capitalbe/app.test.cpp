@@ -12,21 +12,21 @@
 #include <capitalbe/transaction_data.hpp>
 
 #include <gtest/gtest.h>
-#include <ngui/Bitmap.h>
-#include <ngui/Button.h>
-#include <ngui/ColumnListView.h>
-#include <ngui/ColumnTypes.h>
-#include <ngui/ListView.h>
-#include <ngui/MenuField.h>
-#include <ngui/MenuItem.h>
-#include <ngui/Message.h>
-#include <ngui/TextSystem.h>
-#include <ngui/View.h>
-#include <ngui/Window.h>
-#include <ngui/gfx/BackendRegistry.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/test/Driver.h>
-#include <ngui/text/FontTextSystem.h>
+#include <libngui/Bitmap.hpp>
+#include <libngui/Button.hpp>
+#include <libngui/ColumnListView.hpp>
+#include <libngui/ColumnTypes.hpp>
+#include <libngui/ListView.hpp>
+#include <libngui/MenuField.hpp>
+#include <libngui/MenuItem.hpp>
+#include <libngui/Message.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/View.hpp>
+#include <libngui/Window.hpp>
+#include <libngui/gfx/BackendRegistry.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/test/Driver.hpp>
+#include <libngui/text/FontTextSystem.hpp>
 
 #include <array>
 #include <cstdlib>

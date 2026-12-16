@@ -9,7 +9,7 @@
 
 #include <capitalbe/database.hpp>
 
-#include <ngui/StringItem.h>
+#include <libngui/StringItem.hpp>
 
 using namespace ngui;
 

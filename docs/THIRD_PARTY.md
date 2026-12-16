@@ -79,7 +79,7 @@ submodule.
 
 | Path | Version | Commit | License | Upstream | Linked by |
 | --- | --- | --- | --- | --- | --- |
-| external/NewGUI | v0.1.0-rc.1-581-g540a0b4 | 540a0b47c83022f5da9da30a9dc54cb50622c6cd | MIT | https://github.com/dirkjink/NewGUI.git | capitalbe (PRIVATE) |
+| external/NewGUI | v0.1.0-rc.1-807-ge5f5cd20 | e5f5cd206ab5be8325b9d74a12172b77a070d07f | MIT | https://github.com/dirkjink/NewGUI.git | capitalbe (PRIVATE) |
 
 **NewGUI deviates from rules 2 to 4.** CapitalBe is a probe port of
 NewGUI's API ([newgui-port.md](newgui-port.md)): it pins the NewGUI commit

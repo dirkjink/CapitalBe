@@ -9,9 +9,9 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Bitmap.h>
-#include <ngui/Button.h>
-#include <ngui/View.h>
+#include <libngui/Bitmap.hpp>
+#include <libngui/Button.hpp>
+#include <libngui/View.hpp>
 
 #include <memory>
 

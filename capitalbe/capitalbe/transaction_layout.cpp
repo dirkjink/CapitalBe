@@ -9,8 +9,8 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/TextSystem.h>
-#include <ngui/View.h>
+#include <libngui/TextSystem.hpp>
+#include <libngui/View.hpp>
 
 using namespace ngui;
 

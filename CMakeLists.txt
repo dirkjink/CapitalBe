@@ -39,7 +39,7 @@ if(Git_FOUND AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.git)
                     "git submodule update --init --recursive")
   endif()
 endif()
-if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/external/NewGUI/CMakeLists.txt)
+if(NOT EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/external/NewGUI/libngui/CMakeLists.txt)
   if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/.git)
     message(FATAL_ERROR "Submodule external/NewGUI is missing. "
                         "Run: git submodule update --init --recursive")
@@ -52,17 +52,18 @@ endif()
 
 # NewGUI with Skia, its text subsystem and vector icons; SDL3 for windows.
 # NewGUI's test kit for CapitalBe's tests, without NewGUI's own test suite
-# (NGUI_BUILD_TESTKIT, since NewGUI #233), its tools and examples.
-set(NGUI_WITH_SKIA ON CACHE BOOL "" FORCE)
-set(NGUI_WITH_TEXT ON CACHE BOOL "" FORCE)
-set(NGUI_WITH_SVG ON CACHE BOOL "" FORCE)
-set(NGUI_WITH_SDL3 ${CAPITALBE_WITH_SDL3} CACHE BOOL "" FORCE)
-set(NGUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
-set(NGUI_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
+# (LIBNGUI_BUILD_TESTKIT). The library package only: NewGUI's workspace
+# (external/NewGUI) would add its tools, demo and benchmarks and switch its
+# tests on.
+set(LIBNGUI_WITH_SKIA ON CACHE BOOL "" FORCE)
+set(LIBNGUI_WITH_TEXT ON CACHE BOOL "" FORCE)
+set(LIBNGUI_WITH_SVG ON CACHE BOOL "" FORCE)
+set(LIBNGUI_WITH_SDL3 ${CAPITALBE_WITH_SDL3} CACHE BOOL "" FORCE)
+set(LIBNGUI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 if(BUILD_TESTING)
-  set(NGUI_BUILD_TESTKIT ON CACHE BOOL "" FORCE)
+  set(LIBNGUI_BUILD_TESTKIT ON CACHE BOOL "" FORCE)
 else()
-  set(NGUI_BUILD_TESTKIT OFF CACHE BOOL "" FORCE)
+  set(LIBNGUI_BUILD_TESTKIT OFF CACHE BOOL "" FORCE)
 endif()
 # Code that is not developed here must not fail this build when a new
 # compiler warns about it, nor the preset tidy: its own CI checks it
@@ -83,7 +84,7 @@ block()
   if(CMAKE_CXX_FLAGS MATCHES "-fsanitize=[^ ]*undefined")
     string(APPEND CMAKE_CXX_FLAGS " -fno-sanitize=vptr")
   endif()
-  add_subdirectory(external/NewGUI EXCLUDE_FROM_ALL SYSTEM)
+  add_subdirectory(external/NewGUI/libngui EXCLUDE_FROM_ALL SYSTEM)
 endblock()
 
 # --- Packages ---------------------------------------------------------------------

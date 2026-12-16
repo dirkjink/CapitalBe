@@ -18,10 +18,10 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/Palette.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
+#include <libngui/Catalog.hpp>
+#include <libngui/Palette.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
 
 #include <optional>
 #include <string>

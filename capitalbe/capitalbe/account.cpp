@@ -16,7 +16,7 @@
 #include <capitalbe/port_support.hpp>
 #include <capitalbe/transaction.hpp>
 
-#include <ngui/Message.h>
+#include <libngui/Message.hpp>
 
 #include <cstdlib>
 #include <cstring>

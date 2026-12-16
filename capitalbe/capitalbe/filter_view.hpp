@@ -10,11 +10,11 @@
 
 #include <capitalbe/num_box.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/Menu.h>
-#include <ngui/Messenger.h>
-#include <ngui/TextControl.h>
-#include <ngui/View.h>
+#include <libngui/Button.hpp>
+#include <libngui/Menu.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/View.hpp>
 
 namespace capitalbe_app {
 

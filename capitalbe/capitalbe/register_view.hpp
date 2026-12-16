@@ -14,11 +14,11 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/transaction_view.hpp>
 
-#include <ngui/Box.h>
-#include <ngui/ListView.h>
-#include <ngui/ScrollView.h>
-#include <ngui/StringView.h>
-#include <ngui/View.h>
+#include <libngui/Box.hpp>
+#include <libngui/ListView.hpp>
+#include <libngui/ScrollView.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/View.hpp>
 
 namespace capitalbe_app {
 

@@ -16,11 +16,11 @@
 #include <capitalbe/port_support.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <ngui/Catalog.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/TextView.h>
-#include <ngui/View.h>
+#include <libngui/Catalog.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/MessageFilter.hpp>
+#include <libngui/TextView.hpp>
+#include <libngui/View.hpp>
 
 #include <ctime>
 #include <memory>

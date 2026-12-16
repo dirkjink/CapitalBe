@@ -11,7 +11,7 @@
 #include <capitalbe/budget.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <ngui/TextView.h>
+#include <libngui/TextView.hpp>
 
 namespace capitalbe_app {
 

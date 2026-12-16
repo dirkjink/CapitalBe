@@ -11,12 +11,12 @@
 #include <capitalbe/help.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <ngui/Button.h>
-#include <ngui/MessageFilter.h>
-#include <ngui/Messenger.h>
-#include <ngui/StringView.h>
-#include <ngui/TextControl.h>
-#include <ngui/View.h>
+#include <libngui/Button.hpp>
+#include <libngui/MessageFilter.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/StringView.hpp>
+#include <libngui/TextControl.hpp>
+#include <libngui/View.hpp>
 
 #include <ctime>
 

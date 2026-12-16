@@ -7,8 +7,8 @@
  */
 #pragma once
 
-#include <ngui/Bitmap.h>
-#include <ngui/Button.h>
+#include <libngui/Bitmap.hpp>
+#include <libngui/Button.hpp>
 
 #include <memory>
 #include <string>

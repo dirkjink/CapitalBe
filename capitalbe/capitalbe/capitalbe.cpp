@@ -10,16 +10,16 @@
  */
 #include <capitalbe/app.hpp>
 
-#include <ngui/IconUtils.h>
-#include <ngui/LocaleRoster.h>
-#include <ngui/TextSystem.h>
-#include <ngui/gfx/BackendRegistry.h>
-#include <ngui/gfx/SkiaBackend.h>
-#include <ngui/svg/LunaSvgRenderer.h>
-#include <ngui/text/FontSource.h>
-#include <ngui/text/FontTextSystem.h>
+#include <libngui/IconUtils.hpp>
+#include <libngui/LocaleRoster.hpp>
+#include <libngui/TextSystem.hpp>
+#include <libngui/gfx/BackendRegistry.hpp>
+#include <libngui/gfx/SkiaBackend.hpp>
+#include <libngui/svg/LunaSvgRenderer.hpp>
+#include <libngui/text/FontSource.hpp>
+#include <libngui/text/FontTextSystem.hpp>
 #ifdef CAPITALBE_WITH_SDL3
-#include <ngui/platform/SdlPlatform.h>
+#include <libngui/platform/SdlPlatform.hpp>
 #endif
 
 #include <cstddef>

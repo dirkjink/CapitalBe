@@ -20,16 +20,16 @@
 #include <capitalbe/port_support.hpp>
 #include <capitalbe/preferences.hpp>
 
-#include <ngui/Alert.h>
-#include <ngui/AppDefs.h>
-#include <ngui/Application.h>
-#include <ngui/Catalog.h>
-#include <ngui/FilePanel.h>
-#include <ngui/InterfaceDefs.h>
-#include <ngui/Invoker.h>
-#include <ngui/Looper.h>
-#include <ngui/Messenger.h>
-#include <ngui/gfx/Rect.h>
+#include <libngui/Alert.hpp>
+#include <libngui/AppDefs.hpp>
+#include <libngui/Application.hpp>
+#include <libngui/Catalog.hpp>
+#include <libngui/FilePanel.hpp>
+#include <libngui/InterfaceDefs.hpp>
+#include <libngui/Invoker.hpp>
+#include <libngui/Looper.hpp>
+#include <libngui/Messenger.hpp>
+#include <libngui/gfx/Rect.hpp>
 
 #include <cstdio>
 #include <filesystem>

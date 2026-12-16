@@ -9,7 +9,7 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <ngui/Message.h>
+#include <libngui/Message.hpp>
 
 #include <cstdio>
 #include <iostream>
