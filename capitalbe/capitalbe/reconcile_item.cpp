@@ -11,24 +11,24 @@
 
 #include <capitalbe/cb_locale.hpp>
 #include <capitalbe/database.hpp>
-#include <capitalbe/port_support.hpp>
 #include <capitalbe/preferences.hpp>
 #include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <libngui/ControlLook.hpp>
-#include <libngui/Font.hpp>
-#include <libngui/ListView.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/StringItem.hpp>
-#include <libngui/TextSystem.hpp>
-#include <libngui/View.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/Point.hpp>
-#include <libngui/gfx/Rect.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/point.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/look/control_look.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/text/font.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/string_item.hpp>
 
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <ctime>
 #include <string>
@@ -39,48 +39,50 @@ using namespace ngui;
 namespace capitalbe_app {
 
 ReconcileItem::ReconcileItem(TransactionData trans)
-    : BStringItem(""),
+    : widgets::StringItem(""),
       transaction_(std::move(trans)),
       value_(transaction_.status()) {}
 
-void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
-                             gfx::Rect frame, const gfx::Color& /*textColor*/,
-                             bool /*complete*/) {
-  auto* list = dynamic_cast<BListView*>(owner);
-  const int32 index = list->IndexOf(this);
+void ReconcileItem::draw_item(View* owner, look::DrawContext& context,
+                              gfx::Rect frame, const gfx::Color& /*textColor*/,
+                              bool /*complete*/) {
+  auto* list = dynamic_cast<widgets::ListView*>(owner);
+  const std::int32_t index = list->index_of(this);
   gfx::Canvas& canvas = context.canvas;
 
   gfx::Color background{};
-  if (IsSelected()) {
-    background = context.palette.Get(BColorWhich::ListSelectedBackground);
-    canvas.FillRect(frame, gfx::Paint{.color = background});
-    canvas.StrokeRect(frame, gfx::Paint{.color = context.palette.Get(
-                                            BColorWhich::ControlHighlight)});
+  if (is_selected()) {
+    background = context.palette.get(look::ColorRole::list_selected_background);
+    canvas.fill_rect(frame, gfx::Paint{.color = background});
+    canvas.stroke_rect(frame,
+                       gfx::Paint{.color = context.palette.get(
+                                      look::ColorRole::control_highlight)});
   } else {
-    background = context.palette.Get(BColorWhich::ListBackground);
+    background = context.palette.get(look::ColorRole::list_background);
     if (index % 2 == 1) {  // darken odd row
-      background = TintColor(
+      background = look::tint_color(
           background, get_muted_tint(background, CapitalBeMuted::alt_row));
     }
 
-    canvas.FillRect(frame, gfx::Paint{.color = background});
+    canvas.fill_rect(frame, gfx::Paint{.color = background});
   }
 
   // NewGUI port: no drawing state; the font goes with a DrawContext of its own
-  const BFont font = is_reconciled() ? BFont::Bold() : BFont::Plain();
-  DrawContext text_context{.canvas = context.canvas,
-                           .caps = context.caps,
-                           .palette = context.palette,
-                           .text = context.text,
-                           .scale = context.scale,
-                           .font = &font};
-  const gfx::Color text_color =
-      context.palette.Get(IsSelected() ? BColorWhich::ListSelectedItemText
-                                       : BColorWhich::ListItemText);
+  const text::Font font =
+      is_reconciled() ? text::Font::bold() : text::Font::plain();
+  look::DrawContext text_context{.canvas = context.canvas,
+                                 .caps = context.caps,
+                                 .palette = context.palette,
+                                 .text = context.text,
+                                 .scale = context.scale,
+                                 .font = &font};
+  const gfx::Color text_color = context.palette.get(
+      is_selected() ? look::ColorRole::list_selected_item_text
+                    : look::ColorRole::list_item_text);
 
   // Compute vertical alignment factor
-  FontHeight fh{};
-  font.GetHeight(&fh);
+  text::FontHeight fh{};
+  font.get_height(&fh);
   const float font_factor =
       (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
   // Haiku's frame.bottom and frame.right are inside the frame
@@ -97,21 +99,20 @@ void ReconcileItem::DrawItem(BView* owner, DrawContext& context,
     current_locale().currency_to_string(transaction_.amount(), string);
   }
 
-  const float width = font.StringWidth(string);
-  owner->Look().DrawLabel(
-      text_context, string, background, {},
-      gfx::Point{.x = right - width - 5, .y = bottom - font_factor},
-      &text_color);
+  const float width = font.string_width(string);
+  owner->look().draw_label(text_context, string, background, {},
+                           gfx::Point{right - width - 5, bottom - font_factor},
+                           &text_color);
 
   // Draw Payee next
   gfx::Rect r(frame);
   r.x1 -= width + 5;
-  canvas.Save();
-  canvas.ClipRect(r);
-  owner->Look().DrawLabel(
-      text_context, transaction_.payee(), background, {},
-      gfx::Point{.x = frame.x0 + 5, .y = bottom - font_factor}, &text_color);
-  canvas.Restore();
+  canvas.save();
+  canvas.clip_rect(r);
+  owner->look().draw_label(text_context, transaction_.payee(), background, {},
+                           gfx::Point{frame.x0 + 5, bottom - font_factor},
+                           &text_color);
+  canvas.restore();
 }
 
 void ReconcileItem::set_reconciled(bool value) {

@@ -7,8 +7,8 @@
 #include <capitalbe/port_support.hpp>
 
 #include <gtest/gtest.h>
-#include <libngui/DateFormat.hpp>
-#include <libngui/NumberFormat.hpp>
+#include <libngui/locale/date_format.hpp>
+#include <libngui/locale/number_format.hpp>
 
 #include <cstdlib>
 #include <ctime>
@@ -56,7 +56,8 @@ TEST(LocaleTest, WritesACustomCurrencySymbol) {
   // Why it matters: the user can set the currency symbol, its position and the
   //   number of decimals; every amount in the register and the reports is
   //   written this way.
-  const std::string separator = ngui::BNumberFormat().DecimalSeparator();
+  const std::string separator =
+      ngui::locale::NumberFormat().decimal_separator();
 
   Locale locale;
   locale.set_currency_symbol("$");
@@ -85,7 +86,8 @@ TEST(LocaleTest, RefusesAmountsBeyondItsRange) {
   // Why it matters: amounts come from typing and from imported files; a long
   //   run of digits overflowed the amount (undefined behavior), and an amount
   //   beyond Fixed's range must not silently become a different one.
-  const std::string separator = ngui::BNumberFormat().DecimalSeparator();
+  const std::string separator =
+      ngui::locale::NumberFormat().decimal_separator();
   Locale locale;
   locale.set_currency_symbol("$");
   locale.set_currency_symbol_prefix(true);
@@ -167,10 +169,11 @@ TEST(LocaleTest, ParsesTheShortDate) {
   //   day, at hour 0.
   // Why it matters: dates are typed and shown in the locale's short format; a
   //   mixed-up day and month order would put transactions on the wrong date.
-  const ngui::BDateFormat format;
+  const ngui::locale::DateFormat format;
   for (const time_t date : {make_date(2026, 3, 5), make_date(2033, 11, 22),
                             make_date(2024, 12, 31)}) {
-    const std::string text = format.Format(date, ngui::BDateFormatStyle::Short);
+    const std::string text =
+        format.format(date, ngui::locale::DateFormatStyle::short_form);
     time_t parsed = 0;
     ASSERT_EQ(parse_short_date(text.c_str(), parsed), Status::ok) << text;
     const struct tm expected = *localtime(&date);
@@ -188,8 +191,8 @@ TEST(LocaleTest, ParsesTwoDigitYears) {
   //   with the year shortened to "33".
   // Success criteria: it returns Status::ok and gives 2033-11-22.
   // Why it matters: users type short years; "33" must mean 2033, not 1933.
-  std::string text = ngui::BDateFormat().Format(make_date(2033, 11, 22),
-                                                ngui::BDateFormatStyle::Short);
+  std::string text = ngui::locale::DateFormat().format(
+      make_date(2033, 11, 22), ngui::locale::DateFormatStyle::short_form);
   if (const auto at = text.find("2033"); at != std::string::npos) {
     text.replace(at, 4, "33");
   }

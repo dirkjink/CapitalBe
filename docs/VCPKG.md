@@ -17,7 +17,8 @@ packages `libhello` and `hello`. Where CapitalBe deviates:
   NewGUI's ports with NewGUI's versions. NewGUI keeps it because the newer
   baseline asks for Autotools to build `pthread-stubs`.
 - **Overlay ports** come from NewGUI: `vcpkg-configuration.json` names
-  `external/NewGUI/vcpkg-ports` (lunasvg, plutovg, accesskit-c).
+  `external/NewGUI/vcpkg-ports` (lunasvg, plutovg, accesskit-c, libunibreak,
+  and skia and dbus, which NewGUI builds without expat).
 - **The SBOM** adds NewGUI, which is built from the submodule, with its
   repository and commit, and SQLite by its release tag, so that the scan
   finds advisories for both (`.github/scripts/vcpkg-sbom.py`).

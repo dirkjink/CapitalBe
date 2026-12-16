@@ -9,8 +9,8 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <libngui/Invoker.hpp>
-#include <libngui/View.hpp>
+#include <libngui/invoker.hpp>
+#include <libngui/view.hpp>
 
 #include <array>
 #include <chrono>
@@ -27,7 +27,8 @@ namespace capitalbe_app {
     selects it and sends the selection message; a double click, Enter or
     Space send the invocation message (the BInvoker's), Page Up and Page
     Down go to the previous or next month and send it too. Both messages
-    carry the date in the int32 fields "year", "month" (1 to 12) and "day".
+    carry the date in the std::int32_t fields "year", "month" (1 to 12) and
+   "day".
 
     Differences to Haiku's BCalendarView: BDate gives way to the year, month
     and day as numbers, or a time_t (local midnight of the day); weekdays
@@ -36,20 +37,20 @@ namespace capitalbe_app {
     observers (InvokeNotify()); the day names come from the C++ library's
     locale, as NewGUI's BDateFormat has no GetDayName().
 */
-class CalendarView : public ngui::BView, public ngui::BInvoker {
+class CalendarView : public ngui::View, public ngui::Invoker {
  public:
   CalendarView(ngui::gfx::Rect frame, const char* name,
-               ngui::BResizingMode resize_mask = ngui::kFollowLeftTop,
-               ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
-                                        ngui::BViewFlag::FrameEvents |
-                                        ngui::BViewFlag::Navigable |
-                                        ngui::BViewFlag::PulseNeeded);
+               ngui::ResizingMode resize_mask = ngui::follow_left_top,
+               ngui::ViewFlags flags = ngui::ViewFlag::will_draw |
+                                       ngui::ViewFlag::frame_events |
+                                       ngui::ViewFlag::navigable |
+                                       ngui::ViewFlag::pulse_needed);
 
   CalendarView(const char* name,
-               ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
-                                        ngui::BViewFlag::FrameEvents |
-                                        ngui::BViewFlag::Navigable |
-                                        ngui::BViewFlag::PulseNeeded);
+               ngui::ViewFlags flags = ngui::ViewFlag::will_draw |
+                                       ngui::ViewFlag::frame_events |
+                                       ngui::ViewFlag::navigable |
+                                       ngui::ViewFlag::pulse_needed);
 
   ~CalendarView() override;
   CalendarView(const CalendarView&) = delete;
@@ -57,63 +58,63 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   CalendarView(CalendarView&&) = delete;
   CalendarView& operator=(CalendarView&&) = delete;
 
-  void AttachedToWindow() override;
+  void attached_to_window() override;
 
-  void FrameResized(float width, float height) override;
+  void frame_resized(float width, float height) override;
 
-  void Draw(ngui::DrawContext& context) override;
+  void draw(ngui::look::DrawContext& context) override;
 
-  virtual void draw_day(ngui::DrawContext& context, ngui::gfx::Rect frame,
+  virtual void draw_day(ngui::look::DrawContext& context, ngui::gfx::Rect frame,
                         const char* text, bool is_selected = false,
                         bool is_enabled = true, bool focus = false,
                         bool highlight = false);
-  virtual void draw_day_name(ngui::DrawContext& context, ngui::gfx::Rect frame,
-                             const char* text);
-  virtual void draw_week_number(ngui::DrawContext& context,
+  virtual void draw_day_name(ngui::look::DrawContext& context,
+                             ngui::gfx::Rect frame, const char* text);
+  virtual void draw_week_number(ngui::look::DrawContext& context,
                                 ngui::gfx::Rect frame, const char* text);
 
-  [[nodiscard]] uint32 selection_command() const;
-  [[nodiscard]] ngui::BMessage* selection_message() const;
-  void set_selection_message(std::unique_ptr<ngui::BMessage> message);
+  [[nodiscard]] std::uint32_t selection_command() const;
+  [[nodiscard]] ngui::Message* selection_message() const;
+  void set_selection_message(std::unique_ptr<ngui::Message> message);
 
-  [[nodiscard]] uint32 invocation_command() const;
-  [[nodiscard]] ngui::BMessage* invocation_message() const;
-  virtual void set_invocation_message(std::unique_ptr<ngui::BMessage> message);
+  [[nodiscard]] std::uint32_t invocation_command() const;
+  [[nodiscard]] ngui::Message* invocation_message() const;
+  virtual void set_invocation_message(std::unique_ptr<ngui::Message> message);
 
-  void MakeFocus(bool state = true) override;
-  std::expected<void, ngui::Error> Invoke(
-      const ngui::BMessage* message = nullptr) override;
+  void make_focus(bool state = true) override;
+  std::expected<void, ngui::Error> invoke(
+      const ngui::Message* to_send = nullptr) override;
 
-  void MouseDown(ngui::gfx::Point where) override;
+  void mouse_down(ngui::gfx::Point where) override;
 
-  void KeyDown(std::string_view bytes) override;
+  void key_down(std::string_view bytes) override;
 
-  void Pulse() override;
+  void pulse() override;
 
-  void ResizeToPreferred() override;
-  void GetPreferredSize(float* width, float* height) override;
+  void resize_to_preferred() override;
+  void get_preferred_size(float* width, float* height) override;
 
-  ngui::gfx::Size MaxSize() override;
-  ngui::gfx::Size MinSize() override;
-  ngui::gfx::Size PreferredSize() override;
+  ngui::gfx::Size max_size() override;
+  ngui::gfx::Size min_size() override;
+  ngui::gfx::Size preferred_size() override;
 
-  [[nodiscard]] int32 day() const;
-  [[nodiscard]] int32 month() const;
-  [[nodiscard]] int32 year() const;
+  [[nodiscard]] std::int32_t day() const;
+  [[nodiscard]] std::int32_t month() const;
+  [[nodiscard]] std::int32_t year() const;
 
-  bool set_day(int32 day);
-  bool set_month(int32 month);
-  bool set_year(int32 year);
+  bool set_day(std::int32_t day);
+  bool set_month(std::int32_t month);
+  bool set_year(std::int32_t year);
 
   // Local midnight of the date.
   [[nodiscard]] time_t date() const;
   // The local date of \a date.
   bool set_date(time_t date);
-  bool set_date(int32 year, int32 month, int32 day);
+  bool set_date(std::int32_t year, std::int32_t month, std::int32_t day);
 
   // 1 Monday ... 7 Sunday (Haiku's BWeekday)
-  [[nodiscard]] int32 start_of_week() const;
-  void set_start_of_week(int32 start_of_week);
+  [[nodiscard]] std::int32_t start_of_week() const;
+  void set_start_of_week(std::int32_t start_of_week);
 
   [[nodiscard]] bool is_day_name_header_visible() const;
   void set_day_name_header_visible(bool visible);
@@ -123,26 +124,26 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   void set_week_number_header_visible(bool visible);
 
   // NewGUI port: Haiku's BDateFormat::GetMonthName() and GetDayName(), which
-  // NewGUI's BDateFormat lacks, from the user's locale. \a month 1 to 12,
+  // NewGUI's DateFormat lacks, from the user's locale. \a month 1 to 12,
   // \a weekday 1 Monday ... 7 Sunday; \a style 0 full ("Monday"), 1
   // abbreviated ("Mon"), 2 one character ("M").
-  static std::string month_name(int32 month);
-  static std::string day_name(int32 weekday, int32 style = 0);
+  static std::string month_name(std::int32_t month);
+  static std::string day_name(std::int32_t weekday, std::int32_t style = 0);
   // The locale's first day of the week (BDateFormat::GetStartOfWeek()),
   // Monday where it cannot be told.
-  static int32 locale_start_of_week();
+  static std::int32_t locale_start_of_week();
 
  private:
   struct Selection {
     Selection() = default;
 
-    void set_to(int32 new_row, int32 new_column) {
+    void set_to(std::int32_t new_row, std::int32_t new_column) {
       row = new_row;
       column = new_column;
     }
 
-    int32 row{0};
-    int32 column{0};
+    std::int32_t row{0};
+    std::int32_t column{0};
 
     bool operator==(const Selection& s) const = default;
   };
@@ -153,24 +154,26 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
 
   void set_to_day();
   void set_to_current_day();
-  void get_year_month_for_selection(const Selection& selection, int32* year,
-                                    int32* month) const;
-  void get_preferred_size(float* width, float* height);
+  void get_year_month_for_selection(const Selection& selection,
+                                    std::int32_t* year,
+                                    std::int32_t* month) const;
+  void compute_preferred_size(float* width, float* height);
 
   void setup_day_names();
   void setup_day_numbers();
   void setup_week_numbers();
 
-  void populate_day_names(int32 style);
+  void populate_day_names(std::int32_t style);
 
-  void draw_days(ngui::DrawContext& context);
-  void draw_day_header(ngui::DrawContext& context);
-  void draw_week_header(ngui::DrawContext& context);
-  void draw_day_cell(ngui::DrawContext& context, int32 curr_row,
-                     int32 curr_column, int32 row, int32 column, int32 counter,
+  void draw_days(ngui::look::DrawContext& context);
+  void draw_day_header(ngui::look::DrawContext& context);
+  void draw_week_header(ngui::look::DrawContext& context);
+  void draw_day_cell(ngui::look::DrawContext& context, std::int32_t curr_row,
+                     std::int32_t curr_column, std::int32_t row,
+                     std::int32_t column, std::int32_t counter,
                      ngui::gfx::Rect frame, const char* text,
                      bool focus = false, bool highlight = false);
-  void draw_item(ngui::DrawContext& context, ngui::gfx::Rect frame,
+  void draw_item(ngui::look::DrawContext& context, ngui::gfx::Rect frame,
                  const char* text, bool is_selected = false,
                  bool is_enabled = true, bool focus = false,
                  bool highlight = false);
@@ -183,7 +186,7 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
 
   [[nodiscard]] ngui::gfx::Rect rect_of_day(const Selection& selection) const;
 
-  std::unique_ptr<ngui::BMessage> selection_message_;
+  std::unique_ptr<ngui::Message> selection_message_;
 
   std::chrono::year_month_day date_;
   std::chrono::year_month_day current_date_;
@@ -192,7 +195,7 @@ class CalendarView : public ngui::BView, public ngui::BInvoker {
   Selection selected_day_;
   Selection current_day_;
 
-  int32 start_of_week_;
+  std::int32_t start_of_week_;
   bool day_name_header_visible_;
   bool week_number_header_visible_;
 

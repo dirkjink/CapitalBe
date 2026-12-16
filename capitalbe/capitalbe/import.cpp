@@ -18,9 +18,10 @@
 #include <capitalbe/transaction.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <libngui/Catalog.hpp>
+#include <libngui/locale/catalog.hpp>
 
 #include <algorithm>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -33,10 +34,8 @@
 #include <string>
 #include <vector>
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "Import"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "Import";
 
 namespace capitalbe_app {
 
@@ -93,7 +92,7 @@ bool import_qif(const std::filesystem::path& path) {
 // NewGUI port: from a stream, so that the fuzz target (import.fuzz.cpp)
 // can feed it without a file
 bool import_qif(std::istream& file) {
-  int32 accountindex = 0;
+  std::int32_t accountindex = 0;
   bool import_success = false;
 
   std::string string = read_line(file);
@@ -113,8 +112,8 @@ bool import_qif(std::istream& file) {
       import_success = true;
     } else if (string.find("!Type:Bank") != std::string::npos) {
       accountindex++;
-      accountname =
-          std::format("<{} {}>", B_TRANSLATE("Bank account"), accountindex);
+      accountname = std::format("<{} {}>", LIBNGUI_TRANSLATE("Bank account"),
+                                accountindex);
 
       currentaccount = database().add_account(accountname.c_str(),
                                               AccountType::bank, "Open");
@@ -122,8 +121,8 @@ bool import_qif(std::istream& file) {
       import_success = true;
     } else if (string.find("!Type:Cash") != std::string::npos) {
       accountindex++;
-      accountname =
-          std::format("<{} {}>", B_TRANSLATE("Cash account"), accountindex);
+      accountname = std::format("<{} {}>", LIBNGUI_TRANSLATE("Cash account"),
+                                accountindex);
 
       currentaccount = database().add_account(accountname.c_str(),
                                               AccountType::cash, "Open");
@@ -131,8 +130,8 @@ bool import_qif(std::istream& file) {
       import_success = true;
     } else if (string.find("!Type:CCard") != std::string::npos) {
       accountindex++;
-      accountname = std::format("<{} {}>", B_TRANSLATE("Credit card account"),
-                                accountindex);
+      accountname = std::format(
+          "<{} {}>", LIBNGUI_TRANSLATE("Credit card account"), accountindex);
 
       currentaccount = database().add_account(accountname.c_str(),
                                               AccountType::credit, "Open");
@@ -229,11 +228,12 @@ bool end_transaction(TransactionData& data, Account* account) {
     if (data.amount().as_long() == 0) {
       return false;
     }
-    data.set_payee(B_TRANSLATE("<No payee entered>"));
+    data.set_payee(LIBNGUI_TRANSLATE("<No payee entered>"));
   }
 
   if (data.count_categories() < 1) {
-    data.set_category(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
+    data.set_category(
+        LIBNGUI_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
   }
 
   database().add_transaction(data);
@@ -354,7 +354,7 @@ bool export_qif(const std::filesystem::path& path) {
 
   // Export account list
   text += "!Account\n";
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     text += std::string("N") + account->name() + "\nBank\n^\n";
   }
@@ -363,7 +363,7 @@ bool export_qif(const std::filesystem::path& path) {
   text = "";
 
   // Export accounts
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     text += std::string("!Account\n") + "N" + account->name() +
             "\nTBank\n^\n!Type:Bank\n";
@@ -377,7 +377,7 @@ bool export_qif(const std::filesystem::path& path) {
       const time_t date = query.get_int64_field(2);
       text += "D" + date_to_qif_date(date) + "\n";
 
-      const int64 amount = query.get_int64_field(5);
+      const std::int64_t amount = query.get_int64_field(5);
       const Fixed fixed(amount, true);
       std::string temp;
       default_locale().currency_to_string(fixed, temp);
@@ -507,7 +507,7 @@ std::string make_category_string(const std::vector<std::string>& list,
       temp.insert(0, "B");
       temp += "\n";
 
-      for (int32 i = 0; i < 12; i++) {
+      for (std::int32_t i = 0; i < 12; i++) {
         text += temp;
       }
     }

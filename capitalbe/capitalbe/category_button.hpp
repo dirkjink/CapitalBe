@@ -9,32 +9,32 @@
 
 #include <capitalbe/category_box.hpp>
 
-#include <libngui/Button.hpp>
-#include <libngui/Messenger.hpp>
-#include <libngui/PopUpMenu.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/pop_up_menu.hpp>
 
 namespace capitalbe_app {
 
-class CategoryButton : public ngui::BButton {
+class CategoryButton : public ngui::widgets::Button {
  public:
   CategoryButton(CategoryBox* box);
 
-  void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void message_received(ngui::Message* msg) override;
   // NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
-  void Draw(ngui::DrawContext& context) override;
+  void draw(ngui::look::DrawContext& context) override;
 
  private:
-  static void draw_icon(ngui::DrawContext& context, ngui::gfx::Rect rect);
+  static void draw_icon(ngui::look::DrawContext& context, ngui::gfx::Rect rect);
   void show_pop_up_menu();
 
   CategoryBox* category_box_;
   bool showing_pop_up_menu_{false};
 };
 
-class CategoryPopUp : public ngui::BPopUpMenu {
+class CategoryPopUp : public ngui::widgets::PopUpMenu {
  public:
-  CategoryPopUp(const char* name, ngui::BMessenger target);
+  CategoryPopUp(const char* name, ngui::Messenger target);
   ~CategoryPopUp() override;
   CategoryPopUp(const CategoryPopUp&) = delete;
   CategoryPopUp(CategoryPopUp&&) = delete;
@@ -42,7 +42,7 @@ class CategoryPopUp : public ngui::BPopUpMenu {
   CategoryPopUp& operator=(CategoryPopUp&&) = delete;
 
  private:
-  ngui::BMessenger target_;
+  ngui::Messenger target_;
 };
 
 }  // namespace capitalbe_app

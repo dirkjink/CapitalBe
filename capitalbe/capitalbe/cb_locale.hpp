@@ -10,7 +10,7 @@
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <libngui/Alert.hpp>
+#include <libngui/widgets/alert.hpp>
 
 #include <ctime>
 #include <string>
@@ -44,8 +44,8 @@ class Locale {
     return prefix_symbol_;
   }
 
-  void set_currency_decimal_place(uint8 place);
-  [[nodiscard]] uint8 currency_decimal_place() const {
+  void set_currency_decimal_place(std::uint8_t place);
+  [[nodiscard]] std::uint8_t currency_decimal_place() const {
     return currency_decimal_place_;
   }
 
@@ -56,26 +56,26 @@ class Locale {
 
   std::string currency_symbol_;
   bool prefix_symbol_{};
-  uint8 currency_decimal_place_{};
+  std::uint8_t currency_decimal_place_{};
 };
 
 // NewGUI port: Haiku's BNumberFormat::FormatMonetary(), which NewGUI lacks.
 // \a amount in the currency of the user's locale (the C library's monetary
 // data: symbol, its position, the sign and the decimal places); without one,
-// as BNumberFormat writes it with two decimal places and no symbol.
+// as NumberFormat writes it with two decimal places and no symbol.
 std::string format_monetary(double amount);
 
 // NewGUI port: Haiku's BDateFormat::Parse() in the short style, which NewGUI
-// lacks. The order of day, month and year comes from how BDateFormat writes a
+// lacks. The order of day, month and year comes from how DateFormat writes a
 // known date in the short style; any non-digits separate the numbers, and a
 // year of one or two digits is one of 20xx. \a date is local midnight of that
 // day. Status::bad_value if \a text is no such date.
 Status parse_short_date(const char* text, time_t& date);
 
-// The alert only informs: it shows and returns at once (NewGUI's BAlert::Go()
+// The alert only informs: it shows and returns at once (NewGUI's Alert::go()
 // is asynchronous).
 void show_alert(const char* header, const char* message,
-                ngui::BAlertType type = ngui::BAlertType::Info);
+                ngui::widgets::AlertType type = ngui::widgets::AlertType::info);
 void show_bug(const char* string);
 // NewGUI port: for tests and fuzz targets, which run without an application:
 // \a handler receives what show_bug() reports, instead of the report file and

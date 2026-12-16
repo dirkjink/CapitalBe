@@ -11,12 +11,10 @@
 
 #include <capitalbe/fixed.hpp>
 
-#include <libngui/Catalog.hpp>
+#include <libngui/locale/catalog.hpp>
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "BudgetWindow"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "BudgetWindow";
 
 namespace capitalbe_app {
 
@@ -36,19 +34,19 @@ void BudgetEntry::set(const char* new_name, const Fixed& new_amount,
 std::string budget_period_to_string(const BudgetPeriod& period) {
   switch (period) {
     case BudgetPeriod::monthly: {
-      return B_TRANSLATE("Monthly");
+      return LIBNGUI_TRANSLATE("Monthly");
     }
     case BudgetPeriod::weekly: {
-      return B_TRANSLATE("Weekly");
+      return LIBNGUI_TRANSLATE("Weekly");
     }
     case BudgetPeriod::quarterly: {
-      return B_TRANSLATE("Quarterly");
+      return LIBNGUI_TRANSLATE("Quarterly");
     }
     case BudgetPeriod::annually: {
-      return B_TRANSLATE("Annually");
+      return LIBNGUI_TRANSLATE("Annually");
     }
     default: {
-      return B_TRANSLATE("Unknown");
+      return LIBNGUI_TRANSLATE("Unknown");
     }
   }
 }

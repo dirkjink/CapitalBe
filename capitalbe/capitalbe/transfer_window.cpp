@@ -21,28 +21,27 @@
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/help.hpp>
 #include <capitalbe/msg_defs.hpp>
-#include <capitalbe/port_support.hpp>
 
-#include <libngui/AppDefs.hpp>
-#include <libngui/Button.hpp>
-#include <libngui/Catalog.hpp>
-#include <libngui/Font.hpp>
-#include <libngui/InterfaceDefs.hpp>
-#include <libngui/LayoutBuilder.hpp>
-#include <libngui/LayoutUtils.hpp>
-#include <libngui/ListView.hpp>
-#include <libngui/Message.hpp>
-#include <libngui/MessageFilter.hpp>
-#include <libngui/Messenger.hpp>
-#include <libngui/ScrollView.hpp>
-#include <libngui/SpaceLayoutItem.hpp>
-#include <libngui/StringView.hpp>
-#include <libngui/TextControl.hpp>
-#include <libngui/TextView.hpp>
-#include <libngui/View.hpp>
-#include <libngui/Window.hpp>
-#include <libngui/gfx/Rect.hpp>
-#include <libngui/gfx/Size.hpp>
+#include <libngui/app_defs.hpp>
+#include <libngui/gfx/rect.hpp>
+#include <libngui/gfx/size.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/layout/layout_builder.hpp>
+#include <libngui/layout/layout_utils.hpp>
+#include <libngui/layout/space_layout_item.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/message.hpp>
+#include <libngui/message_filter.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/text/font.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/label.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/scroll_view.hpp>
+#include <libngui/widgets/text_field.hpp>
+#include <libngui/widgets/text_view.hpp>
+#include <libngui/window.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -52,34 +51,31 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "TransferWindow"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "TransferWindow";
 
 namespace capitalbe_app {
 
-constexpr std::uint32_t m_source_selected = ngui::FourCharCode("srsl");
-constexpr std::uint32_t m_dest_selected = ngui::FourCharCode("dssl");
+constexpr std::uint32_t m_source_selected = ngui::four_char_code("srsl");
+constexpr std::uint32_t m_dest_selected = ngui::four_char_code("dssl");
 
 // NewGUI port: no B_NOT_MINIMIZABLE; B_CLOSE_ON_ESCAPE is a shortcut
 // (init_object())
-TransferWindow::TransferWindow(BMessenger target)
-    : BWindow(gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 401, .y1 = 351},
-              B_TRANSLATE("Add account transfer"), BWindowLook::Titled,
-              BWindowFeel::ModalApp,
-              BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
+TransferWindow::TransferWindow(Messenger target)
+    : Window(gfx::Rect{0, 0, 401, 351},
+             LIBNGUI_TRANSLATE("Add account transfer"), WindowLook::titled,
+             WindowFeel::modal_app,
+             WindowFlag::not_zoomable | WindowFlag::auto_update_size_limits),
       messenger_(std::move(target)),
       message_(m_create_transfer) {
   init_object(nullptr, nullptr, Fixed(0));
 }
 
-TransferWindow::TransferWindow(BMessenger target, Account* src, Account* dest,
+TransferWindow::TransferWindow(Messenger target, Account* src, Account* dest,
                                const Fixed& amount)
-    : BWindow(gfx::Rect{.x0 = 0, .y0 = 0, .x1 = 401, .y1 = 351},
-              B_TRANSLATE("Edit transfer"), BWindowLook::Titled,
-              BWindowFeel::ModalApp,
-              BWindowFlag::NotZoomable | BWindowFlag::AutoUpdateSizeLimits),
+    : Window(gfx::Rect{0, 0, 401, 351}, LIBNGUI_TRANSLATE("Edit transfer"),
+             WindowLook::titled, WindowFeel::modal_app,
+             WindowFlag::not_zoomable | WindowFlag::auto_update_size_limits),
       messenger_(std::move(target)) {
   init_object(src, dest, amount);
 }
@@ -87,58 +83,58 @@ TransferWindow::TransferWindow(BMessenger target, Account* src, Account* dest,
 void TransferWindow::init_object(Account* src, Account* dest,
                                  const Fixed& amount) {
   // NewGUI port: Haiku's B_CLOSE_ON_ESCAPE
-  AddShortcut(keys::kEscape, BModifier::NoCommand,
-              std::make_unique<BMessage>(kQuitRequested));
-  AddShortcut('W', BModifier::Command,
-              std::make_unique<BMessage>(kQuitRequested));
-  AddShortcut('Q', BModifier::Command,
-              std::make_unique<BMessage>(kQuitRequested));
+  add_shortcut(keys::escape, Modifier::no_command,
+               std::make_unique<Message>(msg_quit_requested));
+  add_shortcut('W', Modifier::command,
+               std::make_unique<Message>(msg_quit_requested));
+  add_shortcut('Q', Modifier::command,
+               std::make_unique<Message>(msg_quit_requested));
 
-  auto from_label =
-      std::make_unique<BStringView>("fromlabel", B_TRANSLATE("From account:"));
+  auto from_label = std::make_unique<widgets::Label>(
+      "fromlabel", LIBNGUI_TRANSLATE("From account:"));
   from_label_ = from_label.get();
-  from_label_->SetExplicitMaxSize(
-      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
+  from_label_->set_explicit_max_size(
+      gfx::Size{layout::size_unlimited, layout::size_unset});
 
-  auto to_label =
-      std::make_unique<BStringView>("tolabel", B_TRANSLATE("To account:"));
+  auto to_label = std::make_unique<widgets::Label>(
+      "tolabel", LIBNGUI_TRANSLATE("To account:"));
   to_label_ = to_label.get();
-  to_label_->SetExplicitMaxSize(
-      gfx::Size{.w = kSizeUnlimited, .h = kSizeUnset});
+  to_label_->set_explicit_max_size(
+      gfx::Size{layout::size_unlimited, layout::size_unset});
 
   auto help_button = std::make_unique<HelpButton>("start.html", "#transfer");
 
-  auto ok =
-      std::make_unique<BButton>("okbutton", B_TRANSLATE("OK"),
-                                std::make_unique<BMessage>(m_create_transfer));
+  auto ok = std::make_unique<widgets::Button>(
+      "okbutton", LIBNGUI_TRANSLATE("OK"),
+      std::make_unique<Message>(m_create_transfer));
   ok_ = ok.get();
-  ok_->SetEnabled(false);
-  ok_->MakeDefault(true);
+  ok_->set_enabled(false);
+  ok_->make_default(true);
 
-  auto cancel =
-      std::make_unique<BButton>("cancelbutton", B_TRANSLATE("Cancel"),
-                                std::make_unique<BMessage>(kQuitRequested));
+  auto cancel = std::make_unique<widgets::Button>(
+      "cancelbutton", LIBNGUI_TRANSLATE("Cancel"),
+      std::make_unique<Message>(msg_quit_requested));
   cancel_ = cancel.get();
 
-  auto memo = std::make_unique<BTextControl>("memobox", B_TRANSLATE("Memo:"),
-                                             "", nullptr);
+  auto memo = std::make_unique<widgets::TextField>(
+      "memobox", LIBNGUI_TRANSLATE("Memo:"), "", nullptr);
   memo_ = memo.get();
 
   std::string amt;
-  std::string temp = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
+  std::string temp = LIBNGUI_TRANSLATE_CONTEXT("Amount", "CommonTerms");
   temp += ":";
   current_locale().currency_to_string(amount, amt);
   auto amount_box = std::make_unique<CurrencyBox>("amountbox", temp.c_str(),
                                                   amt.c_str(), nullptr);
   amount_ = amount_box.get();
-  // NewGUI port: the box sends M_NEXT_FIELD … to itself (AttachedToWindow());
+  // NewGUI port: the box sends M_NEXT_FIELD … to itself (attached_to_window());
   // it passes them on to its parents and this window
 
   auto date_label =
-      std::make_unique<BStringView>("datelabel", B_TRANSLATE("Date:"));
-  date_label->SetExplicitMinSize(
-      gfx::Size{.w = BFont::Plain().StringWidth(B_TRANSLATE("Date:")) + 10,
-                .h = kSizeUnset});
+      std::make_unique<widgets::Label>("datelabel", LIBNGUI_TRANSLATE("Date:"));
+  date_label->set_explicit_min_size(gfx::Size{
+      text::Font::plain().string_width(LIBNGUI_TRANSLATE("Date:")) + 10,
+      layout::size_unset});
   auto date_box = std::make_unique<DateBox>("datebox", nullptr, "", nullptr);
   date_ = date_box.get();
   //  fDate->SetEscapeCancel(true);
@@ -148,118 +144,123 @@ void TransferWindow::init_object(Account* src, Account* dest,
   if ((src != nullptr) && (dest != nullptr)) {
     std::string datestr;
     Locale::date_to_string(date_->get_date(), datestr);
-    date_->SetText(datestr);
+    date_->set_text(datestr);
   } else {
     std::string datestr;
     Locale::date_to_string(date_->get_date(), datestr);
-    date_->SetText(datestr);
+    date_->set_text(datestr);
   }
 
-  auto source_list = std::make_unique<BListView>("sourcelist");
+  auto source_list = std::make_unique<widgets::ListView>("sourcelist");
   source_list_ = source_list.get();
-  auto scrollsrc = std::make_unique<BScrollView>(
-      "sourcescroll", std::move(source_list), BViewFlags{}, false, true);
-  source_list_->SetSelectionMessage(
-      std::make_unique<BMessage>(m_source_selected));
+  auto scrollsrc = std::make_unique<widgets::ScrollView>(
+      "sourcescroll", std::move(source_list), ViewFlags{}, false, true);
+  source_list_->set_selection_message(
+      std::make_unique<Message>(m_source_selected));
 
-  auto dest_list = std::make_unique<BListView>("destlist");
+  auto dest_list = std::make_unique<widgets::ListView>("destlist");
   dest_list_ = dest_list.get();
-  auto scrolldest = std::make_unique<BScrollView>(
-      "destscroll", std::move(dest_list), BViewFlags{}, false, true);
-  dest_list_->SetSelectionMessage(std::make_unique<BMessage>(m_dest_selected));
+  auto scrolldest = std::make_unique<widgets::ScrollView>(
+      "destscroll", std::move(dest_list), ViewFlags{}, false, true);
+  dest_list_->set_selection_message(std::make_unique<Message>(m_dest_selected));
 
-  int32 current = -1;
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  std::int32_t current = -1;
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* acc = database().account_at(i);
     if ((acc != nullptr) && !acc->is_closed()) {
-      source_list_->AddItem(std::make_unique<AccountListItem>(acc));
-      dest_list_->AddItem(std::make_unique<AccountListItem>(acc));
+      source_list_->add_item(std::make_unique<AccountListItem>(acc));
+      dest_list_->add_item(std::make_unique<AccountListItem>(acc));
       if (acc == database().current_account()) {
         current = i;
       }
     }
   }
 
-  if (current >= 0 && dest_list_->ItemAt(current) != nullptr) {
-    source_list_->Select(current);
-    dest_list_->ItemAt(current)->SetEnabled(false);
+  if (current >= 0 && dest_list_->item_at(current) != nullptr) {
+    source_list_->select(current);
+    dest_list_->item_at(current)->set_enabled(false);
   }
 
   if (database().count_accounts() == 2) {
     // When there are just 2 accounts, automatically select the other account
     // and set focus to the amount box
-    if (source_list_->CurrentSelection() == 0) {
-      dest_list_->Select(1);
+    if (source_list_->current_selection() == 0) {
+      dest_list_->select(1);
     } else {
-      dest_list_->Select(0);
+      dest_list_->select(0);
     }
-    amount_->MakeFocus(true);
-    ok_->SetEnabled(true);
+    amount_->make_focus(true);
+    ok_->set_enabled(true);
   } else {
-    dest_list_->MakeFocus(true);
+    dest_list_->make_focus(true);
   }
 
   auto calendar_widget =
-      std::make_unique<BView>("calendarwidget", BViewFlag::WillDraw);
-  BLayoutBuilder::Group<>(calendar_widget.get(), BOrientation::Horizontal, -2)
-      .Add(std::move(date_box))
-      .Add(std::move(calendar_button));
+      std::make_unique<View>("calendarwidget", ViewFlag::will_draw);
+  layout::builder::Group<>(calendar_widget.get(),
+                           layout::Orientation::horizontal, -2)
+      .add(std::move(date_box))
+      .add(std::move(calendar_button));
 
-  // NewGUI port: the label's layout item takes the control (TakeView())
-  auto amount_label_item = amount_->CreateLabelLayoutItem();
-  std::ignore = amount_label_item->TakeView(std::move(amount_box));
-  auto amount_text_item = amount_->CreateTextViewLayoutItem();
-  auto memo_label_item = memo_->CreateLabelLayoutItem();
-  std::ignore = memo_label_item->TakeView(std::move(memo));
-  auto memo_text_item = memo_->CreateTextViewLayoutItem();
+  // NewGUI port: the label's layout item takes the control (take_view())
+  auto amount_label_item = amount_->create_label_layout_item();
+  std::ignore = amount_label_item->take_view(std::move(amount_box));
+  auto amount_text_item = amount_->create_text_view_layout_item();
+  auto memo_label_item = memo_->create_label_layout_item();
+  std::ignore = memo_label_item->take_view(std::move(memo));
+  auto memo_text_item = memo_->create_text_view_layout_item();
 
-  BLayoutBuilder::Group<>(this, BOrientation::Vertical, kUseHalfItemSpacing)
-      .SetInsets(kUseWindowSpacing)
-      .AddGroup(BOrientation::Horizontal)
-      .AddGroup(BOrientation::Vertical, 0)
-      .Add(std::move(from_label))
-      .Add(std::move(scrollsrc))
-      .End()
-      .AddGroup(BOrientation::Vertical, 0)
-      .Add(std::move(to_label))
-      .Add(std::move(scrolldest))
-      .End()
-      .End()
-      .AddGrid(0.0, kUseSmallSpacing)
-      .Add(std::move(date_label), 0, 0)
-      .Add(std::move(calendar_widget), 1, 0)
-      .Add(BSpaceLayoutItem::CreateHorizontalStrut(kUseDefaultSpacing), 2, 0)
-      .Add(std::move(amount_label_item), 3, 0)
-      .Add(std::move(amount_text_item), 4, 0)
-      .Add(std::move(memo_label_item), 0, 1)
-      .Add(std::move(memo_text_item), 1, 1, 4, 1)
-      .End()
-      .AddStrut(kUseDefaultSpacing)
-      .AddGroup(BOrientation::Horizontal)
-      .AddGlue(0)
-      .Add(std::move(help_button))
-      .AddGlue(1)
-      .Add(std::move(cancel))
-      .Add(std::move(ok))
-      .AddGlue()
-      .End();
+  layout::builder::Group<>(this, layout::Orientation::vertical,
+                           layout::use_half_item_spacing)
+      .set_insets(layout::use_window_spacing)
+      .add_group(layout::Orientation::horizontal)
+      .add_group(layout::Orientation::vertical, 0)
+      .add(std::move(from_label))
+      .add(std::move(scrollsrc))
+      .end()
+      .add_group(layout::Orientation::vertical, 0)
+      .add(std::move(to_label))
+      .add(std::move(scrolldest))
+      .end()
+      .end()
+      .add_grid(0.0, layout::use_small_spacing)
+      .add(std::move(date_label), 0, 0)
+      .add(std::move(calendar_widget), 1, 0)
+      .add(layout::SpaceLayoutItem::create_horizontal_strut(
+               layout::use_default_spacing),
+           2, 0)
+      .add(std::move(amount_label_item), 3, 0)
+      .add(std::move(amount_text_item), 4, 0)
+      .add(std::move(memo_label_item), 0, 1)
+      .add(std::move(memo_text_item), 1, 1, 4, 1)
+      .end()
+      .add_strut(layout::use_default_spacing)
+      .add_group(layout::Orientation::horizontal)
+      .add_glue(0)
+      .add(std::move(help_button))
+      .add_glue(1)
+      .add(std::move(cancel))
+      .add(std::move(ok))
+      .add_glue()
+      .end();
 }
 
-void TransferWindow::set_message(BMessage msg) { message_ = std::move(msg); }
+void TransferWindow::set_message(Message msg) { message_ = std::move(msg); }
 
-void TransferWindow::MessageReceived(BMessage* msg) {
+void TransferWindow::message_received(Message* msg) {
   switch (msg->what) {
     case m_source_selected: {
-      for (int32 i = 0; i < dest_list_->CountItems(); i++) {
-        auto* item = dynamic_cast<AccountListItem*>(dest_list_->ItemAt(i));
-        if ((item != nullptr) && !item->IsEnabled()) {
-          item->SetEnabled(true);
-          dest_list_->InvalidateItem(i);
+      for (std::int32_t i = 0; i < dest_list_->count_items(); i++) {
+        auto* item = dynamic_cast<AccountListItem*>(dest_list_->item_at(i));
+        if ((item != nullptr) && !item->is_enabled()) {
+          item->set_enabled(true);
+          dest_list_->invalidate_item(i);
         }
       }
-      if (source_list_->CurrentSelection() >= 0) {
-        dest_list_->ItemAt(source_list_->CurrentSelection())->SetEnabled(false);
-        dest_list_->InvalidateItem(source_list_->CurrentSelection());
+      if (source_list_->current_selection() >= 0) {
+        dest_list_->item_at(source_list_->current_selection())
+            ->set_enabled(false);
+        dest_list_->invalidate_item(source_list_->current_selection());
       }
       handle_ok_button();
       break;
@@ -272,12 +273,12 @@ void TransferWindow::MessageReceived(BMessage* msg) {
       // This message is received from the text filter in order to
       // use the Enter key to change from one entry field to another but in the
       // reverse order from M_NEXT_FIELD
-      if (date_->TextView()->IsFocus()) {
+      if (date_->text_view()->is_focus()) {
         date_->validate(false);
-        ok_->MakeFocus(true);
-      } else if (amount_->TextView()->IsFocus()) {
+        ok_->make_focus(true);
+      } else if (amount_->text_view()->is_focus()) {
         amount_->validate(false);
-        date_->MakeFocus(true);
+        date_->make_focus(true);
       }
       handle_ok_button();
       break;
@@ -285,12 +286,12 @@ void TransferWindow::MessageReceived(BMessage* msg) {
     case m_next_field: {
       // This message is received from the text filter in order to
       // use the Enter key to change from one entry field to another
-      if (date_->TextView()->IsFocus()) {
+      if (date_->text_view()->is_focus()) {
         date_->validate(false);
-        amount_->MakeFocus(true);
-      } else if (amount_->TextView()->IsFocus()) {
+        amount_->make_focus(true);
+      } else if (amount_->text_view()->is_focus()) {
         amount_->validate(false);
-        memo_->MakeFocus(true);
+        memo_->make_focus(true);
       }
       handle_ok_button();
       break;
@@ -305,58 +306,58 @@ void TransferWindow::MessageReceived(BMessage* msg) {
       }
 
       auto* sitem = dynamic_cast<AccountListItem*>(
-          source_list_->ItemAt(source_list_->CurrentSelection()));
+          source_list_->item_at(source_list_->current_selection()));
       if (sitem == nullptr) {
         break;
       }
 
       auto* ditem = dynamic_cast<AccountListItem*>(
-          dest_list_->ItemAt(dest_list_->CurrentSelection()));
+          dest_list_->item_at(dest_list_->current_selection()));
       if (ditem == nullptr) {
         break;
       }
 
       Fixed amount;
-      current_locale().string_to_currency(std::string(amount_->Text()).c_str(),
+      current_locale().string_to_currency(std::string(amount_->text()).c_str(),
                                           amount);
       if (amount == 0) {
-        show_alert(
-            B_TRANSLATE("Not transferring any money"),
-            B_TRANSLATE("If you intend to transfer money, it will need to "
-                        "be an amount that is not zero."));
+        show_alert(LIBNGUI_TRANSLATE("Not transferring any money"),
+                   LIBNGUI_TRANSLATE(
+                       "If you intend to transfer money, it will need to "
+                       "be an amount that is not zero."));
         break;
       }
 
-      std::ignore = message_.AddPointer("from", sitem->get_account());
-      std::ignore = message_.AddPointer("to", ditem->get_account());
-      std::ignore = message_.AddString("amount", amount_->Text());
-      std::ignore = message_.AddString("memo", memo_->Text());
-      std::ignore = message_.AddString("date", date_->Text());
-      std::ignore = messenger_.SendMessage(message_);
-      message_.MakeEmpty();
+      std::ignore = message_.add_pointer("from", sitem->get_account());
+      std::ignore = message_.add_pointer("to", ditem->get_account());
+      std::ignore = message_.add_string("amount", amount_->text());
+      std::ignore = message_.add_string("memo", memo_->text());
+      std::ignore = message_.add_string("date", date_->text());
+      std::ignore = messenger_.send_message(message_);
+      message_.make_empty();
 
-      std::ignore = PostMessage(kQuitRequested);
+      std::ignore = post_message(msg_quit_requested);
       break;
     }
     default: {
-      BWindow::MessageReceived(msg);
+      Window::message_received(msg);
       break;
     }
   }
 }
 
 void TransferWindow::handle_ok_button() {
-  if (source_list_->CurrentSelection() >= 0) {
+  if (source_list_->current_selection() >= 0) {
     auto* item = dynamic_cast<AccountListItem*>(
-        dest_list_->ItemAt(dest_list_->CurrentSelection()));
-    if ((item != nullptr) && item->IsEnabled()) {
-      ok_->SetEnabled(true);
+        dest_list_->item_at(dest_list_->current_selection()));
+    if ((item != nullptr) && item->is_enabled()) {
+      ok_->set_enabled(true);
       return;
     }
   }
 
-  if (ok_->IsEnabled()) {
-    ok_->SetEnabled(false);
+  if (ok_->is_enabled()) {
+    ok_->set_enabled(false);
   }
 }
 

@@ -9,29 +9,29 @@
 
 #include <capitalbe/date_box.hpp>
 
-#include <libngui/Button.hpp>
-#include <libngui/Messenger.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/widgets/button.hpp>
 
 #include <string>
 
 namespace capitalbe_app {
 
-class CalendarButton : public ngui::BButton {
+class CalendarButton : public ngui::widgets::Button {
  public:
   CalendarButton(DateBox* box);
 
-  void AttachedToWindow() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void message_received(ngui::Message* msg) override;
   // NewGUI port: draws the button and the icon over it (Haiku: an icon bitmap)
-  void Draw(ngui::DrawContext& context) override;
+  void draw(ngui::look::DrawContext& context) override;
 
  private:
   void show_pop_up_calendar();
   void update_icon();
-  void draw_icon(ngui::DrawContext& context, ngui::gfx::Rect rect);
+  void draw_icon(ngui::look::DrawContext& context, ngui::gfx::Rect rect);
 
   DateBox* date_box_;
-  ngui::BMessenger calendar_window_;
+  ngui::Messenger calendar_window_;
   std::string day_;
 };
 

@@ -8,10 +8,10 @@
 #include <capitalbe/time_support.hpp>
 
 #include <capitalbe/cb_locale.hpp>
-#include <capitalbe/port_support.hpp>
 
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <ctime>
 #include <ranges>
 #include <string>
@@ -202,7 +202,7 @@ std::string format_date(const std::tm& time, const char* format) {
   return {buffer.data(), length};
 }
 
-std::string get_short_month_name(const uint8& number) {
+std::string get_short_month_name(const std::uint8_t& number) {
   time_t rawtime = 0;
   time(&rawtime);
   struct tm timestruct = *localtime(&rawtime);

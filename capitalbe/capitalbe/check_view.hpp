@@ -11,22 +11,23 @@
 #include <capitalbe/help.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <libngui/Button.hpp>
-#include <libngui/MessageFilter.hpp>
-#include <libngui/Messenger.hpp>
-#include <libngui/StringView.hpp>
-#include <libngui/TextControl.hpp>
-#include <libngui/View.hpp>
+#include <libngui/message_filter.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/label.hpp>
+#include <libngui/widgets/text_field.hpp>
 
 #include <ctime>
 
 namespace capitalbe_app {
 
-inline constexpr std::uint32_t m_date_changed = ngui::FourCharCode("dtch");
-inline constexpr std::uint32_t m_payee_changed = ngui::FourCharCode("pych");
-inline constexpr std::uint32_t m_amount_changed = ngui::FourCharCode("amch");
-inline constexpr std::uint32_t m_category_changed = ngui::FourCharCode("ctch");
-inline constexpr std::uint32_t m_memo_changed = ngui::FourCharCode("mmch");
+inline constexpr std::uint32_t m_date_changed = ngui::four_char_code("dtch");
+inline constexpr std::uint32_t m_payee_changed = ngui::four_char_code("pych");
+inline constexpr std::uint32_t m_amount_changed = ngui::four_char_code("amch");
+inline constexpr std::uint32_t m_category_changed =
+    ngui::four_char_code("ctch");
+inline constexpr std::uint32_t m_memo_changed = ngui::four_char_code("mmch");
 
 class CheckViewFilter;
 class CategoryBox;
@@ -35,25 +36,26 @@ class DateBox;
 class NavTextBox;
 class PayeeBox;
 
-class CheckView : public ngui::BView, public Observer {
+class CheckView : public ngui::View, public Observer {
  public:
-  CheckView(const char* name, ngui::BViewFlags flags);
+  CheckView(const char* name, ngui::ViewFlags flags);
   ~CheckView() override;
   CheckView(const CheckView&) = delete;
   CheckView(CheckView&&) = delete;
   CheckView& operator=(const CheckView&) = delete;
   CheckView& operator=(CheckView&&) = delete;
-  void AttachedToWindow() override;
-  void AllAttached() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void all_attached() override;
+  void message_received(ngui::Message* msg) override;
   void clear_all_fields();
   void set_fields(const char* date, const char* type, const char* payee,
                   const char* amount, const char* category, const char* memo);
 
-  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void handle_notify(const std::uint64_t& value,
+                     const ngui::Message* msg) override;
   void make_empty();
-  void MakeFocus(bool value = true) override;
-  void FrameResized(float width, float height) override;
+  void make_focus(bool value = true) override;
+  void frame_resized(float width, float height) override;
   void set_fields_enabled(bool enabled);
 
  private:
@@ -67,7 +69,7 @@ class CheckView : public ngui::BView, public Observer {
   CategoryBox* category_;
   NavTextBox* memo_;
 
-  ngui::BButton* enter_;
+  ngui::widgets::Button* enter_;
 };
 
 }  // namespace capitalbe_app

@@ -17,11 +17,11 @@
 #include <capitalbe/report_window.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <libngui/Catalog.hpp>
-#include <libngui/ColumnListView.hpp>
-#include <libngui/ColumnTypes.hpp>
-#include <libngui/StringItem.hpp>
-#include <libngui/TextSystem.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/widgets/column_list_view.hpp>
+#include <libngui/widgets/column_types.hpp>
+#include <libngui/widgets/string_item.hpp>
 
 #include <cinttypes>
 #include <cmath>
@@ -34,11 +34,6 @@
 #include <vector>
 
 using namespace ngui;
-
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "CashFlowReport"
 
 namespace capitalbe_app {
 
@@ -96,7 +91,7 @@ std::string column_title(const time_t& date, Subtotal subtotal_mode) {
       break;
     }
     default: {
-      columntitle = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
+      columntitle = LIBNGUI_TRANSLATE_CONTEXT("Amount", "CommonTerms");
       break;
     }
   }
@@ -107,11 +102,11 @@ std::string column_title(const time_t& date, Subtotal subtotal_mode) {
 // in the column of the subtotal period. The total adds up the absolute values
 // if asked to.
 void add_subtotal(ReportGrid& grid, CppSQLite3Query& query,
-                  int32 subtotal_index, const std::string& category,
+                  std::int32_t subtotal_index, const std::string& category,
                   bool absolute) {
   if (query.eof()) {
-    grid.set_value(static_cast<uint32>(subtotal_index),
-                   static_cast<uint32>(grid.count_items() - 1), Fixed());
+    grid.set_value(static_cast<std::uint32_t>(subtotal_index),
+                   static_cast<std::uint32_t>(grid.count_items() - 1), Fixed());
     return;
   }
 
@@ -125,8 +120,8 @@ void add_subtotal(ReportGrid& grid, CppSQLite3Query& query,
   }
   if (total > 0) {
     grid.set_row_title(grid.count_items() - 1, category.c_str());
-    grid.set_value(static_cast<uint32>(subtotal_index),
-                   static_cast<uint32>(grid.count_items() - 1), total);
+    grid.set_value(static_cast<std::uint32_t>(subtotal_index),
+                   static_cast<std::uint32_t>(grid.count_items() - 1), total);
   }
 }
 
@@ -137,12 +132,12 @@ std::string ReportWindow::cash_flow_query(const std::string& category,
                                           time_t subtotal_end,
                                           bool income) const {
   std::string command;
-  int32 accountcount = 0;
+  std::int32_t accountcount = 0;
   CppSQLite3Buffer command_buffer;
 
-  for (int32 i = 0; i < account_list_->CountItems(); i++) {
-    auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
-    if ((item == nullptr) || !item->IsSelected()) {
+  for (std::int32_t i = 0; i < account_list_->count_items(); i++) {
+    auto* item = dynamic_cast<AccountItem*>(account_list_->item_at(i));
+    if ((item == nullptr) || !item->is_selected()) {
       continue;
     }
 
@@ -175,31 +170,34 @@ std::string ReportWindow::cash_flow_query(const std::string& category,
   return command;
 }
 
-void ReportWindow::add_cash_flow_rows(ReportGrid& grid, int32 timecount) {
-  for (int32 i = 0; i < grid.count_items(); i++) {
+void ReportWindow::add_cash_flow_rows(ReportGrid& grid,
+                                      std::int32_t timecount) {
+  for (std::int32_t i = 0; i < grid.count_items(); i++) {
     // Don't output empty rows, e.g. if the previously queried category
     // wasn't of the grid's type, 'income' or 'expense'
     if (strcmp(grid.row_title(i), "<emptyrow>") == 0) {
       continue;
     }
 
-    BRow* row = add_row();
+    widgets::Row* row = add_row();
 
-    row->SetField(std::make_unique<BStringField>(grid.row_title(i)), 0);
+    row->set_field(std::make_unique<widgets::StringField>(grid.row_title(i)),
+                   0);
 
-    for (int32 columnindex = 0; columnindex < timecount; columnindex++) {
+    for (std::int32_t columnindex = 0; columnindex < timecount; columnindex++) {
       std::string temp;
       Fixed f;
 
-      grid.value_at(static_cast<uint32>(columnindex), static_cast<uint32>(i),
-                    f);
+      grid.value_at(static_cast<std::uint32_t>(columnindex),
+                    static_cast<std::uint32_t>(i), f);
       if (f == 0) {
         temp = "-";
       } else {
         current_locale().currency_to_string(f, temp);
       }
 
-      row->SetField(std::make_unique<BStringField>(temp), columnindex + 1);
+      row->set_field(std::make_unique<widgets::StringField>(temp),
+                     columnindex + 1);
     }
   }
 }
@@ -208,28 +206,29 @@ void ReportWindow::compute_cash_flow() {
   // Calculate the number of columns and the starting date for each one
   const std::vector<time_t> timelist =
       column_dates(start_date_, end_date_, subtotal_mode_);
-  const auto timecount = static_cast<int32>(timelist.size());
+  const auto timecount = static_cast<std::int32_t>(timelist.size());
 
-  ReportGrid incomegrid(static_cast<uint32>(timecount - 1), 0);
-  ReportGrid expensegrid(static_cast<uint32>(timecount - 1), 0);
+  ReportGrid incomegrid(static_cast<std::uint32_t>(timecount - 1), 0);
+  ReportGrid expensegrid(static_cast<std::uint32_t>(timecount - 1), 0);
   std::string longestname;
 
-  for (int32 i = 0; i < category_list_->CountItems(); i++) {
-    auto* catitem = dynamic_cast<BStringItem*>(category_list_->ItemAt(i));
-    if ((catitem == nullptr) || !catitem->IsSelected() ||
-        catitem->Text().empty()) {
+  for (std::int32_t i = 0; i < category_list_->count_items(); i++) {
+    auto* catitem =
+        dynamic_cast<widgets::StringItem*>(category_list_->item_at(i));
+    if ((catitem == nullptr) || !catitem->is_selected() ||
+        catitem->text().empty()) {
       continue;
     }
 
-    if (count_chars(longestname) < count_chars(catitem->Text())) {
-      longestname = catitem->Text();
+    if (count_chars(longestname) < count_chars(catitem->text())) {
+      longestname = catitem->text();
     }
 
-    const std::string escaped = catitem->Text();
+    const std::string escaped = catitem->text();
 
     CppSQLite3Query query;
 
-    const int32 count = timecount - 1;
+    const std::int32_t count = timecount - 1;
 
     // Add one row per category, prefill with "<emptyrow> so it
     // can be filtered out later
@@ -238,7 +237,8 @@ void ReportWindow::compute_cash_flow() {
     expensegrid.add_item();
     expensegrid.set_row_title(incomegrid.count_items() - 1, "<emptyrow>");
 
-    for (int32 subtotal_index = 0; subtotal_index < count; subtotal_index++) {
+    for (std::int32_t subtotal_index = 0; subtotal_index < count;
+         subtotal_index++) {
       const time_t subtotal_start =
           timelist[static_cast<size_t>(subtotal_index)];
       const time_t subtotal_end =
@@ -252,12 +252,12 @@ void ReportWindow::compute_cash_flow() {
       // query for income in this category
       query = database().db_query(command.c_str(),
                                   "ReportWindow::ComputeCashFlow:income");
-      add_subtotal(incomegrid, query, subtotal_index, catitem->Text(), false);
+      add_subtotal(incomegrid, query, subtotal_index, catitem->text(), false);
 
       // query for expenses in this category
       query = database().db_query(expcommand.c_str(),
                                   "ReportWindow::ComputeCashFlow:expense");
-      add_subtotal(expensegrid, query, subtotal_index, catitem->Text(), true);
+      add_subtotal(expensegrid, query, subtotal_index, catitem->text(), true);
 
       query.finalize();
     }
@@ -268,37 +268,39 @@ void ReportWindow::compute_cash_flow() {
 
   // Now that we have all the data, we need to set up the rows and columns for
   // the report grid
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
-                            grid_view_->StringWidth(longestname) + 20, 10, 300,
-                            TruncationMode::End),
-                        0);
+  grid_view_->add_column(
+      std::make_unique<widgets::StringColumn>(
+          LIBNGUI_TRANSLATE_CONTEXT("Category", "CommonTerms"),
+          grid_view_->string_width(longestname) + 20, 10, 300,
+          text::TruncationMode::end),
+      0);
 
-  for (int32 i = 0; i < timecount - 1; i++) {
-    grid_view_->AddColumn(
-        std::make_unique<BStringColumn>(
+  for (std::int32_t i = 0; i < timecount - 1; i++) {
+    grid_view_->add_column(
+        std::make_unique<widgets::StringColumn>(
             column_title(timelist[static_cast<size_t>(i)], subtotal_mode_),
-            grid_view_->StringWidth("$1,000,000.00"), 10, 300,
-            TruncationMode::End),
+            grid_view_->string_width("$1,000,000.00"), 10, 300,
+            text::TruncationMode::end),
         i + 1);
   }
 
   add_row();
-  BRow* titlerow = add_row();
-  titlerow->SetField(std::make_unique<BStringField>(
-                         B_TRANSLATE_CONTEXT("Income", "CommonTerms")),
-                     0);
+  widgets::Row* titlerow = add_row();
+  titlerow->set_field(std::make_unique<widgets::StringField>(
+                          LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms")),
+                      0);
   add_row();
 
-  if (!grid_view_->IsHidden()) {
+  if (!grid_view_->is_hidden()) {
     // Now that the grid is set up, start adding data to the grid
     add_cash_flow_rows(incomegrid, timecount);
 
     add_row();
     titlerow = add_row();
-    titlerow->SetField(std::make_unique<BStringField>(
-                           B_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
-                       0);
+    titlerow->set_field(
+        std::make_unique<widgets::StringField>(
+            LIBNGUI_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
+        0);
     add_row();
 
     add_cash_flow_rows(expensegrid, timecount);

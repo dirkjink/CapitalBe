@@ -27,7 +27,7 @@
 //                      -Added CppSQLiteDB3::tableExists()
 //
 // V3.2     01/07/2005  -Fixed execScalar to handle a NULL result
-//          12/07/2007  -Added int64 functions to CppSQLite3Query
+//          12/07/2007  -Added std::int64_t functions to CppSQLite3Query
 //                      -Throw exception from CppSQLite3DB::close() if error
 //                      -Trap above exception in CppSQLite3DB::~CppSQLite3DB()
 //                      -Fix to CppSQLite3DB::compile() as provided by Dave

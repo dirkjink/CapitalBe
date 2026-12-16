@@ -10,13 +10,13 @@
 
 #include <capitalbe/cpp_sqlite3.hpp>
 #include <capitalbe/database.hpp>
-#include <capitalbe/port_support.hpp>
 #include <capitalbe/scheduled_trans_data.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <libngui/Catalog.hpp>
+#include <libngui/locale/catalog.hpp>
 
 #include <cstddef>
+#include <cstdint>
 #include <ctime>
 #include <string>
 #include <vector>
@@ -26,7 +26,7 @@ namespace capitalbe_app {
 namespace {
 
 // The transaction IDs of the scheduled transactions of the open accounts.
-std::vector<uint32> scheduled_ids() {
+std::vector<std::uint32_t> scheduled_ids() {
   CppSQLite3Query query = database().db_query(
       "SELECT COUNT(*) FROM scheduledlist",
       "ScheduleListView::RefreshScheduleList: count transactions");
@@ -42,7 +42,7 @@ std::vector<uint32> scheduled_ids() {
     return {};
   }
 
-  std::vector<uint32> idlist(static_cast<size_t>(transcount));
+  std::vector<std::uint32_t> idlist(static_cast<size_t>(transcount));
 
   query = database().db_query(
       "SELECT a.transid FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
@@ -54,12 +54,12 @@ std::vector<uint32> scheduled_ids() {
     return {};
   }
 
-  uint32 count = 0;
-  idlist[count] = static_cast<uint32>(query.get_int64_field(0));
+  std::uint32_t count = 0;
+  idlist[count] = static_cast<std::uint32_t>(query.get_int64_field(0));
   query.next_row();
 
   while (!query.eof()) {
-    const auto value = static_cast<uint32>(query.get_int64_field(0));
+    const auto value = static_cast<std::uint32_t>(query.get_int64_field(0));
     if (value != idlist[count] && count + 1 < idlist.size()) {
       count++;
       idlist[count] = value;
@@ -73,14 +73,14 @@ std::vector<uint32> scheduled_ids() {
 }
 
 // Books the counterpart of a transfer in the destination account.
-void add_transfer(const ScheduledTransData& sdata, int32 dest_account) {
+void add_transfer(const ScheduledTransData& sdata, std::int32_t dest_account) {
   // If this is a transfer between accounts, duplicate the transaction
   // object and modify account ID, payee and amount
   ScheduledTransData ddata = sdata;
   ddata.set_account(
-      database().account_by_id(static_cast<uint32>(dest_account)));
+      database().account_by_id(static_cast<std::uint32_t>(dest_account)));
   std::string payee =
-      B_TRANSLATE_CONTEXT("Transfer from '%%PAYEE%%'", "MainWindow");
+      LIBNGUI_TRANSLATE_CONTEXT("Transfer from '%%PAYEE%%'", "MainWindow");
   if (const auto at = payee.find("%%PAYEE%%"); at != std::string::npos) {
     payee.replace(at, 9, sdata.get_account()->name());
   }
@@ -91,7 +91,7 @@ void add_transfer(const ScheduledTransData& sdata, int32 dest_account) {
 
 // Enters every booking of a scheduled transaction that is due before the
 // current date.
-void enter_due_transactions(uint32 id, time_t current) {
+void enter_due_transactions(std::uint32_t id, time_t current) {
   ScheduledTransData sdata;
 
   if (!database().get_scheduled_transaction(id, sdata)) {
@@ -104,10 +104,10 @@ void enter_due_transactions(uint32 id, time_t current) {
   if (!sdata.is_valid()) {
     return;
   }
-  int32 dest_account = -1;
+  std::int32_t dest_account = -1;
   dest_account = sdata.get_destination();
-  if (dest_account >= 0 &&
-      database().account_by_id(static_cast<uint32>(dest_account)) == nullptr) {
+  if (dest_account >= 0 && database().account_by_id(static_cast<std::uint32_t>(
+                               dest_account)) == nullptr) {
     return;
   }
 
@@ -143,7 +143,7 @@ void handle_scheduled_transactions() {
   // This function does one thing: enter any transactions which are
   // scheduled for entry
 
-  const std::vector<uint32> idlist = scheduled_ids();
+  const std::vector<std::uint32_t> idlist = scheduled_ids();
   if (idlist.empty()) {
     return;
   }
@@ -152,7 +152,7 @@ void handle_scheduled_transactions() {
   // transactions, we need to actually get them from the database and add them
   // to the list.
   const time_t current = get_current_date();
-  for (const uint32 id : idlist) {
+  for (const std::uint32_t id : idlist) {
     enter_due_transactions(id, current);
   }
 }

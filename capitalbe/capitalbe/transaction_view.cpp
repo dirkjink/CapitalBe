@@ -22,23 +22,24 @@
 #include <capitalbe/transaction_item.hpp>
 #include <capitalbe/transaction_layout.hpp>
 
-#include <libngui/Catalog.hpp>
-#include <libngui/InterfaceDefs.hpp>
-#include <libngui/LayoutBuilder.hpp>
-#include <libngui/ListItem.hpp>
-#include <libngui/ListView.hpp>
-#include <libngui/MenuItem.hpp>
-#include <libngui/Message.hpp>
-#include <libngui/Messenger.hpp>
-#include <libngui/PopUpMenu.hpp>
-#include <libngui/ScrollBar.hpp>
-#include <libngui/View.hpp>
-#include <libngui/Window.hpp>
-#include <libngui/gfx/Canvas.hpp>
-#include <libngui/gfx/Color.hpp>
-#include <libngui/gfx/Paint.hpp>
-#include <libngui/gfx/Point.hpp>
+#include <libngui/gfx/canvas.hpp>
+#include <libngui/gfx/color.hpp>
+#include <libngui/gfx/paint.hpp>
+#include <libngui/gfx/point.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/layout/layout_builder.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/message.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/list_item.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/menu_item.hpp>
+#include <libngui/widgets/pop_up_menu.hpp>
+#include <libngui/widgets/scroll_bar.hpp>
+#include <libngui/window.hpp>
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -55,14 +56,14 @@ namespace capitalbe_app {
 
 // NewGUI port: Haiku's B_SECONDARY_MOUSE_BUTTON, which NewGUI's public
 // headers lack (its sources use the value of the "buttons" field, 2)
-static constexpr int32 secondary_mouse_button = 2;
+static constexpr std::int32_t secondary_mouse_button = 2;
 
 namespace {
 
 // Reads the fields the splits of a transaction share from the query's
 // current row
 void read_transaction_fields(CppSQLite3Query& query, TransactionData& data,
-                             uint32 id, Account* acc) {
+                             std::uint32_t id, Account* acc) {
   data.set_id(id);
   data.set_date(query.get_int64_field(2));
   data.set_type(query.get_string_field(3));
@@ -94,85 +95,87 @@ void read_split(CppSQLite3Query& query, TransactionData& data) {
 }  // namespace
 
 TransactionView::TransactionView()
-    : BView("transactionview", BViewFlag::WillDraw | BViewFlag::FrameEvents) {
+    : View("transactionview", ViewFlag::will_draw | ViewFlag::frame_events) {
   init_transaction_item_layout(this);
 
   auto list_view = std::make_unique<TransactionList>();
   list_view_ = list_view.get();
-  list_view_->SetSelectionMessage(
-      std::make_unique<BMessage>(m_transaction_selected));
-  list_view_->SetInvocationMessage(
-      std::make_unique<BMessage>(m_transaction_invoked));
-  auto scroll_view = std::make_unique<BScrollView>(
-      "scrollregister", std::move(list_view), BViewFlags(), false, true);
+  list_view_->set_selection_message(
+      std::make_unique<Message>(m_transaction_selected));
+  list_view_->set_invocation_message(
+      std::make_unique<Message>(m_transaction_invoked));
+  auto scroll_view = std::make_unique<widgets::ScrollView>(
+      "scrollregister", std::move(list_view), ViewFlags(), false, true);
   scroll_view_ = scroll_view.get();
 
-  BLayoutBuilder::Group<>(this, BOrientation::Vertical, 0)
-      .SetInsets(0)
-      .Add(std::move(scroll_view));
+  layout::builder::Group<>(this, layout::Orientation::vertical, 0)
+      .set_insets(0)
+      .add(std::move(scroll_view));
 }
 
-TransactionView::~TransactionView() { list_view_->MakeEmpty(); }
+TransactionView::~TransactionView() { list_view_->make_empty(); }
 
-void TransactionView::AttachedToWindow() {
-  SetViewColor(Parent()->ViewColor());
-  list_view_->SetTarget(this);
+void TransactionView::attached_to_window() {
+  set_view_color(parent()->view_color());
+  list_view_->set_target(this);
   set_notify_target(this);
 
   // So the scrollbar initially starts with the proper steps
-  BScrollBar* bar = scroll_view_->ScrollBar(BOrientation::Vertical);
+  widgets::ScrollBar* bar =
+      scroll_view_->scroll_bar(layout::Orientation::vertical);
 
   float big = 0.0F;
   float small = 0.0F;
-  bar->GetSteps(&small, &big);
+  bar->get_steps(&small, &big);
   big = static_cast<float>(
-      static_cast<int32>(scroll_view_->Frame().Height() * .9));
-  bar->SetSteps(small, big);
+      static_cast<std::int32_t>(scroll_view_->frame().height() * .9));
+  bar->set_steps(small, big);
 
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     account->add_observer(this);
   }
 }
 
-void TransactionView::DetachedFromWindow() {
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+void TransactionView::detached_from_window() {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     account->remove_observer(this);
   }
 }
 
-void TransactionView::set_account(Account* acc, BMessage* msg) {
+void TransactionView::set_account(Account* acc, Message* msg) {
   // We accept NULL pointers because sometimes we're given them
 
-  // NewGUI port: BListView::MakeEmpty() destroys the items
-  list_view_->MakeEmpty();
+  // NewGUI port: ListView::make_empty() destroys the items
+  list_view_->make_empty();
 
   if (acc == nullptr) {
     return;
   }
 
-  std::vector<std::unique_ptr<BListItem>> itemlist;
+  std::vector<std::unique_ptr<widgets::ListItem>> itemlist;
   std::string command;
-  command = generate_query_command(static_cast<int32>(acc->get_id()), msg);
+  command =
+      generate_query_command(static_cast<std::int32_t>(acc->get_id()), msg);
 
   CppSQLite3Query query =
       database().db_query(command.c_str(), "TransactionView::SetAccount");
 
   const Locale locale = acc->get_locale();
 
-  uint32 currentid = 0;
+  std::uint32_t currentid = 0;
   if (!query.eof()) {
     TransactionData data;
 
-    currentid = static_cast<uint32>(query.get_int_field(1));
+    currentid = static_cast<std::uint32_t>(query.get_int_field(1));
     read_transaction_fields(query, data, currentid, acc);
     read_split(query, data);
 
     query.next_row();
 
     while (!query.eof()) {
-      const auto newid = static_cast<uint32>(query.get_int_field(1));
+      const auto newid = static_cast<std::uint32_t>(query.get_int_field(1));
 
       if (currentid != newid) {
         if (data.count_categories() == 1) {
@@ -197,18 +200,18 @@ void TransactionView::set_account(Account* acc, BMessage* msg) {
     }
 
     itemlist.push_back(std::make_unique<TransactionItem>(data));
-    list_view_->AddList(std::move(itemlist));
+    list_view_->add_list(std::move(itemlist));
   }
 
-  if (list_view_->CurrentSelection() < 0) {
-    list_view_->Select(list_view_->CountItems() - 1);
-    list_view_->ScrollToSelection();
+  if (list_view_->current_selection() < 0) {
+    list_view_->select(list_view_->count_items() - 1);
+    list_view_->scroll_to_selection();
   }
 }
 
 TransactionItem* TransactionView::add_transaction(const TransactionData& trans,
-                                                  const int32& index) {
-  int32 itemindex = 0;
+                                                  const std::int32_t& index) {
+  std::int32_t itemindex = 0;
   if (index < 0) {
     itemindex = find_index_for_date(trans.date(), trans.payee());
   } else {
@@ -217,35 +220,35 @@ TransactionItem* TransactionView::add_transaction(const TransactionData& trans,
 
   auto item = std::make_unique<TransactionItem>(trans);
   TransactionItem* transitem = item.get();
-  list_view_->AddItem(std::move(item), itemindex);
+  list_view_->add_item(std::move(item), itemindex);
   return transitem;
 }
 
-void TransactionView::delete_transaction(const int32& index) {
+void TransactionView::delete_transaction(const std::int32_t& index) {
   // This is totally bizarre. If we remove the first TransactionItem from the
   // actual list_view_, it removes *all* of the items. Does commenting out the
   // line create a memory leak? BDB doesn't report any leaks FWIW. That won't
   // work as a fix, though, because whenever a transaction is deleted anywhere
   // else, it causes a segfault. Grrr.... NewGUI port: remove_item() gives the
   // item back, dropping it destroys it
-  list_view_->RemoveItem(index);
+  list_view_->remove_item(index);
 }
 
-void TransactionView::Draw(DrawContext& context) {
+void TransactionView::draw(look::DrawContext& context) {
   // NewGUI port: Haiku's inclusive BRect(0, 0, width, 46) is the half-open
   // one with one more pixel in each direction
-  gfx::Rect frame = Bounds();
+  gfx::Rect frame = bounds();
   frame.y1 = frame.y0 + 47;
-  context.canvas.StrokeRect(
-      frame, gfx::Paint{.color = gfx::Color::FromRgba8(156, 156, 156)});
+  context.canvas.stroke_rect(
+      frame, gfx::Paint{.color = gfx::Color::from_rgba8(156, 156, 156)});
 }
 
 void TransactionView::edit_transaction() {
-  const int32 cs = list_view_->CurrentSelection();
-  list_view_->InvalidateItem(cs);
+  const std::int32_t cs = list_view_->current_selection();
+  list_view_->invalidate_item(cs);
 }
 
-void TransactionView::MessageReceived(BMessage* message) {
+void TransactionView::message_received(Message* message) {
   if (dispatch_notification(message)) {
     return;
   }
@@ -255,7 +258,7 @@ void TransactionView::MessageReceived(BMessage* message) {
       Account* acc = database().current_account();
       if (acc != nullptr) {
         auto* titem = dynamic_cast<TransactionItem*>(
-            list_view_->ItemAt(list_view_->CurrentSelection()));
+            list_view_->item_at(list_view_->current_selection()));
         if (titem != nullptr) {
           acc->set_current_transaction(titem->get_id());
         }
@@ -263,22 +266,23 @@ void TransactionView::MessageReceived(BMessage* message) {
       break;
     }
     case m_transaction_invoked: {
-      std::ignore = Window()->PostMessage(m_edit_transaction);
+      std::ignore = window()->post_message(m_edit_transaction);
       break;
     }
     case m_filter: {
       set_account(database().current_account(), message);
-      list_view_->Invalidate();
+      list_view_->invalidate();
       break;
     }
     default: {
-      BView::MessageReceived(message);
+      View::message_received(message);
       break;
     }
   }
 }
 
-void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
+void TransactionView::handle_notify(const std::uint64_t& value,
+                                    const Message* msg) {
   // NewGUI port: the notification arrives later, on this window's thread;
   // one that came while it watched it no more (during a mass edit) is
   // ignored, as Notifier::notify() did before
@@ -306,19 +310,19 @@ void TransactionView::handle_notify(const uint64& value, const BMessage* msg) {
     // this case handles updates to the default locale
     // when the default locale is updated
     if (msg != nullptr) {
-      const void* locale = msg->GetPointer("locale", nullptr);
+      const void* locale = msg->get_pointer("locale", nullptr);
       if (locale == &default_locale()) {
-        list_view_->Invalidate();
+        list_view_->invalidate();
       }
     }
   }
 }
 
-void TransactionView::handle_transaction_notify(const uint64& value,
-                                                const BMessage* msg) {
-  uint32 accountid = 0;
-  if (auto id = msg->FindInt32("accountid"); id.has_value()) {
-    accountid = static_cast<uint32>(*id);
+void TransactionView::handle_transaction_notify(const std::uint64_t& value,
+                                                const Message* msg) {
+  std::uint32_t accountid = 0;
+  if (auto id = msg->find_int32("accountid"); id.has_value()) {
+    accountid = static_cast<std::uint32_t>(*id);
   } else {
     return;
   }
@@ -327,9 +331,9 @@ void TransactionView::handle_transaction_notify(const uint64& value,
       accountid == database().current_account()->get_id()) {
     // NewGUI port: the notifications carry the transaction's ID
     // instead of a pointer to its data, which is read here
-    uint32 id = 0;
-    if (auto found = msg->FindInt32("id"); found.has_value()) {
-      id = static_cast<uint32>(*found);
+    std::uint32_t id = 0;
+    if (auto found = msg->find_int32("id"); found.has_value()) {
+      id = static_cast<std::uint32_t>(*found);
     } else {
       return;
     }
@@ -351,28 +355,29 @@ void TransactionView::handle_transaction_notify(const uint64& value,
   }
 }
 
-void TransactionView::transaction_created(uint32 id, uint32 accountid) {
+void TransactionView::transaction_created(std::uint32_t id,
+                                          std::uint32_t accountid) {
   TransactionData trans;
   if (!database().get_transaction(id, accountid, trans)) {
     return;
   }
 
   // set_account() may have read it already since it was created
-  const int32 index = find_item_for_id(id);
+  const std::int32_t index = find_item_for_id(id);
   if (index >= 0) {
-    (dynamic_cast<TransactionItem*>(list_view_->ItemAt(index)))
+    (dynamic_cast<TransactionItem*>(list_view_->item_at(index)))
         ->set_data(trans);
-    list_view_->InvalidateItem(index);
+    list_view_->invalidate_item(index);
     return;
   }
 
   TransactionItem* item = add_transaction(trans);
-  list_view_->Select(list_view_->IndexOf(item));
-  list_view_->ScrollToSelection();
+  list_view_->select(list_view_->index_of(item));
+  list_view_->scroll_to_selection();
 }
 
-void TransactionView::transaction_deleted(uint32 id) {
-  const int32 index = find_item_for_id(id);
+void TransactionView::transaction_deleted(std::uint32_t id) {
+  const std::int32_t index = find_item_for_id(id);
   if (index < 0) {
     return;
   }
@@ -380,28 +385,29 @@ void TransactionView::transaction_deleted(uint32 id) {
   delete_transaction(index);
 }
 
-void TransactionView::transaction_changed(uint32 id, uint32 accountid) {
+void TransactionView::transaction_changed(std::uint32_t id,
+                                          std::uint32_t accountid) {
   TransactionData data;
   if (database().get_transaction(id, accountid, data)) {
-    const int32 index = find_item_for_id(data.get_id());
-    auto* item = dynamic_cast<TransactionItem*>(list_view_->ItemAt(index));
+    const std::int32_t index = find_item_for_id(data.get_id());
+    auto* item = dynamic_cast<TransactionItem*>(list_view_->item_at(index));
     if (item != nullptr) {
       item->set_data(data);
-      list_view_->InvalidateItem(index);
+      list_view_->invalidate_item(index);
     }
   }
 }
 
-void TransactionView::handle_account_notify(const uint64& value,
-                                            const BMessage* msg) {
+void TransactionView::handle_account_notify(const std::uint64_t& value,
+                                            const Message* msg) {
   if ((value & watch_redraw) != 0U) {
-    list_view_->Invalidate();
+    list_view_->invalidate();
   }
 
-  if (msg == nullptr || !msg->HasPointer("item")) {
+  if (msg == nullptr || !msg->has_pointer("item")) {
     return;
   }
-  auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
+  auto* acc = account_from_pointer(msg->get_pointer("item", nullptr));
 
   if ((value & watch_select) != 0U) {
     set_account(database().current_account());
@@ -409,63 +415,64 @@ void TransactionView::handle_account_notify(const uint64& value,
     acc->add_observer(this);
   } else if ((value & (watch_change | watch_locale)) != 0U) {
     if (acc == database().current_account()) {
-      list_view_->Invalidate();
+      list_view_->invalidate();
     }
   }
 }
 
-void TransactionView::FrameResized(float /*width*/, float /*height*/) {
-  BScrollBar* bar = scroll_view_->ScrollBar(BOrientation::Vertical);
+void TransactionView::frame_resized(float /*width*/, float /*height*/) {
+  widgets::ScrollBar* bar =
+      scroll_view_->scroll_bar(layout::Orientation::vertical);
 
   float big = 0.0F;
   float small = 0.0F;
-  bar->GetSteps(&small, &big);
+  bar->get_steps(&small, &big);
   big = static_cast<float>(
-      static_cast<int32>(scroll_view_->Frame().Height() * .9));
-  bar->SetSteps(small, big);
+      static_cast<std::int32_t>(scroll_view_->frame().height() * .9));
+  bar->set_steps(small, big);
 }
 
 bool TransactionView::select_next() {
-  const int32 index = list_view_->CurrentSelection();
-  if (index < 0 || index >= list_view_->CountItems() - 1) {
+  const std::int32_t index = list_view_->current_selection();
+  if (index < 0 || index >= list_view_->count_items() - 1) {
     return false;
   }
-  list_view_->Select(index + 1);
-  list_view_->ScrollToSelection();
+  list_view_->select(index + 1);
+  list_view_->scroll_to_selection();
   return true;
 }
 
 bool TransactionView::select_previous() {
-  const int32 index = list_view_->CurrentSelection();
+  const std::int32_t index = list_view_->current_selection();
   if (index <= 0) {
     return false;
   }
-  list_view_->Select(index - 1);
-  list_view_->ScrollToSelection();
+  list_view_->select(index - 1);
+  list_view_->scroll_to_selection();
   return true;
 }
 
 bool TransactionView::select_first() {
-  if (list_view_->CountItems() <= 0) {
+  if (list_view_->count_items() <= 0) {
     return false;
   }
-  list_view_->Select(0);
-  list_view_->ScrollToSelection();
+  list_view_->select(0);
+  list_view_->scroll_to_selection();
   return true;
 }
 
 bool TransactionView::select_last() {
-  if (list_view_->CountItems() <= 0) {
+  if (list_view_->count_items() <= 0) {
     return false;
   }
-  list_view_->Select(list_view_->CountItems() - 1);
-  list_view_->ScrollToSelection();
+  list_view_->select(list_view_->count_items() - 1);
+  list_view_->scroll_to_selection();
   return true;
 }
 
-int32 TransactionView::find_item_for_id(const uint32& id) {
-  for (int32 i = 0; i < list_view_->CountItems(); i++) {
-    auto* item = dynamic_cast<TransactionItem*>(list_view_->ItemAt(i));
+std::int32_t TransactionView::find_item_for_id(const std::uint32_t& id) {
+  for (std::int32_t i = 0; i < list_view_->count_items(); i++) {
+    auto* item = dynamic_cast<TransactionItem*>(list_view_->item_at(i));
     if (item->get_id() == id) {
       return i;
     }
@@ -473,19 +480,19 @@ int32 TransactionView::find_item_for_id(const uint32& id) {
   return -1;
 }
 
-int32 TransactionView::find_index_for_date(const time_t& time,
-                                           const char* payee) {
+std::int32_t TransactionView::find_index_for_date(const time_t& time,
+                                                  const char* payee) {
   // We need to find the appropriate index based on the date of
   // the transaction and insert it there
-  const int32 count = list_view_->CountItems();
+  const std::int32_t count = list_view_->count_items();
 
   if (count < 0) {
     return 0;
   }
 
-  int32 i = 0;
+  std::int32_t i = 0;
   while (i < count) {
-    auto* item = dynamic_cast<TransactionItem*>(list_view_->ItemAt(i));
+    auto* item = dynamic_cast<TransactionItem*>(list_view_->item_at(i));
 
     if (time < item->get_date() ||
         (time == item->get_date() && strcmp(payee, item->get_payee()) <= 0)) {
@@ -494,86 +501,86 @@ int32 TransactionView::find_index_for_date(const time_t& time,
 
     i++;
   }
-  return list_view_->CountItems();
+  return list_view_->count_items();
 }
 
 TransactionList::TransactionList()
-    : BListView("TransactionList", BListViewType::SingleSelection,
-                BViewFlag::WillDraw | BViewFlag::Navigable |
-                    BViewFlag::FullUpdateOnResize) {}
+    : widgets::ListView("TransactionList",
+                        widgets::ListViewType::single_selection,
+                        ViewFlag::will_draw | ViewFlag::navigable |
+                            ViewFlag::full_update_on_resize) {}
 
-void TransactionList::MessageReceived(BMessage* message) {
+void TransactionList::message_received(Message* message) {
   switch (message->what) {
     case m_context_close: {
       showing_pop_up_menu_ = false;
       break;
     }
     default: {
-      BListView::MessageReceived(message);
+      widgets::ListView::message_received(message);
       break;
     }
   }
 }
 
-void TransactionList::MouseDown(gfx::Point position) {
-  uint32 buttons = 0;
-  if (Window() != nullptr && Window()->CurrentMessage() != nullptr) {
-    buttons =
-        static_cast<uint32>(Window()->CurrentMessage()->GetInt32("buttons", 0));
+void TransactionList::mouse_down(gfx::Point position) {
+  std::uint32_t buttons = 0;
+  if (window() != nullptr && window()->current_message() != nullptr) {
+    buttons = static_cast<std::uint32_t>(
+        window()->current_message()->get_int32("buttons", 0));
   }
 
   if ((buttons & secondary_mouse_button) != 0) {
-    Select(IndexOf(position));
+    select(index_of(position));
     show_pop_up_menu(position);
     return;
   }
 
-  BListView::MouseDown(position);
+  widgets::ListView::mouse_down(position);
 }
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "MainWindow"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "MainWindow";
 
 void TransactionList::show_pop_up_menu(gfx::Point position) {
-  if (showing_pop_up_menu_ || IsEmpty()) {
+  if (showing_pop_up_menu_ || is_empty()) {
     return;
   }
 
   auto menu =
-      std::make_unique<TransactionContext>("PopUpMenu", BMessenger(this));
+      std::make_unique<TransactionContext>("PopUpMenu", Messenger(this));
 
-  menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Edit…"), std::make_unique<BMessage>(m_edit_transaction),
+  menu->add_item(std::make_unique<widgets::MenuItem>(
+      LIBNGUI_TRANSLATE("Edit…"), std::make_unique<Message>(m_edit_transaction),
       'E'));
-  menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Use as filter"),
-      std::make_unique<BMessage>(m_use_for_filter), 'U'));
-  menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Use as new transaction"),
-      std::make_unique<BMessage>(m_use_transaction), 'N'));
-  menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Schedule this transaction…"),
-      std::make_unique<BMessage>(m_schedule_transaction)));
-  menu->AddSeparatorItem();
-  menu->AddItem(std::make_unique<BMenuItem>(
-      B_TRANSLATE("Delete"), std::make_unique<BMessage>(m_delete_transaction)));
+  menu->add_item(std::make_unique<widgets::MenuItem>(
+      LIBNGUI_TRANSLATE("Use as filter"),
+      std::make_unique<Message>(m_use_for_filter), 'U'));
+  menu->add_item(std::make_unique<widgets::MenuItem>(
+      LIBNGUI_TRANSLATE("Use as new transaction"),
+      std::make_unique<Message>(m_use_transaction), 'N'));
+  menu->add_item(std::make_unique<widgets::MenuItem>(
+      LIBNGUI_TRANSLATE("Schedule this transaction…"),
+      std::make_unique<Message>(m_schedule_transaction)));
+  menu->add_separator_item();
+  menu->add_item(std::make_unique<widgets::MenuItem>(
+      LIBNGUI_TRANSLATE("Delete"),
+      std::make_unique<Message>(m_delete_transaction)));
 
-  menu->SetTargetForItems(Window());
-  // NewGUI port: Go() is asynchronous; the menu sends M_CONTEXT_CLOSE when
+  menu->set_target_for_items(window());
+  // NewGUI port: go() is asynchronous; the menu sends M_CONTEXT_CLOSE when
   // it is destroyed after it closed (Haiku: SetAsyncAutoDestruct())
-  if (BPopUpMenu::Go(std::move(menu), ConvertToScreen(position),
-                     {.autoInvoke = true})) {
+  if (widgets::PopUpMenu::go(std::move(menu), convert_to_screen(position),
+                             {.auto_invoke = true})) {
     showing_pop_up_menu_ = true;
   }
 }
 
-TransactionContext::TransactionContext(const char* name, BMessenger target)
-    : BPopUpMenu(name, false, false), target_(std::move(target)) {}
+TransactionContext::TransactionContext(const char* name, Messenger target)
+    : widgets::PopUpMenu(name, false, false), target_(std::move(target)) {}
 
 TransactionContext::~TransactionContext() {
-  std::ignore = target_.SendMessage(m_context_close);
+  std::ignore = target_.send_message(m_context_close);
 }
 
 void TransactionView::calculate_period(FilterPeriodField period, time_t& start,
@@ -665,8 +672,8 @@ void TransactionView::calculate_period(FilterPeriodField period, time_t& start,
   end = mktime(&tm_end);
 }
 
-std::string TransactionView::generate_query_command(int32 account_id,
-                                                    BMessage* message) {
+std::string TransactionView::generate_query_command(std::int32_t account_id,
+                                                    Message* message) {
   std::string command;
   if (message == nullptr) {  // return default query
     command += "SELECT * FROM account_" + std::to_string(account_id) +
@@ -684,7 +691,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
 
   command += "SELECT * FROM account_" + std::to_string(account_id);
 
-  payee = message->GetString("payee", "");
+  payee = message->get_string("payee", "");
   if (!payee.empty()) {
     payee = "%" + payee + "%";
     sql_buf.format("%Q", payee.c_str());  // Make sure the string is escaped
@@ -693,7 +700,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     has_conditions = true;
   }
 
-  category = message->GetString("category", "");
+  category = message->get_string("category", "");
   if (!category.empty()) {
     command += (!has_conditions ? " WHERE " : " AND ");
     category = "%" + category + "%";
@@ -704,7 +711,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
     has_conditions = true;
   }
 
-  memo = message->GetString("memo", "");
+  memo = message->get_string("memo", "");
   if (!memo.empty()) {
     command += (!has_conditions ? " WHERE " : " AND ");
     memo = "%" + memo + "%";
@@ -714,13 +721,13 @@ std::string TransactionView::generate_query_command(int32 account_id,
     has_conditions = true;
   }
 
-  amount = message->GetString("amount", "");
+  amount = message->get_string("amount", "");
   if (!amount.empty()) {
     Fixed converted_amount;  // To match how numbers are stored in DB
     current_locale().string_to_currency(amount.c_str(), converted_amount);
     command += (!has_conditions ? " WHERE " : " AND ");
     std::string comp_symbol = "<=";
-    const int32 moreless = message->GetInt32("moreless", 0);
+    const std::int32_t moreless = message->get_int32("moreless", 0);
     if (moreless != 0) {
       comp_symbol = moreless == 1 ? "=" : ">=";
     }
@@ -731,7 +738,7 @@ std::string TransactionView::generate_query_command(int32 account_id,
   }
 
   const auto period =
-      static_cast<FilterPeriodField>(message->GetInt32("period", 0));
+      static_cast<FilterPeriodField>(message->get_int32("period", 0));
   if (period != FilterPeriodField::all_transactions) {
     time_t period_start = 0;
     time_t period_end = 0;

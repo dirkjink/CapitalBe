@@ -9,42 +9,44 @@
 
 #include <capitalbe/port_support.hpp>
 
-#include <libngui/Bitmap.hpp>
-#include <libngui/Button.hpp>
-#include <libngui/View.hpp>
+#include <libngui/gfx/bitmap.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
 
 #include <memory>
 
 namespace capitalbe_app {
 
-class StickyDrawButton : public ngui::BButton {
+class StickyDrawButton : public ngui::widgets::Button {
  public:
   StickyDrawButton(ngui::gfx::Rect frame, const char* name,
-                   std::unique_ptr<ngui::BBitmap> up,
-                   std::unique_ptr<ngui::BBitmap> down,
-                   std::unique_ptr<ngui::BMessage> msg,
-                   const ngui::BResizingMode& resize,
-                   const ngui::BViewFlags& flags);
+                   std::unique_ptr<ngui::gfx::Bitmap> up,
+                   std::unique_ptr<ngui::gfx::Bitmap> down,
+                   std::unique_ptr<ngui::Message> msg,
+                   const ngui::ResizingMode& resize,
+                   const ngui::ViewFlags& flags);
 
-  void Draw(ngui::DrawContext& context) override;
+  void draw(ngui::look::DrawContext& context) override;
 
-  void set_bitmaps(std::unique_ptr<ngui::BBitmap> up,
-                   std::unique_ptr<ngui::BBitmap> down);
-  void ResizeToPreferred() override;
-  void set_disabled(std::unique_ptr<ngui::BBitmap> disabledup,
-                    std::unique_ptr<ngui::BBitmap> disableddown);
-  void MouseUp(ngui::gfx::Point pt) override;
+  void set_bitmaps(std::unique_ptr<ngui::gfx::Bitmap> up,
+                   std::unique_ptr<ngui::gfx::Bitmap> down);
+  void resize_to_preferred() override;
+  void set_disabled(std::unique_ptr<ngui::gfx::Bitmap> disabledup,
+                    std::unique_ptr<ngui::gfx::Bitmap> disableddown);
+  void mouse_up(ngui::gfx::Point pt) override;
 
   //  void    MessageReceived(BMessage *msg);
 
-  [[nodiscard]] int32 get_state() const { return (button_state_ != 0) ? 1 : 0; }
-  void set_state(int32 value);
+  [[nodiscard]] std::int32_t get_state() const {
+    return (button_state_ != 0) ? 1 : 0;
+  }
+  void set_state(std::int32_t value);
 
  private:
-  std::unique_ptr<ngui::BBitmap> up_, down_, disabled_up_, disabled_down_;
+  std::unique_ptr<ngui::gfx::Bitmap> up_, down_, disabled_up_, disabled_down_;
 
   // true if in state two
-  int32 button_state_;
+  std::int32_t button_state_;
 };
 
 }  // namespace capitalbe_app

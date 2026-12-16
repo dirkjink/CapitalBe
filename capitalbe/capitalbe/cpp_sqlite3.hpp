@@ -28,8 +28,8 @@
 //
 // V3.2     01/07/2005  -Fixed execScalar to handle a NULL result
 //          12/07/2007  -Added CppSQLiteDB::IsAutoCommitOn()
-//                      -Added int64 functions to CppSQLite3Query -Added Name
-//                      based parameter binding to CppSQLite3Statement.
+//                      -Added std::int64_t functions to CppSQLite3Query -Added
+//                      Name based parameter binding to CppSQLite3Statement.
 ////////////////////////////////////////////////////////////////////////////////
 #pragma once
 

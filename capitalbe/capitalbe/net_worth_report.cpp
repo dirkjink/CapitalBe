@@ -16,11 +16,12 @@
 #include <capitalbe/report_window.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <libngui/Catalog.hpp>
-#include <libngui/ColumnListView.hpp>
-#include <libngui/ColumnTypes.hpp>
-#include <libngui/TextSystem.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/widgets/column_list_view.hpp>
+#include <libngui/widgets/column_types.hpp>
 
+#include <cstdint>
 #include <ctime>
 #include <memory>
 #include <string>
@@ -28,10 +29,8 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "NetWorthReport"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "NetWorthReport";
 
 namespace capitalbe_app {
 
@@ -65,13 +64,14 @@ void ReportWindow::compute_net_worth() {
     }
   }
   timelist.push_back(end_date_);
-  const auto timecount = static_cast<int32>(timelist.size());
+  const auto timecount = static_cast<std::int32_t>(timelist.size());
 
-  ReportGrid accountgrid(1, static_cast<uint32>(timecount));
-  std::string longestname(B_TRANSLATE("Total worth"));
+  ReportGrid accountgrid(1, static_cast<std::uint32_t>(timecount));
+  std::string longestname(LIBNGUI_TRANSLATE("Total worth"));
   int longestnamelength = count_chars(longestname);
 
-  for (int32 subtotal_index = 0; subtotal_index < timecount; subtotal_index++) {
+  for (std::int32_t subtotal_index = 0; subtotal_index < timecount;
+       subtotal_index++) {
     const time_t subtotal_start = timelist[static_cast<size_t>(subtotal_index)];
 
     std::string datestring;
@@ -88,8 +88,8 @@ void ReportWindow::compute_net_worth() {
 
     Fixed accounttotal;
 
-    for (int32 i = 0; i < account_list_->CountItems(); i++) {
-      auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
+    for (std::int32_t i = 0; i < account_list_->count_items(); i++) {
+      auto* item = dynamic_cast<AccountItem*>(account_list_->item_at(i));
       if (item == nullptr) {
         continue;
       }
@@ -97,43 +97,47 @@ void ReportWindow::compute_net_worth() {
       accounttotal += item->account->balance_at(subtotal_start);
     }  // end for each account
 
-    accountgrid.set_value(0, static_cast<uint32>(subtotal_index), accounttotal);
+    accountgrid.set_value(0, static_cast<std::uint32_t>(subtotal_index),
+                          accounttotal);
   }
 
   // Now that we have all the data, we need to set up the rows and columns for
   // the report grid
 
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Date", "CommonTerms"),
-                            grid_view_->StringWidth(longestname) + 20, 10, 300,
-                            TruncationMode::End),
-                        0);
-  grid_view_->AddColumn(
-      std::make_unique<BStringColumn>(
-          B_TRANSLATE("Total"), grid_view_->StringWidth("$100,000,000.00"), 10,
-          300, TruncationMode::End),
-      1);
+  grid_view_->add_column(std::make_unique<widgets::StringColumn>(
+                             LIBNGUI_TRANSLATE_CONTEXT("Date", "CommonTerms"),
+                             grid_view_->string_width(longestname) + 20, 10,
+                             300, text::TruncationMode::end),
+                         0);
+  grid_view_->add_column(std::make_unique<widgets::StringColumn>(
+                             LIBNGUI_TRANSLATE("Total"),
+                             grid_view_->string_width("$100,000,000.00"), 10,
+                             300, text::TruncationMode::end),
+                         1);
 
   add_row();
-  BRow* titlerow = add_row();
-  titlerow->SetField(std::make_unique<BStringField>(B_TRANSLATE("Total worth")),
-                     0);
+  widgets::Row* titlerow = add_row();
+  titlerow->set_field(
+      std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Total worth")),
+      0);
   add_row();
 
   // Now that the grid is set up, start adding data to the grid
-  for (int32 rowindex = 0; rowindex < accountgrid.count_items(); rowindex++) {
-    BRow* row = add_row();
+  for (std::int32_t rowindex = 0; rowindex < accountgrid.count_items();
+       rowindex++) {
+    widgets::Row* row = add_row();
 
-    row->SetField(
-        std::make_unique<BStringField>(accountgrid.row_title(rowindex)), 0);
+    row->set_field(
+        std::make_unique<widgets::StringField>(accountgrid.row_title(rowindex)),
+        0);
 
     std::string temp;
     Fixed f;
 
-    accountgrid.value_at(0, static_cast<uint32>(rowindex), f);
+    accountgrid.value_at(0, static_cast<std::uint32_t>(rowindex), f);
     current_locale().currency_to_string(f, temp);
 
-    row->SetField(std::make_unique<BStringField>(temp), 1);
+    row->set_field(std::make_unique<widgets::StringField>(temp), 1);
   }
 }
 

@@ -21,8 +21,9 @@ endif()
 include(GNUInstallDirs)
 
 # NewGUI comes from the workspace, which adds the submodule external/NewGUI
-# (docs/THIRD_PARTY.md). At the pinned commit NewGUI has no install rules,
-# so this package does not build on its own against an installation.
+# (docs/THIRD_PARTY.md). An installed NewGUI has no Haiku icons, which the
+# program ships from NewGUI's sources (below), so this package does not
+# build on its own against an installation.
 if(NOT TARGET ngui::ngui)
   message(FATAL_ERROR "capitalbe needs NewGUI's targets (ngui::ngui); configure the "
                       "workspace in the repository root, e.g. cmake --preset dev")
@@ -182,7 +183,7 @@ endif()
 
 # Beside the executable, where main() and Help look: the translations
 # (data/locale/, compiled by tools/catkeys2po.py), the HTML documentation and
-# Haiku's icons as SVG from NewGUI (for BIconUtils::GetSystemIcon()).
+# Haiku's icons as SVG from NewGUI (for IconUtils::get_system_icon()).
 add_custom_command(TARGET capitalbe POST_BUILD
   COMMAND "${CMAKE_COMMAND}" -E copy_directory
     "${PROJECT_SOURCE_DIR}/data/locale" "$<TARGET_FILE_DIR:capitalbe>/locale"

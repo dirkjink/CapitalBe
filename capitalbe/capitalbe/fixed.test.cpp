@@ -3,7 +3,6 @@
  * Distributed under the terms of the MIT license.
  */
 #include <capitalbe/fixed.hpp>
-#include <capitalbe/port_support.hpp>
 
 #include <gtest/gtest.h>
 
@@ -42,11 +41,11 @@ TEST(FixedTest, AddsAndSubtracts) {
   EXPECT_TRUE(Fixed(-1).is_negative());
 }
 
-// Amounts beyond Haiku's int32 cents are exact, and every operation stops at
-// the limits.
+// Amounts beyond Haiku's std::int32_t cents are exact, and every operation
+// stops at the limits.
 TEST(FixedTest, KeepsLargeAmountsAndSaturates) {
   // What is tested: Fixed with 20 million and its double, the sum of two
-  //   balances beyond the former int32 limit, and values at and beyond
+  //   balances beyond the former std::int32_t limit, and values at and beyond
   //   Fixed::max_cents from set_premultiplied(), add_premultiplied(), the
   //   double constructor (1e300, NaN), += of a Fixed, a division by zero and
   //   subtract_premultiplied().
@@ -54,10 +53,11 @@ TEST(FixedTest, KeepsLargeAmountsAndSaturates) {
   //   INT64_MAX and 1e300 become max_cents, its negatives -max_cents; adding to
   //   max_cents stays there; NaN is 0; a division by zero gives max_cents for a
   //   positive value; subtract_premultiplied(5) takes 5 cents off.
-  // Why it matters: Fixed is CapitalBe's money type; with int32 cents, sums
+  // Why it matters: Fixed is CapitalBe's money type; with std::int32_t cents,
+  // sums
   //   beyond 21,474,836.47 overflowed (undefined behavior, wrong balances), and
   //   amounts from ledgers and imports reached it unchecked.
-  const Fixed big(static_cast<int64>(20000000));
+  const Fixed big(static_cast<std::int64_t>(20000000));
   EXPECT_EQ((big + big).as_fixed(), 4000000000LL);
   Fixed sum = big;
   sum += big;
@@ -75,11 +75,11 @@ TEST(FixedTest, KeepsLargeAmountsAndSaturates) {
   EXPECT_EQ(Fixed(-1e300).as_fixed(), -Fixed::max_cents);
   EXPECT_EQ(Fixed(std::nan("")).as_fixed(), 0);
 
-  Fixed divided(static_cast<int64>(5));
+  Fixed divided(static_cast<std::int64_t>(5));
   divided /= 0.0;
   EXPECT_EQ(divided.as_fixed(), Fixed::max_cents);
 
-  Fixed less(static_cast<int64>(100), true);
+  Fixed less(static_cast<std::int64_t>(100), true);
   less.subtract_premultiplied(5);
   EXPECT_EQ(less.as_fixed(), 95);
 }

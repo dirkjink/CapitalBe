@@ -5,7 +5,7 @@
 catalogs for NewGUI: locales/po/<lang>.po (to edit), locales/po/capitalbe.pot
 (the template, from en.catkeys) and the compiled
 locale/<lang>/LC_MESSAGES/capitalbe.mo that the application loads
-(BLocaleRoster::LoadCatalog("capitalbe")).
+(LocaleRoster::load_catalog("capitalbe")).
 
     python3 tools/catkeys2po.py            # catkeys -> po -> mo
     python3 tools/catkeys2po.py --mo-only  # po -> mo, after editing a .po

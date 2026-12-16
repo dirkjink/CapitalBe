@@ -17,15 +17,15 @@
 #include <capitalbe/msg_defs.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <libngui/Alert.hpp>
-#include <libngui/Catalog.hpp>
-#include <libngui/InterfaceDefs.hpp>
-#include <libngui/Invoker.hpp>
-#include <libngui/Message.hpp>
-#include <libngui/MessageFilter.hpp>
-#include <libngui/Messenger.hpp>
-#include <libngui/TextView.hpp>
-#include <libngui/View.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/invoker.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/message.hpp>
+#include <libngui/message_filter.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/alert.hpp>
+#include <libngui/widgets/text_view.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -35,55 +35,53 @@
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "CategoryWindow"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "CategoryWindow";
 
 namespace capitalbe_app {
 
 // NewGUI port: the answer of the alert of ask_for_type()
-constexpr std::uint32_t m_category_type_chosen = ngui::FourCharCode("catc");
+constexpr std::uint32_t m_category_type_chosen = ngui::four_char_code("catc");
 
 CategoryBoxFilter::CategoryBoxFilter(CategoryBox* box)
     : AutoTextControlFilter(box) {}
 
-BFilterResult CategoryBoxFilter::key_filter(const int32& key,
-                                            const int32& mod) {
+FilterResult CategoryBoxFilter::key_filter(const std::int32_t& key,
+                                           const std::int32_t& mod) {
   // Here is where all the *real* work for a date box is done.
-  if (key == keys::kTab) {
-    if (has_modifier(mod, BModifier::Shift)) {
-      send_message(BMessage(m_previous_field));
+  if (key == keys::tab) {
+    if (has_modifier(mod, Modifier::shift)) {
+      send_message(Message(m_previous_field));
     } else {
-      send_message(BMessage(m_next_field));
+      send_message(Message(m_next_field));
     }
-    return BFilterResult::Skip;
+    return FilterResult::skip;
   }
 
   //  if(key == B_ESCAPE && !IsEscapeCancel())
   //      return B_SKIP_MESSAGE;
 
-  if (key < 32 || (has_modifier(mod, BModifier::Command) &&
-                   !has_modifier(mod, BModifier::Shift) &&
-                   !has_modifier(mod, BModifier::Option) &&
-                   !has_modifier(mod, BModifier::Control))) {
-    return BFilterResult::Dispatch;
+  if (key < 32 || (has_modifier(mod, Modifier::command) &&
+                   !has_modifier(mod, Modifier::shift) &&
+                   !has_modifier(mod, Modifier::option) &&
+                   !has_modifier(mod, Modifier::control))) {
+    return FilterResult::dispatch;
   }
 
   Account* acc = database().current_account();
   if (acc == nullptr) {
-    return BFilterResult::Dispatch;
+    return FilterResult::dispatch;
   }
 
-  int32 start = 0;
-  int32 end = 0;
-  text_control()->TextView()->GetSelection(&start, &end);
-  if (end == text_control()->TextLength()) {
-    text_control()->TextView()->Delete(start, end);
-    std::string string(get_current_message()->GetString("bytes", ""));
-    const auto char_length = static_cast<int32>(string.size());
+  std::int32_t start = 0;
+  std::int32_t end = 0;
+  text_control()->text_view()->get_selection(&start, &end);
+  if (end == text_control()->text_length()) {
+    text_control()->text_view()->erase(start, end);
+    std::string string(get_current_message()->get_string("bytes", ""));
+    const auto char_length = static_cast<std::int32_t>(string.size());
 
-    string.insert(0, text_control()->Text());
+    string.insert(0, text_control()->text());
 
     std::string autocomplete = Account::autocomplete_category(string.c_str());
     if (count_chars(autocomplete) == 0 ||
@@ -91,25 +89,25 @@ BFilterResult CategoryBoxFilter::key_filter(const int32& key,
       autocomplete = string;
     }
 
-    BMessage automsg(m_category_autocomplete);
+    Message automsg(m_category_autocomplete);
     std::ignore =
-        automsg.AddInt32("start", text_control()->TextLength() + char_length);
-    std::ignore = automsg.AddString("string", autocomplete);
+        automsg.add_int32("start", text_control()->text_length() + char_length);
+    std::ignore = automsg.add_string("string", autocomplete);
     send_message(automsg);
   }
 
-  return BFilterResult::Dispatch;
+  return FilterResult::dispatch;
 }
 
 CategoryBox::CategoryBox(const char* name, const char* label, const char* text,
-                         std::unique_ptr<BMessage> msg, BViewFlags flags)
+                         std::unique_ptr<Message> msg, ViewFlags flags)
     : AutoTextControl(name, label, text, std::move(msg), flags) {
   set_filter(std::make_unique<CategoryBoxFilter>(this));
   set_character_limit(32);
 }
 
-bool CategoryBox::validate(std::unique_ptr<BMessage> retry) {
-  const std::string category(Text());
+bool CategoryBox::validate(std::unique_ptr<Message> retry) {
+  const std::string category(text());
 
   // NewGUI port: the user chose the type of this text in the alert
   if (!answered_category_.empty() && category == answered_category_) {
@@ -122,63 +120,63 @@ bool CategoryBox::validate(std::unique_ptr<BMessage> retry) {
 
   if (category.empty()) {
     ask_for_type(
-        B_TRANSLATE("Category is missing"),
-        B_TRANSLATE(
+        LIBNGUI_TRANSLATE("Category is missing"),
+        LIBNGUI_TRANSLATE(
             "Do you really want to add this transaction without a category?\n\n"
             "Even then, you need to select a transaction type, 'income' or "
             "'expenses'.\n"),
         true);
-    // the answer arrives in MessageReceived()
+    // the answer arrives in message_received()
     return false;
   }
 
   if (is_internal_category(category.c_str())) {
-    show_alert(
-        B_TRANSLATE("Can't use this category name"),
-        B_TRANSLATE("CapitalBe uses 'Income', 'Expenses', 'Opening balance', "
-                    "'Split', 'Transfer', "
-                    "and 'Uncategorized' for managing accounts, so you can't "
-                    "use them as category "
-                    "names.\n\n"
-                    "Please choose a different name for your new category."));
+    show_alert(LIBNGUI_TRANSLATE("Can't use this category name"),
+               LIBNGUI_TRANSLATE(
+                   "CapitalBe uses 'Income', 'Expenses', 'Opening balance', "
+                   "'Split', 'Transfer', "
+                   "and 'Uncategorized' for managing accounts, so you can't "
+                   "use them as category "
+                   "names.\n\n"
+                   "Please choose a different name for your new category."));
     return false;
   }
 
-  SetText(category);
+  set_text(category);
   const bool success = set_type_from_category(category);
 
   return success;
 }
 
-void CategoryBox::SetText(std::string_view text) {
+void CategoryBox::set_text(std::string_view text) {
   answered_category_.clear();
-  AutoTextControl::SetText(text);
+  AutoTextControl::set_text(text);
 }
 
-void CategoryBox::MessageReceived(BMessage* message) {
+void CategoryBox::message_received(Message* message) {
   if (message->what != m_category_type_chosen) {
-    AutoTextControl::MessageReceived(message);
+    AutoTextControl::message_received(message);
     return;
   }
 
   // the answer to ask_for_type(): Income, Expenses or Cancel
   asking_ = false;
-  const int32 value = message->GetInt32("which", 2);
-  const std::unique_ptr<BMessage> retry = std::move(retry_message_);
+  const std::int32_t value = message->get_int32("which", 2);
+  const std::unique_ptr<Message> retry = std::move(retry_message_);
   if (value != 0 && value != 1) {
     return;
   }
 
-  if (message->GetBool("uncategorized", false)) {
-    SetText(B_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
+  if (message->get_bool("uncategorized", false)) {
+    set_text(LIBNGUI_TRANSLATE_CONTEXT("Uncategorized", "CommonTerms"));
   }
   type_ = value == 0 ? "DEP" : "ATM";
-  answered_category_ = std::string(Text());
+  answered_category_ = std::string(text());
 
-  BMessenger* messenger =
+  Messenger* messenger =
       get_filter() != nullptr ? get_filter()->get_messenger() : nullptr;
   if (retry != nullptr && messenger != nullptr) {
-    std::ignore = messenger->SendMessage(*retry);
+    std::ignore = messenger->send_message(*retry);
   }
 }
 
@@ -203,10 +201,10 @@ bool CategoryBox::set_type_from_category(const std::string& category) {
 
   bool success = true;
   if (!category_exists &&
-      i_compare(
-          category,
-          B_TRANSLATE_ALL("Split", "CommonTerms",
-                          "The noun 'split', as in 'a split-category'")) != 0) {
+      i_compare(category, LIBNGUI_TRANSLATE_ALL(
+                              "Split", "CommonTerms",
+                              "The noun 'split', as in 'a split-category'")) !=
+          0) {
     success = add_new_category(category);
   }
 
@@ -214,27 +212,29 @@ bool CategoryBox::set_type_from_category(const std::string& category) {
 }
 
 bool CategoryBox::add_new_category(const std::string& category) {
-  std::string text(B_TRANSLATE(
+  std::string text(LIBNGUI_TRANSLATE(
       "You created the new category '%categoryname%'.\n\n"
       "Please select a transaction type for it, 'income' or 'expenses'."));
   replace_all(text, "%categoryname%", category);
 
-  ask_for_type(B_TRANSLATE("New category"), text, false);
-  // the answer arrives in MessageReceived()
+  ask_for_type(LIBNGUI_TRANSLATE("New category"), text, false);
+  // the answer arrives in message_received()
   return false;
 }
 
 void CategoryBox::ask_for_type(const char* title, const std::string& text,
                                bool uncategorized) {
-  auto alert = std::make_unique<BAlert>(
-      title, text, B_TRANSLATE_CONTEXT("Income", "CommonTerms"),
-      B_TRANSLATE_CONTEXT("Expenses", "CommonTerms"), B_TRANSLATE("Cancel"),
-      BButtonWidth::AsUsual, BAlertType::Warning);
+  auto alert = std::make_unique<widgets::Alert>(
+      title, text, LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms"),
+      LIBNGUI_TRANSLATE_CONTEXT("Expenses", "CommonTerms"),
+      LIBNGUI_TRANSLATE("Cancel"), ButtonWidth::as_usual,
+      widgets::AlertType::warning);
 
-  auto answer = std::make_unique<BMessage>(m_category_type_chosen);
-  std::ignore = answer->AddBool("uncategorized", uncategorized);
-  if (BAlert::Go(std::move(alert), std::make_unique<BInvoker>(std::move(answer),
-                                                              BMessenger(this)))
+  auto answer = std::make_unique<Message>(m_category_type_chosen);
+  std::ignore = answer->add_bool("uncategorized", uncategorized);
+  if (widgets::Alert::go(
+          std::move(alert),
+          std::make_unique<Invoker>(std::move(answer), Messenger(this)))
           .has_value()) {
     asking_ = true;
   } else {

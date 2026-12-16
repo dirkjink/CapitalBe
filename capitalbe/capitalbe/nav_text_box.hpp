@@ -17,15 +17,16 @@ class NavTextBox;
 class NavTextBoxFilter : public AutoTextControlFilter {
  public:
   NavTextBoxFilter(NavTextBox* box);
-  ngui::BFilterResult key_filter(const int32& key, const int32& mod) override;
+  ngui::FilterResult key_filter(const std::int32_t& key,
+                                const std::int32_t& mod) override;
 };
 
 class NavTextBox : public AutoTextControl {
  public:
   NavTextBox(const char* name, const char* label, const char* text,
-             std::unique_ptr<ngui::BMessage> msg,
-             ngui::BViewFlags flags = ngui::BViewFlag::WillDraw |
-                                      ngui::BViewFlag::Navigable);
+             std::unique_ptr<ngui::Message> msg,
+             ngui::ViewFlags flags = ngui::ViewFlag::will_draw |
+                                     ngui::ViewFlag::navigable);
 
   virtual bool validate(const bool& alert = true);
 

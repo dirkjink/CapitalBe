@@ -212,7 +212,7 @@ void read_ledger() {
   handle_scheduled_transactions();
 
   const time_t now = 1750000000;
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     std::ignore = account->balance();
     std::ignore = account->balance_at(now);
@@ -252,7 +252,7 @@ void read_ledger() {
   while (!scheduled.eof()) {
     ScheduledTransData data;
     std::ignore = database().get_scheduled_transaction(
-        static_cast<uint32>(scheduled.get_int64_field(0)), data);
+        static_cast<std::uint32_t>(scheduled.get_int64_field(0)), data);
     scheduled.next_row();
   }
   scheduled.finalize();

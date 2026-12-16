@@ -20,22 +20,22 @@ class Category {
   Category(const char* string = nullptr, const Fixed& fixed = 0,
            const char* memo = nullptr);
 
-  void set_name_at(const int32& index, const char* string);
-  void set_amount_at(const int32& index, const Fixed& fixed);
-  void set_memo_at(const int32& index, const char* string);
+  void set_name_at(const std::int32_t& index, const char* string);
+  void set_amount_at(const std::int32_t& index, const Fixed& fixed);
+  void set_memo_at(const std::int32_t& index, const char* string);
 
-  [[nodiscard]] const char* name_at(const int32& index) const;
-  [[nodiscard]] const char* memo_at(const int32& index) const;
-  [[nodiscard]] Fixed amount_at(const int32& index) const;
+  [[nodiscard]] const char* name_at(const std::int32_t& index) const;
+  [[nodiscard]] const char* memo_at(const std::int32_t& index) const;
+  [[nodiscard]] Fixed amount_at(const std::int32_t& index) const;
 
   bool add_item(const char* name, const Fixed& amount,
                 const char* memo = nullptr);
   bool has_item(const char* name);
   bool remove_item(const char* name);
-  bool remove_item(const int32& index);
+  bool remove_item(const std::int32_t& index);
 
-  [[nodiscard]] int32 count_items() const {
-    return static_cast<int32>(list_.size());
+  [[nodiscard]] std::int32_t count_items() const {
+    return static_cast<std::int32_t>(list_.size());
   }
 
   // Appends the XML of the category to \a out (the original wrote it to a
@@ -60,8 +60,8 @@ class Category {
     std::string memo;
   };
 
-  [[nodiscard]] CatItem* item_at(const int32& index);
-  [[nodiscard]] const CatItem* item_at(const int32& index) const;
+  [[nodiscard]] CatItem* item_at(const std::int32_t& index);
+  [[nodiscard]] const CatItem* item_at(const std::int32_t& index) const;
   std::vector<CatItem> list_;
 };
 

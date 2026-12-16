@@ -136,8 +136,8 @@ std::string trim(std::string_view string) {
   return std::string(string);
 }
 
-int32 count_chars(std::string_view string) {
-  int32 count = 0;
+std::int32_t count_chars(std::string_view string) {
+  std::int32_t count = 0;
   for (const char c : string) {
     if ((static_cast<unsigned char>(c) & 0xc0) != 0x80) {
       count++;

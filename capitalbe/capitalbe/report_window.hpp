@@ -11,17 +11,17 @@
 #include <capitalbe/account.hpp>
 #include <capitalbe/notifier.hpp>
 
-#include <libngui/ColumnListView.hpp>
-#include <libngui/Font.hpp>
-#include <libngui/ListItem.hpp>
-#include <libngui/ListView.hpp>
-#include <libngui/Menu.hpp>
-#include <libngui/MenuField.hpp>
-#include <libngui/MenuItem.hpp>
-#include <libngui/ScrollView.hpp>
-#include <libngui/StringItem.hpp>
-#include <libngui/TextControl.hpp>
-#include <libngui/Window.hpp>
+#include <libngui/text/font.hpp>
+#include <libngui/widgets/column_list_view.hpp>
+#include <libngui/widgets/list_item.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/menu.hpp>
+#include <libngui/widgets/menu_field.hpp>
+#include <libngui/widgets/menu_item.hpp>
+#include <libngui/widgets/scroll_view.hpp>
+#include <libngui/widgets/string_item.hpp>
+#include <libngui/widgets/text_field.hpp>
+#include <libngui/window.hpp>
 
 #include <ctime>
 #include <span>
@@ -50,20 +50,21 @@ enum class ReportKind : std::uint8_t {
 
 // NewGUI port: FrameResized() and _FixGridScrollbar() are gone. They set the
 // scroll ranges of the category list and the grid by hand; NewGUI's
-// BListView (with frame events) and BColumnListView keep their scroll bars
+// ListView (with frame events) and ColumnListView keep their scroll bars
 // right themselves.
-class ReportWindow : public ngui::BWindow, public Observer {
+class ReportWindow : public ngui::Window, public Observer {
  public:
   ReportWindow(ngui::gfx::Rect frame);
 
-  void MessageReceived(ngui::BMessage* msg) override;
-  bool QuitRequested() override;
+  void message_received(ngui::Message* msg) override;
+  bool quit_requested() override;
 
-  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void handle_notify(const std::uint64_t& value,
+                     const ngui::Message* msg) override;
 
  private:
   void add_account(Account* acc);
-  ngui::BRow* add_row();
+  ngui::widgets::Row* add_row();
   void render_report();
 
   void compute_cash_flow();
@@ -86,7 +87,7 @@ class ReportWindow : public ngui::BWindow, public Observer {
                                             time_t subtotal_end,
                                             bool income) const;
   // The rows of the cash flow report for the categories of a grid.
-  void add_cash_flow_rows(ReportGrid& grid, int32 timecount);
+  void add_cash_flow_rows(ReportGrid& grid, std::int32_t timecount);
 
   void add_transaction_columns();
   // The SQL which finds the transactions in the selected accounts and
@@ -96,13 +97,13 @@ class ReportWindow : public ngui::BWindow, public Observer {
 
   void calc_category_string();
 
-  ngui::BMenuField* report_field_;
-  ngui::BMenuField* subtotal_field_;
-  ngui::BListView* account_list_;
-  ngui::BListView* category_list_;
-  ngui::BColumnListView* grid_view_;
-  ngui::BView* graph_view_{nullptr};
-  ngui::BScrollView* category_scroller_;
+  ngui::widgets::MenuField* report_field_;
+  ngui::widgets::MenuField* subtotal_field_;
+  ngui::widgets::ListView* account_list_;
+  ngui::widgets::ListView* category_list_;
+  ngui::widgets::ColumnListView* grid_view_;
+  ngui::View* graph_view_{nullptr};
+  ngui::widgets::ScrollView* category_scroller_;
   DateBox *start_date_box_, *end_date_box_;
   StickyDrawButton* graph_button_{nullptr};
 
@@ -110,15 +111,15 @@ class ReportWindow : public ngui::BWindow, public Observer {
   ReportKind report_mode_{ReportKind::cash_flow};
   time_t start_date_, end_date_;
 
-  ngui::BFont title_font_, header_font_;
+  ngui::text::Font title_font_, header_font_;
   std::string account_string_, category_string_;
 };
 
-class AccountItem : public ngui::BStringItem {
+class AccountItem : public ngui::widgets::StringItem {
  public:
-  AccountItem(Account* acc) : ngui::BStringItem("") {
+  AccountItem(Account* acc) : ngui::widgets::StringItem("") {
     if (acc != nullptr) {
-      SetText(acc->name());
+      set_text(acc->name());
     }
     account = acc;
   }

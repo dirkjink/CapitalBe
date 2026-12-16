@@ -9,13 +9,13 @@
 
 #include <capitalbe/database.hpp>
 
-#include <libngui/StringItem.hpp>
+#include <libngui/widgets/string_item.hpp>
 
 using namespace ngui;
 
 namespace capitalbe_app {
 
-SplitItem::SplitItem() : BStringItem(""), amount_(0L) {}
+SplitItem::SplitItem() : widgets::StringItem(""), amount_(0L) {}
 
 void SplitItem::set_category(const char* value) {
   name_ = value != nullptr ? value : "";
@@ -43,7 +43,7 @@ void SplitItem::update_label() {
   std::string amount;
   current_locale().currency_to_string(amount_.absolute_value(), amount);
   text += "    " + amount + "    " + memo_;
-  SetText(text);
+  set_text(text);
 }
 
 }  // namespace capitalbe_app

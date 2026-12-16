@@ -13,30 +13,30 @@ namespace capitalbe_app {
 
 // Fixed point class accurate to 2 decimal places
 //
-// NewGUI port: the cents are an int64 (an int32 on Haiku, at most
+// NewGUI port: the cents are an std::int64_t (an std::int32_t on Haiku, at most
 // 21,474,836.47, beyond which sums overflowed), held within max_cents: every
 // operation saturates there instead of overflowing, wherever the values come
 // from (a ledger file, an import, a sum).
 
 class Fixed {
  public:
-  // ninety trillion currency units; twice it still fits in an int64
-  static constexpr int64 max_cents = 9'000'000'000'000'000;
+  // ninety trillion currency units; twice it still fits in an std::int64_t
+  static constexpr std::int64_t max_cents = 9'000'000'000'000'000;
 
   Fixed();
   Fixed(double val);
-  Fixed(int64 val, bool premult = false);
+  Fixed(std::int64_t val, bool premult = false);
   Fixed(int val);
 
   [[nodiscard]] float as_float() const;
   [[nodiscard]] double as_double() const;
-  [[nodiscard]] int64 as_long() const;
-  [[nodiscard]] int64 as_fixed() const;
-  [[nodiscard]] int64 integer_part() const;
+  [[nodiscard]] std::int64_t as_long() const;
+  [[nodiscard]] std::int64_t as_fixed() const;
+  [[nodiscard]] std::int64_t integer_part() const;
   [[nodiscard]] double decimal_part() const;
-  void set_premultiplied(int64 value);
-  void add_premultiplied(int64 value);
-  void subtract_premultiplied(int64 value);
+  void set_premultiplied(std::int64_t value);
+  void add_premultiplied(std::int64_t value);
+  void subtract_premultiplied(std::int64_t value);
   [[nodiscard]] Fixed invert_as_copy() const;
   void invert();
   [[nodiscard]] Fixed absolute_value() const;
@@ -61,16 +61,16 @@ class Fixed {
   Fixed operator-=(const double& from);
   Fixed operator*=(const double& from);
   Fixed operator/=(const double& from);
-  bool operator<(const int64& from) const;
-  bool operator>(const int64& from) const;
-  bool operator==(const int64& from) const;
+  bool operator<(const std::int64_t& from) const;
+  bool operator>(const std::int64_t& from) const;
+  bool operator==(const std::int64_t& from) const;
 
   Fixed& operator+=(const Fixed& from);
   Fixed& operator-=(const Fixed& from);
-  Fixed& operator=(const int64& from);
+  Fixed& operator=(const std::int64_t& from);
 
  private:
-  int64 value_;
+  std::int64_t value_;
 };
 
 }  // namespace capitalbe_app

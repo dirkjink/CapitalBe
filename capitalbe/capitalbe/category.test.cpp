@@ -4,10 +4,10 @@
  */
 #include <capitalbe/category.hpp>
 #include <capitalbe/fixed.hpp>
-#include <capitalbe/port_support.hpp>
 
 #include <gtest/gtest.h>
 
+#include <cstdint>
 #include <string>
 
 namespace capitalbe_app {
@@ -56,8 +56,8 @@ TEST(CategoryTest, AddsAndRemovesItems) {
 
   EXPECT_TRUE(category.remove_item("Rent"));
   EXPECT_EQ(category.count_items(), 1);
-  EXPECT_FALSE(category.remove_item(int32(3)));
-  EXPECT_TRUE(category.remove_item(int32(0)));
+  EXPECT_FALSE(category.remove_item(std::int32_t(3)));
+  EXPECT_TRUE(category.remove_item(std::int32_t(0)));
   EXPECT_EQ(category.count_items(), 0);
 }
 

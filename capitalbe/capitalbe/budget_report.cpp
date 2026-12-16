@@ -19,11 +19,11 @@
 #include <capitalbe/report_window.hpp>
 #include <capitalbe/time_support.hpp>
 
-#include <libngui/Catalog.hpp>
-#include <libngui/ColumnListView.hpp>
-#include <libngui/ColumnTypes.hpp>
-#include <libngui/StringItem.hpp>
-#include <libngui/TextSystem.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/text/text_system.hpp>
+#include <libngui/widgets/column_list_view.hpp>
+#include <libngui/widgets/column_types.hpp>
+#include <libngui/widgets/string_item.hpp>
 
 #include <algorithm>
 #include <cinttypes>
@@ -38,11 +38,6 @@
 #include <vector>
 
 using namespace ngui;
-
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "BudgetWindow"
 
 namespace capitalbe_app {
 
@@ -120,7 +115,7 @@ std::string column_title(const time_t& date, Subtotal subtotal_mode) {
       break;
     }
     default: {
-      columntitle = B_TRANSLATE_CONTEXT("Amount", "CommonTerms");
+      columntitle = LIBNGUI_TRANSLATE_CONTEXT("Amount", "CommonTerms");
       break;
     }
   }
@@ -145,7 +140,7 @@ void ReportWindow::compute_budget() {
   // budget period. A category budgeted in quarterly periods should not be
   // arbitrarily divided up by 3 for a monthly display -- it should be displayed
   // only at the beginning of each quarter. Yuck.
-  const int32 count = static_cast<int32>(timelist.size()) - 1;
+  const std::int32_t count = static_cast<std::int32_t>(timelist.size()) - 1;
 
   // Just in case I missed it somewhere else. Otherwise, this will crash rather
   // spectacularly.
@@ -158,21 +153,22 @@ void ReportWindow::compute_budget() {
 
   // The rest of the array will be initialized in the column-adding loop
   std::vector<float> maxwidths(static_cast<size_t>(count) + 1);
-  maxwidths[0] = BFont::Plain().StringWidth("Category") + 20;
-  grid_view_->AddColumn(std::make_unique<BStringColumn>(
-                            B_TRANSLATE_CONTEXT("Category", "CommonTerms"),
-                            maxwidths[0], 10, 300, TruncationMode::End),
-                        0);
+  maxwidths[0] = text::Font::plain().string_width("Category") + 20;
+  grid_view_->add_column(
+      std::make_unique<widgets::StringColumn>(
+          LIBNGUI_TRANSLATE_CONTEXT("Category", "CommonTerms"), maxwidths[0],
+          10, 300, text::TruncationMode::end),
+      0);
 
-  for (int32 i = 0; i < count; i++) {
+  for (std::int32_t i = 0; i < count; i++) {
     const std::string columntitle =
         column_title(timelist[static_cast<size_t>(i)], subtotal_mode_);
     maxwidths[static_cast<size_t>(i) + 1] =
-        BFont::Plain().StringWidth(columntitle) + 20;
-    grid_view_->AddColumn(
-        std::make_unique<BStringColumn>(columntitle,
-                                        maxwidths[static_cast<size_t>(i) + 1],
-                                        10, 300, TruncationMode::End),
+        text::Font::plain().string_width(columntitle) + 20;
+    grid_view_->add_column(
+        std::make_unique<widgets::StringColumn>(
+            columntitle, maxwidths[static_cast<size_t>(i) + 1], 10, 300,
+            text::TruncationMode::end),
         i + 1);
   }
 
@@ -182,21 +178,23 @@ void ReportWindow::compute_budget() {
   // Three rows for each selected category that has a budget: the budget,
   // the actual amount and their difference
   float category_width = maxwidths[0];
-  for (int32 i = 0; i < category_list_->CountItems(); i++) {
-    auto* stringitem = dynamic_cast<BStringItem*>(category_list_->ItemAt(i));
+  for (std::int32_t i = 0; i < category_list_->count_items(); i++) {
+    auto* stringitem =
+        dynamic_cast<widgets::StringItem*>(category_list_->item_at(i));
     BudgetEntry budgetentry;
-    if (stringitem == nullptr || !stringitem->IsSelected() ||
-        !database().get_budget_entry(stringitem->Text().c_str(), budgetentry)) {
+    if (stringitem == nullptr || !stringitem->is_selected() ||
+        !database().get_budget_entry(stringitem->text().c_str(), budgetentry)) {
       continue;
     }
-    if (!add_budget_rows(stringitem->Text(), budgetentry, timelist)) {
+    if (!add_budget_rows(stringitem->text(), budgetentry, timelist)) {
       show_bug("Unsupported subtotal period in ReportWindow::compute_budget");
       return;
     }
-    category_width = std::max(
-        category_width, BFont::Plain().StringWidth(stringitem->Text()) + 20);
+    category_width =
+        std::max(category_width,
+                 text::Font::plain().string_width(stringitem->text()) + 20);
   }
-  grid_view_->ColumnAt(0)->SetWidth(category_width);
+  grid_view_->column_at(0)->set_width(category_width);
 }
 
 bool ReportWindow::add_budget_rows(const std::string& category,
@@ -208,32 +206,32 @@ bool ReportWindow::add_budget_rows(const std::string& category,
     return false;
   }
 
-  BRow* budrow = add_row();
-  budrow->SetField(std::make_unique<BStringField>(category), 0);
+  widgets::Row* budrow = add_row();
+  budrow->set_field(std::make_unique<widgets::StringField>(category), 0);
 
-  BRow* amtrow = add_row();
-  amtrow->SetField(std::make_unique<BStringField>(""), 0);
+  widgets::Row* amtrow = add_row();
+  amtrow->set_field(std::make_unique<widgets::StringField>(""), 0);
 
-  BRow* diffrow = add_row();
-  diffrow->SetField(std::make_unique<BStringField>(""), 0);
+  widgets::Row* diffrow = add_row();
+  diffrow->set_field(std::make_unique<widgets::StringField>(""), 0);
 
   // Column 0 holds the category; the periods follow from column 1 on.
-  int32 field = 1;
+  std::int32_t field = 1;
   for (const BudgetColumn& column : *columns) {
     // NewGUI port: BString's << of a float wrote two decimals
     if (column.budget.has_value()) {
-      budrow->SetField(
-          std::make_unique<BStringField>(std::format(
+      budrow->set_field(
+          std::make_unique<widgets::StringField>(std::format(
               "{:.2f}", column.budget->absolute_value().as_float())),
           field);
     }
-    amtrow->SetField(std::make_unique<BStringField>(
-                         std::format("{:.2f}", column.actual.as_float())),
-                     field);
+    amtrow->set_field(std::make_unique<widgets::StringField>(
+                          std::format("{:.2f}", column.actual.as_float())),
+                      field);
     if (column.difference.has_value()) {
-      diffrow->SetField(std::make_unique<BStringField>(std::format(
-                            "{:.2f}", column.difference->as_float())),
-                        field);
+      diffrow->set_field(std::make_unique<widgets::StringField>(std::format(
+                             "{:.2f}", column.difference->as_float())),
+                         field);
     }
     field++;
   }
@@ -247,9 +245,9 @@ std::vector<DatedAmount> ReportWindow::category_transactions(
   // category
   std::string command;
   CppSQLite3Buffer buf_sql;
-  for (int32 i = 0; i < account_list_->CountItems(); i++) {
-    auto* item = dynamic_cast<AccountItem*>(account_list_->ItemAt(i));
-    if ((item == nullptr) || !item->IsSelected()) {
+  for (std::int32_t i = 0; i < account_list_->count_items(); i++) {
+    auto* item = dynamic_cast<AccountItem*>(account_list_->item_at(i));
+    if ((item == nullptr) || !item->is_selected()) {
       continue;
     }
 

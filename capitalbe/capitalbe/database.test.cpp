@@ -14,6 +14,7 @@
 #include <gtest/gtest.h>
 #include <sqlite3.h>
 
+#include <cstdint>
 #include <ctime>
 #include <filesystem>
 #include <string>
@@ -156,7 +157,7 @@ TEST_F(DatabaseTest, AddsAndReadsTransactions) {
   Account* account = database().add_account("Checking", AccountType::bank);
   ASSERT_NE(account, nullptr);
 
-  const uint32 id = database().next_transaction_id();
+  const std::uint32_t id = database().next_transaction_id();
   TransactionData data = make_expense(account, "Grocer", -1234, "Groceries");
   ASSERT_TRUE(database().add_transaction(data));
   EXPECT_TRUE(database().has_transaction(id));
@@ -196,7 +197,7 @@ TEST_F(DatabaseTest, SplitsAndRemovesTransactions) {
 
   TransactionData data = make_expense(account, "Store", -1000, "Food");
   data.add_category("Garden", Fixed(-500L, true), true);
-  const uint32 id = database().next_transaction_id();
+  const std::uint32_t id = database().next_transaction_id();
   ASSERT_TRUE(database().add_transaction(data));
 
   TransactionData read;
@@ -225,7 +226,7 @@ TEST_F(DatabaseTest, KeepsRemovedAccountsAlive) {
   Account* second = database().add_account("Second", AccountType::bank);
   ASSERT_NE(first, nullptr);
   ASSERT_NE(second, nullptr);
-  const uint32 id = first->get_id();
+  const std::uint32_t id = first->get_id();
   TransactionData data = make_expense(first, "Payee", -100, "Misc");
   ASSERT_TRUE(database().add_transaction(data));
 

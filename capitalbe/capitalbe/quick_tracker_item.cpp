@@ -18,42 +18,41 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/port_support.hpp>
 
-#include <libngui/Catalog.hpp>
-#include <libngui/Palette.hpp>
-#include <libngui/TextView.hpp>
-#include <libngui/View.hpp>
+#include <libngui/locale/catalog.hpp>
+#include <libngui/look/palette.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/text_view.hpp>
 
+#include <cstdint>
 #include <optional>
 #include <string>
 #include <vector>
 
 using namespace ngui;
 
-// NewGUI's B_TRANSLATE() reads its catalog context from this macro.
-#undef B_TRANSLATION_CONTEXT
-// NOLINTNEXTLINE(cppcoreguidelines-macro-usage)
-#define B_TRANSLATION_CONTEXT "MainWindow"
+// The context of LIBNGUI_TRANSLATE() in this file.
+constexpr const char* translation_context = "MainWindow";
 
 namespace capitalbe_app {
 
 // Calculates the user's net worth by adding up the balances of all accounts
-QTNetWorthItem::QTNetWorthItem(const char* name, BViewFlags flags)
+QTNetWorthItem::QTNetWorthItem(const char* name, ViewFlags flags)
     : QuickTrackerItem(name, flags) {
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     account->add_observer(this);
   }
 }
 
 QTNetWorthItem::~QTNetWorthItem() {
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     account->remove_observer(this);
   }
 }
 
-void QTNetWorthItem::AttachedToWindow() {
-  QuickTrackerItem::AttachedToWindow();
+void QTNetWorthItem::attached_to_window() {
+  QuickTrackerItem::attached_to_window();
   calculate();
 }
 
@@ -64,7 +63,8 @@ void QTNetWorthItem::set_observing(const bool& value) {
   }
 }
 
-void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
+void QTNetWorthItem::handle_notify(const std::uint64_t& value,
+                                   const Message* msg) {
   /*
         TODO(after-port): make QTNetWorthItem ignore mass edits
         if(value & WATCH_MASS_EDIT)
@@ -81,10 +81,10 @@ void QTNetWorthItem::handle_notify(const uint64& value, const BMessage* msg) {
             return;
     */
   if ((value & watch_account) != 0U) {
-    if (msg == nullptr || !msg->HasPointer("item")) {
+    if (msg == nullptr || !msg->has_pointer("item")) {
       return;
     }
-    auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
+    auto* acc = account_from_pointer(msg->get_pointer("item", nullptr));
 
     if ((value & watch_create) != 0U) {
       acc->add_observer(this);
@@ -110,7 +110,7 @@ void QTNetWorthItem::calculate() {
   Fixed balance;
 
   if (database().count_accounts() == 0) {  // No accounts
-    SetText(B_TRANSLATE("<No accounts>"));
+    set_text(LIBNGUI_TRANSLATE("<No accounts>"));
     return;
   }
 
@@ -142,8 +142,8 @@ void QTNetWorthItem::calculate() {
   bool accounts_found = false;
   while (!query.eof()) {
     accounts_found = true;
-    Account* account =
-        database().account_by_id(static_cast<uint32>(query.get_int_field(0)));
+    Account* account = database().account_by_id(
+        static_cast<std::uint32_t>(query.get_int_field(0)));
     balance += account->balance();
     query.next_row();
   }
@@ -151,7 +151,7 @@ void QTNetWorthItem::calculate() {
   if (accounts_found && default_locale().currency_to_string(
                             balance, balance_text) == Status::ok) {
     balance_label +=
-        std::string(B_TRANSLATE("Balance")) + ": " + balance_text + "\n";
+        std::string(LIBNGUI_TRANSLATE("Balance")) + ": " + balance_text + "\n";
   }
 
   // Get sum of other currency accounts:
@@ -167,30 +167,30 @@ void QTNetWorthItem::calculate() {
     Locale acc_locale;
 
     while (!query.eof()) {
-      Account* account =
-          database().account_by_id(static_cast<uint32>(query.get_int_field(0)));
+      Account* account = database().account_by_id(
+          static_cast<std::uint32_t>(query.get_int_field(0)));
       balance += account->balance();
       acc_locale = account->get_locale();
       query.next_row();
     }
 
     if (acc_locale.currency_to_string(balance, balance_text) == Status::ok) {
-      balance_label +=
-          std::string(B_TRANSLATE("Balance")) + ": " + balance_text + "\n";
+      balance_label += std::string(LIBNGUI_TRANSLATE("Balance")) + ": " +
+                       balance_text + "\n";
     }
   }
 
-  if (Window() != nullptr) {
-    SetText(balance_label);
-    Invalidate();
+  if (window() != nullptr) {
+    set_text(balance_label);
+    invalidate();
   }
 }
 
 // Calculates the budget variance for one category
 QTBudgetCategoryItem::QTBudgetCategoryItem(const char* category,
-                                           const char* name, BViewFlags flags)
+                                           const char* name, ViewFlags flags)
     : QuickTrackerItem(name, flags) {
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     account->add_observer(this);
   }
@@ -199,14 +199,14 @@ QTBudgetCategoryItem::QTBudgetCategoryItem(const char* category,
 }
 
 QTBudgetCategoryItem::~QTBudgetCategoryItem() {
-  for (int32 i = 0; i < database().count_accounts(); i++) {
+  for (std::int32_t i = 0; i < database().count_accounts(); i++) {
     Account* account = database().account_at(i);
     account->remove_observer(this);
   }
 }
 
-void QTBudgetCategoryItem::AttachedToWindow() {
-  QuickTrackerItem::AttachedToWindow();
+void QTBudgetCategoryItem::attached_to_window() {
+  QuickTrackerItem::attached_to_window();
   calculate();
 }
 
@@ -217,8 +217,8 @@ void QTBudgetCategoryItem::set_observing(const bool& value) {
   }
 }
 
-void QTBudgetCategoryItem::handle_notify(const uint64& value,
-                                         const BMessage* msg) {
+void QTBudgetCategoryItem::handle_notify(const std::uint64_t& value,
+                                         const Message* msg) {
   /*
         TODO(after-port): make QTBudgetCategoryItem ignore mass edits
         if(value & WATCH_MASS_EDIT)
@@ -235,10 +235,10 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
             return;
     */
   if ((value & watch_account) != 0U) {
-    if (msg == nullptr || !msg->HasPointer("item")) {
+    if (msg == nullptr || !msg->has_pointer("item")) {
       return;
     }
-    auto* acc = account_from_pointer(msg->GetPointer("item", nullptr));
+    auto* acc = account_from_pointer(msg->get_pointer("item", nullptr));
 
     if ((value & watch_create) != 0U) {
       acc->add_observer(this);
@@ -247,11 +247,11 @@ void QTBudgetCategoryItem::handle_notify(const uint64& value,
       if (database().count_accounts() == 1) {
         std::string label;
         std::string temp;
-        temp += std::string(B_TRANSLATE("Account total")) + ": ";
+        temp += std::string(LIBNGUI_TRANSLATE("Account total")) + ": ";
         if (current_locale().currency_to_string(Fixed(), label) == Status::ok) {
           temp += label;
         }
-        SetText(temp);
+        set_text(temp);
         return;
       }
     }
@@ -266,51 +266,51 @@ void QTBudgetCategoryItem::calculate() {
   std::string temp;
   const Fixed variance;
 
-  temp += std::string(B_TRANSLATE("Budget")) + ": " + entry_.name;
+  temp += std::string(LIBNGUI_TRANSLATE("Budget")) + ": " + entry_.name;
 
   if (default_locale().currency_to_string(variance, label) == Status::ok) {
     temp += " \n" + label;
 
-    if (Window() != nullptr) {
-      SetText(label);
-      Invalidate();
+    if (window() != nullptr) {
+      set_text(label);
+      invalidate();
     }
   }
 }
 
-QuickTrackerItem::QuickTrackerItem(const char* name, BViewFlags flags)
-    : BTextView(name, flags) {
-  MakeEditable(false);
-  MakeSelectable(false);
+QuickTrackerItem::QuickTrackerItem(const char* name, ViewFlags flags)
+    : widgets::TextView(name, flags) {
+  make_editable(false);
+  make_selectable(false);
   database().add_observer(this);
 }
 
 QuickTrackerItem::~QuickTrackerItem() { database().remove_observer(this); }
 
-void QuickTrackerItem::AttachedToWindow() {
-  BTextView::AttachedToWindow();
+void QuickTrackerItem::attached_to_window() {
+  widgets::TextView::attached_to_window();
 
-  // NewGUI port: ViewUIColor() is optional; else the parent's plain color
-  if (std::optional<BColorWhich> which = Parent()->ViewUIColor();
+  // NewGUI port: view_color_role() is optional; else the parent's plain color
+  if (std::optional<look::ColorRole> which = parent()->view_color_role();
       which.has_value()) {
-    SetViewUIColor(*which);
+    set_view_color(*which);
   } else {
-    SetViewColor(Parent()->ViewColor());
+    set_view_color(parent()->view_color());
   }
 
   set_notify_target(this);
 }
 
-void QuickTrackerItem::MessageReceived(BMessage* message) {
+void QuickTrackerItem::message_received(Message* message) {
   if (dispatch_notification(message)) {
     return;
   }
 
-  BTextView::MessageReceived(message);
+  widgets::TextView::message_received(message);
 }
 
-void QuickTrackerItem::handle_notify(const uint64& /*value*/,
-                                     const BMessage* /*msg*/) {
+void QuickTrackerItem::handle_notify(const std::uint64_t& /*value*/,
+                                     const Message* /*msg*/) {
   // Does nothing by default - hook function for child classes
 }
 

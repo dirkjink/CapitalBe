@@ -14,22 +14,23 @@
 #include <capitalbe/notifier.hpp>
 #include <capitalbe/transaction_data.hpp>
 
-#include <libngui/Button.hpp>
-#include <libngui/CheckBox.hpp>
-#include <libngui/ListView.hpp>
-#include <libngui/Messenger.hpp>
-#include <libngui/ScrollView.hpp>
-#include <libngui/StringView.hpp>
-#include <libngui/TextControl.hpp>
-#include <libngui/View.hpp>
+#include <libngui/messenger.hpp>
+#include <libngui/view.hpp>
+#include <libngui/widgets/button.hpp>
+#include <libngui/widgets/check_box.hpp>
+#include <libngui/widgets/label.hpp>
+#include <libngui/widgets/list_view.hpp>
+#include <libngui/widgets/scroll_view.hpp>
+#include <libngui/widgets/text_field.hpp>
 
 #include <memory>
 
 namespace capitalbe_app {
 
-inline constexpr std::uint32_t m_add_split = ngui::FourCharCode("mads");
+inline constexpr std::uint32_t m_add_split = ngui::four_char_code("mads");
 inline constexpr std::uint32_t m_remove_split = m_add_split + 1;
-inline constexpr std::uint32_t m_enter_transaction = ngui::FourCharCode("metr");
+inline constexpr std::uint32_t m_enter_transaction =
+    ngui::four_char_code("metr");
 inline constexpr std::uint32_t m_expander_changed = m_enter_transaction + 1;
 inline constexpr std::uint32_t m_select_split = m_expander_changed + 1;
 inline constexpr std::uint32_t m_split_category_changed = m_select_split + 1;
@@ -53,32 +54,33 @@ class NavTextBox;
 class HelpButton;
 class SplitTotalView;
 
-class SplitView : public ngui::BView, public Observer {
+class SplitView : public ngui::View, public Observer {
  public:
   SplitView(const char* name, const TransactionData& trans,
-            const ngui::BViewFlags& flags);
+            const ngui::ViewFlags& flags);
 
-  void AttachedToWindow() override;
-  void AllAttached() override;
-  void DetachedFromWindow() override;
-  void MessageReceived(ngui::BMessage* msg) override;
+  void attached_to_window() override;
+  void all_attached() override;
+  void detached_from_window() override;
+  void message_received(ngui::Message* msg) override;
 
   void set_fields(const char* date, const char* type, const char* payee,
                   const char* amount, const char* category, const char* memo);
 
-  void handle_notify(const uint64& value, const ngui::BMessage* msg) override;
+  void handle_notify(const std::uint64_t& value,
+                     const ngui::Message* msg) override;
   void make_empty();
-  void MakeFocus(bool value = true) override;
-  void FrameResized(float width, float height) override;
+  void make_focus(bool value = true) override;
+  void frame_resized(float width, float height) override;
 
   [[nodiscard]] bool is_split_hidden() const {
-    return split_container_->IsHidden();
+    return split_container_->is_hidden();
   }
   void toggle_split();
 
  private:
   friend SplitViewFilter;
-  void handle_category_autocomplete(const ngui::BMessage* msg);
+  void handle_category_autocomplete(const ngui::Message* msg);
   void handle_enter_transaction();
   void handle_previous_field();
   bool focus_previous_from_entry();
@@ -111,19 +113,19 @@ class SplitView : public ngui::BView, public Observer {
   NavTextBox* memo_;
   // NewGUI port: the window owns the filter while the view is attached
   SplitViewFilter* key_filter_{nullptr};
-  ngui::BMessenger messenger_;
-  ngui::BButton* enter_;
+  ngui::Messenger messenger_;
+  ngui::widgets::Button* enter_;
 
-  ngui::BCheckBox* split_;
+  ngui::widgets::CheckBox* split_;
 
-  ngui::BView* split_container_;
+  ngui::View* split_container_;
   CategoryBox* split_category_;
-  ngui::BTextControl *split_amount_, *split_memo_;
-  ngui::BListView* split_items_;
-  ngui::BScrollView* split_scroller_;
-  ngui::BButton *add_split_, *remove_split_;
+  ngui::widgets::TextField *split_amount_, *split_memo_;
+  ngui::widgets::ListView* split_items_;
+  ngui::widgets::ScrollView* split_scroller_;
+  ngui::widgets::Button *add_split_, *remove_split_;
   SplitTotalView* split_total_;
-  ngui::BCheckBox* reconciled_{};
+  ngui::widgets::CheckBox* reconciled_{};
 
   time_t current_date_;
   bool start_expanded_{false};

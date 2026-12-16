@@ -13,6 +13,7 @@
 #include <capitalbe/port_support.hpp>
 #include <capitalbe/transaction.hpp>
 
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
@@ -74,14 +75,14 @@ Status TransactionData::set(Account* account, const char* date,
   return Status::ok;
 }
 
-uint8 TransactionData::month() {
+std::uint8_t TransactionData::month() {
   tm* t = localtime(&date_);
-  return static_cast<uint8>(t->tm_mon);
+  return static_cast<std::uint8_t>(t->tm_mon);
 }
 
-uint8 TransactionData::year() {
+std::uint8_t TransactionData::year() {
   tm* t = localtime(&date_);
-  return static_cast<uint8>(t->tm_year);
+  return static_cast<std::uint8_t>(t->tm_year);
 }
 
 void TransactionData::print_to_stream() {
@@ -140,7 +141,7 @@ void TransactionData::add_category(const char* name, const Fixed& amount,
   category_.add_item(name, amount);
   if (recalculate) {
     Fixed total;
-    for (int32 i = 0; i < category_.count_items(); i++) {
+    for (std::int32_t i = 0; i < category_.count_items(); i++) {
       total += amount_at(i);
     }
     amount_ = total;

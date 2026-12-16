@@ -79,18 +79,20 @@ submodule.
 
 | Path | Version | Commit | License | Upstream | Linked by |
 | --- | --- | --- | --- | --- | --- |
-| external/NewGUI | v0.1.0-rc.1-807-ge5f5cd20 | e5f5cd206ab5be8325b9d74a12172b77a070d07f | MIT | https://github.com/dirkjink/NewGUI.git | capitalbe (PRIVATE) |
+| external/NewGUI | v0.1.0-rc.2-272-g9e82e35f | 9e82e35fcaba527b27192bef577d93d79ab460d8 | MIT | https://github.com/dirkjink/NewGUI.git | capitalbe (PRIVATE) |
 
 **NewGUI deviates from rules 2 to 4.** CapitalBe is a probe port of
 NewGUI's API ([newgui-port.md](newgui-port.md)): it pins the NewGUI commit
 that closes the gaps it found, which is usually not a release. Without a
 tag, a shallow clone of the pinned commit fails with servers that speak
 only protocol v0 (rule 4), so the submodule is not shallow, and its URL
-stays absolute, as forks of CapitalBe use the same NewGUI. At the pinned
-commit NewGUI has no install rules, so `capitalbe/CMakeLists.txt` requires
-its targets from the workspace instead of finding them with `find_package`
-(rule 8). Rule 6 holds: gaps are fixed in NewGUI and come here with an
-update.
+stays absolute, as forks of CapitalBe use the same NewGUI. NewGUI installs
+its libraries and headers (`find_package(libngui CONFIG)`), but not Haiku's
+icons (`libngui/data/icons/haiku/svg`), which CapitalBe ships beside the
+program; so `capitalbe/CMakeLists.txt` requires NewGUI's targets from the
+workspace and takes the icons from its sources instead of finding NewGUI
+with `find_package` (rule 8). Rule 6 holds: gaps are fixed in NewGUI and
+come here with an update.
 
 <!--
 Example row:
