@@ -50,11 +50,13 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
       .set_insets(0)
       .add(std::move(split_view));
 
-  // NewGUI port: NewGUI's windows have neither AddShortcut() nor
-  // B_CLOSE_ON_ESCAPE; a filter of the key messages does the same as
-  // Haiku's AddShortcut('S', B_COMMAND_KEY, m_toggle_split), 'A' (M_ADD_SPLIT),
+  // NewGUI port: a filter of the key messages does the same as Haiku's
+  // AddShortcut('S', B_COMMAND_KEY, m_toggle_split), 'A' (M_ADD_SPLIT),
   // 'R' (M_REMOVE_SPLIT), 'Q' and 'W' (B_QUIT_REQUESTED), B_UP_ARROW
-  // (M_PREVIOUS_SPLIT) and B_DOWN_ARROW (M_NEXT_SPLIT), and Escape closes it.
+  // (M_PREVIOUS_SPLIT) and B_DOWN_ARROW (M_NEXT_SPLIT), and Escape closes the
+  // window, as Haiku's B_CLOSE_ON_ESCAPE, which NewGUI lacks. NewGUI's
+  // Window::add_shortcut() would do the same, Escape included
+  // (Modifier::no_command); the other windows use it.
   add_common_filter(std::make_unique<MessageFilter>(
       msg_key_down, [this](Message* message, Handler**, MessageFilter*) {
         const std::string_view bytes =

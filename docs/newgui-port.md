@@ -148,7 +148,7 @@ How a release is made, what it contains and how to check it: [RELEASE.md](RELEAS
 - `ui_color(B_X_COLOR)` → `ui_color(look::ColorRole::x)` (preferences.hpp, from
   `look::Palette::current()`); `tint_color()` → `look::tint_color()`, `B_DARKEN_1_TINT` →
   `look::darken1_tint` (`<libngui/look/palette.hpp>`); `B_FAILURE_COLOR` → `failure_color()`
-  (preferences.hpp); `rgb_color::IsDark()` → `is_dark()`.
+  (preferences.hpp, `look::ColorRole::failure`); `rgb_color::IsDark()` → `is_dark()`.
 - `SetViewColor(B_TRANSPARENT_COLOR)` and other view-color tricks: drop or use
   `set_view_color(look::ColorRole)`.
 
@@ -294,7 +294,7 @@ Collected while porting; candidates for NewGUI pull requests.
 4. **Haiku's `BDateFormat::Parse()`** (and the date pattern, `GetDateFormat()`) is missing from
    `locale::DateFormat`.
 5. ~~**`B_FAILURE_COLOR`**: `BColorWhich` has `Success` but no `Failure`~~ — wrong: it has
-   (`look::ColorRole::failure`); `failure_color()` (preferences.hpp) still returns Haiku's default.
+   (`look::ColorRole::failure`), which `failure_color()` (preferences.hpp) returns.
 6. **Opening a URL or a file with the system's application** (`BUrl::OpenWithPreferredApplication()`,
    `BRoster::Launch()` for documents) is missing.
 7. **Drawing a plain string in a custom view** needs `look().draw_label()`; NewGUI's own helper

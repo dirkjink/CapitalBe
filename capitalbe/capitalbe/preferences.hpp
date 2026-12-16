@@ -44,7 +44,8 @@ float get_muted_tint(const ngui::gfx::Color& color, const CapitalBeMuted& type);
 // Haiku's ui_color() and rgb_color::IsDark() for NewGUI's colors.
 ngui::gfx::Color ui_color(ngui::look::ColorRole which);
 bool is_dark(const ngui::gfx::Color& color);
-// Haiku's B_FAILURE_COLOR, which NewGUI's palette lacks.
+// Haiku's ui_color(B_FAILURE_COLOR): the palette's failure color, which
+// differs between the light and the dark palette.
 ngui::gfx::Color failure_color();
 
 }  // namespace capitalbe_app
