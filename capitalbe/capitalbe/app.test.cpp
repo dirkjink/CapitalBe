@@ -7,13 +7,17 @@
 #include <capitalbe/database.hpp>
 #include <capitalbe/fixed.hpp>
 #include <capitalbe/main_window.hpp>
+#include <capitalbe/split_view.hpp>
 #include <capitalbe/time_support.hpp>
 #include <capitalbe/transaction_data.hpp>
+#include <capitalbe/transaction_edit_window.hpp>
 
 #include <gtest/gtest.h>
 #include <libngui/gfx/backend_registry.hpp>
 #include <libngui/gfx/bitmap.hpp>
 #include <libngui/gfx/skia_backend.hpp>
+#include <libngui/interface_defs.hpp>
+#include <libngui/looper.hpp>
 #include <libngui/message.hpp>
 #include <libngui/test/driver.hpp>
 #include <libngui/text/font_text_system.hpp>
@@ -34,6 +38,7 @@
 #include <fstream>
 #include <ios>
 #include <memory>
+#include <optional>
 #include <string>
 #include <string_view>
 #include <tuple>
@@ -209,6 +214,14 @@ void expect_budget_months(const WindowRef& report) {
   }
 }
 
+// Whether the split items of the "Edit transaction" window are hidden;
+// nullopt without the window.
+std::optional<bool> is_split_hidden(const WindowRef& edit) {
+  return edit.find<SplitView>("splitview").with<SplitView>([](SplitView& view) {
+    return view.is_split_hidden();
+  });
+}
+
 }  // namespace
 
 TEST_F(AppSmokeTest, CreatesALedgerAndAnAccount) {
@@ -290,6 +303,54 @@ TEST_F(AppSmokeTest, ShowsTheBudgetReportByMonth) {
 
   // Then
   expect_budget_months(report);
+}
+
+// The shortcuts of the "Edit transaction" window.
+TEST_F(AppSmokeTest, EditsATransactionWithShortcuts) {
+  // What is tested: the "Edit transaction" window of an expense, then
+  //   Command+S twice and Escape.
+  // Success criteria: the window opens with the split items hidden, the
+  //   first Command+S shows them, the second hides them again, and Escape
+  //   closes the window.
+  // Why it matters: the window's keys went through a filter of its own;
+  //   they are shortcuts of the window now, as in Haiku's original.
+  //
+  // Given
+  const TestEnvironment environment;
+  const std::string ledger = (directory_ / "edit-ledger").string();
+  std::string program = "CapitalBe";
+  std::string ledger_argument = ledger;
+  std::array<char*, 3> argv{program.data(), ledger_argument.data(), nullptr};
+  App app(2, argv.data());
+  Driver driver(app);
+  ASSERT_NO_FATAL_FAILURE(prepare_budget_ledger(driver));
+  TransactionData expense;
+  expense.set_account(database().account_by_name("Checking"));
+  expense.set_date(get_current_date());
+  expense.set_payee("Market");
+  expense.set_type("ATM");
+  expense.set_amount(Fixed(-12));
+  expense.set_category("Food");
+  auto window = std::make_unique<TransactionEditWindow>(expense);
+  window->show();
+  ASSERT_TRUE(Looper::run(std::move(window)).has_value());
+  const WindowRef edit = driver.window("Edit transaction");
+  ASSERT_TRUE(edit.is_valid());
+  ASSERT_TRUE(driver.click(edit.find("memoentry")).has_value());
+  ASSERT_EQ(is_split_hidden(edit), true);
+
+  // When, then
+  ASSERT_TRUE(driver.key('s', Modifier::command).has_value());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
+  EXPECT_EQ(is_split_hidden(edit), false);
+
+  ASSERT_TRUE(driver.key('s', Modifier::command).has_value());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
+  EXPECT_EQ(is_split_hidden(edit), true);
+
+  ASSERT_TRUE(driver.key(keys::escape).has_value());
+  ASSERT_TRUE(driver.wait_for_idle().has_value());
+  EXPECT_FALSE(edit.is_valid());
 }
 
 }  // namespace capitalbe_app
