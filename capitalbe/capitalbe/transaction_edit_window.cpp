@@ -11,7 +11,6 @@
  */
 #include <capitalbe/transaction_edit_window.hpp>
 
-#include <capitalbe/auto_text_control.hpp>
 #include <capitalbe/split_view.hpp>
 
 #include <libngui/app_defs.hpp>
@@ -26,8 +25,6 @@
 
 #include <cstdint>
 #include <memory>
-#include <string_view>
-#include <tuple>
 #include <utility>
 
 using namespace ngui;
@@ -50,64 +47,22 @@ TransactionEditWindow::TransactionEditWindow(const TransactionData& trans)
       .set_insets(0)
       .add(std::move(split_view));
 
-  // NewGUI port: a filter of the key messages does the same as Haiku's
-  // AddShortcut('S', B_COMMAND_KEY, m_toggle_split), 'A' (M_ADD_SPLIT),
-  // 'R' (M_REMOVE_SPLIT), 'Q' and 'W' (B_QUIT_REQUESTED), B_UP_ARROW
-  // (M_PREVIOUS_SPLIT) and B_DOWN_ARROW (M_NEXT_SPLIT), and Escape closes the
-  // window, as Haiku's B_CLOSE_ON_ESCAPE, which NewGUI lacks. NewGUI's
-  // Window::add_shortcut() would do the same, Escape included
-  // (Modifier::no_command); the other windows use it.
-  add_common_filter(std::make_unique<MessageFilter>(
-      msg_key_down, [this](Message* message, Handler**, MessageFilter*) {
-        const std::string_view bytes =
-            message->get_string("bytes", std::string_view());
-        const std::int32_t modifiers = message->get_int32("modifiers", 0);
-        if (bytes.size() != 1) {
-          return FilterResult::dispatch;
-        }
-
-        std::uint32_t command = 0;
-        if (!has_modifier(modifiers, Modifier::command)) {
-          if (bytes[0] == keys::escape) {
-            command = msg_quit_requested;
-          }
-        } else {
-          switch (bytes[0]) {
-            case 's':
-            case 'S':
-              command = m_toggle_split;
-              break;
-            case 'a':
-            case 'A':
-              command = m_add_split;
-              break;
-            case 'r':
-            case 'R':
-              command = m_remove_split;
-              break;
-            case 'q':
-            case 'Q':
-            case 'w':
-            case 'W':
-              command = msg_quit_requested;
-              break;
-            case keys::up_arrow:
-              command = m_previous_split;
-              break;
-            case keys::down_arrow:
-              command = m_next_split;
-              break;
-            default:
-              break;
-          }
-        }
-        if (command == 0) {
-          return FilterResult::dispatch;
-        }
-
-        std::ignore = post_message(command);
-        return FilterResult::skip;
-      }));
+  // NewGUI port: Haiku's B_CLOSE_ON_ESCAPE. Command+Q needs no shortcut: the
+  // window quits the application with it before it looks at its shortcuts,
+  // as Haiku's did, so the original's AddShortcut('Q') had no effect.
+  add_shortcut(keys::escape, Modifier::no_command,
+               std::make_unique<Message>(msg_quit_requested));
+  add_shortcut('S', Modifier::command,
+               std::make_unique<Message>(m_toggle_split));
+  add_shortcut('A', Modifier::command, std::make_unique<Message>(m_add_split));
+  add_shortcut('R', Modifier::command,
+               std::make_unique<Message>(m_remove_split));
+  add_shortcut('W', Modifier::command,
+               std::make_unique<Message>(msg_quit_requested));
+  add_shortcut(keys::up_arrow, Modifier::command,
+               std::make_unique<Message>(m_previous_split));
+  add_shortcut(keys::down_arrow, Modifier::command,
+               std::make_unique<Message>(m_next_split));
 }
 
 void TransactionEditWindow::message_received(Message* msg) {
