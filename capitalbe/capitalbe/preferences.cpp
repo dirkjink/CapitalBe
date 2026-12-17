@@ -147,9 +147,6 @@ bool is_dark(const gfx::Color& color) {
   return brightness <= 127.0F;
 }
 
-gfx::Color failure_color() {
-  // Haiku's default B_FAILURE_COLOR, light and dark alike
-  return gfx::Color::from_rgba8(255, 65, 54);
-}
+gfx::Color failure_color() { return ui_color(look::ColorRole::failure); }
 
 }  // namespace capitalbe_app
