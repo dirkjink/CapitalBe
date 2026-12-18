@@ -207,31 +207,32 @@ bool ReportWindow::add_budget_rows(const std::string& category,
   }
 
   widgets::Row* budrow = add_row();
-  budrow->set_field(std::make_unique<widgets::StringField>(category), 0);
+  (void)budrow->set_field(std::make_unique<widgets::StringField>(category), 0);
 
   widgets::Row* amtrow = add_row();
-  amtrow->set_field(std::make_unique<widgets::StringField>(""), 0);
+  (void)amtrow->set_field(std::make_unique<widgets::StringField>(""), 0);
 
   widgets::Row* diffrow = add_row();
-  diffrow->set_field(std::make_unique<widgets::StringField>(""), 0);
+  (void)diffrow->set_field(std::make_unique<widgets::StringField>(""), 0);
 
   // Column 0 holds the category; the periods follow from column 1 on.
   std::int32_t field = 1;
   for (const BudgetColumn& column : *columns) {
     // NewGUI port: BString's << of a float wrote two decimals
     if (column.budget.has_value()) {
-      budrow->set_field(
+      (void)budrow->set_field(
           std::make_unique<widgets::StringField>(std::format(
               "{:.2f}", column.budget->absolute_value().as_float())),
           field);
     }
-    amtrow->set_field(std::make_unique<widgets::StringField>(
-                          std::format("{:.2f}", column.actual.as_float())),
-                      field);
+    (void)amtrow->set_field(std::make_unique<widgets::StringField>(std::format(
+                                "{:.2f}", column.actual.as_float())),
+                            field);
     if (column.difference.has_value()) {
-      diffrow->set_field(std::make_unique<widgets::StringField>(std::format(
-                             "{:.2f}", column.difference->as_float())),
-                         field);
+      (void)diffrow->set_field(
+          std::make_unique<widgets::StringField>(
+              std::format("{:.2f}", column.difference->as_float())),
+          field);
     }
     field++;
   }

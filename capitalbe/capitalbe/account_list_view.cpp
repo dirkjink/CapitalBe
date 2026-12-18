@@ -103,8 +103,7 @@ void AccountListItem::draw_item(View* owner, look::DrawContext& context,
 
   // Vertically center the two lines of text
   // NewGUI port: Haiku's frame.Height() of the inclusive frame is one less
-  text::FontHeight fh{};
-  owner->get_font_height(&fh);
+  const text::FontHeight fh = owner->font_height();
   const float font_height = floorf(fh.ascent + fh.descent + fh.leading);
   const float top =
       frame.y0 +
@@ -201,7 +200,7 @@ void AccountList::show_pop_up_menu(gfx::Point position) {
       LIBNGUI_TRANSLATE("Settings…"),
       std::make_unique<Message>(m_show_account_settings)));
 
-  menu->set_target_for_items(window());
+  std::ignore = menu->set_target_for_items(window());
   // NewGUI port: go() is asynchronous; the menu sends M_CONTEXT_CLOSE when
   // it is destroyed after it closed (Haiku: SetAsyncAutoDestruct())
   if (widgets::PopUpMenu::go(std::move(menu), convert_to_screen(position),

@@ -117,7 +117,7 @@ void ReportWindow::compute_net_worth() {
 
   add_row();
   widgets::Row* titlerow = add_row();
-  titlerow->set_field(
+  (void)titlerow->set_field(
       std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Total worth")),
       0);
   add_row();
@@ -127,7 +127,7 @@ void ReportWindow::compute_net_worth() {
        rowindex++) {
     widgets::Row* row = add_row();
 
-    row->set_field(
+    (void)row->set_field(
         std::make_unique<widgets::StringField>(accountgrid.row_title(rowindex)),
         0);
 
@@ -137,7 +137,7 @@ void ReportWindow::compute_net_worth() {
     accountgrid.value_at(0, static_cast<std::uint32_t>(rowindex), f);
     current_locale().currency_to_string(f, temp);
 
-    row->set_field(std::make_unique<widgets::StringField>(temp), 1);
+    (void)row->set_field(std::make_unique<widgets::StringField>(temp), 1);
   }
 }
 

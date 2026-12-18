@@ -210,10 +210,10 @@ CategoryView::CategoryView(const char* name, ViewFlags flags)
 
 void CategoryView::attached_to_window() {
   View::attached_to_window();
-  list_view_->set_target(this);
-  edit_button_->set_target(this);
-  add_button_->set_target(this);
-  remove_button_->set_target(this);
+  std::ignore = list_view_->set_target(this);
+  std::ignore = edit_button_->set_target(this);
+  std::ignore = add_button_->set_target(this);
+  std::ignore = remove_button_->set_target(this);
 
   list_view_->make_focus(true);
 }
@@ -461,8 +461,7 @@ void CategoryItem::draw_item(View* owner, look::DrawContext& context,
                     : look::ColorRole::list_item_text);
 
   // Compute vertical alignment factor
-  text::FontHeight fh{};
-  owner->get_font_height(&fh);
+  const text::FontHeight fh = owner->font_height();
   const float font_factor =
       (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
 

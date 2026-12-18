@@ -93,7 +93,7 @@ ReportWindow::ReportWindow(gfx::Rect frame)
       header_font_(text::Font::plain()) {
   std::string temp;
 
-  header_font_.set_face(text::FontFace::italic);
+  std::ignore = header_font_.set_face(text::FontFace::italic);
 
   // NewGUI port: the nested layouts are made by the builder (a nested layout
   // must be in its layout before views are added to it)
@@ -614,11 +614,11 @@ void ReportWindow::calc_category_string() {
 }
 
 void ReportWindow::render_report() {
-  grid_view_->clear();
+  grid_view_->make_empty();
   // NewGUI port: remove_column() gives the column back, dropping it deletes it
   widgets::Column* column = grid_view_->column_at(0);
   while (column != nullptr) {
-    grid_view_->remove_column(column);
+    (void)grid_view_->remove_column(column);
     column = grid_view_->column_at(0);
   }
 

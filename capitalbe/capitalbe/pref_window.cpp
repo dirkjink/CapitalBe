@@ -182,9 +182,9 @@ CurrencyPrefView::CurrencyPrefView(const char* name, Locale* locale,
 
 void CurrencyPrefView::attached_to_window() {
   View::attached_to_window();
-  currency_symbol_box_->set_target(this);
-  currency_symbol_prefix_->set_target(this);
-  decimal_spinner_->set_target(this);
+  std::ignore = currency_symbol_box_->set_target(this);
+  std::ignore = currency_symbol_prefix_->set_target(this);
+  std::ignore = decimal_spinner_->set_target(this);
 
   update_currency_label();
 }
@@ -238,7 +238,7 @@ NegativeNumberView::NegativeNumberView(const char* name, gfx::Color neg_color)
       gfx::Point{0, 0}, widgets::ColorControlLayout::cells32x8, 8.0,
       "colorpicker", std::make_unique<Message>(m_update_color));
   color_picker_ = color_picker.get();
-  color_picker_->set_value(neg_color);
+  color_picker_->set_color(neg_color);
 
   // Preview of the colored text on different background colors
   const Fixed sample(-12345678L, true);
@@ -296,7 +296,7 @@ NegativeNumberView::NegativeNumberView(const char* name, gfx::Color neg_color)
 }
 
 void NegativeNumberView::attached_to_window() {
-  color_picker_->set_target(this);
+  std::ignore = color_picker_->set_target(this);
 
   View::attached_to_window();
 }
@@ -304,7 +304,7 @@ void NegativeNumberView::attached_to_window() {
 void NegativeNumberView::message_received(Message* msg) {
   switch (msg->what) {
     case m_update_color:
-      update_color(color_picker_->value_as_color());
+      update_color(color_picker_->color());
       break;
 
     default:
@@ -313,7 +313,7 @@ void NegativeNumberView::message_received(Message* msg) {
 }
 
 void NegativeNumberView::get_color(gfx::Color& color) {
-  color = color_picker_->value_as_color();
+  color = color_picker_->color();
 }
 
 void NegativeNumberView::update_color(gfx::Color color) {

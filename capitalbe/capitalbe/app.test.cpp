@@ -56,16 +56,19 @@ namespace {
 class AppSmokeTest : public ::testing::Test {
  protected:
   void SetUp() override {
+    // One folder per test: ctest runs the tests in parallel processes, whose
+    // random seed is the same 0 without --gtest_shuffle.
     directory_ =
         std::filesystem::temp_directory_path() /
-        ("capitalbe-smoke-" +
-         std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
+        (std::string("capitalbe-smoke-") +
+         ::testing::UnitTest::GetInstance()->current_test_info()->name());
     std::filesystem::remove_all(directory_);
     std::filesystem::create_directories(directory_);
     // setenv() is POSIX's addition to <cstdlib>.
     // NOLINTNEXTLINE(misc-include-cleaner)
     ::setenv("XDG_CONFIG_HOME", directory_.string().c_str(), 1);
-    gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
+    std::ignore =
+        gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
     auto fonts = text::FontTextSystem::create_bundled();
     ASSERT_TRUE(fonts.has_value());
     fonts_ = std::move(*fonts);

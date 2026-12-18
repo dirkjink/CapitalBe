@@ -56,8 +56,7 @@ void FlatButton::draw(look::DrawContext& context) {
 
   context.canvas.fill_rect(update_rect, gfx::Paint{.color = background});
 
-  text::FontHeight fh{};
-  get_font_height(&fh);
+  const text::FontHeight fh = font_height();
 
   const std::string& text = label();
   const float text_width = string_width(text);

@@ -45,6 +45,7 @@
 #include <ctime>
 #include <memory>
 #include <string>
+#include <tuple>
 #include <utility>
 
 using namespace ngui;
@@ -162,7 +163,7 @@ void CheckView::attached_to_window() {
   set_view_color(parent()->view_color());
   set_notify_target(this);
 
-  enter_->set_target(this);
+  std::ignore = enter_->set_target(this);
 }
 
 void CheckView::all_attached() {

@@ -19,6 +19,7 @@
 #include <libngui/text/font_text_system.hpp>
 #include <libngui/text/text_system.hpp>
 #ifdef CAPITALBE_WITH_SDL3
+#include <libngui/platform/platform_registry.hpp>
 #include <libngui/platform/sdl_platform.hpp>
 #endif
 
@@ -35,7 +36,8 @@ using namespace ngui;
 
 int main(int argc, char** argv) {
   const std::span<char* const> args(argv, static_cast<std::size_t>(argc));
-  gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
+  std::ignore =
+      gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
 
   auto fonts = text::FontTextSystem::create(text::system_font_source());
   if (!fonts.has_value()) {
@@ -44,7 +46,7 @@ int main(int argc, char** argv) {
   }
   text::TextSystem::set_default(fonts->get());
 
-  std::ignore = locale::LocaleRoster::get_default()->load_catalog("capitalbe");
+  std::ignore = locale::LocaleRoster::get_default().load_catalog("capitalbe");
 
   const svg::LunaSvgRenderer icons;
   gfx::VectorIconRenderer::set_default(&icons);

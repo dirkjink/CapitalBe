@@ -132,8 +132,8 @@ ScheduleListView::ScheduleListView(const char* name, ViewFlags flags)
 
 void ScheduleListView::attached_to_window() {
   View::attached_to_window();
-  list_view_->set_target(this);
-  remove_button_->set_target(this);
+  std::ignore = list_view_->set_target(this);
+  std::ignore = remove_button_->set_target(this);
 
   window()->resize_to(best_width_, window()->frame().height());
   list_view_->make_focus(true);
@@ -143,7 +143,7 @@ void ScheduleListView::message_received(Message* msg) {
   switch (msg->what) {
     case m_remove_item: {
       const std::int32_t selection =
-          list_view_->index_of(list_view_->current_selection());
+          list_view_->index_of(list_view_->next_selected());
       if (selection < 0 ||
           std::cmp_greater_equal(selection, trans_list_.size())) {
         break;
@@ -156,13 +156,13 @@ void ScheduleListView::message_received(Message* msg) {
       trans_list_.erase(trans_list_.begin() + selection);
 
       // NewGUI port: the list gives the row back; dropping it deletes it
-      list_view_->remove_row(list_view_->current_selection());
+      (void)list_view_->remove_row(list_view_->next_selected());
       break;
     }
     case m_selection: {
-      gfx::Point where{};
-      std::uint32_t buttons = 0;
-      list_view_->get_mouse(&where, &buttons);
+      const MouseState mouse = list_view_->mouse();
+      gfx::Point where = mouse.location;
+      const std::uint32_t buttons = mouse.buttons;
       where.x += 2;  // to prevent occasional select
       if ((buttons & secondary_mouse_button) != 0U) {
         show_pop_up_menu(where);
@@ -183,7 +183,7 @@ void ScheduleListView::message_received(Message* msg) {
 
 float ScheduleListView::refresh_schedule_list() {
   trans_list_.clear();
-  list_view_->clear();
+  list_view_->make_empty();
 
   CppSQLite3Query query = database().db_query(
       "SELECT COUNT(*) FROM scheduledlist as a LEFT JOIN accountlist AS b ON "
@@ -249,8 +249,9 @@ float ScheduleListView::refresh_schedule_list() {
     Locale locale = sdata->get_account()->get_locale();
     locale.currency_to_string(sdata->amount().absolute_value(), string);
 
-    row->set_field(std::make_unique<widgets::StringField>(sdata->payee()), 0);
-    row->set_field(std::make_unique<widgets::StringField>(string), 1);
+    (void)row->set_field(std::make_unique<widgets::StringField>(sdata->payee()),
+                         0);
+    (void)row->set_field(std::make_unique<widgets::StringField>(string), 1);
 
     if (sdata->get_count() > 0) {
       string = std::to_string(sdata->get_count());
@@ -258,7 +259,7 @@ float ScheduleListView::refresh_schedule_list() {
       string = LIBNGUI_TRANSLATE("Unlimited");
     }
 
-    row->set_field(std::make_unique<widgets::StringField>(string), 2);
+    (void)row->set_field(std::make_unique<widgets::StringField>(string), 2);
 
     switch (sdata->get_interval()) {
       case TransactionInterval::weekly: {
@@ -284,14 +285,15 @@ float ScheduleListView::refresh_schedule_list() {
     }
 
     // frequency
-    row->set_field(std::make_unique<widgets::StringField>(string), 3);
+    (void)row->set_field(std::make_unique<widgets::StringField>(string), 3);
 
     // next pay date
     Locale::date_to_string(sdata->get_next_due_date(), string);
-    row->set_field(std::make_unique<widgets::StringField>(string), 4);
+    (void)row->set_field(std::make_unique<widgets::StringField>(string), 4);
 
     // memo
-    row->set_field(std::make_unique<widgets::StringField>(sdata->memo()), 5);
+    (void)row->set_field(std::make_unique<widgets::StringField>(sdata->memo()),
+                         5);
   }
 
   list_view_->column_at(0)->set_width(maxwidth + 30);
@@ -307,7 +309,7 @@ void ScheduleListView::show_pop_up_menu(gfx::Point position) {
 
   menu->add_item(std::make_unique<widgets::MenuItem>(
       LIBNGUI_TRANSLATE("Remove"), std::make_unique<Message>(m_remove_item)));
-  menu->set_target_for_items(this);
+  std::ignore = menu->set_target_for_items(this);
   // NewGUI port: go() is asynchronous; the menu sends M_CLOSE_CONTEXT when
   // it is destroyed after it closed (Haiku: SetAsyncAutoDestruct())
   if (widgets::PopUpMenu::go(std::move(menu),

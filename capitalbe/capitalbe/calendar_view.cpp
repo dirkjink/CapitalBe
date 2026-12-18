@@ -73,8 +73,7 @@ float view_font_height(const View* view) {
     return 0.0;
   }
 
-  text::FontHeight fheight{};
-  view->get_font_height(&fheight);
+  const text::FontHeight fheight = view->font_height();
   return ceilf(fheight.ascent + fheight.descent + fheight.leading);
 }
 
@@ -198,7 +197,7 @@ void CalendarView::attached_to_window() {
   View::attached_to_window();
 
   if (!messenger().is_valid()) {
-    set_target(window(), nullptr);
+    std::ignore = set_target(window(), nullptr);
   }
 
   set_view_color(look::ColorRole::list_background);
@@ -1001,12 +1000,11 @@ void CalendarView::draw_item(look::DrawContext& context, gfx::Rect frame,
     text_color = look::tint_color(text_color, tint_disabled);
   }
 
-  text::Font font;
-  get_font(&font);
+  text::Font font = View::font();
   if (is_highlight) {
-    font.set_face(text::FontFace::bold);
+    std::ignore = font.set_face(text::FontFace::bold);
   } else {
-    font.set_face(text::FontFace::regular);
+    std::ignore = font.set_face(text::FontFace::regular);
   }
   look::DrawContext text_context{.canvas = context.canvas,
                                  .caps = context.caps,
@@ -1015,8 +1013,7 @@ void CalendarView::draw_item(look::DrawContext& context, gfx::Rect frame,
                                  .scale = context.scale,
                                  .font = &font};
 
-  text::FontHeight font_height{};
-  font.get_height(&font_height);
+  const text::FontHeight font_height = font.height();
   const float x = frame.x0 + ((frame.width() - font.string_width(text)) / 2.0F);
   const float baseline =
       frame.y0 +

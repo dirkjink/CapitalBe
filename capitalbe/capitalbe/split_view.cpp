@@ -364,11 +364,11 @@ void SplitView::attached_to_window() {
   messenger_ = Messenger(this);
   set_notify_target(this);
 
-  enter_->set_target(this);
-  split_->set_target(this);
-  add_split_->set_target(this);
-  remove_split_->set_target(this);
-  split_items_->set_target(this);
+  std::ignore = enter_->set_target(this);
+  std::ignore = split_->set_target(this);
+  std::ignore = add_split_->set_target(this);
+  std::ignore = remove_split_->set_target(this);
+  std::ignore = split_items_->set_target(this);
 }
 
 void SplitView::all_attached() {
@@ -723,7 +723,7 @@ void SplitView::handle_remove_split() {
   }
 
   // NewGUI port: remove_item() gives the item back, dropping it destroys it
-  split_items_->remove_item(selection);
+  (void)split_items_->remove_item(selection);
   split_items_->select(newselection);
   split_category_->text_view()->select_all();
 
