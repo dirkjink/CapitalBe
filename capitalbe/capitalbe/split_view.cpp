@@ -723,7 +723,7 @@ void SplitView::handle_remove_split() {
   }
 
   // NewGUI port: remove_item() gives the item back, dropping it destroys it
-  split_items_->remove_item(selection);
+  (void)split_items_->remove_item(selection);
   split_items_->select(newselection);
   split_category_->text_view()->select_all();
 

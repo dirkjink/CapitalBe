@@ -264,7 +264,7 @@ void RegisterView::handle_account_notify(const std::uint64_t& value,
     // (Haiku: gDatabase.IndexOf(acc))
     const std::int32_t index = index_of_account(*account_view_, acc);
     if (index >= 0) {
-      account_view_->remove_item(index);
+      (void)account_view_->remove_item(index);
     }
     account_view_->select(0);
   } else if ((value & watch_change) != 0U) {

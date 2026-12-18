@@ -231,7 +231,7 @@ void TransactionView::delete_transaction(const std::int32_t& index) {
   // work as a fix, though, because whenever a transaction is deleted anywhere
   // else, it causes a segfault. Grrr.... NewGUI port: remove_item() gives the
   // item back, dropping it destroys it
-  list_view_->remove_item(index);
+  (void)list_view_->remove_item(index);
 }
 
 void TransactionView::draw(look::DrawContext& context) {
