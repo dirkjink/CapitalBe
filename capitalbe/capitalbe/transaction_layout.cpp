@@ -41,8 +41,7 @@ float whole_pixels(float value) {
 }  // namespace
 
 void init_transaction_item_layout(View* owner) {
-  text::FontHeight fh{};
-  owner->get_font_height(&fh);
+  const text::FontHeight fh = owner->font_height();
   const float fontheight = fh.ascent + fh.descent + fh.leading;
   layout().row_height = whole_pixels(fontheight) + 2;
 

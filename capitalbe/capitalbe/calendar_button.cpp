@@ -55,7 +55,7 @@ CalendarButton::CalendarButton(DateBox* datebox)
 
 void CalendarButton::attached_to_window() {
   widgets::Button::attached_to_window();
-  set_target(this);
+  std::ignore = set_target(this);
 }
 
 void CalendarButton::message_received(Message* msg) {
@@ -93,8 +93,7 @@ void CalendarButton::message_received(Message* msg) {
 void CalendarButton::draw(look::DrawContext& context) {
   widgets::Button::draw(context);
 
-  text::FontHeight fh{};
-  get_font_height(&fh);
+  const text::FontHeight fh = font_height();
   const float font_height = floorf(fh.ascent + fh.descent + fh.leading);
   // Haiku's BRect(0, 0, fontHeight - 2, fontHeight), centered on the button
   const gfx::Rect button = bounds();

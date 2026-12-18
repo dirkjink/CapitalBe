@@ -170,7 +170,7 @@ RegisterView::~RegisterView() {
 }
 
 void RegisterView::attached_to_window() {
-  account_view_->set_target(this);
+  std::ignore = account_view_->set_target(this);
   filter_view_->set_messenger(Messenger(this));
   set_notify_target(this);
 

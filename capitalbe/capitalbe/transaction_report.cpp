@@ -184,7 +184,7 @@ void ReportWindow::compute_transactions() {
 
   add_row();
   widgets::Row* titlerow = add_row();
-  titlerow->set_field(
+  (void)titlerow->set_field(
       std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Transactions")),
       0);
   add_row();
@@ -215,11 +215,11 @@ void ReportWindow::compute_transactions() {
     std::string datestring;
     std::string tempstr;
     Locale::date_to_string(subtotal_start, datestring);
-    row->set_field(std::make_unique<widgets::StringField>(datestring), 0);
-    row->set_field(std::make_unique<widgets::StringField>("-"), 1);
+    (void)row->set_field(std::make_unique<widgets::StringField>(datestring), 0);
+    (void)row->set_field(std::make_unique<widgets::StringField>("-"), 1);
     row = add_row();
     Locale::date_to_string(subtotal_end, datestring);
-    row->set_field(std::make_unique<widgets::StringField>(datestring), 0);
+    (void)row->set_field(std::make_unique<widgets::StringField>(datestring), 0);
 
     add_row();
 
@@ -229,46 +229,51 @@ void ReportWindow::compute_transactions() {
 
     if (query.eof()) {
       row = add_row();
-      row->set_field(std::make_unique<widgets::StringField>(
-                         LIBNGUI_TRANSLATE("No transactions")),
-                     0);
+      (void)row->set_field(std::make_unique<widgets::StringField>(
+                               LIBNGUI_TRANSLATE("No transactions")),
+                           0);
       grid_view_->column_at(0)->set_width(
           grid_view_->string_width(LIBNGUI_TRANSLATE("No transactions")) + 15);
     } else {
       while (!query.eof()) {
         row = add_row();
 
-        row->set_field(std::make_unique<widgets::StringField>(""), 0);
+        (void)row->set_field(std::make_unique<widgets::StringField>(""), 0);
 
         // date
         Locale::date_to_string(query.get_int64_field(0), tempstr);
-        row->set_field(std::make_unique<widgets::StringField>(tempstr), 1);
+        (void)row->set_field(std::make_unique<widgets::StringField>(tempstr),
+                             1);
 
         // type
-        row->set_field(std::make_unique<widgets::StringField>(
-                           type_name(query.get_string_field(1))),
-                       2);
+        (void)row->set_field(std::make_unique<widgets::StringField>(
+                                 type_name(query.get_string_field(1))),
+                             2);
 
         // payee
         tempstr = query.get_string_field(2);
         payee.measure(*grid_view_, tempstr);
-        row->set_field(std::make_unique<widgets::StringField>(tempstr), 3);
+        (void)row->set_field(std::make_unique<widgets::StringField>(tempstr),
+                             3);
 
         // amount
         const Fixed f(query.get_int64_field(3), true);
         current_locale().currency_to_string(f.absolute_value(), tempstr);
-        row->set_field(std::make_unique<widgets::StringField>(tempstr), 4);
+        (void)row->set_field(std::make_unique<widgets::StringField>(tempstr),
+                             4);
 
         // category
         tempstr = query.get_string_field(4);
         category.measure(*grid_view_, tempstr);
-        row->set_field(std::make_unique<widgets::StringField>(tempstr), 5);
+        (void)row->set_field(std::make_unique<widgets::StringField>(tempstr),
+                             5);
 
         // memo
         if (!query.field_is_null(5)) {
           tempstr = query.get_string_field(5);
           memo.measure(*grid_view_, tempstr);
-          row->set_field(std::make_unique<widgets::StringField>(tempstr), 6);
+          (void)row->set_field(std::make_unique<widgets::StringField>(tempstr),
+                               6);
         }
 
         query.next_row();

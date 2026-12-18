@@ -63,7 +63,7 @@ CategoryButton::CategoryButton(CategoryBox* categorybox)
 
 void CategoryButton::attached_to_window() {
   widgets::Button::attached_to_window();
-  set_target(this);
+  std::ignore = set_target(this);
 }
 
 void CategoryButton::message_received(Message* msg) {
@@ -112,8 +112,7 @@ void CategoryButton::message_received(Message* msg) {
 void CategoryButton::draw(look::DrawContext& context) {
   widgets::Button::draw(context);
 
-  text::FontHeight fh{};
-  get_font_height(&fh);
+  const text::FontHeight fh = font_height();
   const float font_height = floorf(fh.ascent + fh.descent + fh.leading);
   // Haiku's BRect(0, 0, fontHeight - 2, fontHeight), centered on the button
   const gfx::Rect button = bounds();
@@ -200,9 +199,9 @@ void CategoryButton::show_pop_up_menu() {
     query.next_row();
   }
 
-  income_menu->set_target_for_items(this);
-  expenses_menu->set_target_for_items(this);
-  edit_categories->set_target(this);
+  std::ignore = income_menu->set_target_for_items(this);
+  std::ignore = expenses_menu->set_target_for_items(this);
+  std::ignore = edit_categories->set_target(this);
 
   menu->add_item(std::move(expenses_menu));
   menu->add_item(std::move(income_menu));

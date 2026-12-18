@@ -18,7 +18,8 @@
 #include <libngui/message.hpp>
 #include <libngui/widgets/button.hpp>
 
-#include <cstdint>
+#include <cstddef>
+#include <cstdint>  // IWYU pragma: keep (uint32_t on macOS)
 #include <filesystem>
 #include <format>
 #include <memory>
@@ -155,7 +156,7 @@ std::filesystem::path get_help_file(const char* helpfilename) {
   std::filesystem::path ref;
   // NewGUI's preferred languages follow each "de_DE" with "de" already
   for (const std::string& language :
-       locale::LocaleRoster::get_default()->preferred_languages()) {
+       locale::LocaleRoster::get_default().preferred_languages()) {
     // in case of the current locale is a subset like "es_419", remove the
     // "_419"
     if (get_local_help_file(ref, helpfilename, language) ||
@@ -186,12 +187,9 @@ std::unique_ptr<gfx::Bitmap> get_help_icon() {
   const float size = compose_icon_size(mini_icon_size);
   auto icon = std::make_unique<gfx::Bitmap>(gfx::Rect{0, 0, size, size},
                                             gfx::ColorSpace::rgba32);
-  const std::span<const std::uint8_t> data(
-      // The icon's bytes, embedded as a string.
-      // NOLINTNEXTLINE(cppcoreguidelines-pro-type-reinterpret-cast)
-      reinterpret_cast<const std::uint8_t*>(help_icon.data()),
-      help_icon.size());
-  if (!gfx::IconUtils::get_vector_icon(data, icon.get()).has_value()) {
+  // The icon's bytes, embedded as a string.
+  const std::span<const std::byte> data = std::as_bytes(std::span(help_icon));
+  if (!gfx::IconUtils::get_vector_icon(data, *icon).has_value()) {
     return nullptr;
   }
   return icon;
@@ -215,7 +213,7 @@ HelpButton::HelpButton(const char* helpfilename, const char* anchor = nullptr)
 }
 
 void HelpButton::attached_to_window() {
-  set_target(this);
+  std::ignore = set_target(this);
   widgets::Button::attached_to_window();
 }
 

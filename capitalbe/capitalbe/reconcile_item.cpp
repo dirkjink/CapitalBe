@@ -81,8 +81,7 @@ void ReconcileItem::draw_item(View* owner, look::DrawContext& context,
                     : look::ColorRole::list_item_text);
 
   // Compute vertical alignment factor
-  text::FontHeight fh{};
-  font.get_height(&fh);
+  const text::FontHeight fh = font.height();
   const float font_factor =
       (ceilf(fh.ascent + fh.descent + fh.leading) / 4) + 1;
   // Haiku's frame.bottom and frame.right are inside the frame

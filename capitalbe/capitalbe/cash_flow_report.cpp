@@ -181,8 +181,8 @@ void ReportWindow::add_cash_flow_rows(ReportGrid& grid,
 
     widgets::Row* row = add_row();
 
-    row->set_field(std::make_unique<widgets::StringField>(grid.row_title(i)),
-                   0);
+    (void)row->set_field(
+        std::make_unique<widgets::StringField>(grid.row_title(i)), 0);
 
     for (std::int32_t columnindex = 0; columnindex < timecount; columnindex++) {
       std::string temp;
@@ -196,8 +196,8 @@ void ReportWindow::add_cash_flow_rows(ReportGrid& grid,
         current_locale().currency_to_string(f, temp);
       }
 
-      row->set_field(std::make_unique<widgets::StringField>(temp),
-                     columnindex + 1);
+      (void)row->set_field(std::make_unique<widgets::StringField>(temp),
+                           columnindex + 1);
     }
   }
 }
@@ -286,9 +286,10 @@ void ReportWindow::compute_cash_flow() {
 
   add_row();
   widgets::Row* titlerow = add_row();
-  titlerow->set_field(std::make_unique<widgets::StringField>(
-                          LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms")),
-                      0);
+  (void)titlerow->set_field(
+      std::make_unique<widgets::StringField>(
+          LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms")),
+      0);
   add_row();
 
   if (!grid_view_->is_hidden()) {
@@ -297,7 +298,7 @@ void ReportWindow::compute_cash_flow() {
 
     add_row();
     titlerow = add_row();
-    titlerow->set_field(
+    (void)titlerow->set_field(
         std::make_unique<widgets::StringField>(
             LIBNGUI_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
         0);

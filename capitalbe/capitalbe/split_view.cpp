@@ -364,11 +364,11 @@ void SplitView::attached_to_window() {
   messenger_ = Messenger(this);
   set_notify_target(this);
 
-  enter_->set_target(this);
-  split_->set_target(this);
-  add_split_->set_target(this);
-  remove_split_->set_target(this);
-  split_items_->set_target(this);
+  std::ignore = enter_->set_target(this);
+  std::ignore = split_->set_target(this);
+  std::ignore = add_split_->set_target(this);
+  std::ignore = remove_split_->set_target(this);
+  std::ignore = split_items_->set_target(this);
 }
 
 void SplitView::all_attached() {

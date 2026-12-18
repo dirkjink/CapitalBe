@@ -195,7 +195,7 @@ void IconMenuItem::set_icon_from_type(const char* icon_type) {
   device_icon_ = std::make_unique<gfx::Bitmap>(gfx::Rect{0, 0, size, size},
                                                gfx::ColorSpace::rgba32);
   if (icon_type == nullptr ||
-      !gfx::IconUtils::get_type_icon(MimeType(icon_type), device_icon_.get())
+      !gfx::IconUtils::get_type_icon(MimeType(icon_type), *device_icon_)
            .has_value()) {
     device_icon_.reset();
   }

@@ -65,7 +65,8 @@ class AppSmokeTest : public ::testing::Test {
     // setenv() is POSIX's addition to <cstdlib>.
     // NOLINTNEXTLINE(misc-include-cleaner)
     ::setenv("XDG_CONFIG_HOME", directory_.string().c_str(), 1);
-    gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
+    std::ignore =
+        gfx::SkiaBackend::add_to_registry(gfx::BackendRegistry::get_default());
     auto fonts = text::FontTextSystem::create_bundled();
     ASSERT_TRUE(fonts.has_value());
     fonts_ = std::move(*fonts);

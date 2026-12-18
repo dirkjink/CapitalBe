@@ -117,7 +117,7 @@ TransactionView::~TransactionView() { list_view_->make_empty(); }
 
 void TransactionView::attached_to_window() {
   set_view_color(parent()->view_color());
-  list_view_->set_target(this);
+  std::ignore = list_view_->set_target(this);
   set_notify_target(this);
 
   // So the scrollbar initially starts with the proper steps
@@ -567,7 +567,7 @@ void TransactionList::show_pop_up_menu(gfx::Point position) {
       LIBNGUI_TRANSLATE("Delete"),
       std::make_unique<Message>(m_delete_transaction)));
 
-  menu->set_target_for_items(window());
+  std::ignore = menu->set_target_for_items(window());
   // NewGUI port: go() is asynchronous; the menu sends M_CONTEXT_CLOSE when
   // it is destroyed after it closed (Haiku: SetAsyncAutoDestruct())
   if (widgets::PopUpMenu::go(std::move(menu), convert_to_screen(position),

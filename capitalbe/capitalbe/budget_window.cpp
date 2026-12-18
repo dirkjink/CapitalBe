@@ -159,8 +159,7 @@ BudgetWindow::BudgetWindow(const gfx::Rect& frame)
       .add(std::move(budget_summary_owner_), 0.0F)
       .end();
 
-  text::FontHeight fh{};
-  text::Font::plain().get_height(&fh);
+  const text::FontHeight fh = text::Font::plain().height();
   float rowheight = fh.ascent + fh.descent + fh.leading;
   rowheight = std::max(14.0F, rowheight);
   budget_summary_->set_explicit_min_size(
@@ -198,12 +197,12 @@ void BudgetWindow::message_received(Message* msg) {
       truncate_at_decimal(str, decimal_symbol_);
       remove_first(str, default_locale().currency_symbol());
 
-      widgets::Row* row = category_list_->current_selection();
+      widgets::Row* row = category_list_->next_selected();
       if (row == nullptr) {
         break;
       }
 
-      row->set_field(std::make_unique<widgets::StringField>(str), 1);
+      (void)row->set_field(std::make_unique<widgets::StringField>(str), 1);
       category_list_->update_row(row);
 
       BudgetEntry entry;
@@ -273,13 +272,16 @@ void BudgetWindow::message_received(Message* msg) {
 }
 
 void BudgetWindow::handle_category_selection() {
-  widgets::Row* row = category_list_->current_selection();
+  widgets::Row* row = category_list_->next_selected();
   if (row == nullptr) {
     amount_box_->set_text("");
     monthly_->set_value(widgets::control_on);
-    stat_average_row_->set_field(std::make_unique<widgets::StringField>(""), 1);
-    stat_highest_row_->set_field(std::make_unique<widgets::StringField>(""), 1);
-    stat_lowest_row_->set_field(std::make_unique<widgets::StringField>(""), 1);
+    (void)stat_average_row_->set_field(
+        std::make_unique<widgets::StringField>(""), 1);
+    (void)stat_highest_row_->set_field(
+        std::make_unique<widgets::StringField>(""), 1);
+    (void)stat_lowest_row_->set_field(
+        std::make_unique<widgets::StringField>(""), 1);
     return;
   }
 
@@ -328,32 +330,35 @@ void BudgetWindow::handle_category_selection() {
 
   default_locale().currency_to_string(avg.absolute_value(), str);
   remove_first(str, default_locale().currency_symbol());
-  stat_average_row_->set_field(std::make_unique<widgets::StringField>(str), 1);
+  (void)stat_average_row_->set_field(
+      std::make_unique<widgets::StringField>(str), 1);
 
   default_locale().currency_to_string(high.absolute_value(), str);
   remove_first(str, default_locale().currency_symbol());
-  stat_highest_row_->set_field(std::make_unique<widgets::StringField>(str), 1);
+  (void)stat_highest_row_->set_field(
+      std::make_unique<widgets::StringField>(str), 1);
 
   default_locale().currency_to_string(low.absolute_value(), str);
   remove_first(str, default_locale().currency_symbol());
-  stat_lowest_row_->set_field(std::make_unique<widgets::StringField>(str), 1);
+  (void)stat_lowest_row_->set_field(std::make_unique<widgets::StringField>(str),
+                                    1);
 
   cat_stat_->invalidate();
 }
 
 void BudgetWindow::refresh_categories() {
-  category_list_->clear();
+  category_list_->make_empty();
   auto income_row = std::make_unique<widgets::Row>();
   income_row_ = income_row.get();
   category_list_->add_row(std::move(income_row));
   auto expenses_row = std::make_unique<widgets::Row>();
   expenses_row_ = expenses_row.get();
   category_list_->add_row(std::move(expenses_row));
-  income_row_->set_field(
+  (void)income_row_->set_field(
       std::make_unique<widgets::StringField>(
           LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms")),
       0);
-  expenses_row_->set_field(
+  (void)expenses_row_->set_field(
       std::make_unique<widgets::StringField>(
           LIBNGUI_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
       0);
@@ -382,19 +387,19 @@ void BudgetWindow::refresh_categories() {
       category_list_->add_row(std::move(new_row), expenses_row_);
     }
 
-    row->set_field(std::make_unique<widgets::StringField>(cat), 0);
+    (void)row->set_field(std::make_unique<widgets::StringField>(cat), 0);
 
     std::string amountstr;
     default_locale().currency_to_string(amount.absolute_value(), amountstr);
     truncate_at_decimal(amountstr, decimal_symbol_);
     remove_first(amountstr, default_locale().currency_symbol());
 
-    row->set_field(std::make_unique<widgets::StringField>(amountstr), 1);
+    (void)row->set_field(std::make_unique<widgets::StringField>(amountstr), 1);
 
     const float tempwidth = category_list_->string_width(cat);
     maxwidth = std::max(tempwidth, maxwidth);
 
-    row->set_field(
+    (void)row->set_field(
         std::make_unique<widgets::StringField>(budget_period_to_string(period)),
         2);
 
@@ -456,9 +461,9 @@ void BudgetWindow::refresh_budget_summary() {
     widgets::Row* srow = budget_summary_->row_at(1);
     widgets::Row* mrow = budget_summary_->row_at(2);
 
-    irow->set_field(std::make_unique<widgets::StringField>(itemp), i + 1);
-    srow->set_field(std::make_unique<widgets::StringField>(stemp), i + 1);
-    mrow->set_field(std::make_unique<widgets::StringField>(mtemp), i + 1);
+    (void)irow->set_field(std::make_unique<widgets::StringField>(itemp), i + 1);
+    (void)srow->set_field(std::make_unique<widgets::StringField>(stemp), i + 1);
+    (void)mrow->set_field(std::make_unique<widgets::StringField>(mtemp), i + 1);
   }
 
   std::string ttemp;
@@ -466,19 +471,19 @@ void BudgetWindow::refresh_budget_summary() {
   default_locale().currency_to_string(irowtotal, ttemp);
   truncate_at_decimal(ttemp, decimal_symbol_);
   remove_first(ttemp, default_locale().currency_symbol());
-  budget_summary_->row_at(0)->set_field(
+  (void)budget_summary_->row_at(0)->set_field(
       std::make_unique<widgets::StringField>(ttemp), 13);
 
   default_locale().currency_to_string(srowtotal, ttemp);
   truncate_at_decimal(ttemp, decimal_symbol_);
   remove_first(ttemp, default_locale().currency_symbol());
-  budget_summary_->row_at(1)->set_field(
+  (void)budget_summary_->row_at(1)->set_field(
       std::make_unique<widgets::StringField>(ttemp), 13);
 
   default_locale().currency_to_string(ttotal, ttemp);
   truncate_at_decimal(ttemp, decimal_symbol_);
   remove_first(ttemp, default_locale().currency_symbol());
-  budget_summary_->row_at(2)->set_field(
+  (void)budget_summary_->row_at(2)->set_field(
       std::make_unique<widgets::StringField>(ttemp), 13);
 
   budget_summary_->resize_all_columns_to_preferred();
@@ -691,7 +696,7 @@ void BudgetWindow::calc_stats(const char* cat, Fixed& high, Fixed& low,
 }
 
 void BudgetWindow::set_period(const BudgetPeriod& period) {
-  widgets::Row* row = category_list_->current_selection();
+  widgets::Row* row = category_list_->next_selected();
   if (row == nullptr) {
     return;
   }
@@ -753,12 +758,12 @@ void BudgetWindow::set_period(const BudgetPeriod& period) {
   truncate_at_decimal(str, decimal_symbol_);
   remove_first(str, default_locale().currency_symbol());
 
-  row->set_field(std::make_unique<widgets::StringField>(str), 1);
+  (void)row->set_field(std::make_unique<widgets::StringField>(str), 1);
   amount_box_->set_text(str);
 
-  row->set_field(std::make_unique<widgets::StringField>(
-                     budget_period_to_string(entry.period)),
-                 2);
+  (void)row->set_field(std::make_unique<widgets::StringField>(
+                           budget_period_to_string(entry.period)),
+                       2);
   category_list_->update_row(row);
 }
 
@@ -775,8 +780,7 @@ void BudgetWindow::build_stats_and_editor() {
       BorderStyle::fancy, false);
   cat_stat_ = cat_stat_owner_.get();
 
-  text::FontHeight fh{};
-  cat_stat_->get_font_height(&fh);
+  const text::FontHeight fh = cat_stat_->font_height();
   float rowheight = fh.ascent + fh.descent + fh.leading;
   rowheight = std::max(14.0F, rowheight);
   cat_stat_->set_explicit_min_size(
@@ -802,11 +806,11 @@ void BudgetWindow::build_stats_and_editor() {
   cat_stat_->add_row(std::move(stat_highest_row));
   cat_stat_->add_row(std::move(stat_lowest_row));
 
-  stat_average_row_->set_field(
+  (void)stat_average_row_->set_field(
       std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Average")), 0);
-  stat_highest_row_->set_field(
+  (void)stat_highest_row_->set_field(
       std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Highest")), 0);
-  stat_lowest_row_->set_field(
+  (void)stat_lowest_row_->set_field(
       std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Lowest")), 0);
 
   // Add the category editor
@@ -876,15 +880,15 @@ void BudgetWindow::build_budget_summary() {
   budget_summary_->add_row(std::move(summary_total_row));
   budget_summary_->set_column_flags(widgets::ColumnFlag::resize);
 
-  summary_income_row_->set_field(
+  (void)summary_income_row_->set_field(
       std::make_unique<widgets::StringField>(
           LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms")),
       0);
-  summary_expenses_row_->set_field(
+  (void)summary_expenses_row_->set_field(
       std::make_unique<widgets::StringField>(
           LIBNGUI_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
       0);
-  summary_total_row_->set_field(
+  (void)summary_total_row_->set_field(
       std::make_unique<widgets::StringField>(LIBNGUI_TRANSLATE("Total")), 0);
 
   // Add all the calendar stuff
@@ -896,12 +900,12 @@ void BudgetWindow::build_budget_summary() {
             month, budget_summary_->string_width(month) + 25, 10, 300,
             text::TruncationMode::end, layout::HorizontalAlignment::right),
         i + 1);
-    summary_income_row_->set_field(std::make_unique<widgets::StringField>(""),
-                                   i + 1);
-    summary_expenses_row_->set_field(std::make_unique<widgets::StringField>(""),
-                                     i + 1);
-    summary_total_row_->set_field(std::make_unique<widgets::StringField>(""),
-                                  i + 1);
+    (void)summary_income_row_->set_field(
+        std::make_unique<widgets::StringField>(""), i + 1);
+    (void)summary_expenses_row_->set_field(
+        std::make_unique<widgets::StringField>(""), i + 1);
+    (void)summary_total_row_->set_field(
+        std::make_unique<widgets::StringField>(""), i + 1);
   }
   budget_summary_->add_column(
       std::make_unique<widgets::StringColumn>(
@@ -909,11 +913,12 @@ void BudgetWindow::build_budget_summary() {
           budget_summary_->string_width(LIBNGUI_TRANSLATE("Total")) + 20, 10,
           300, text::TruncationMode::end, layout::HorizontalAlignment::right),
       13);
-  summary_income_row_->set_field(std::make_unique<widgets::StringField>(""),
-                                 13);
-  summary_expenses_row_->set_field(std::make_unique<widgets::StringField>(""),
-                                   13);
-  summary_total_row_->set_field(std::make_unique<widgets::StringField>(""), 13);
+  (void)summary_income_row_->set_field(
+      std::make_unique<widgets::StringField>(""), 13);
+  (void)summary_expenses_row_->set_field(
+      std::make_unique<widgets::StringField>(""), 13);
+  (void)summary_total_row_->set_field(
+      std::make_unique<widgets::StringField>(""), 13);
 
   budget_summary_->update_row(summary_income_row_);
   budget_summary_->update_row(summary_expenses_row_);
@@ -959,11 +964,11 @@ void BudgetWindow::build_category_list() {
   auto expenses_row = std::make_unique<widgets::Row>();
   expenses_row_ = expenses_row.get();
   category_list_->add_row(std::move(expenses_row));
-  income_row_->set_field(
+  (void)income_row_->set_field(
       std::make_unique<widgets::StringField>(
           LIBNGUI_TRANSLATE_CONTEXT("Income", "CommonTerms")),
       0);
-  expenses_row_->set_field(
+  (void)expenses_row_->set_field(
       std::make_unique<widgets::StringField>(
           LIBNGUI_TRANSLATE_CONTEXT("Expenses", "CommonTerms")),
       0);

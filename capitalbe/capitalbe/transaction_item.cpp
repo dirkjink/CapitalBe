@@ -171,8 +171,7 @@ void TransactionItem::draw_item(View* owner, look::DrawContext& context,
   float ypos = r.top + t_row_height();
 
   // Compute vertical alignment factor
-  text::FontHeight fh{};
-  owner->get_font_height(&fh);
+  const text::FontHeight fh = owner->font_height();
   const float font_factor = ceilf(fh.ascent + fh.descent + fh.leading) / 4;
 
   // Date

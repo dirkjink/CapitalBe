@@ -176,14 +176,14 @@ FilterView::FilterView(const char* name, ViewFlags flags)
 }
 
 void FilterView::attached_to_window() {
-  period_menu_->set_target_for_items(this);
-  compare_menu_->set_target_for_items(this);
-  payee_->set_target(this);
-  category_->set_target(this);
-  memo_->set_target(this);
-  amount_->set_target(this);
-  clear_->set_target(this);
-  filter_->set_target(this);
+  std::ignore = period_menu_->set_target_for_items(this);
+  std::ignore = compare_menu_->set_target_for_items(this);
+  std::ignore = payee_->set_target(this);
+  std::ignore = category_->set_target(this);
+  std::ignore = memo_->set_target(this);
+  std::ignore = amount_->set_target(this);
+  std::ignore = clear_->set_target(this);
+  std::ignore = filter_->set_target(this);
 }
 
 void FilterView::message_received(Message* msg) {
