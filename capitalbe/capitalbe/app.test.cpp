@@ -56,10 +56,12 @@ namespace {
 class AppSmokeTest : public ::testing::Test {
  protected:
   void SetUp() override {
+    // One folder per test: ctest runs the tests in parallel processes, whose
+    // random seed is the same 0 without --gtest_shuffle.
     directory_ =
         std::filesystem::temp_directory_path() /
-        ("capitalbe-smoke-" +
-         std::to_string(::testing::UnitTest::GetInstance()->random_seed()));
+        (std::string("capitalbe-smoke-") +
+         ::testing::UnitTest::GetInstance()->current_test_info()->name());
     std::filesystem::remove_all(directory_);
     std::filesystem::create_directories(directory_);
     // setenv() is POSIX's addition to <cstdlib>.
